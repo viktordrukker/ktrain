@@ -1857,3 +1857,61 @@ body[data-screen="home"] .mascot {
     transform: rotate(90deg);
   }
 }
+
+/* ------------------------------------------------------------ harder rounds */
+
+.count-grid.sum {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 3vw;
+  max-width: 90vw;
+}
+.sum-group {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1vh;
+  max-width: 34vw;
+  padding: 2vh;
+  border-radius: 3vh;
+  background: var(--card);
+}
+.count-big.sum .count-pic {
+  width: 11vh;
+}
+.sum-plus {
+  font-size: 12vh;
+  font-weight: 900;
+  color: #fff;
+  text-shadow: 0 0.6vh 0 rgba(0, 0, 0, 0.15);
+}
+.tile.blank {
+  min-width: 12vh;
+}
+.tile.blank.current::after {
+  content: "?";
+  color: hsl(var(--hue) 60% 60%);
+  animation: pulse 1.2s infinite;
+}
+.matrix {
+  display: grid;
+  grid-template-columns: repeat(2, 14vh);
+  grid-template-rows: repeat(2, 14vh);
+  gap: 1.2vh;
+  padding: 1.6vh;
+  border-radius: 3vh;
+  background: var(--card);
+}
+.matrix-cell {
+  display: grid;
+  place-items: center;
+  border-radius: 2vh;
+  background: rgba(255, 255, 255, 0.7);
+}
+.matrix-cell .shape {
+  width: 78%;
+}
+.matrix-cell .pattern-q {
+  width: 80%;
+  height: 80%;
+}

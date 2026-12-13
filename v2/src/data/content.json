@@ -753,7 +753,9 @@
     "robotFix": "Почти! Поправь программу.",
     "bpCopy": "Построй так же, как на картинке!",
     "bpMirror": "Дострой вторую половинку!",
-    "bpAlmost": "Почти! Посмотри внимательно."
+    "bpAlmost": "Почти! Посмотри внимательно.",
+    "total": "Сколько всего?",
+    "missing": "Что здесь пропущено?"
    },
    "titles": {
     "free": "Волшебные клавиши",
@@ -1439,7 +1441,9 @@
     "robotFix": "Almost! Fix the program.",
     "bpCopy": "Build it just like the picture!",
     "bpMirror": "Finish the other half!",
-    "bpAlmost": "Almost! Look carefully."
+    "bpAlmost": "Almost! Look carefully.",
+    "total": "How many altogether?",
+    "missing": "What is missing?"
    },
    "titles": {
     "free": "Magic keys",
@@ -2138,7 +2142,9 @@
     "robotFix": "Oz qoldi! Dasturni tuzat.",
     "bpCopy": "Rasmdagidek qurib chiq!",
     "bpMirror": "Ikkinchi yarmini qurib chiq!",
-    "bpAlmost": "Oz qoldi! Diqqat bilan qara."
+    "bpAlmost": "Oz qoldi! Diqqat bilan qara.",
+    "total": "Hammasi nechta?",
+    "missing": "Bu yerda nima yetishmayapti?"
    },
    "titles": {
     "free": "Sehrli tugmalar",

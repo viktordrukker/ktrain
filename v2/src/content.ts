@@ -78,7 +78,7 @@ export const fid = (s: string) => [...s].map((c) => c.codePointAt(0)!.toString(1
 export type GamePhrase =
   | "odd" | "next" | "big" | "small" | "howMany" | "count" | "more" | "shadow" | "pairs" | "introFree" | "pickGame"
   | "levelDone" | "chest" | "chapterDone" | "robotGo" | "robotPlan" | "robotBump" | "robotStars" | "robotFix"
-  | "bpCopy" | "bpMirror" | "bpAlmost";
+  | "bpCopy" | "bpMirror" | "bpAlmost" | "total" | "missing";
 
 export const voice = {
   letter: (u: Unit) => `l_${fid(u.id)}`,

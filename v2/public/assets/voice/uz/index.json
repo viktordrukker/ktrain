@@ -379,5 +379,7 @@
 "t_robot": "uz-UZ-MadinaNeural|-12%|Robot",
 "t_blueprint": "uz-UZ-MadinaNeural|-12%|Chizma boʻyicha qur",
 "t_map": "uz-UZ-MadinaNeural|-12%|Sayohat",
-"t_all": "uz-UZ-MadinaNeural|-12%|Hamma oʻyinlar"
+"t_all": "uz-UZ-MadinaNeural|-12%|Hamma oʻyinlar",
+"g_total": "uz-UZ-MadinaNeural|-12%|Hammasi nechta?",
+"g_missing": "uz-UZ-MadinaNeural|-12%|Bu yerda nima yetishmayapti?"
 }

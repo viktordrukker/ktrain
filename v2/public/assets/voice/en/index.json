@@ -371,5 +371,7 @@
 "t_robot": "en-US-AnaNeural|-8%|Robot",
 "t_blueprint": "en-US-AnaNeural|-8%|Build by the plan",
 "t_map": "en-US-AnaNeural|-8%|Adventure",
-"t_all": "en-US-AnaNeural|-8%|All games"
+"t_all": "en-US-AnaNeural|-8%|All games",
+"g_total": "en-US-AnaNeural|-8%|How many altogether?",
+"g_missing": "en-US-AnaNeural|-8%|What is missing?"
 }

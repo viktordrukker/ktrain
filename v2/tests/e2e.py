@@ -50,6 +50,7 @@ def go_home(page):
     page.wait_for_selector(".cards, .map")
 
 def set_progress(page, **kw):
+    page.wait_for_timeout(500)  # let the app's own delayed save land first
     page.evaluate("""kw => { const p = JSON.parse(localStorage.getItem('ktrain2.progress') || '{}');
         p.levels = Object.assign(p.levels || {}, kw.levels || {}); if (kw.map) p.map = kw.map;
         localStorage.setItem('ktrain2.progress', JSON.stringify(p)); }""", kw)
@@ -388,6 +389,72 @@ with sync_playwright() as p:
         shot(page, f"57-bp-{label}-done")
         page.wait_for_timeout(2500)
         check(stars(page) == s0 + 1, f"blueprint: {label} built")
+    ctx.close()
+
+    # ------------------------------------------------------------ harder rounds: sums, 2x2 table, spelling by ear
+    ctx, page = new_page(browser, "ru")
+    set_progress(page, levels={"count:ru": 40}); page.reload(); play(page)
+    open_card(page, "count")
+    seen_sum = False
+    for _ in range(8):
+        page.wait_for_timeout(900)
+        n = int(page.get_attribute(".count-big", "data-n"))
+        if page.query_selector(".count-grid.sum"):
+            seen_sum = True
+            shot(page, "60-count-sum")
+            a, b = page.evaluate("[...document.querySelectorAll('.sum-group')].map(g => g.children.length)")
+            check(a + b == n, f"count: {a} + {b} = {n}")
+        s0 = stars(page); page.keyboard.press(f"Digit{n}")
+        for _ in range(20):
+            if stars(page) != s0: break
+            page.wait_for_timeout(300)
+        if seen_sum: break
+        page.wait_for_timeout(2000)
+    check(seen_sum, "count: a sum round appeared")
+    go_home(page)
+    set_progress(page, levels={"logic:ru": 60}); page.reload(); play(page)
+    open_card(page, "logic")
+    seen_matrix = False
+    for _ in range(10):
+        page.wait_for_timeout(1000)
+        if page.query_selector(".matrix"):
+            seen_matrix = True
+            shot(page, "61-logic-matrix")
+            tries = answer_choice(page)
+            check(tries > 0, f"logic: 2x2 table answered after {tries} tries")
+            break
+        answer_choice(page); page.wait_for_timeout(2600)
+    check(seen_matrix, "logic: a 2x2 table round appeared")
+    go_home(page)
+    ids = [w["id"] for w in json.load(open("src/data/content.json", encoding="utf-8"))["languages"]["ru"]["words"]]
+    page.evaluate("""ids => { const p = JSON.parse(localStorage.getItem('ktrain2.progress'));
+        p.words = Object.fromEntries(ids.map(i => ['ru:' + i, 1])); p.levels['words:ru'] = 3;
+        localStorage.setItem('ktrain2.progress', JSON.stringify(p)); }""", ids)
+    page.reload(); play(page)
+    open_card(page, "words")
+    seen_ear = False
+    for _ in range(6):
+        page.wait_for_timeout(900)
+        if page.query_selector(".tile.blank"):
+            seen_ear = True
+            check(target_code(page) is None, "words by ear: no key shown at first")
+            shot(page, "62-words-ear")
+            s0 = stars(page)
+            for _ in range(20):
+                if not page.query_selector(".tile.current:not(.lit)"): break
+                if not target_code(page):
+                    page.keyboard.press("Digit1"); page.wait_for_timeout(500)  # a miss shows the key
+                c = target_code(page)
+                if c: page.keyboard.press(c); page.wait_for_timeout(400)
+            page.wait_for_timeout(3000)
+            check(stars(page) == s0 + 1, "words by ear: word spelled")
+            break
+        for _ in range(14):
+            c = target_code(page)
+            if not c: break
+            page.keyboard.press(c); page.wait_for_timeout(300)
+        page.wait_for_timeout(3000)
+    check(seen_ear, "words: a spell-by-ear round appeared")
     ctx.close()
 
     # ------------------------------------------------------------ tablet (touch, no keyboard), portrait

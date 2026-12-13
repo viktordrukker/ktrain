@@ -396,5 +396,7 @@
 "t_robot": "ru-RU-SvetlanaNeural|-12%|Робот",
 "t_blueprint": "ru-RU-SvetlanaNeural|-12%|Строим по схеме",
 "t_map": "ru-RU-SvetlanaNeural|-12%|Путешествие",
-"t_all": "ru-RU-SvetlanaNeural|-12%|Все игры"
+"t_all": "ru-RU-SvetlanaNeural|-12%|Все игры",
+"g_total": "ru-RU-SvetlanaNeural|-12%|Сколько всего?",
+"g_missing": "ru-RU-SvetlanaNeural|-12%|Что здесь пропущено?"
 }

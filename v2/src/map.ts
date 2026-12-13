@@ -43,8 +43,8 @@ export function chapter(c: number, lang: Lang): Station[] {
   if (c === 2) return [s("find", 10), s("words", 1), s("count", 16), s("robot", 2), s("blueprint", 2), s("logic", 16)];
   const k = c - 3;
   const floor: Record<GameId, number> = {
-    robot: Math.min(3 + k, 6), blueprint: Math.min(2 + Math.ceil(k / 2), 5), words: Math.min(1 + k, 2),
-    logic: 16 + 4 * k, find: 12 + 3 * k, count: 16 + 3 * k, memory: 3 + k, vocab: 25 + 3 * k, digits: 10,
+    robot: Math.min(3 + k, 6), blueprint: Math.min(2 + Math.ceil(k / 2), 5), words: Math.min(2 + k, 3),
+    logic: 16 + 4 * k, find: 12 + 3 * k, count: 19 + 3 * k, memory: 3 + k, vocab: 25 + 3 * k, digits: 10,
   };
   return Array.from({ length: STATIONS_PER_CHAPTER }, (_, i) => {
     const g = LATER[(c * 4 + i) % LATER.length];

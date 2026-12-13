@@ -256,12 +256,15 @@ export class LogicGame extends ChoiceGame {
         ? ["size", "more", "shadow"]
         : level < 10
           ? ["odd", "size", "more", "odd", "shadow"]
-          : ["odd", "next", "next", "size", "more", "odd", "shadow"];
+          : level < 14
+            ? ["odd", "next", "next", "size", "more", "odd", "shadow"]
+            : ["odd", "next", "next", "matrix", "matrix", "more", "shadow"];
     const kind = pick(kinds);
     if (kind === "odd") return this.odd(level);
     if (kind === "next") return this.next_(level);
     if (kind === "more") return this.more(level);
     if (kind === "shadow") return this.shadow(level);
+    if (kind === "matrix") return this.matrix();
     return this.size(level);
   }
 
@@ -302,6 +305,41 @@ export class LogicGame extends ChoiceGame {
       options: opts.map((v) => picture(v.emoji, "pic choice-pic")),
       correct: opts.indexOf(answer),
       after: [voice.vocabName(answer)],
+    };
+  }
+
+  /** 2x2 table: rows share a shape, columns share a colour; one cell is missing. */
+  private matrix(): Round {
+    const [s1, s2] = shuffle(content.shapes).slice(0, 2);
+    const [c1, c2] = shuffle(content.colors).slice(0, 2);
+    const cells = [[s1, c1], [s1, c2], [s2, c1], [s2, c2]] as const;
+    const hole = Math.floor(Math.random() * 4);
+    const header = el("div", "matrix");
+    cells.forEach(([s, c], i) => {
+      const cell = el("div", "matrix-cell pop-in");
+      cell.style.animationDelay = `${i * 120}ms`;
+      if (i === hole) cell.append(el("div", "pattern-q", "?"));
+      else cell.append(shapeEl(s.id, c.hex));
+      header.append(cell);
+    });
+    const [rs, rc] = cells[hole];
+    const otherS = rs === s1 ? s2 : s1;
+    const otherC = rc === c1 ? c2 : c1;
+    const third = shuffle(content.shapes.filter((x) => x !== s1 && x !== s2))[0];
+    const opts = shuffle([
+      { s: rs, c: rc, ok: true },
+      { s: rs, c: otherC, ok: false },
+      { s: otherS, c: rc, ok: false },
+      { s: third, c: rc, ok: false },
+    ]).slice(0, 3);
+    if (!opts.some((o) => o.ok)) opts[0] = { s: rs, c: rc, ok: true };
+    return {
+      id: "matrix",
+      prompt: [voice.game("missing")],
+      header,
+      options: opts.map((o) => shapeEl(o.s.id, o.c.hex)),
+      correct: opts.findIndex((o) => o.ok),
+      after: [voice.shapeName(rs)],
     };
   }
 
