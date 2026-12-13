@@ -16,6 +16,9 @@ export type FitConfig = {
   lineHeight: number;
   letterSpacing: number;
   allowWrap: boolean;
+  // Extra per-character spacing (em) the rendered children add on top of the
+  // plain text, e.g. padding/gaps of per-letter progress spans.
+  measureExtraSpacingEm?: number;
 };
 
 export function computeFit(
@@ -72,7 +75,7 @@ export function useTextFitEngine(text: string, config: FitConfig) {
         (fontSize) => {
           measure.style.fontSize = `${fontSize}px`;
           measure.style.lineHeight = String(config.lineHeight);
-          measure.style.letterSpacing = `${config.letterSpacing}em`;
+          measure.style.letterSpacing = `${config.letterSpacing + (config.measureExtraSpacingEm || 0)}em`;
           measure.style.whiteSpace = config.allowWrap ? "pre-wrap" : "nowrap";
           measure.style.width = config.allowWrap ? `${rect.width}px` : "auto";
           measure.textContent = text || " ";
@@ -116,7 +119,7 @@ export function useTextFitEngine(text: string, config: FitConfig) {
       cancelAnimationFrame(frame);
       observer.disconnect();
     };
-  }, [text, config.scale, config.min, config.max, config.lineHeight, config.letterSpacing, config.allowWrap]);
+  }, [text, config.scale, config.min, config.max, config.lineHeight, config.letterSpacing, config.allowWrap, config.measureExtraSpacingEm]);
 
   return { containerRef, measureRef, metrics };
 }

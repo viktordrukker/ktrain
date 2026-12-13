@@ -12,6 +12,12 @@ services:
       - ktrain_net
       - caddy_net
     restart: unless-stopped
+    # The host is small and shared with other services: cap memory and keep the
+    # V8 heap below the cap so Node collects garbage instead of being OOM-killed.
+    mem_limit: 320m
+    memswap_limit: 320m
+    environment:
+      - NODE_OPTIONS=--max-old-space-size=192
     healthcheck:
       test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/healthz"]
       interval: 20s

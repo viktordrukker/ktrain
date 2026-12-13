@@ -452,6 +452,8 @@ const defaultAppSettings: AppSettings = {
   protectFunctionKeys: true
 };
 
+const GUEST_MAX_LEVEL = 3;
+
 const buildAllowedLevels = (maxLevel: number) => Array.from({ length: Math.max(1, Math.min(5, maxLevel)) }, (_, i) => i + 1);
 
 const deriveMaxAllowed = (levels?: number[]) => {
@@ -1418,7 +1420,8 @@ function makeFitConfig({
   return {
     ...BASE_FIT,
     scale: scale * sizeBoost,
-    min: 120,
+    // Low enough that long words (e.g. level 3) can shrink to fit the stage.
+    min: 64,
     max: 760,
     allowWrap
   };
@@ -1596,6 +1599,9 @@ function App() {
   const [passwordResetToken, setPasswordResetToken] = useState("");
   const [passwordResetPassword, setPasswordResetPassword] = useState("");
   const [sessionUser, setSessionUser] = useState<any>(null);
+  // True once the initial /api/public/session lookup finished, so guest-only
+  // limits are not applied to signed-in players before their session loads.
+  const [sessionChecked, setSessionChecked] = useState(false);
   const [availableLanguages, setAvailableLanguages] = useState<string[]>(["en", "ru"]);
   const [playableVocabPacks, setPlayableVocabPacks] = useState<PlayableVocabPack[]>([]);
   const [liveStats, setLiveStats] = useState<{ total: number; authorized: number; guests: number; modes?: Array<{ mode: string; count: number }> }>({
@@ -1606,6 +1612,9 @@ function App() {
   });
   const [playSessionId, setPlaySessionId] = useState<string>("");
   const inputControllerRef = useRef(new KeyboardInputController(DEFAULT_ANTI_SMASH_CONFIG));
+  const startingGameRef = useRef(false);
+  const endingGameRef = useRef(false);
+  const loadingMoreRef = useRef(false);
   const [googleClientId, setGoogleClientId] = useState("");
   const [passwordResetEnabled, setPasswordResetEnabled] = useState(false);
   const [myRank, setMyRank] = useState<number | null>(null);
@@ -1674,7 +1683,13 @@ function App() {
   const stars = gameStats.streak > 0
     ? "*".repeat(Math.min(5, Math.max(1, Math.floor(gameStats.streak / 3) + 1)))
     : "0";
-  const allowedLevels = buildAllowedLevels(appSettings.maxAllowedLevel || 5);
+  // The server only generates levels 1-3 for guests (levels 4-5 need sign-in),
+  // so the menu must not offer levels the server will reject.
+  const isGuestPlayer = sessionChecked && !sessionUser;
+  const effectiveMaxLevel = isGuestPlayer
+    ? Math.min(GUEST_MAX_LEVEL, appSettings.maxAllowedLevel || 5)
+    : (appSettings.maxAllowedLevel || 5);
+  const allowedLevels = useMemo(() => buildAllowedLevels(effectiveMaxLevel), [effectiveMaxLevel]);
   const hasUnsavedSettings = useMemo(
     () => JSON.stringify(appSettings) !== JSON.stringify(savedAppSettings),
     [appSettings, savedAppSettings]
@@ -1875,7 +1890,8 @@ function App() {
       .catch((err) => {
         setSessionUser(null);
         reportClientError("load_public_session", err);
-      });
+      })
+      .finally(() => setSessionChecked(true));
 
     const params = new URLSearchParams(window.location.search);
     const resetToken = params.get("reset_token");
@@ -2441,7 +2457,12 @@ function App() {
   };
 
   const startGame = async (activeSettings?: GameSettings) => {
-    const runSettings = activeSettings || settings;
+    if (startingGameRef.current) return;
+    let runSettings = activeSettings || settings;
+    if (!allowedLevels.includes(runSettings.level)) {
+      runSettings = { ...runSettings, level: Math.max(1, Math.min(effectiveMaxLevel, runSettings.level)) };
+      setSettings((prev) => ({ ...prev, level: runSettings.level }));
+    }
     const sessionId = createNewPlaySessionId();
     setStatusMessage("");
     if (!sessionUser && !String(runSettings.playerName || "").trim()) {
@@ -2453,11 +2474,28 @@ function App() {
       mode: runSettings.mode,
       contestType: runSettings.contestType
     });
-    const generated = await API.generateTasks(runSettings.level, 40, runSettings.contentMode, runSettings.language, {
-      sessionId,
-      telemetry: { cpm: 0 },
-      selectedPackId: runSettings.selectedPackId || null
-    });
+    let generated: Awaited<ReturnType<typeof API.generateTasks>>;
+    startingGameRef.current = true;
+    try {
+      generated = await API.generateTasks(runSettings.level, 40, runSettings.contentMode, runSettings.language, {
+        sessionId,
+        telemetry: { cpm: 0 },
+        selectedPackId: runSettings.selectedPackId || null
+      });
+    } catch (err: any) {
+      reportClientError("start_game_generate_tasks", err);
+      setStatusMessage(err?.status === 429
+        ? "Too many tries in a row. Please wait a minute and press Start again."
+        : "Could not start the game. Please press Start again.");
+      return;
+    } finally {
+      startingGameRef.current = false;
+    }
+    if (!Array.isArray(generated?.tasks) || generated.tasks.length === 0) {
+      setStatusMessage("Could not start the game. Please press Start again.");
+      return;
+    }
+    endingGameRef.current = false;
     devTraceGame("generate:done", {
       requestedLevel: runSettings.level,
       contentMode: runSettings.contentMode,
@@ -2509,6 +2547,10 @@ function App() {
   };
 
   const endGame = async () => {
+    // The contest timer and the task-target effect can both call endGame again
+    // while the first call is still awaiting the server; only run it once.
+    if (endingGameRef.current) return;
+    endingGameRef.current = true;
     const endTime = Date.now();
     const totalMs = endTime - startTime;
     const derivedPlayerName = sessionUser?.displayName || sessionUser?.email || settings.playerName || "Player";
@@ -2545,13 +2587,27 @@ function App() {
   };
 
   const loadMoreTasks = async () => {
+    // This runs from an effect on every keystroke near the end of the queue;
+    // keep a single request in flight and never let a failure crash the game.
+    if (loadingMoreRef.current) return;
+    loadingMoreRef.current = true;
     const requestPayload = toTaskGenerationPayload(settings, 40, resolveActivePlaySessionId(), { cpm });
     devTraceGame("generate:more:start", requestPayload);
-    const generated = await API.generateTasks(settings.level, 40, settings.contentMode, settings.language, {
-      sessionId: resolveActivePlaySessionId(),
-      telemetry: { cpm },
-      selectedPackId: settings.selectedPackId || null
-    });
+    let generated: Awaited<ReturnType<typeof API.generateTasks>>;
+    try {
+      generated = await API.generateTasks(settings.level, 40, settings.contentMode, settings.language, {
+        sessionId: resolveActivePlaySessionId(),
+        telemetry: { cpm },
+        selectedPackId: settings.selectedPackId || null
+      });
+    } catch (err) {
+      reportClientError("load_more_tasks", err);
+      // Back off briefly so a temporary error (e.g. rate limit) is retried later.
+      setTimeout(() => { loadingMoreRef.current = false; }, 5000);
+      return;
+    }
+    loadingMoreRef.current = false;
+    if (!Array.isArray(generated?.tasks)) return;
     devTraceGame("generate:more:done", {
       tasks: generated.tasks.length,
       firstPrompts: generated.tasks.slice(0, 3).map((task) => task.prompt),
@@ -2760,7 +2816,13 @@ function App() {
     if (appSettings.languageReminder && !langDismissed) {
       const expectedIsAlphaNum = /[a-z0-9]/.test(expectedChar);
       const keyIsAsciiAlphaNum = /[a-z0-9]/i.test(key);
-      if (expectedIsAlphaNum && kind === "alphaNum" && !keyIsAsciiAlphaNum) {
+      // Russian tasks typed on an English layout produce Latin letters.
+      const expectedIsCyrillic = /[\u0400-\u04ff]/.test(expectedChar);
+      const keyIsLatin = /[a-z]/i.test(key);
+      const layoutMismatch = kind === "alphaNum" && (
+        (expectedIsAlphaNum && !keyIsAsciiAlphaNum) || (expectedIsCyrillic && keyIsLatin)
+      );
+      if (layoutMismatch) {
         const now = Date.now();
         const reset = now - langMismatchTs > 5000;
         const nextCount = reset ? 1 : langMismatchCount + 1;
@@ -2873,10 +2935,14 @@ function App() {
   }, [currentTask?.id]);
 
   useEffect(() => {
+    const maxLevel = allowedLevels[allowedLevels.length - 1] || 1;
     if (!allowedLevels.includes(settings.level)) {
-      setSettings((prev) => ({ ...prev, level: allowedLevels[0] }));
+      setSettings((prev) => ({ ...prev, level: Math.max(1, Math.min(maxLevel, prev.level)) }));
     }
-  }, [allowedLevels, settings.level]);
+    if (!allowedLevels.includes(menuDraftSettings.level)) {
+      setMenuDraftSettings((prev) => ({ ...prev, level: Math.max(1, Math.min(maxLevel, prev.level)) }));
+    }
+  }, [allowedLevels, settings.level, menuDraftSettings.level]);
 
   const loadLeaderboard = useCallback(async (filters: any) => {
     setStatusMessage("");
@@ -3602,6 +3668,24 @@ function App() {
                 maw={420}
               />
             )}
+            {availableLanguages.length > 1 && (
+              <SegmentedControl
+                className="home-language-switch"
+                size="lg"
+                radius="xl"
+                aria-label="Letters language"
+                value={menuDraftSettings.language}
+                onChange={(value) => {
+                  const language = String(value || "en").toLowerCase();
+                  setMenuDraftSettings((prev) => ({ ...prev, language }));
+                  setSettings((prev) => ({ ...prev, language }));
+                }}
+                data={availableLanguages.map((lang) => ({
+                  value: lang,
+                  label: lang === "ru" ? "АБВ Русский" : lang === "en" ? "ABC English" : lang.toUpperCase()
+                }))}
+              />
+            )}
             <Button size="xl" className="start-now-btn" onClick={() => void startQuickGame()}>
               Start Now
             </Button>
@@ -3671,6 +3755,9 @@ function App() {
                   onChange={(value) => setMenuDraftSettings((prev) => ({ ...prev, level: Number(value) }))}
                   data={allowedLevels.map((lvl) => ({ value: String(lvl), label: String(lvl) }))}
                 />
+                {isGuestPlayer && (appSettings.maxAllowedLevel || 5) > GUEST_MAX_LEVEL && (
+                  <Text size="xs" c="dimmed">Levels 4–5 (sentences) unlock after logging in.</Text>
+                )}
               </Stack>
               <Stack gap="xs">
                 <Text fw={600}>Content</Text>
@@ -3777,6 +3864,7 @@ function App() {
               <LanguageBanner
                 show={showLangBanner && !langDismissed}
                 onDismiss={() => setLangDismissed(true)}
+                language={settings.language}
               />
             )}
             {functionKeyNotice && (
@@ -3808,6 +3896,7 @@ function App() {
               appSettings={appSettings}
               setAppSettings={setAppSettings}
               onEnd={endGame}
+              language={settings.language}
             />
           </div>
 
@@ -3957,7 +4046,6 @@ function App() {
               void persistLastPlayedPreferences(next);
             }
             window.history.pushState({}, "", "/");
-            setScreen("game");
             await startGame(next);
           }}
         />
@@ -7854,6 +7942,11 @@ function TaskStage({
 }) {
   const paddingClass = `stage-padding-${appSettings.stagePadding}`;
   const showProgress = appSettings.perCharProgress && currentTask.answer.length > 1;
+  // Per-letter progress spans add padding + gap (~0.08em) per character.
+  const currentFitConfig = useMemo(
+    () => (showProgress ? { ...fitConfigCurrent, measureExtraSpacingEm: 0.1 } : fitConfigCurrent),
+    [showProgress, fitConfigCurrent]
+  );
   const rolling = appSettings.rollingCart === "on";
   const reduceMotion = usePrefersReducedMotion();
   const cartSpeed = appSettings.rollingIntensity === "minimal" ? 0.2 : 0.4;
@@ -7894,7 +7987,7 @@ function TaskStage({
         <div className={`task current${antiSmashJiggle ? " anti-smash-jiggle" : ""}`}>
           <TaskText
             text={currentTask.prompt}
-            config={fitConfigCurrent}
+            config={currentFitConfig}
             showBounds={appSettings.showBounds}
             className="task-current-fit"
             textClassName={(correctFlash ? "correct " : "") + (mistakeFlash ? "mistake" : "")}
@@ -7999,8 +8092,10 @@ function CarriageBar({
   appSettings,
   setAppSettings,
   onEnd,
-  showControls = true
+  showControls = true,
+  language = "en"
 }: {
+  language?: string;
   prevTask?: Task;
   nextTask?: Task;
   compactUI: boolean;
@@ -8030,7 +8125,7 @@ function CarriageBar({
           <>
             <Button size="xs" variant="light" className="end-session" onClick={onEnd}>End Session</Button>
             <QuickControls appSettings={appSettings} setAppSettings={setAppSettings} />
-            <div className="keyboard-indicator">Keyboard: English</div>
+            <div className="keyboard-indicator">Keyboard: {language === "ru" ? "Русская (RU)" : "English (EN)"}</div>
           </>
         )}
       </div>
@@ -8051,15 +8146,18 @@ function CarriageBar({
   );
 }
 
-function LanguageBanner({ show, onDismiss }: { show: boolean; onDismiss: () => void }) {
+function LanguageBanner({ show, onDismiss, language = "en" }: { show: boolean; onDismiss: () => void; language?: string }) {
   if (!show) return null;
+  const isRu = language === "ru";
   return (
     <div className="language-banner">
       <div className="language-text">
-        Keyboard language is not English — please switch (Alt+Shift / Win+Space).
+        {isRu
+          ? "Включи русскую раскладку клавиатуры (Alt+Shift / Win+Пробел). Keyboard is not Russian — please switch."
+          : "Keyboard language is not English — please switch (Alt+Shift / Win+Space)."}
         <details>
           <summary>How to switch</summary>
-          Use Alt+Shift (Windows) or Win+Space to switch to English.
+          Use Alt+Shift (Windows), Win+Space or Ctrl+Space (macOS) to switch to {isRu ? "Russian" : "English"}.
         </details>
       </div>
       <Button size="xs" variant="light" onClick={onDismiss}>Hide</Button>

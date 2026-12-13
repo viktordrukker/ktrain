@@ -113,6 +113,26 @@ body {
   font-size: clamp(1.1rem, 2vw, 1.45rem);
 }
 
+/* Status alerts on the home screen sit on the dark background; keep them readable. */
+.menu-hero .mantine-Alert-root {
+  background: var(--surface);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.menu-hero .mantine-Alert-message,
+.menu-hero .mantine-Alert-title {
+  color: var(--text);
+}
+
+.home-language-switch {
+  min-width: min(520px, 92vw);
+}
+
+.home-language-switch .mantine-SegmentedControl-label {
+  font-size: clamp(1rem, 1.8vw, 1.25rem);
+  font-weight: 700;
+}
+
 .menu-stats-row {
   width: min(920px, 94vw);
   display: flex;
@@ -383,6 +403,8 @@ input, select, textarea {
 
 .game-layout {
   display: grid;
+  /* minmax(0, 1fr) stops a long word from widening the whole game screen. */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto 1fr auto auto;
   gap: 16px;
   height: 100%;
@@ -545,6 +567,7 @@ input, select, textarea {
 .task {
   letter-spacing: 3px;
   text-transform: uppercase;
+  min-width: 0;
 }
 
 .task.current {
@@ -1620,6 +1643,18 @@ input, select, textarea {
   top: 8px;
   left: 10px;
   font-size: 0.8rem;
+}
+
+/* Drawers (e.g. "Customize Game") inherit the light app text colour, so they
+   need the same dark surface as modals or their labels become unreadable. */
+.mantine-Drawer-content,
+.mantine-Drawer-header {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.mantine-Drawer-close {
+  color: var(--text);
 }
 
 .mantine-Select-dropdown,
