@@ -50,6 +50,9 @@
 - [x] Защита, родительский замок, полноэкранный режим, офлайн (service worker), планшеты
 - [x] e2e в Playwright (локально и на dev), скриншоты просмотрены
 - [x] dev: ktrain-dev.thedrukkers.com (контейнер ktrain-dev, образ ktrain-v2:<sha>)
+- [x] Голос названия игры при наведении (6dec39a); набор для локального голоса VoxCPM2 `v2/tools/voice-local` (3ccf364): ждёт запуска на ноутбуке
+- [x] Для 4-летки, которая уже говорит и собирает конструкторы (просьба пользователя): карта приключений с уровнями и звёздами, Робот-программист, Строим по схеме (549ac7e); сложение, таблица 2×2, слова на слух (d34308e)
+- [ ] Дальше: мастерская (собирать из заработанных деталей), короткие фразы для 5–6 лет, свой голос (после ноутбука)
 - [ ] prod: ждёт «да» пользователя. План: docker stop ktrain; docker rename ktrain ktrain-old; docker update --restart=no ktrain-old;
       IMAGE=ktrain-v2:<sha> docker compose -p ktrain-v2 -f v2/deploy/docker-compose.prod.yml up -d.
       Откат: docker rm -f ktrain; docker rename ktrain-old ktrain; docker update --restart=unless-stopped ktrain; docker start ktrain.
