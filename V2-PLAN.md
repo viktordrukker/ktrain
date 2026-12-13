@@ -45,10 +45,12 @@
 4. После переключения: удалить строку OpenAI-ключа из settings в ff_ktrain.
 
 ## Прогресс
-- [x] Изучение старого кода/сервера, план
-- [ ] Каркас v2
-- [ ] Контент + картинки + голос
-- [ ] Режимы
-- [ ] Защита/замок/fullscreen/офлайн
-- [ ] Тесты Playwright
-- [ ] dev -> prod, отчёт + Telegram
+- [x] План, каркас, контент (RU/EN/UZ), картинки Noto 3D, голос Edge TTS
+- [x] 7 игр: клавиши, найди букву, слово, счёт, «что это», «подумай», найди цифру; 4 мира; наклейки
+- [x] Защита, родительский замок, полноэкранный режим, офлайн (service worker), планшеты
+- [x] e2e в Playwright (локально и на dev), скриншоты просмотрены
+- [x] dev: ktrain-dev.thedrukkers.com (контейнер ktrain-dev, образ ktrain-v2:<sha>)
+- [ ] prod: ждёт «да» пользователя. План: docker stop ktrain; docker rename ktrain ktrain-old; docker update --restart=no ktrain-old;
+      IMAGE=ktrain-v2:<sha> docker compose -p ktrain-v2 -f v2/deploy/docker-compose.prod.yml up -d.
+      Откат: docker rm -f ktrain; docker rename ktrain-old ktrain; docker update --restart=unless-stopped ktrain; docker start ktrain.
+- [ ] после прода: удалить строку OpenAI-ключа из settings в ff_ktrain
