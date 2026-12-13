@@ -1,12 +1,15 @@
-"""Warm, expressive voice for ktrain v2, made locally (laptop with a GPU, or Apple Silicon) with VoxCPM2.
+"""Warm, expressive voice for ktrain v2, made locally (laptop with a GPU, or Apple Silicon).
 
-  RU, EN: openbmb/VoxCPM2 (Apache-2.0) — voice design + voice cloning with emotion control.
-  UZ:     the same model + Anadilorg/Anadil_Uzbek_TTS LoRA (MIT), switched on only for Uzbek.
+Engines (--engine):
+  voxcpm2     openbmb/VoxCPM2 (Apache-2.0): voice design + cloning with emotion words; RU, EN, and UZ via
+              the Anadilorg/Anadil_Uzbek_TTS LoRA (MIT). Default; needed for 'design'.
+  chatterbox  ResembleAI Chatterbox multilingual (MIT): clones the chosen voice, emotion "exaggeration" knob; RU, EN.
+              Needs its own venv (pins torch 2.6): see README.
 
 Steps (run from the v2/ folder):
   python tools/voice-local/make_voice.py design          # 4 candidate voices per language  -> voice-local-out/design/index.html
   python tools/voice-local/make_voice.py pick ru 2       # choose one (or: pick ru path/to/mom.wav — your own 8-15 s recording)
-  python tools/voice-local/make_voice.py sample          # ~16 typical phrases per language with emotions -> voice-local-out/sample/index.html
+  python tools/voice-local/make_voice.py sample          # ~16 typical phrases per language with emotions -> voice-local-out/sample/<engine>/index.html
   python tools/voice-local/make_voice.py all             # every clip of the game -> public/assets/voice/<lang>/  (resumable)
 
 Each clip gets an emotion by its role: questions sound gentle and inviting, praise sounds delighted,
@@ -24,8 +27,10 @@ import build_voice as bv  # noqa: E402  (clip names/texts shared with the Edge p
 OUT = V2 / "voice-local-out"
 REFS = V2 / "tools" / "voice-local" / "refs"
 VOICE_DIR = V2 / "public" / "assets" / "voice"
-ENGINE = "voxcpm2"
 LANGS = ("ru", "en", "uz")
+CB_LANGS = ("ru", "en")
+# Chatterbox: emotion strength per role (0.25 calm .. 2.0 dramatic); low cfg keeps the pace natural
+CB_EXAGGERATION = {"name": 0.5, "cheer": 0.85, "ask": 0.6, "praise": 1.0, "comfort": 0.45, "hello": 0.75}
 
 # ---------------------------------------------------------------- the voice and its emotions
 VOICE = ("A young woman, warm, soft and tender voice, a loving kindergarten teacher talking to a "
@@ -58,17 +63,31 @@ def model_text(lang: str, text: str) -> str:
     return text
 
 # ---------------------------------------------------------------- model
+def pick_device(args):
+    import torch
+    dev = args.device
+    if dev == "auto":
+        dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+    return dev
+
+_cb = None
+def cb_model(args):
+    global _cb
+    if _cb is None:
+        from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+        dev = pick_device(args)
+        print(f"chatterbox on {dev}", flush=True)
+        _cb = ChatterboxMultilingualTTS.from_pretrained(device=dev)
+    return _cb
+
 _model = None
 def model(args):
     global _model
     if _model is None:
-        import torch
         from huggingface_hub import snapshot_download
         from voxcpm.core import VoxCPM
         from voxcpm.model.voxcpm2 import LoRAConfig
-        dev = args.device
-        if dev == "auto":
-            dev = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
+        dev = pick_device(args)
         print(f"device: {dev}" + ("  (CPU is slow: expect ~10-30 s per clip)" if dev == "cpu" else ""), flush=True)
         lora = Path(snapshot_download("Anadilorg/Anadil_Uzbek_TTS", allow_patterns=["lora_config.json", "lora_weights.safetensors"]))
         cfg = LoRAConfig(**json.load(open(lora / "lora_config.json", encoding="utf-8"))["lora_config"])
@@ -77,6 +96,13 @@ def model(args):
     return _model
 
 def synth(args, lang: str, text: str, style: str | None, ref: Path | None) -> tuple[np.ndarray, int]:
+    if args.engine == "chatterbox":
+        if lang not in CB_LANGS: sys.exit(f"chatterbox has no {lang}; use --engine voxcpm2 for it")
+        m = cb_model(args)
+        role = next((k for k, v in STYLES.items() if v == style), "name")
+        wav = m.generate(text, language_id=lang, audio_prompt_path=str(ref) if ref else None,
+                         exaggeration=CB_EXAGGERATION[role] * args.emotion, cfg_weight=0.3, temperature=0.8)
+        return wav.squeeze(0).cpu().numpy().astype(np.float32), m.sr
     m = model(args)
     m.set_lora_enabled(lang == "uz")
     ctl = style if ref is not None else f"{VOICE}; {style}" if style else VOICE
@@ -122,6 +148,7 @@ def page(path: Path, title: str, rows: list[tuple[str, str, str]]):
 
 # ---------------------------------------------------------------- commands
 def cmd_design(args):
+    if args.engine != "voxcpm2": sys.exit("design works with --engine voxcpm2")
     rows = []
     for lang in args.lang:
         for n in range(1, args.n + 1):
@@ -149,20 +176,21 @@ SAMPLE = ["hello", "l_", "lw_", "f_", "fl_", "bw_", "wd_", "p_0", "p_1", "try", 
 def cmd_sample(args):
     clips = all_clips(); rows = []
     for lang in args.lang:
+        if args.engine == "chatterbox" and lang not in CB_LANGS: continue
         ref = ref_for(lang)
         for key in SAMPLE:
             name = next((n for n in clips[lang] if n == key or (key.endswith("_") and n.startswith(key))), None)
             if not name: continue
             text, st = clips[lang][name], style_of(name)
-            p = OUT / "sample" / lang / f"{name}.mp3"
+            p = OUT / "sample" / args.engine / lang / f"{name}.mp3"
             t0 = time.time()
             wav, sr = synth(args, lang, text, STYLES[st], ref)
             write_mp3(wav, sr, p)
             print(f"{lang} {name:16} {st:8} {time.time() - t0:4.1f}s  {text}", flush=True)
-            rows.append((f"{lang} · {st} · new", text, f"{lang}/{name}.mp3"))
+            rows.append((f"{lang} · {st} · {args.engine}", text, f"{lang}/{name}.mp3"))
             old = VOICE_DIR / lang / f"{name}.mp3"
-            if old.exists(): rows.append((f"{lang} · old (Edge)", text, os.path.relpath(old, OUT / "sample")))
-    page(OUT / "sample" / "index.html", "New voice vs old", rows)
+            if old.exists(): rows.append((f"{lang} · now in the game", text, os.path.relpath(old, OUT / "sample" / args.engine)))
+    page(OUT / "sample" / args.engine / "index.html", f"{args.engine}: new voice vs the game now", rows)
 
 def cmd_all(args):
     clips = all_clips()
@@ -170,8 +198,10 @@ def cmd_all(args):
         ref = ref_for(lang); d = VOICE_DIR / lang
         idx_path = d / "index.json"
         idx = json.load(open(idx_path, encoding="utf-8")) if idx_path.exists() else {}
+        engine = args.engine if lang in CB_LANGS or args.engine == "voxcpm2" else None
+        if engine is None: print(f"{lang}: skipped ({args.engine} has no {lang})"); continue
         todo = [(n, t) for n, t in clips[lang].items()
-                if args.redo or idx.get(n) != f"local:{ENGINE}|{style_of(n)}|{t}" or not (d / f"{n}.mp3").exists()]
+                if args.redo or idx.get(n) != f"local:{engine}|{style_of(n)}|{t}" or not (d / f"{n}.mp3").exists()]
         todo = [(n, t) for n, t in todo if idx.get(n) != "custom"]  # never overwrite parents' own recordings
         if args.only: todo = [(n, t) for n, t in todo if n.startswith(tuple(args.only))]
         print(f"{lang}: {len(clips[lang])} clips, {len(todo)} to make", flush=True)
@@ -180,7 +210,7 @@ def cmd_all(args):
             st = style_of(name)
             wav, sr = synth(args, lang, text, STYLES[st], ref)
             write_mp3(wav, sr, d / f"{name}.mp3")
-            idx[name] = f"local:{ENGINE}|{st}|{text}"
+            idx[name] = f"local:{engine}|{st}|{text}"
             if i % 10 == 0 or i == len(todo):  # save progress: the run can be stopped and resumed
                 json.dump(idx, open(idx_path, "w", encoding="utf-8"), ensure_ascii=False, indent=0)
                 eta = (time.time() - t0) / i * (len(todo) - i)
@@ -189,6 +219,8 @@ def cmd_all(args):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--engine", default="voxcpm2", choices=["voxcpm2", "chatterbox"])
+    ap.add_argument("--emotion", type=float, default=1.0, help="chatterbox: multiply emotion strength (e.g. 1.3)")
     ap.add_argument("--device", default="auto", help="auto | cuda | mps | cpu")
     ap.add_argument("--cfg", type=float, default=2.0, help="guidance (higher = follows the style more)")
     ap.add_argument("--steps", type=int, default=10, help="diffusion steps (more = cleaner, slower)")

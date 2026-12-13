@@ -53,6 +53,35 @@ function trim(buf: AudioBuffer): AudioBuffer {
   return out;
 }
 
+const bytes = new Map<string, Promise<ArrayBuffer | null>>();
+
+function fetchBytes(lang: Lang, name: string): Promise<ArrayBuffer | null> {
+  const k = `${lang}/${name}`;
+  let p = bytes.get(k);
+  if (!p) {
+    p = fetch(`./assets/voice/${lang}/${name}.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null);
+    bytes.set(k, p);
+  }
+  return p;
+}
+
+/** Download every clip of a language in the background, so no answer waits for the network. */
+export async function prefetchVoice(lang: Lang) {
+  let names: string[] = [];
+  try {
+    names = Object.keys(await (await fetch(`./assets/voice/${lang}/index.json`)).json());
+  } catch {
+    return;
+  }
+  let i = 0;
+  const worker = async () => {
+    while (i < names.length) await fetchBytes(lang, names[i++]);
+  };
+  await Promise.all(Array.from({ length: 6 }, worker));
+}
+
 async function fetchClip(lang: Lang, name: string): Promise<AudioBuffer | null> {
   const c = audio();
   try {
@@ -62,9 +91,9 @@ async function fetchClip(lang: Lang, name: string): Promise<AudioBuffer | null> 
     /* fall back to the bundled clip */
   }
   try {
-    const res = await fetch(`./assets/voice/${lang}/${name}.mp3`);
-    if (!res.ok) return null;
-    return trim(await c.decodeAudioData(await res.arrayBuffer()));
+    const data = await fetchBytes(lang, name);
+    if (!data) return null;
+    return trim(await c.decodeAudioData(data.slice(0)));
   } catch {
     return null;
   }

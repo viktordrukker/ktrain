@@ -1,6 +1,6 @@
 /** "Build a word": picture + letter tiles; the keyboard shows the next key. Short words first. */
 import type { KeyHit } from "../input";
-import { BaseGame, el, picture, disp, center, praiseClip, pickLearning } from "./common";
+import { BaseGame, el, picture, disp, center, pickLearning } from "./common";
 import { type Word, pack, voice, unitByLabel } from "../content";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
@@ -144,11 +144,11 @@ export class WordsGame extends BaseGame {
     this.ctx.celebrate(x, y);
     this.ctx.mascot("dance");
     const rewarded = this.ctx.reward(x, y);
-    await say(lang, [voice.wordDone(w), praiseClip(lang)], { gap: 150 });
+    await say(lang, [voice.wordDone(w)]);
     this.row.classList.remove("cheer");
     if (!this.alive) return;
     await rewarded;
-    this.later(() => this.next(), 600);
+    this.later(() => this.next(), 250);
   }
 
   smash() {

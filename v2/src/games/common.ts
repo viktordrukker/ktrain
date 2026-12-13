@@ -52,6 +52,8 @@ export function shuffle<T>(a: T[]): T[] {
 }
 
 export const praiseClip = (lang: Lang) => `p_${Math.floor(Math.random() * pack(lang).phrases.praise.length)}`;
+/** Praise now and then, not after every answer: keeps the pace quick. */
+export const somePraise = (lang: Lang, chance = 0.35): string[] => (Math.random() < chance ? [praiseClip(lang)] : []);
 
 /** Letter as shown on screen: capitals, optionally with the small letter. */
 export function disp(label: string): string {

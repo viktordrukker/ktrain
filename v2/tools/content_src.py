@@ -70,7 +70,7 @@ def rows_ru():
 content = {
  "languages": {
   "ru": {
-   "name": "Русский", "flag": "ru", "voice": "ru-RU-SvetlanaNeural", "rate": "-12%",
+   "name": "Русский", "flag": "ru", "voice": "ru-RU-SvetlanaNeural", "rate": "+0%",
    "script": "cyrillic",
    "keyboard": {"rows": [["Backquote:Ё","KeyQ:Й","KeyW:Ц","KeyE:У","KeyR:К","KeyT:Е","KeyY:Н","KeyU:Г","KeyI:Ш","KeyO:Щ","KeyP:З","BracketLeft:Х","BracketRight:Ъ"],
                          ["KeyA:Ф","KeyS:Ы","KeyD:В","KeyF:А","KeyG:П","KeyH:Р","KeyJ:О","KeyK:Л","KeyL:Д","Semicolon:Ж","Quote:Э"],
@@ -89,7 +89,7 @@ content = {
    }
   },
   "en": {
-   "name": "English", "flag": "gb", "voice": "en-US-AnaNeural", "rate": "-8%", "script": "latin",
+   "name": "English", "flag": "gb", "voice": "en-US-AnaNeural", "rate": "+0%", "script": "latin",
    "keyboard": {"rows": [[f"Key{c}:{c}" for c in "QWERTYUIOP"],[f"Key{c}:{c}" for c in "ASDFGHJKL"],[f"Key{c}:{c}" for c in "ZXCVBNM"]]},
    "units": mk(en_units, lat),
    "order": list("ASTPINMDGOCKEURHBFLJVWXYZQ"),
@@ -105,7 +105,7 @@ content = {
    }
   },
   "uz": {
-   "name": "Oʻzbekcha", "flag": "uz", "voice": "uz-UZ-MadinaNeural", "rate": "-12%", "script": "latin",
+   "name": "Oʻzbekcha", "flag": "uz", "voice": "uz-UZ-MadinaNeural", "rate": "-4%", "script": "latin",
    "keyboard": {"rows": [[f"Key{c}:{c}" for c in "QWERTYUIOP"],[f"Key{c}:{c}" for c in "ASDFGHJKL"]+["Quote:ʻ"],[f"Key{c}:{c}" for c in "ZXCVBNM"]]},
    "units": mk(uz_units, lat),
    "order": ["A","O","M","U","S","T","K","L","N","R","I","E","B","D","Q","Y","Z","G","H","J","P","V","X","F","Oʻ","Gʻ","Sh","Ch","Ng"],

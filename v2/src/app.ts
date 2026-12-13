@@ -2,7 +2,7 @@ import { type Lang, type ThemeId, content, img, pack, voice, scriptOf } from "./
 import { settings, progress, save } from "./store";
 import { KeyGuard, browserGuard, enterFullscreen, exitFullscreen, isFullscreen, type KeyHit } from "./input";
 import { OnScreenKeyboard } from "./keyboard";
-import { unlockAudio, say, sfx, stopVoice, preload, applyVolume, voiceIdle, setMusic } from "./audio";
+import { unlockAudio, say, sfx, stopVoice, preload, prefetchVoice, applyVolume, voiceIdle, setMusic } from "./audio";
 import * as fx from "./fx";
 import { el, picture, sleep, pick, type Game, type Ctx, type Mood } from "./games/common";
 import { FreeGame } from "./games/free";
@@ -15,6 +15,7 @@ import { RobotGame } from "./games/robot";
 import { BlueprintGame } from "./games/blueprint";
 import { makeGear } from "./parent";
 import * as map from "./map";
+import * as art from "./art";
 
 type Screen = "start" | "home" | "games" | "game" | "album";
 
@@ -113,6 +114,7 @@ export class App {
   private session: Session | null = null;
   private mapChapter = -1;
   private fresh = "";
+  private host: art.Host = "mira";
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -126,6 +128,10 @@ export class App {
     document.addEventListener("fullscreenchange", () => this.onFullscreenChange());
     this.applyTheme();
     this.show("start");
+    void art.loadArt().then(() => {
+      this.applyTheme();
+      this.mascot("idle");
+    });
   }
 
   // ------------------------------------------------------------------ layout
@@ -163,7 +169,11 @@ export class App {
   private applyTheme() {
     const t = content.themes[settings.theme];
     document.body.dataset.theme = settings.theme;
-    this.mascotEl.src = img(t.mascot);
+    this.mascotEl.src = art.hostPic(this.host, "idle") ?? img(t.mascot);
+    const bg = art.bgPic(settings.theme);
+    this.bg.style.backgroundImage = bg ? `url(${bg})` : "";
+    this.bg.classList.toggle("painted", !!bg);
+    document.body.classList.toggle("has-art", art.hasArt());
     this.bg.replaceChildren();
     // floating decorations, a different set per world
     const deco: Record<ThemeId, [string, number][]> = {
@@ -211,6 +221,10 @@ export class App {
     document.body.dataset.screen = s;
     if (s === "start") this.renderStart();
     clearTimeout(this.idleTimer);
+    if (s !== "game") {
+      this.host = "mira";
+      if (art.hasArt()) this.mascot("idle");
+    }
     if (s === "home") this.renderMap();
     if (s === "games") this.renderHome();
     if (s === "home" || s === "games") {
@@ -251,6 +265,7 @@ export class App {
   private preloadLang() {
     const L = pack(settings.lang);
     preload(settings.lang, [voice.hello, ...L.phrases.praise.map((_, i) => voice.praise(i))]);
+    void prefetchVoice(settings.lang);
   }
 
   private themeRow(): HTMLElement {
@@ -361,7 +376,12 @@ export class App {
         for (let k = 0; k < 3; k++) row.append(picture(content.ui.star, "pic" + (k < stars ? " on" : "")));
         node.append(row);
       }
-      if (isCur) node.append(picture(content.themes[settings.theme].mascot, "pic stop-hero"));
+      if (isCur) {
+        const hero = picture(content.themes[settings.theme].mascot, "pic stop-hero");
+        const pic = art.hostPic("mira", "point");
+        if (pic) hero.src = pic;
+        node.append(hero);
+      }
       node.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         this.openStop(i);
@@ -469,7 +489,7 @@ export class App {
     this.celebrate(innerWidth / 2, innerHeight / 2, stars === 3);
     for (let k = 0; k < stars; k++) setTimeout(() => sfx.note(6 + k * 2), 300 + k * 350);
     await say(lang, [voice.game("levelDone")]);
-    await sleep(900);
+    await sleep(450);
     o.remove();
     const after = map.current(lang);
     if (after[0] !== before[0] || after[1] !== before[1]) this.fresh = `${after[0]}.${after[1]}`;
@@ -568,6 +588,8 @@ export class App {
   }
 
   private startGame(def: CardDef) {
+    this.host = art.HOST_OF[def.id] ?? "mira";
+    this.mascot("idle");
     const g = def.make();
     const gameEl = el("div", `game game-${def.id}`);
     const stage = el("div", "stage");
@@ -719,6 +741,8 @@ export class App {
 
   mascot(m: Mood) {
     const e = this.mascotEl;
+    const pic = art.hostPic(this.host, m);
+    if (pic && !e.src.endsWith(pic.slice(1))) e.src = pic;
     e.classList.remove("happy", "think", "oops", "dance");
     void e.offsetWidth;
     if (m !== "idle") e.classList.add(m);

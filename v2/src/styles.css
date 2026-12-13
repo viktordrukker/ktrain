@@ -1915,3 +1915,28 @@ body[data-screen="home"] .mascot {
   width: 80%;
   height: 80%;
 }
+
+/* ------------------------------------------------------------ illustrated art (when present) */
+
+.bg {
+  background-size: cover;
+  background-position: center bottom;
+}
+body.has-art .mascot {
+  width: 26vh;
+  animation: idle 3s ease-in-out infinite;
+}
+body.has-art[data-screen="game"] .mascot {
+  top: auto;
+  bottom: 1vh;
+  width: 24vh;
+}
+body.has-art .stop-hero {
+  width: 90%;
+  top: -80%;
+}
+.bg.painted::after,
+.bg.painted .deco,
+.bg.painted .beam {
+  display: none;
+}

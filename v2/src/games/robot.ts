@@ -373,7 +373,7 @@ export class RobotGame extends BaseGame {
     await say(this.ctx.lang, [praiseClip(this.ctx.lang)]);
     if (!this.alive) return;
     await rewarded;
-    this.later(() => this.next(), 700);
+    this.later(() => this.next(), 350);
   }
 
   smash() {

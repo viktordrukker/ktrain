@@ -6,7 +6,7 @@
  *  LogicGame  "Think!"       – odd one out, what comes next, biggest / smallest, where are more.
  */
 import type { KeyHit } from "../input";
-import { BaseGame, el, picture, shuffle, pick, center, praiseClip, pickLearning } from "./common";
+import { BaseGame, el, picture, shuffle, pick, center, somePraise, pickLearning } from "./common";
 import { type VocabItem, content, voice } from "../content";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
@@ -167,10 +167,10 @@ abstract class ChoiceGame extends BaseGame {
     }
     save();
     const rewarded = this.ctx.reward(x, y);
-    await say(this.ctx.lang, [...r.after, praiseClip(this.ctx.lang)], { gap: 120 });
+    await say(this.ctx.lang, [...r.after, ...somePraise(this.ctx.lang)], { gap: 60 });
     if (!this.alive) return;
     await rewarded;
-    this.later(() => this.next(), 500);
+    this.later(() => this.next(), 200);
   }
 
   smash() {

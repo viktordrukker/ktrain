@@ -8,6 +8,12 @@
 
 Можно взять за образец и голос мамы или папы: нужна запись на 10–15 секунд.
 
+## Второй движок для сравнения: Chatterbox
+У Chatterbox multilingual (Resemble AI, MIT) есть регулятор силы эмоции. Он клонирует выбранный голос и умеет русский и английский.
+Ставится в отдельное окружение, потому что требует torch 2.6 (команды в `tools/LAPTOP-TASK.md`):
+`python tools/voice-local/make_voice.py --engine chatterbox sample` → `voice-local-out/sample/chatterbox/index.html`.
+Эмоцию можно усилить: `--emotion 1.3`.
+
 ## Что нужно
 - NVIDIA с 8+ ГБ видеопамяти (лучше всего) или Mac на Apple Silicon с 16+ ГБ памяти. На обычном процессоре тоже работает, но очень медленно: часы.
 - Python 3.10–3.12, git, ffmpeg (`brew install ffmpeg`, `winget install ffmpeg` или `sudo apt install ffmpeg`).

@@ -4,7 +4,7 @@
    "name": "Русский",
    "flag": "ru",
    "voice": "ru-RU-SvetlanaNeural",
-   "rate": "-12%",
+   "rate": "+0%",
    "script": "cyrillic",
    "keyboard": {
     "rows": [
@@ -777,7 +777,7 @@
    "name": "English",
    "flag": "gb",
    "voice": "en-US-AnaNeural",
-   "rate": "-8%",
+   "rate": "+0%",
    "script": "latin",
    "keyboard": {
     "rows": [
@@ -1465,7 +1465,7 @@
    "name": "Oʻzbekcha",
    "flag": "uz",
    "voice": "uz-UZ-MadinaNeural",
-   "rate": "-12%",
+   "rate": "-4%",
    "script": "latin",
    "keyboard": {
     "rows": [

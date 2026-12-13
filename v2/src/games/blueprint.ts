@@ -247,7 +247,7 @@ export class BlueprintGame extends BaseGame {
     await say(this.ctx.lang, [praiseClip(this.ctx.lang)]);
     if (!this.alive) return;
     await rewarded;
-    this.later(() => this.next(), 900);
+    this.later(() => this.next(), 400);
   }
 
   smash() {

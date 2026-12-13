@@ -127,11 +127,14 @@ with sync_playwright() as p:
     page.wait_for_timeout(600)
     check(page.evaluate("!!document.fullscreenElement") and not page.query_selector(".comeback"), "fullscreen: any key brings it back")
 
-    titles = []
-    page.on("request", lambda r: "/voice/ru/t_" in r.url and titles.append(r.url.rsplit("/", 1)[1]))
+    # clips are prefetched, so count voice playbacks instead of requests
+    page.wait_for_timeout(2500)
+    page.evaluate("""() => { window.__plays = 0; const o = AudioBufferSourceNode.prototype.start;
+        AudioBufferSourceNode.prototype.start = function (...a) { window.__plays++; return o.apply(this, a); }; }""")
     page.hover(".stop[data-i='0']", force=True)
-    page.wait_for_timeout(900)
-    check("t_find.mp3" in titles, f"map: hovering a level speaks its game's name ({titles})")
+    page.wait_for_timeout(1200)
+    plays = page.evaluate("window.__plays")
+    check(plays >= 1, f"map: hovering a level speaks its game's name ({plays} clip)")
 
     open_card(page, "free")
     page.keyboard.press("KeyF")  # А on ЙЦУКЕН

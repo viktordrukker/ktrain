@@ -1,7 +1,7 @@
 /** "Let's count": objects appear, the child presses (or taps) the right number.
  *  Pedagogy: 1-3 first (subitizing), then up to 5, then to 9. A miss → we count together aloud. */
 import type { KeyHit } from "../input";
-import { BaseGame, el, picture, pick, center, praiseClip } from "./common";
+import { BaseGame, el, picture, pick, center, somePraise } from "./common";
 import { content, voice, digitForCode } from "../content";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
@@ -121,10 +121,10 @@ export class CountGame extends BaseGame {
     fx.stars(x, y, 24);
     this.ctx.mascot("happy");
     const rewarded = this.ctx.reward(x, y);
-    await say(lang, [voice.digit(this.n), praiseClip(lang)], { gap: 120 });
+    await say(lang, [voice.digit(this.n), ...somePraise(lang)], { gap: 60 });
     if (!this.alive) return;
     await rewarded;
-    this.later(() => this.next(), 500);
+    this.later(() => this.next(), 200);
   }
 
   smash() {

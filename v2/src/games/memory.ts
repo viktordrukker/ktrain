@@ -107,7 +107,7 @@ export class MemoryGame extends BaseGame {
     await say(this.ctx.lang, [praiseClip(this.ctx.lang)]);
     if (!this.alive) return;
     await rewarded;
-    this.later(() => this.deal(), 900);
+    this.later(() => this.deal(), 400);
   }
 
   smash() {

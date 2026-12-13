@@ -1,6 +1,6 @@
 /** "Find the letter" / "Find the number": the voice asks, the on-screen keyboard shows where. */
 import type { KeyHit } from "../input";
-import { BaseGame, el, picture, disp, pick, countItems, center, praiseClip, pickLearning } from "./common";
+import { BaseGame, el, picture, disp, pick, countItems, center, somePraise, pickLearning } from "./common";
 import { type Unit, pack, voice, digitForCode } from "../content";
 import { normalizeCode } from "../keyboard";
 import { say, sfx, stopVoice } from "../audio";
@@ -201,11 +201,11 @@ export class FindGame extends BaseGame {
       this.reveal.append(grid);
     }
     const rewarded = this.ctx.reward(x, y);
-    await say(lang, [...t.after, praiseClip(lang)], { gap: 120 });
+    await say(lang, [...t.after, ...somePraise(lang, 0.25)], { gap: 60 });
     if (!this.alive) return;
     await rewarded;
     if (!this.alive) return;
-    this.later(() => this.next(), 500);
+    this.later(() => this.next(), 200);
   }
 
   smash() {
