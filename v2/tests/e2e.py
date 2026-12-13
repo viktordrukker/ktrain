@@ -35,16 +35,61 @@ def new_page(browser, lang="ru", theme="meadow", **ctx_opts):
 
 def play(page):
     page.click(".play-btn", force=True)
-    page.wait_for_selector(".cards")
+    page.wait_for_selector(".map")
 
 def open_card(page, card):
+    if not page.query_selector(".cards"):
+        page.click(".all-btn", force=True)
+        page.wait_for_selector(".cards")
     page.click(f".card-{card}", force=True)
     page.wait_for_selector(".game")
     page.wait_for_timeout(700)
 
 def go_home(page):
     page.click(".home-btn", force=True)
-    page.wait_for_selector(".cards")
+    page.wait_for_selector(".cards, .map")
+
+def set_progress(page, **kw):
+    page.evaluate("""kw => { const p = JSON.parse(localStorage.getItem('ktrain2.progress') || '{}');
+        p.levels = Object.assign(p.levels || {}, kw.levels || {}); if (kw.map) p.map = kw.map;
+        localStorage.setItem('ktrain2.progress', JSON.stringify(p)); }""", kw)
+
+def find_answer(page):
+    """Key for the current find round; picture-first rounds hide it until a miss."""
+    for _ in range(20):
+        c = target_code(page)
+        if c: return c
+        if page.query_selector(".find-bubble.by-picture"):
+            page.keyboard.press("Digit1"); page.wait_for_timeout(400); continue
+        page.wait_for_timeout(300)
+    return None
+
+def bfs_path(cols, rows, rocks, start, goals):
+    """Arrow keys visiting all goals, nearest first."""
+    from collections import deque
+    D = {"ArrowUp": (0, -1), "ArrowDown": (0, 1), "ArrowLeft": (-1, 0), "ArrowRight": (1, 0)}
+    keys, at, left = [], start, list(goals)
+    while left:
+        prev = {at: None}; q = deque([at]); hit = None
+        while q and not hit:
+            p = q.popleft()
+            for k, (dx, dy) in D.items():
+                n = (p[0] + dx, p[1] + dy)
+                if not (0 <= n[0] < cols and 0 <= n[1] < rows) or n in rocks or n in prev: continue
+                prev[n] = (p, k)
+                if n in left: hit = n; break
+                q.append(n)
+        path = []; c = hit
+        while prev[c]: path.insert(0, prev[c][1]); c = prev[c][0]
+        keys += path; left.remove(hit); at = hit
+    return keys
+
+def robot_state(page):
+    return page.evaluate("""() => { const b = document.querySelector('.robot-board'), v = (e, k) => +e.style.getPropertyValue(k);
+        const pos = e => [v(e, '--x'), v(e, '--y')];
+        return { cols: v(b, '--cols'), rows: v(b, '--rows'), bot: pos(document.querySelector('.robot-bot')),
+                 stars: [...document.querySelectorAll('.robot-star')].map(pos),
+                 rocks: [...document.querySelectorAll('.robot-cell')].filter(c => c.querySelector('.robot-rock')).map(c => c.dataset.p.split(',').map(Number)) }; }""")
 
 def target_code(page):
     return page.evaluate("document.querySelector('.key.target, .key.target-soft')?.dataset.code ?? null")
@@ -83,9 +128,9 @@ with sync_playwright() as p:
 
     titles = []
     page.on("request", lambda r: "/voice/ru/t_" in r.url and titles.append(r.url.rsplit("/", 1)[1]))
-    page.hover(".card-words", force=True)
+    page.hover(".stop[data-i='0']", force=True)
     page.wait_for_timeout(900)
-    check("t_words.mp3" in titles, f"home: hovering a card speaks its name ({titles})")
+    check("t_find.mp3" in titles, f"map: hovering a level speaks its game's name ({titles})")
 
     open_card(page, "free")
     page.keyboard.press("KeyF")  # А on ЙЦУКЕН
@@ -269,11 +314,90 @@ with sync_playwright() as p:
     check(seen_digraph, "uz: a digraph appeared in find mode")
     ctx.close()
 
+    # ------------------------------------------------------------ adventure map: play level 1 to the end
+    ctx, page = new_page(browser, "ru")
+    play(page); page.wait_for_timeout(700)
+    shot(page, "50-map")
+    check(len(page.query_selector_all(".stop")) == 7 and page.query_selector(".stop.current[data-i='0']") is not None, "map: 7 stops, the first is current")
+    check(page.query_selector(".stop.locked[data-i='1']") is not None, "map: the second stop is locked")
+    page.click(".stop[data-i='1']", force=True); page.wait_for_timeout(300)
+    check(page.query_selector(".game") is None, "map: a locked stop does not open")
+    page.click(".stop[data-i='0']", force=True); page.wait_for_selector(".game-find"); page.wait_for_timeout(700)
+    check(len(page.query_selector_all(".star-slot")) == 5, "map: the level shows 5 round slots")
+    for rnd in range(5):
+        c = find_answer(page)
+        if not c: break
+        page.keyboard.press(c)
+        for _ in range(30):
+            if stars(page) > rnd or page.query_selector(".level-done"): break
+            page.wait_for_timeout(300)
+        if rnd < 4: page.wait_for_timeout(2600)
+    page.wait_for_selector(".level-done", timeout=15000); page.wait_for_timeout(1500)
+    shot(page, "51-level-done")
+    page.wait_for_selector(".map", timeout=15000); page.wait_for_timeout(1500)
+    shot(page, "52-map-after")
+    check(page.query_selector(".stop.done[data-i='0']") is not None and page.query_selector(".stop.current[data-i='1']") is not None,
+          "map: level 1 done, level 2 opened")
+    ctx.close()
+
+    # ------------------------------------------------------------ robot: direct, then a program
+    ctx, page = new_page(browser, "ru")
+    set_progress(page, levels={"robot": 0}); page.reload(); play(page)
+    open_card(page, "robot"); page.wait_for_timeout(600)
+    shot(page, "53-robot-direct")
+    st = robot_state(page); s0 = stars(page)
+    keys = bfs_path(st["cols"], st["rows"], {tuple(x) for x in st["rocks"]}, tuple(st["bot"]), [tuple(x) for x in st["stars"]])
+    for k in keys: page.keyboard.press(k); page.wait_for_timeout(420)
+    page.wait_for_timeout(2500)
+    check(stars(page) == s0 + 1, f"robot: walked to the star with arrows ({len(keys)} steps)")
+    go_home(page)
+    set_progress(page, levels={"robot": 3}); page.reload(); play(page)
+    open_card(page, "robot"); page.wait_for_timeout(600)
+    st = robot_state(page); s0 = stars(page)
+    keys = bfs_path(st["cols"], st["rows"], {tuple(x) for x in st["rocks"]}, tuple(st["bot"]), [tuple(x) for x in st["stars"]])
+    for k in keys: page.keyboard.press(k); page.wait_for_timeout(120)
+    check(len(page.query_selector_all(".robot-strip .cmd:not(.ghost)")) == len(keys), f"robot: program of {len(keys)} commands")
+    shot(page, "54-robot-program")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(600 * len(keys) + 2500)
+    shot(page, "55-robot-done")
+    check(stars(page) == s0 + 1, f"robot: the program collected {len(st['stars'])} stars")
+    ctx.close()
+
+    # ------------------------------------------------------------ build by the plan: copy, then mirror
+    ctx, page = new_page(browser, "ru")
+    for tier, label in ((1, "copy"), (2, "mirror")):
+        set_progress(page, levels={"blueprint": tier}); page.reload(); play(page)
+        open_card(page, "blueprint"); page.wait_for_timeout(700)
+        shot(page, f"56-bp-{label}")
+        s0 = stars(page)
+        info = page.evaluate("""() => { const c = e => e.style.getPropertyValue('--c'), b = document.querySelector('.bp-board.build');
+            return { cols: +b.style.getPropertyValue('--cols'),
+                     plan: [...document.querySelectorAll('.bp-board.plan .bp-cell')].map(c),
+                     build: [...b.querySelectorAll('.bp-cell')].map(e => [c(e), e.classList.contains('locked')]),
+                     pal: [...document.querySelectorAll('.bp-color:not(.eraser)')].map(c) }; }""")
+        cols = info["cols"]
+        want = info["plan"] or [info["build"][(i // cols) * cols + (cols - 1 - i % cols)][0] for i in range(len(info["build"]))]
+        for i, col in enumerate(want):
+            if info["build"][i][1] or col in ("", "transparent"): continue
+            page.keyboard.press(f"Digit{info['pal'].index(col) + 1}")
+            page.wait_for_timeout(250)  # keys are held back 140 ms by the palm guard
+            page.click(f".bp-board.build .bp-cell[data-i='{i}']", force=True)
+            page.wait_for_timeout(120)
+        page.wait_for_timeout(400)
+        shot(page, f"57-bp-{label}-done")
+        page.wait_for_timeout(2500)
+        check(stars(page) == s0 + 1, f"blueprint: {label} built")
+    ctx.close()
+
     # ------------------------------------------------------------ tablet (touch, no keyboard), portrait
     ctx, page = new_page(browser, "ru", viewport={"width": 820, "height": 1180}, has_touch=True, is_mobile=True)
-    page.tap(".play-btn", force=True); page.wait_for_selector(".cards")
+    page.tap(".play-btn", force=True); page.wait_for_selector(".map")
     page.wait_for_timeout(500)
-    shot(page, "30-tablet-home")
+    shot(page, "30-tablet-map")
+    page.tap(".all-btn", force=True); page.wait_for_selector(".cards")
+    page.wait_for_timeout(500)
+    shot(page, "30b-tablet-games")
     page.tap(".card-find", force=True); page.wait_for_selector(".game"); page.wait_for_timeout(800)
     s0 = stars(page)
     page.tap(f".key[data-code='{target_code(page)}']", force=True)

@@ -381,5 +381,20 @@
 "t_logic": "ru-RU-SvetlanaNeural|-12%|Подумай!",
 "t_memory": "ru-RU-SvetlanaNeural|-12%|Найди пару",
 "t_digits": "ru-RU-SvetlanaNeural|-12%|Найди цифру",
-"t_album": "ru-RU-SvetlanaNeural|-12%|Мои наклейки"
+"t_album": "ru-RU-SvetlanaNeural|-12%|Мои наклейки",
+"g_levelDone": "ru-RU-SvetlanaNeural|-12%|Ура! Уровень пройден!",
+"g_chest": "ru-RU-SvetlanaNeural|-12%|Подарок! Открывай!",
+"g_chapterDone": "ru-RU-SvetlanaNeural|-12%|Ура! Новая глава!",
+"g_robotGo": "ru-RU-SvetlanaNeural|-12%|Помоги роботу добраться до звезды! Нажимай стрелки.",
+"g_robotPlan": "ru-RU-SvetlanaNeural|-12%|Составь программу стрелками, а потом нажми зелёную кнопку!",
+"g_robotBump": "ru-RU-SvetlanaNeural|-12%|Ой! Тут не пройти.",
+"g_robotStars": "ru-RU-SvetlanaNeural|-12%|Собери все звёздочки!",
+"g_robotFix": "ru-RU-SvetlanaNeural|-12%|Почти! Поправь программу.",
+"g_bpCopy": "ru-RU-SvetlanaNeural|-12%|Построй так же, как на картинке!",
+"g_bpMirror": "ru-RU-SvetlanaNeural|-12%|Дострой вторую половинку!",
+"g_bpAlmost": "ru-RU-SvetlanaNeural|-12%|Почти! Посмотри внимательно.",
+"t_robot": "ru-RU-SvetlanaNeural|-12%|Робот",
+"t_blueprint": "ru-RU-SvetlanaNeural|-12%|Строим по схеме",
+"t_map": "ru-RU-SvetlanaNeural|-12%|Путешествие",
+"t_all": "ru-RU-SvetlanaNeural|-12%|Все игры"
 }

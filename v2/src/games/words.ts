@@ -23,7 +23,8 @@ export class WordsGame extends BaseGame {
   private pool(): Word[] {
     const words = pack(this.ctx.lang).words;
     const done = words.reduce((a, w) => a + Math.min(3, this.score(w)), 0);
-    const maxParts = done < 8 ? 3 : done < 20 ? 4 : 99;
+    const tier = Math.max(done < 8 ? 0 : done < 20 ? 1 : 2, progress.levels[`words:${this.ctx.lang}`] ?? 0);
+    const maxParts = [3, 4, 99][Math.min(2, tier)];
     const p = words.filter((w) => w.parts.length <= maxParts);
     return p.length ? p : words;
   }
@@ -88,6 +89,7 @@ export class WordsGame extends BaseGame {
     if (/^(Quote|Backquote|Shift|Control|Alt|Meta|CapsLock|Tab|Fn)/.test(hit.code)) return;
     this.ctx.kbd?.press(hit.code, "soft");
     sfx.boop();
+    this.ctx.miss();
     const t = this.tiles[this.tile];
     t.classList.remove("wiggle");
     void t.offsetWidth;

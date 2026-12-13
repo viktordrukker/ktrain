@@ -58,6 +58,7 @@ export class CountGame extends BaseGame {
     if (d === this.n) return void this.success();
     this.misses++;
     sfx.boop();
+    this.ctx.miss();
     this.ctx.mascot("oops");
     void this.countTogether();
   }

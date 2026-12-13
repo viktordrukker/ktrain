@@ -157,6 +157,7 @@ export class FindGame extends BaseGame {
     this.misses++;
     this.ctx.kbd?.press(code, "soft");
     sfx.boop();
+    this.ctx.miss();
     this.bubble.classList.remove("wiggle");
     void this.bubble.offsetWidth;
     this.bubble.classList.add("wiggle");

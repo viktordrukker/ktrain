@@ -18,6 +18,7 @@ export interface Progress {
   presses: number;
   seen: Record<string, number>; // vocabulary / thinking items answered right
   levels: Record<string, number>; // per game difficulty
+  map?: Record<string, Record<string, number>>; // adventure map, per language: "chapter.station" -> stars
 }
 
 const SKEY = "ktrain2.settings";

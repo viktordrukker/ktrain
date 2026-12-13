@@ -143,6 +143,7 @@ abstract class ChoiceGame extends BaseGame {
     if (i !== r.correct) {
       this.misses++;
       sfx.boop();
+      this.ctx.miss();
       card.classList.remove("shake");
       void card.offsetWidth;
       card.classList.add("shake");

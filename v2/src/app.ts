@@ -11,9 +11,20 @@ import { WordsGame } from "./games/words";
 import { CountGame } from "./games/count";
 import { VocabGame, LogicGame } from "./games/choice";
 import { MemoryGame } from "./games/memory";
+import { RobotGame } from "./games/robot";
+import { BlueprintGame } from "./games/blueprint";
 import { makeGear } from "./parent";
+import * as map from "./map";
 
-type Screen = "start" | "home" | "game" | "album";
+type Screen = "start" | "home" | "games" | "game" | "album";
+
+interface Session {
+  c: number;
+  s: number;
+  def: map.Station;
+  done: number;
+  misses: number;
+}
 
 interface CardDef {
   id: string;
@@ -61,7 +72,20 @@ const CARDS: CardDef[] = [
     make: () => new FindGame("digits"),
     render: () => [el("span", "card-letter", "3"), picture(content.ui.find, "pic card-pic small")],
   },
+  { id: "robot", hue: 220, make: () => new RobotGame(), render: () => [picture("1f916", "pic card-pic")] },
+  { id: "blueprint", hue: 15, make: () => new BlueprintGame(), render: () => [picture("1f9f1", "pic card-pic")] },
 ];
+
+const cardById = (id: string) => CARDS.find((c) => c.id === id)!;
+
+/** Small picture for a map station. */
+const STATION_ICON: Record<map.GameId, string> = {
+  find: "1f50d", words: "1f9e9", count: "1f522", vocab: "1f992", logic: "1f914", memory: "1f3b4",
+  digits: "1f522", robot: "1f916", blueprint: "1f9f1",
+};
+
+/** Where the 7 stops of a chapter sit on screen (% of the map area), a winding road. */
+const SPOTS: [number, number][] = [[8, 72], [24, 40], [40, 70], [55, 34], [70, 66], [84, 36], [93, 74]];
 
 const THEMES: ThemeId[] = ["meadow", "ice", "stage", "heroes"];
 
@@ -86,6 +110,9 @@ export class App {
   private idleCount = 0;
   private titleTimer = 0;
   private lastTitle = "";
+  private session: Session | null = null;
+  private mapChapter = -1;
+  private fresh = "";
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -112,7 +139,8 @@ export class App {
     this.homeBtn.append(picture(content.ui.home, "pic"));
     this.homeBtn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      if (this.screen === "game" || this.screen === "album") this.show("home");
+      if (this.screen === "game" && !this.session) this.show("games");
+      else if (this.screen !== "home" && this.screen !== "start") this.show("home");
     });
     this.starsEl = el("div", "stars");
     for (let i = 0; i < 5; i++) this.starsEl.append(picture(content.ui.star, "pic star-slot"));
@@ -160,8 +188,14 @@ export class App {
     if (settings.theme === "stage") for (let i = 0; i < 3; i++) this.bg.append(el("i", `beam beam-${i}`));
   }
 
+  /** Top bar: on the map's levels it shows the level's rounds, in free play the stars toward a sticker. */
   private updateStars() {
-    [...this.starsEl.children].forEach((s, i) => s.classList.toggle("on", i < progress.stars));
+    const n = this.session ? this.session.def.rounds : 5;
+    const on = this.session ? this.session.done : progress.stars;
+    while (this.starsEl.children.length < n) this.starsEl.append(picture(content.ui.star, "pic star-slot"));
+    while (this.starsEl.children.length > n) this.starsEl.lastElementChild!.remove();
+    this.starsEl.classList.toggle("level", !!this.session);
+    [...this.starsEl.children].forEach((s, i) => s.classList.toggle("on", i < on));
   }
 
   // ------------------------------------------------------------------ screens
@@ -170,17 +204,20 @@ export class App {
     this.game?.stop();
     this.game = null;
     this.kbd = null;
+    if (s !== "game") this.session = null;
     stopVoice();
     this.screen = s;
     this.screenEl.replaceChildren();
     document.body.dataset.screen = s;
     if (s === "start") this.renderStart();
     clearTimeout(this.idleTimer);
-    if (s === "home") {
-      this.renderHome();
+    if (s === "home") this.renderMap();
+    if (s === "games") this.renderHome();
+    if (s === "home" || s === "games") {
       this.idleCount = 0;
       this.armHomeIdle();
     }
+    this.updateStars();
     if (s === "album") this.renderAlbum();
     if (s === "game" && game) this.startGame(game);
   }
@@ -216,8 +253,7 @@ export class App {
     preload(settings.lang, [voice.hello, ...L.phrases.praise.map((_, i) => voice.praise(i))]);
   }
 
-  private renderHome() {
-    const wrap = el("div", "home");
+  private themeRow(): HTMLElement {
     const themes = el("div", "theme-row");
     for (const t of THEMES) {
       const b = el("button", "theme-btn" + (t === settings.theme ? " on" : ""));
@@ -236,11 +272,37 @@ export class App {
       });
       themes.append(b);
     }
+    return themes;
+  }
+
+  private cornerButtons(): HTMLElement[] {
+    const album = el("button", "album-btn");
+    album.append(picture(content.ui.album, "pic"), el("span", "album-count", String(progress.stickers.length)));
+    album.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      this.show("album");
+    });
+    this.hoverTitle(album, "album");
+    if (this.screen !== "home") return [album];
+    const all = el("button", "all-btn");
+    for (const cp of ["1f50d", "1f916", "1f9e9", "1f9f1"]) all.append(picture(cp, "pic"));
+    all.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      sfx.pop();
+      this.show("games");
+    });
+    this.hoverTitle(all, "all");
+    return [all, album];
+  }
+
+  /** All games as big cards (free choice). */
+  private renderHome() {
+    const wrap = el("div", "home");
     const grid = el("div", "cards");
     CARDS.forEach((c, i) => {
       const card = el("button", `card card-${c.id}`);
       card.style.setProperty("--hue", String(c.hue));
-      card.style.animationDelay = `${i * 60}ms`;
+      card.style.animationDelay = `${i * 50}ms`;
       card.append(...c.render(settings.lang));
       card.addEventListener("pointerdown", (e) => {
         e.preventDefault();
@@ -250,17 +312,205 @@ export class App {
       this.hoverTitle(card, c.id);
       grid.append(card);
     });
-    const album = el("button", "album-btn");
-    album.append(picture(content.ui.album, "pic"), el("span", "album-count", String(progress.stickers.length)));
-    album.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      this.show("album");
-    });
-    this.hoverTitle(album, "album");
-    wrap.append(themes, grid, album);
+    wrap.append(this.themeRow(), grid, ...this.cornerButtons());
     this.screenEl.append(wrap);
     this.homeFocus = -1;
     this.lastTitle = "";
+  }
+
+  // ------------------------------------------------------------------ adventure map
+
+  private renderMap() {
+    const lang = settings.lang;
+    const [cc] = map.current(lang);
+    if (this.mapChapter < 0 || this.mapChapter > cc) this.mapChapter = cc;
+    const c = this.mapChapter;
+    const wrap = el("div", "home map-home");
+    const area = el("div", "map");
+    // the road
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("preserveAspectRatio", "none");
+    svg.classList.add("road");
+    const d = SPOTS.map(([x, y], i) => {
+      if (i === 0) return `M${x} ${y}`;
+      const [px, py] = SPOTS[i - 1];
+      return `C${(px + x) / 2} ${py} ${(px + x) / 2} ${y} ${x} ${y}`;
+    }).join(" ");
+    svg.innerHTML = `<path d="${d}" class="road-base"/><path d="${d}" class="road-line"/>`;
+    area.append(svg);
+    const stations = map.chapter(c, lang);
+    SPOTS.forEach(([x, y], i) => {
+      const chest = i === map.STATIONS_PER_CHAPTER;
+      const open = map.isOpen(lang, c, i);
+      const stars = map.starsAt(lang, c, i);
+      const [cur0, cur1] = map.current(lang);
+      const isCur = cur0 === c && cur1 === i;
+      const node = el("button", "stop" + (chest ? " chest" : "") + (open ? "" : " locked") + (isCur ? " current" : "") + (stars ? " done" : ""));
+      node.style.left = `${x}%`;
+      node.style.top = `${y}%`;
+      node.dataset.i = String(i);
+      if (this.fresh === `${c}.${i}`) node.classList.add("fresh");
+      const disc = el("div", "stop-disc");
+      disc.append(picture(chest ? (stars ? "1f389" : content.ui.gift) : STATION_ICON[stations[i].game], "pic"));
+      if (!open) disc.append(picture("1f512", "pic stop-lock"));
+      node.append(disc);
+      if (!chest) {
+        node.append(el("span", "stop-num", String(c * map.STATIONS_PER_CHAPTER + i + 1)));
+        const row = el("div", "stop-stars");
+        for (let k = 0; k < 3; k++) row.append(picture(content.ui.star, "pic" + (k < stars ? " on" : "")));
+        node.append(row);
+      }
+      if (isCur) node.append(picture(content.themes[settings.theme].mascot, "pic stop-hero"));
+      node.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        this.openStop(i);
+      });
+      if (!chest) this.hoverTitle(node, stations[i].game);
+      area.append(node);
+    });
+    // chapter switch
+    const nav = el("div", "map-nav");
+    const prev = el("button", "map-arrow", "◀");
+    const next = el("button", "map-arrow", "▶");
+    prev.disabled = c === 0;
+    next.disabled = c >= cc;
+    prev.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (c > 0) this.flipChapter(c - 1);
+    });
+    next.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (c < cc) this.flipChapter(c + 1);
+    });
+    const dots = el("div", "map-dots");
+    for (let k = 0; k <= cc; k++) dots.append(el("i", k === c ? "on" : ""));
+    nav.append(prev, dots, next);
+    wrap.append(this.themeRow(), area, nav, ...this.cornerButtons());
+    this.screenEl.append(wrap);
+    this.homeFocus = -1;
+    this.lastTitle = "";
+    this.fresh = "";
+  }
+
+  private flipChapter(c: number) {
+    this.mapChapter = c;
+    sfx.chime();
+    this.show("home");
+  }
+
+  private openStop(i: number) {
+    const lang = settings.lang;
+    const c = this.mapChapter;
+    if (!map.isOpen(lang, c, i)) {
+      const n = this.screenEl.querySelector<HTMLElement>(`.stop[data-i="${i}"]`);
+      n?.classList.remove("nope");
+      void n?.offsetWidth;
+      n?.classList.add("nope");
+      return void sfx.boop();
+    }
+    if (i === map.STATIONS_PER_CHAPTER) return void this.openChest(c);
+    const def = map.chapter(c, lang)[i];
+    map.applyFloors(def);
+    sfx.pop();
+    this.show("game", cardById(def.game));
+    this.session = { c, s: i, def, done: 0, misses: 0 };
+    this.updateStars();
+  }
+
+  private mapKey(h: KeyHit) {
+    const stops = [...this.screenEl.querySelectorAll<HTMLElement>(".stop")];
+    const open = stops.filter((s) => !s.classList.contains("locked"));
+    if (h.code === "ArrowRight" || h.code === "ArrowDown" || h.code === "ArrowLeft" || h.code === "ArrowUp") {
+      const d = h.code === "ArrowRight" || h.code === "ArrowDown" ? 1 : -1;
+      const cur = open.findIndex((s) => s.classList.contains("focus"));
+      const start = cur < 0 ? open.findIndex((s) => s.classList.contains("current")) : cur + d;
+      const k = Math.max(0, Math.min(open.length - 1, start < 0 ? open.length - 1 : start));
+      stops.forEach((s) => s.classList.remove("focus"));
+      open[k]?.classList.add("focus");
+      sfx.note(k + 2);
+      const i = Number(open[k]?.dataset.i);
+      if (i < map.STATIONS_PER_CHAPTER) {
+        this.lastTitle = "";
+        this.sayTitle(map.chapter(this.mapChapter, settings.lang)[i].game);
+      }
+      return;
+    }
+    if (h.code === "Enter" || h.code === "NumpadEnter" || h.code === "Space") {
+      const f = stops.find((s) => s.classList.contains("focus")) ?? stops.find((s) => s.classList.contains("current"));
+      if (f) return this.openStop(Number(f.dataset.i));
+    }
+    sfx.note(Math.floor(Math.random() * 12));
+    fx.sparks(Math.random() * innerWidth, innerHeight * (0.3 + Math.random() * 0.4));
+  }
+
+  /** Level finished: 1-3 stars, then back to the map where the next stop lights up. */
+  private async finishStation() {
+    const ses = this.session;
+    if (!ses) return;
+    const lang = settings.lang;
+    const stars = map.starsFor(ses.misses, ses.def.rounds);
+    const before = map.current(lang);
+    map.complete(lang, ses.c, ses.s, stars);
+    await voiceIdle();
+    if (this.session !== ses) return;
+    this.game?.stop();
+    const o = el("div", "overlay level-done");
+    const card = el("div", "level-card");
+    const row = el("div", "level-stars");
+    for (let k = 0; k < 3; k++) {
+      const p = picture(content.ui.star, "pic" + (k < stars ? " on" : ""));
+      p.style.animationDelay = `${300 + k * 350}ms`;
+      row.append(p);
+    }
+    card.append(picture(STATION_ICON[ses.def.game], "pic level-icon"), row);
+    o.append(card);
+    document.body.append(o);
+    this.celebrate(innerWidth / 2, innerHeight / 2, stars === 3);
+    for (let k = 0; k < stars; k++) setTimeout(() => sfx.note(6 + k * 2), 300 + k * 350);
+    await say(lang, [voice.game("levelDone")]);
+    await sleep(900);
+    o.remove();
+    const after = map.current(lang);
+    if (after[0] !== before[0] || after[1] !== before[1]) this.fresh = `${after[0]}.${after[1]}`;
+    this.mapChapter = after[0] > ses.c && after[1] > 0 ? after[0] : ses.c;
+    if (this.screen === "game" && this.session === ses) this.show("home");
+  }
+
+  private async openChest(c: number) {
+    const lang = settings.lang;
+    if (map.starsAt(lang, c, map.STATIONS_PER_CHAPTER)) return void sfx.chime();
+    const o = el("div", "overlay chest-show");
+    const gift = picture(content.ui.gift, "pic chest-gift");
+    o.append(gift);
+    document.body.append(o);
+    say(lang, [voice.game("chest")]);
+    await new Promise<void>((res) => {
+      const go = () => {
+        o.removeEventListener("pointerdown", go);
+        window.removeEventListener("keydown", go, true);
+        res();
+      };
+      o.addEventListener("pointerdown", go);
+      window.addEventListener("keydown", go, true);
+      setTimeout(go, 6000);
+    });
+    stopVoice();
+    gift.classList.add("open");
+    sfx.fanfare();
+    const left = content.stickers.filter((s) => !progress.stickers.includes(s));
+    const sticker = pick(left.length ? left : content.stickers);
+    if (!progress.stickers.includes(sticker)) progress.stickers.push(sticker);
+    map.complete(lang, c, map.STATIONS_PER_CHAPTER, 1);
+    await sleep(400);
+    gift.replaceWith(picture(sticker, "pic sticker-big"));
+    this.celebrate(innerWidth / 2, innerHeight / 2, true);
+    await say(lang, [voice.sticker, voice.game("chapterDone")], { gap: 200 });
+    await sleep(600);
+    o.remove();
+    this.mapChapter = c + 1;
+    this.fresh = `${c + 1}.0`;
+    this.show("home");
   }
 
   /** Mouse users (who can't read yet) hear the game's name when resting on a card. Touch taps start the game at once. */
@@ -274,7 +524,7 @@ export class App {
   }
 
   private sayTitle(id: string) {
-    if (this.screen !== "home" || this.parentOpen || this.lastTitle === id) return;
+    if ((this.screen !== "home" && this.screen !== "games") || this.parentOpen || this.lastTitle === id) return;
     this.lastTitle = id;
     say(settings.lang, [voice.title(id)]);
   }
@@ -284,10 +534,10 @@ export class App {
     clearTimeout(this.idleTimer);
     if (this.idleCount >= 3) return;
     this.idleTimer = window.setTimeout(() => {
-      if (this.screen !== "home" || this.parentOpen) return;
+      if ((this.screen !== "home" && this.screen !== "games") || this.parentOpen) return;
       this.idleCount++;
       say(settings.lang, [voice.game("pickGame")]);
-      this.screenEl.querySelectorAll<HTMLElement>(".card").forEach((c, i) => {
+      this.screenEl.querySelectorAll<HTMLElement>(".card, .stop.current").forEach((c, i) => {
         c.classList.remove("nudge");
         void c.offsetWidth;
         c.style.animationDelay = `${i * 80}ms`;
@@ -345,6 +595,9 @@ export class App {
       reward: (x, y) => this.reward(x, y),
       mascot: (m) => this.mascot(m),
       celebrate: (x, y, big) => this.celebrate(x, y, big),
+      miss: () => {
+        if (this.session && this.game === g) this.session.misses++;
+      },
     };
     g.start(ctx);
   }
@@ -363,6 +616,10 @@ export class App {
   private dispatch(h: KeyHit) {
     if (this.screen === "game" && this.game) return this.game.key(h);
     if (this.screen === "home") {
+      this.armHomeIdle();
+      return this.mapKey(h);
+    }
+    if (this.screen === "games") {
       this.armHomeIdle();
       return this.homeKey(h);
     }
@@ -475,6 +732,22 @@ export class App {
   }
 
   private async reward(x?: number, y?: number) {
+    const ses = this.session;
+    if (ses) {
+      ses.done++;
+      const slot = this.starsEl.children[ses.done - 1] as HTMLElement | undefined;
+      if (slot && x !== undefined) {
+        const r = slot.getBoundingClientRect();
+        fx.sparks(r.left + r.width / 2, r.top + r.height / 2, "#ffd60a");
+      }
+      this.updateStars();
+      if (ses.done >= ses.def.rounds) {
+        void this.finishStation();
+        // keep the game waiting: it is stopped when the level screen appears
+        return new Promise<void>(() => {});
+      }
+      return;
+    }
     progress.stars++;
     const slot = this.starsEl.children[Math.min(4, progress.stars - 1)] as HTMLElement | undefined;
     if (slot && x !== undefined && y !== undefined) {

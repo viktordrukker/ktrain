@@ -167,25 +167,28 @@ GAME_PHRASES = {
  "ru": {"where":"Где {X}?", "this":"{X}!", "whereColor":"Где {X} шарик?", "whereShape":"Где {X}?", "odd":"Что здесь лишнее?",
         "next":"Что будет дальше?", "big":"Где самый большой?", "small":"Где самый маленький?", "howMany":"Сколько здесь?",
         "count":"Давай посчитаем!", "more":"Где больше?", "shadow":"Чья это тень?", "pairs":"Найди одинаковые картинки!",
-        "firstLetter":"{W}! С какой буквы начинается?", "introFree":"Нажимай любые клавиши!", "pickGame":"Выбери игру!"},
+        "firstLetter":"{W}! С какой буквы начинается?", "introFree":"Нажимай любые клавиши!", "pickGame":"Выбери игру!",
+        "levelDone":"Ура! Уровень пройден!", "chest":"Подарок! Открывай!", "chapterDone":"Ура! Новая глава!", "robotGo":"Помоги роботу добраться до звезды! Нажимай стрелки.", "robotPlan":"Составь программу стрелками, а потом нажми зелёную кнопку!", "robotBump":"Ой! Тут не пройти.", "robotStars":"Собери все звёздочки!", "robotFix":"Почти! Поправь программу.", "bpCopy":"Построй так же, как на картинке!", "bpMirror":"Дострой вторую половинку!", "bpAlmost":"Почти! Посмотри внимательно."},
  "en": {"where":"Where is the {X}?", "this":"{X}!", "whereColor":"Where is the {X} balloon?", "whereShape":"Where is the {X}?",
         "odd":"Which one is different?", "next":"What comes next?", "big":"Which one is the biggest?", "small":"Which one is the smallest?",
         "howMany":"How many?", "count":"Let's count!", "more":"Where are there more?", "shadow":"Whose shadow is this?",
         "pairs":"Find the matching pictures!", "firstLetter":"{W}! What letter does it start with?", "introFree":"Press any key!",
-        "pickGame":"Pick a game!"},
+        "pickGame":"Pick a game!",
+        "levelDone":"Hooray! Level complete!", "chest":"A present! Open it!", "chapterDone":"Hooray! A new chapter!", "robotGo":"Help the robot get to the star! Press the arrows.", "robotPlan":"Make a program with the arrows, then press the green button!", "robotBump":"Oops! Can't go there.", "robotStars":"Collect all the stars!", "robotFix":"Almost! Fix the program.", "bpCopy":"Build it just like the picture!", "bpMirror":"Finish the other half!", "bpAlmost":"Almost! Look carefully."},
  "uz": {"where":"{X} qayerda?", "this":"{X}!", "whereColor":"{X} shar qayerda?", "whereShape":"{X} qayerda?",
         "odd":"Qaysi biri ortiqcha?", "next":"Keyingisi qaysi?", "big":"Eng kattasi qaysi?", "small":"Eng kichigi qaysi?",
         "howMany":"Nechta?", "count":"Keling, sanaymiz!", "more":"Qayerda koʻproq?", "shadow":"Bu kimning soyasi?",
         "pairs":"Bir xil rasmlarni top!", "firstLetter":"{W}! Qaysi harf bilan boshlanadi?", "introFree":"Istalgan tugmani bos!",
-        "pickGame":"Oʻyinni tanla!"},
+        "pickGame":"Oʻyinni tanla!",
+        "levelDone":"Ura! Bosqich tugadi!", "chest":"Sovgʻa! Och!", "chapterDone":"Ura! Yangi bob!", "robotGo":"Robotga yulduzgacha yetishga yordam ber! Strelkalarni bos.", "robotPlan":"Strelkalar bilan dastur tuz, keyin yashil tugmani bos!", "robotBump":"Voy! Bu yerdan oʻtib boʻlmaydi.", "robotStars":"Hamma yulduzlarni yigʻ!", "robotFix":"Oz qoldi! Dasturni tuzat.", "bpCopy":"Rasmdagidek qurib chiq!", "bpMirror":"Ikkinchi yarmini qurib chiq!", "bpAlmost":"Oz qoldi! Diqqat bilan qara."},
 }
 GAME_TITLES = {  # spoken when the mouse hovers a game card on the home screen
  "ru": {"free":"Волшебные клавиши", "find":"Найди букву", "words":"Собери слово", "count":"Посчитаем",
-        "vocab":"Что это?", "logic":"Подумай!", "memory":"Найди пару", "digits":"Найди цифру", "album":"Мои наклейки"},
+        "vocab":"Что это?", "logic":"Подумай!", "memory":"Найди пару", "digits":"Найди цифру", "album":"Мои наклейки", "robot":"Робот", "blueprint":"Строим по схеме", "map":"Путешествие", "all":"Все игры"},
  "en": {"free":"Magic keys", "find":"Find the letter", "words":"Build a word", "count":"Let's count",
-        "vocab":"What is it?", "logic":"Let's think!", "memory":"Find the pairs", "digits":"Find the number", "album":"My stickers"},
+        "vocab":"What is it?", "logic":"Let's think!", "memory":"Find the pairs", "digits":"Find the number", "album":"My stickers", "robot":"Robot", "blueprint":"Build by the plan", "map":"Adventure", "all":"All games"},
  "uz": {"free":"Sehrli tugmalar", "find":"Harfni top", "words":"Soʻz yigʻ", "count":"Sanaymiz",
-        "vocab":"Bu nima?", "logic":"Oʻylab koʻr!", "memory":"Juftini top", "digits":"Raqamni top", "album":"Mening stikerlarim"},
+        "vocab":"Bu nima?", "logic":"Oʻylab koʻr!", "memory":"Juftini top", "digits":"Raqamni top", "album":"Mening stikerlarim", "robot":"Robot", "blueprint":"Chizma boʻyicha qur", "map":"Sayohat", "all":"Hamma oʻyinlar"},
 }
 LONG_WORDS = {  # level 3 of "build a word" (from the old ktrain banks, picture words only)
  "ru": [["ЗАЯЦ","1f430"],["МАШИНА","1f697"],["ЯБЛОКО","1f34e"],["РАКЕТА","1f680"],["ЦВЕТОК","1f337"],["ДЕРЕВО","1f333"],["РАДУГА","1f308"],["ЖИРАФ","1f992"]],
@@ -218,7 +221,7 @@ content["vocab"] = [{"emoji": e, "cat": c, "ru": r, "en": en, "uz": u} for e, c,
 content["colors"] = [{"id": i, "hex": h, "ru": r, "en": en, "uz": u} for i, h, r, en, u in COLORS]
 content["shapes"] = [{"id": i, "ru": r, "en": en, "uz": u} for i, r, en, u in SHAPES]
 content["themes"] = THEMES
-content["extraImages"] = ["1f9b8-200d-2640","1f9da-200d-2640","1f3f0","1f409","1f451","1f31f","1f3c6","2764","1f53a","1f7e6","1f535","1f914","1f524","1f440","1f9f8","1f3a8","2601","1f3b4","1f9e0"]
+content["extraImages"] = ["1f9b8-200d-2640","1f9da-200d-2640","1f3f0","1f409","1f451","1f31f","1f3c6","2764","1f53a","1f7e6","1f535","1f914","1f524","1f440","1f9f8","1f3a8","2601","1f3b4","1f9e0","1f916","1f9f1","1f512","1faa8","1f3c1","1f50b","1f5fa","1f9f0","1f6a9"]
 for lang in content["languages"]:
     content["languages"][lang]["game"] = GAME_PHRASES[lang]
     content["languages"][lang]["titles"] = GAME_TITLES[lang]

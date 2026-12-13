@@ -75,6 +75,11 @@ export const img = (cp: string) => `./assets/img/${cp}.webp`;
 /** Stable ASCII file id for any label ("Oʻ" -> "4f-2bb"). Must match tools/build_voice.py. */
 export const fid = (s: string) => [...s].map((c) => c.codePointAt(0)!.toString(16)).join("-");
 
+export type GamePhrase =
+  | "odd" | "next" | "big" | "small" | "howMany" | "count" | "more" | "shadow" | "pairs" | "introFree" | "pickGame"
+  | "levelDone" | "chest" | "chapterDone" | "robotGo" | "robotPlan" | "robotBump" | "robotStars" | "robotFix"
+  | "bpCopy" | "bpMirror" | "bpAlmost";
+
 export const voice = {
   letter: (u: Unit) => `l_${fid(u.id)}`,
   letterWord: (u: Unit) => `lw_${fid(u.id)}`,
@@ -91,8 +96,7 @@ export const voice = {
   colorWhere: (c: ColorItem) => `cw_${c.id}`,
   shapeName: (s: ShapeItem) => `s_${s.id}`,
   shapeWhere: (s: ShapeItem) => `sw_${s.id}`,
-  game: (k: "odd" | "next" | "big" | "small" | "howMany" | "count" | "more" | "shadow" | "pairs" | "introFree" | "pickGame") =>
-    `g_${k}`,
+  game: (k: GamePhrase) => `g_${k}`,
   firstLetter: (u: Unit) => `fl_${fid(u.id)}`,
   title: (id: string) => `t_${id}`,
   tryAgain: "try",

@@ -356,5 +356,20 @@
 "t_logic": "en-US-AnaNeural|-8%|Let's think!",
 "t_memory": "en-US-AnaNeural|-8%|Find the pairs",
 "t_digits": "en-US-AnaNeural|-8%|Find the number",
-"t_album": "en-US-AnaNeural|-8%|My stickers"
+"t_album": "en-US-AnaNeural|-8%|My stickers",
+"g_levelDone": "en-US-AnaNeural|-8%|Hooray! Level complete!",
+"g_chest": "en-US-AnaNeural|-8%|A present! Open it!",
+"g_chapterDone": "en-US-AnaNeural|-8%|Hooray! A new chapter!",
+"g_robotGo": "en-US-AnaNeural|-8%|Help the robot get to the star! Press the arrows.",
+"g_robotPlan": "en-US-AnaNeural|-8%|Make a program with the arrows, then press the green button!",
+"g_robotBump": "en-US-AnaNeural|-8%|Oops! Can't go there.",
+"g_robotStars": "en-US-AnaNeural|-8%|Collect all the stars!",
+"g_robotFix": "en-US-AnaNeural|-8%|Almost! Fix the program.",
+"g_bpCopy": "en-US-AnaNeural|-8%|Build it just like the picture!",
+"g_bpMirror": "en-US-AnaNeural|-8%|Finish the other half!",
+"g_bpAlmost": "en-US-AnaNeural|-8%|Almost! Look carefully.",
+"t_robot": "en-US-AnaNeural|-8%|Robot",
+"t_blueprint": "en-US-AnaNeural|-8%|Build by the plan",
+"t_map": "en-US-AnaNeural|-8%|Adventure",
+"t_all": "en-US-AnaNeural|-8%|All games"
 }

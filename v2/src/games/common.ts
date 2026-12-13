@@ -13,6 +13,8 @@ export interface Ctx {
   reward(x?: number, y?: number): Promise<void>;
   mascot(m: Mood): void;
   celebrate(x?: number, y?: number, big?: boolean): void;
+  /** a wrong answer (counts against the level stars on the adventure map) */
+  miss(): void;
 }
 
 export interface Game {

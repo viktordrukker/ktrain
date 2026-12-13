@@ -364,5 +364,20 @@
 "t_logic": "uz-UZ-MadinaNeural|-12%|Oʻylab koʻr!",
 "t_memory": "uz-UZ-MadinaNeural|-12%|Juftini top",
 "t_digits": "uz-UZ-MadinaNeural|-12%|Raqamni top",
-"t_album": "uz-UZ-MadinaNeural|-12%|Mening stikerlarim"
+"t_album": "uz-UZ-MadinaNeural|-12%|Mening stikerlarim",
+"g_levelDone": "uz-UZ-MadinaNeural|-12%|Ura! Bosqich tugadi!",
+"g_chest": "uz-UZ-MadinaNeural|-12%|Sovgʻa! Och!",
+"g_chapterDone": "uz-UZ-MadinaNeural|-12%|Ura! Yangi bob!",
+"g_robotGo": "uz-UZ-MadinaNeural|-12%|Robotga yulduzgacha yetishga yordam ber! Strelkalarni bos.",
+"g_robotPlan": "uz-UZ-MadinaNeural|-12%|Strelkalar bilan dastur tuz, keyin yashil tugmani bos!",
+"g_robotBump": "uz-UZ-MadinaNeural|-12%|Voy! Bu yerdan oʻtib boʻlmaydi.",
+"g_robotStars": "uz-UZ-MadinaNeural|-12%|Hamma yulduzlarni yigʻ!",
+"g_robotFix": "uz-UZ-MadinaNeural|-12%|Oz qoldi! Dasturni tuzat.",
+"g_bpCopy": "uz-UZ-MadinaNeural|-12%|Rasmdagidek qurib chiq!",
+"g_bpMirror": "uz-UZ-MadinaNeural|-12%|Ikkinchi yarmini qurib chiq!",
+"g_bpAlmost": "uz-UZ-MadinaNeural|-12%|Oz qoldi! Diqqat bilan qara.",
+"t_robot": "uz-UZ-MadinaNeural|-12%|Robot",
+"t_blueprint": "uz-UZ-MadinaNeural|-12%|Chizma boʻyicha qur",
+"t_map": "uz-UZ-MadinaNeural|-12%|Sayohat",
+"t_all": "uz-UZ-MadinaNeural|-12%|Hamma oʻyinlar"
 }
