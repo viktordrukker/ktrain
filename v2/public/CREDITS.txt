@@ -1,0 +1,3 @@
+Pictures: Noto Emoji 3D by Google — https://github.com/googlefonts/noto-emoji — Apache License 2.0.
+Voice: generated with Microsoft Edge neural text-to-speech (ru-RU-SvetlanaNeural, en-US-AnaNeural, uz-UZ-MadinaNeural).
+Font: Nunito by Vernon Adams et al. — SIL Open Font License 1.1.

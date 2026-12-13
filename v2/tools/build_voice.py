@@ -1,0 +1,66 @@
+"""Generate all voice clips with Edge neural TTS.  Usage: python build_voice.py <content.json> <outdir> [customdir]
+Clip names must match src/content.ts (voice.*). Clips are cached: a clip is regenerated only if its text changed.
+Files in <customdir>/<lang>/<name>.mp3 (your own recordings) replace generated ones."""
+import asyncio, json, os, shutil, sys
+import edge_tts
+
+content = json.load(open(sys.argv[1])); out = sys.argv[2]
+custom = sys.argv[3] if len(sys.argv) > 3 else None
+
+def fid(s): return "-".join(format(ord(c), "x") for c in s)
+def cap(s): return s[:1].upper() + s[1:]
+def fill(t, **kw):
+    for k, v in kw.items(): t = t.replace("{" + k + "}", v)
+    return cap(t)
+
+def clips(lang, L):
+    P = L["phrases"]; c = {}
+    for u in L["units"]:
+        name = u["label"] if lang == "en" else u["name"]
+        c[f"l_{fid(u['id'])}"] = cap(name) + ("." if lang == "en" else "")
+        c[f"lw_{fid(u['id'])}"] = fill(P["letterWord"], L=name, W=u["word"]) if u["word"] else cap(name) + "!"
+        c[f"f_{fid(u['id'])}"] = fill(P["find"], L=name)
+    for n, w in enumerate(L["digits"]):
+        c[f"d_{n}"] = cap(w) + "!"
+        c[f"fd_{n}"] = fill(P["findDigit"], N=w)
+    for w in L["words"]:
+        t = w["text"].lower()
+        c[f"bw_{fid(w['id'])}"] = fill(P["buildWord"], W=t)
+        c[f"wd_{fid(w['id'])}"] = fill(P["wordDone"], W=t)
+    for i, p in enumerate(P["praise"]): c[f"p_{i}"] = p
+    c["hello"] = P["hello"]; c["try"] = P["tryAgain"]; c["sticker"] = P["sticker"]
+    return c
+
+async def gen(text, voice, rate, path, sem):
+    async with sem:
+        for attempt in range(4):
+            try:
+                await edge_tts.Communicate(text, voice, rate=rate, pitch="+4Hz").save(path); return
+            except Exception as e:
+                if attempt == 3: print("FAIL", path, text, e)
+                await asyncio.sleep(1 + attempt * 2)
+
+async def main():
+    sem = asyncio.Semaphore(4)
+    for lang, L in content["languages"].items():
+        d = os.path.join(out, lang); os.makedirs(d, exist_ok=True)
+        idx_path = os.path.join(d, "index.json")
+        old = json.load(open(idx_path)) if os.path.exists(idx_path) else {}
+        want = clips(lang, L)
+        jobs = []
+        for name, text in want.items():
+            p = os.path.join(d, name + ".mp3")
+            key = f"{L['voice']}|{L.get('rate','')}|{text}"
+            if old.get(name) == key and os.path.exists(p) and os.path.getsize(p) > 0: continue
+            jobs.append(gen(text, L["voice"], L.get("rate", "+0%"), p, sem)); old[name] = key
+        print(lang, len(want), "clips,", len(jobs), "to generate", flush=True)
+        await asyncio.gather(*jobs)
+        for f in os.listdir(d):  # drop clips no longer used
+            if f.endswith(".mp3") and f[:-4] not in want: os.remove(os.path.join(d, f))
+        if custom and os.path.isdir(os.path.join(custom, lang)):
+            for f in os.listdir(os.path.join(custom, lang)):
+                if f.endswith(".mp3") and f[:-4] in want:
+                    shutil.copyfile(os.path.join(custom, lang, f), os.path.join(d, f)); old[f[:-4]] = "custom"
+                    print("custom:", lang, f)
+        json.dump({k: v for k, v in old.items() if k in want}, open(idx_path, "w"), ensure_ascii=False, indent=0)
+asyncio.run(main())

@@ -1,0 +1,1785 @@
+{
+ "languages": {
+  "ru": {
+   "name": "Русский",
+   "flag": "ru",
+   "voice": "ru-RU-SvetlanaNeural",
+   "rate": "-12%",
+   "script": "cyrillic",
+   "keyboard": {
+    "rows": [
+     [
+      "Backquote:Ё",
+      "KeyQ:Й",
+      "KeyW:Ц",
+      "KeyE:У",
+      "KeyR:К",
+      "KeyT:Е",
+      "KeyY:Н",
+      "KeyU:Г",
+      "KeyI:Ш",
+      "KeyO:Щ",
+      "KeyP:З",
+      "BracketLeft:Х",
+      "BracketRight:Ъ"
+     ],
+     [
+      "KeyA:Ф",
+      "KeyS:Ы",
+      "KeyD:В",
+      "KeyF:А",
+      "KeyG:П",
+      "KeyH:Р",
+      "KeyJ:О",
+      "KeyK:Л",
+      "KeyL:Д",
+      "Semicolon:Ж",
+      "Quote:Э"
+     ],
+     [
+      "KeyZ:Я",
+      "KeyX:Ч",
+      "KeyC:С",
+      "KeyV:М",
+      "KeyB:И",
+      "KeyN:Т",
+      "KeyM:Ь",
+      "Comma:Б",
+      "Period:Ю"
+     ]
+    ]
+   },
+   "units": [
+    {
+     "id": "А",
+     "label": "А",
+     "keys": [
+      "KeyF"
+     ],
+     "name": "а",
+     "word": "арбуз",
+     "emoji": "1f349"
+    },
+    {
+     "id": "Б",
+     "label": "Б",
+     "keys": [
+      "Comma"
+     ],
+     "name": "бэ",
+     "word": "банан",
+     "emoji": "1f34c"
+    },
+    {
+     "id": "В",
+     "label": "В",
+     "keys": [
+      "KeyD"
+     ],
+     "name": "вэ",
+     "word": "виноград",
+     "emoji": "1f347"
+    },
+    {
+     "id": "Г",
+     "label": "Г",
+     "keys": [
+      "KeyU"
+     ],
+     "name": "гэ",
+     "word": "гриб",
+     "emoji": "1f344"
+    },
+    {
+     "id": "Д",
+     "label": "Д",
+     "keys": [
+      "KeyL"
+     ],
+     "name": "дэ",
+     "word": "дельфин",
+     "emoji": "1f42c"
+    },
+    {
+     "id": "Е",
+     "label": "Е",
+     "keys": [
+      "KeyT"
+     ],
+     "name": "е",
+     "word": "енот",
+     "emoji": "1f99d"
+    },
+    {
+     "id": "Ё",
+     "label": "Ё",
+     "keys": [
+      "Backquote"
+     ],
+     "name": "ё",
+     "word": "ёлка",
+     "emoji": "1f384"
+    },
+    {
+     "id": "Ж",
+     "label": "Ж",
+     "keys": [
+      "Semicolon"
+     ],
+     "name": "жэ",
+     "word": "жираф",
+     "emoji": "1f992"
+    },
+    {
+     "id": "З",
+     "label": "З",
+     "keys": [
+      "KeyP"
+     ],
+     "name": "зэ",
+     "word": "зебра",
+     "emoji": "1f993"
+    },
+    {
+     "id": "И",
+     "label": "И",
+     "keys": [
+      "KeyB"
+     ],
+     "name": "и",
+     "word": "индюк",
+     "emoji": "1f983"
+    },
+    {
+     "id": "Й",
+     "label": "Й",
+     "keys": [
+      "KeyQ"
+     ],
+     "name": "и краткое",
+     "word": "йо-йо",
+     "emoji": "1fa80"
+    },
+    {
+     "id": "К",
+     "label": "К",
+     "keys": [
+      "KeyR"
+     ],
+     "name": "ка",
+     "word": "кот",
+     "emoji": "1f431"
+    },
+    {
+     "id": "Л",
+     "label": "Л",
+     "keys": [
+      "KeyK"
+     ],
+     "name": "эль",
+     "word": "лев",
+     "emoji": "1f981"
+    },
+    {
+     "id": "М",
+     "label": "М",
+     "keys": [
+      "KeyV"
+     ],
+     "name": "эм",
+     "word": "мишка",
+     "emoji": "1f43b"
+    },
+    {
+     "id": "Н",
+     "label": "Н",
+     "keys": [
+      "KeyY"
+     ],
+     "name": "эн",
+     "word": "носорог",
+     "emoji": "1f98f"
+    },
+    {
+     "id": "О",
+     "label": "О",
+     "keys": [
+      "KeyJ"
+     ],
+     "name": "о",
+     "word": "обезьянка",
+     "emoji": "1f435"
+    },
+    {
+     "id": "П",
+     "label": "П",
+     "keys": [
+      "KeyG"
+     ],
+     "name": "пэ",
+     "word": "пингвин",
+     "emoji": "1f427"
+    },
+    {
+     "id": "Р",
+     "label": "Р",
+     "keys": [
+      "KeyH"
+     ],
+     "name": "эр",
+     "word": "ракета",
+     "emoji": "1f680"
+    },
+    {
+     "id": "С",
+     "label": "С",
+     "keys": [
+      "KeyC"
+     ],
+     "name": "эс",
+     "word": "слон",
+     "emoji": "1f418"
+    },
+    {
+     "id": "Т",
+     "label": "Т",
+     "keys": [
+      "KeyN"
+     ],
+     "name": "тэ",
+     "word": "тигр",
+     "emoji": "1f42f"
+    },
+    {
+     "id": "У",
+     "label": "У",
+     "keys": [
+      "KeyE"
+     ],
+     "name": "у",
+     "word": "утка",
+     "emoji": "1f986"
+    },
+    {
+     "id": "Ф",
+     "label": "Ф",
+     "keys": [
+      "KeyA"
+     ],
+     "name": "эф",
+     "word": "фламинго",
+     "emoji": "1f9a9"
+    },
+    {
+     "id": "Х",
+     "label": "Х",
+     "keys": [
+      "BracketLeft"
+     ],
+     "name": "ха",
+     "word": "хомяк",
+     "emoji": "1f439"
+    },
+    {
+     "id": "Ц",
+     "label": "Ц",
+     "keys": [
+      "KeyW"
+     ],
+     "name": "цэ",
+     "word": "цветок",
+     "emoji": "1f337"
+    },
+    {
+     "id": "Ч",
+     "label": "Ч",
+     "keys": [
+      "KeyX"
+     ],
+     "name": "чэ",
+     "word": "черепаха",
+     "emoji": "1f422"
+    },
+    {
+     "id": "Ш",
+     "label": "Ш",
+     "keys": [
+      "KeyI"
+     ],
+     "name": "ша",
+     "word": "шарик",
+     "emoji": "1f388"
+    },
+    {
+     "id": "Щ",
+     "label": "Щ",
+     "keys": [
+      "KeyO"
+     ],
+     "name": "ща",
+     "word": "щенок",
+     "emoji": "1f436"
+    },
+    {
+     "id": "Ъ",
+     "label": "Ъ",
+     "keys": [
+      "BracketRight"
+     ],
+     "name": "твёрдый знак",
+     "word": null,
+     "emoji": null
+    },
+    {
+     "id": "Ы",
+     "label": "Ы",
+     "keys": [
+      "KeyS"
+     ],
+     "name": "ы",
+     "word": "сыр",
+     "emoji": "1f9c0"
+    },
+    {
+     "id": "Ь",
+     "label": "Ь",
+     "keys": [
+      "KeyM"
+     ],
+     "name": "мягкий знак",
+     "word": "конь",
+     "emoji": "1f434"
+    },
+    {
+     "id": "Э",
+     "label": "Э",
+     "keys": [
+      "Quote"
+     ],
+     "name": "э",
+     "word": "эскимо",
+     "emoji": "1f366"
+    },
+    {
+     "id": "Ю",
+     "label": "Ю",
+     "keys": [
+      "Period"
+     ],
+     "name": "ю",
+     "word": "салют",
+     "emoji": "1f386"
+    },
+    {
+     "id": "Я",
+     "label": "Я",
+     "keys": [
+      "KeyZ"
+     ],
+     "name": "я",
+     "word": "яблоко",
+     "emoji": "1f34e"
+    }
+   ],
+   "order": [
+    "А",
+    "О",
+    "М",
+    "У",
+    "С",
+    "К",
+    "Т",
+    "Л",
+    "Н",
+    "Р",
+    "И",
+    "Ы",
+    "П",
+    "Д",
+    "Е",
+    "В",
+    "Б",
+    "Г",
+    "З",
+    "Я",
+    "Ж",
+    "Ш",
+    "Х",
+    "Ф",
+    "Ч",
+    "Ц",
+    "Щ",
+    "Ю",
+    "Э",
+    "Ё",
+    "Й",
+    "Ь",
+    "Ъ"
+   ],
+   "digits": [
+    "ноль",
+    "один",
+    "два",
+    "три",
+    "четыре",
+    "пять",
+    "шесть",
+    "семь",
+    "восемь",
+    "девять"
+   ],
+   "words": [
+    {
+     "id": "ЁЖ",
+     "text": "ЁЖ",
+     "parts": [
+      "Ё",
+      "Ж"
+     ],
+     "emoji": "1f994"
+    },
+    {
+     "id": "КОТ",
+     "text": "КОТ",
+     "parts": [
+      "К",
+      "О",
+      "Т"
+     ],
+     "emoji": "1f431"
+    },
+    {
+     "id": "ДОМ",
+     "text": "ДОМ",
+     "parts": [
+      "Д",
+      "О",
+      "М"
+     ],
+     "emoji": "1f3e0"
+    },
+    {
+     "id": "СОК",
+     "text": "СОК",
+     "parts": [
+      "С",
+      "О",
+      "К"
+     ],
+     "emoji": "1f9c3"
+    },
+    {
+     "id": "ЛЕВ",
+     "text": "ЛЕВ",
+     "parts": [
+      "Л",
+      "Е",
+      "В"
+     ],
+     "emoji": "1f981"
+    },
+    {
+     "id": "КИТ",
+     "text": "КИТ",
+     "parts": [
+      "К",
+      "И",
+      "Т"
+     ],
+     "emoji": "1f433"
+    },
+    {
+     "id": "СЫР",
+     "text": "СЫР",
+     "parts": [
+      "С",
+      "Ы",
+      "Р"
+     ],
+     "emoji": "1f9c0"
+    },
+    {
+     "id": "МЯЧ",
+     "text": "МЯЧ",
+     "parts": [
+      "М",
+      "Я",
+      "Ч"
+     ],
+     "emoji": "26bd"
+    },
+    {
+     "id": "ЖУК",
+     "text": "ЖУК",
+     "parts": [
+      "Ж",
+      "У",
+      "К"
+     ],
+     "emoji": "1fab2"
+    },
+    {
+     "id": "МАМА",
+     "text": "МАМА",
+     "parts": [
+      "М",
+      "А",
+      "М",
+      "А"
+     ],
+     "emoji": "1f469"
+    },
+    {
+     "id": "ПАПА",
+     "text": "ПАПА",
+     "parts": [
+      "П",
+      "А",
+      "П",
+      "А"
+     ],
+     "emoji": "1f468"
+    },
+    {
+     "id": "СОВА",
+     "text": "СОВА",
+     "parts": [
+      "С",
+      "О",
+      "В",
+      "А"
+     ],
+     "emoji": "1f989"
+    },
+    {
+     "id": "РЫБА",
+     "text": "РЫБА",
+     "parts": [
+      "Р",
+      "Ы",
+      "Б",
+      "А"
+     ],
+     "emoji": "1f41f"
+    },
+    {
+     "id": "ЛИСА",
+     "text": "ЛИСА",
+     "parts": [
+      "Л",
+      "И",
+      "С",
+      "А"
+     ],
+     "emoji": "1f98a"
+    },
+    {
+     "id": "ЛУНА",
+     "text": "ЛУНА",
+     "parts": [
+      "Л",
+      "У",
+      "Н",
+      "А"
+     ],
+     "emoji": "1f319"
+    },
+    {
+     "id": "УТКА",
+     "text": "УТКА",
+     "parts": [
+      "У",
+      "Т",
+      "К",
+      "А"
+     ],
+     "emoji": "1f986"
+    },
+    {
+     "id": "СЛОН",
+     "text": "СЛОН",
+     "parts": [
+      "С",
+      "Л",
+      "О",
+      "Н"
+     ],
+     "emoji": "1f418"
+    }
+   ],
+   "phrases": {
+    "letterWord": "{L}! {W}!",
+    "find": "Найди букву {L}!",
+    "findDigit": "Найди цифру {N}!",
+    "buildWord": "Давай напишем слово: {W}!",
+    "wordDone": "{W}! Ура!",
+    "hello": "Привет! Давай играть!",
+    "praise": [
+     "Молодец!",
+     "Ура!",
+     "Умница!",
+     "Здорово!",
+     "Отлично!",
+     "Супер!"
+    ],
+    "tryAgain": "Ой! Попробуй ещё!",
+    "sticker": "Ура! Новая наклейка!"
+   }
+  },
+  "en": {
+   "name": "English",
+   "flag": "gb",
+   "voice": "en-US-AnaNeural",
+   "rate": "-8%",
+   "script": "latin",
+   "keyboard": {
+    "rows": [
+     [
+      "KeyQ:Q",
+      "KeyW:W",
+      "KeyE:E",
+      "KeyR:R",
+      "KeyT:T",
+      "KeyY:Y",
+      "KeyU:U",
+      "KeyI:I",
+      "KeyO:O",
+      "KeyP:P"
+     ],
+     [
+      "KeyA:A",
+      "KeyS:S",
+      "KeyD:D",
+      "KeyF:F",
+      "KeyG:G",
+      "KeyH:H",
+      "KeyJ:J",
+      "KeyK:K",
+      "KeyL:L"
+     ],
+     [
+      "KeyZ:Z",
+      "KeyX:X",
+      "KeyC:C",
+      "KeyV:V",
+      "KeyB:B",
+      "KeyN:N",
+      "KeyM:M"
+     ]
+    ]
+   },
+   "units": [
+    {
+     "id": "A",
+     "label": "A",
+     "keys": [
+      "KeyA"
+     ],
+     "name": "ay",
+     "word": "apple",
+     "emoji": "1f34e"
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "keys": [
+      "KeyB"
+     ],
+     "name": "bee",
+     "word": "ball",
+     "emoji": "26bd"
+    },
+    {
+     "id": "C",
+     "label": "C",
+     "keys": [
+      "KeyC"
+     ],
+     "name": "see",
+     "word": "cat",
+     "emoji": "1f431"
+    },
+    {
+     "id": "D",
+     "label": "D",
+     "keys": [
+      "KeyD"
+     ],
+     "name": "dee",
+     "word": "dog",
+     "emoji": "1f436"
+    },
+    {
+     "id": "E",
+     "label": "E",
+     "keys": [
+      "KeyE"
+     ],
+     "name": "ee",
+     "word": "elephant",
+     "emoji": "1f418"
+    },
+    {
+     "id": "F",
+     "label": "F",
+     "keys": [
+      "KeyF"
+     ],
+     "name": "ef",
+     "word": "fish",
+     "emoji": "1f41f"
+    },
+    {
+     "id": "G",
+     "label": "G",
+     "keys": [
+      "KeyG"
+     ],
+     "name": "jee",
+     "word": "giraffe",
+     "emoji": "1f992"
+    },
+    {
+     "id": "H",
+     "label": "H",
+     "keys": [
+      "KeyH"
+     ],
+     "name": "aitch",
+     "word": "house",
+     "emoji": "1f3e0"
+    },
+    {
+     "id": "I",
+     "label": "I",
+     "keys": [
+      "KeyI"
+     ],
+     "name": "eye",
+     "word": "ice cream",
+     "emoji": "1f366"
+    },
+    {
+     "id": "J",
+     "label": "J",
+     "keys": [
+      "KeyJ"
+     ],
+     "name": "jay",
+     "word": "juice",
+     "emoji": "1f9c3"
+    },
+    {
+     "id": "K",
+     "label": "K",
+     "keys": [
+      "KeyK"
+     ],
+     "name": "kay",
+     "word": "kite",
+     "emoji": "1fa81"
+    },
+    {
+     "id": "L",
+     "label": "L",
+     "keys": [
+      "KeyL"
+     ],
+     "name": "el",
+     "word": "lion",
+     "emoji": "1f981"
+    },
+    {
+     "id": "M",
+     "label": "M",
+     "keys": [
+      "KeyM"
+     ],
+     "name": "em",
+     "word": "monkey",
+     "emoji": "1f435"
+    },
+    {
+     "id": "N",
+     "label": "N",
+     "keys": [
+      "KeyN"
+     ],
+     "name": "en",
+     "word": "nest",
+     "emoji": "1faba"
+    },
+    {
+     "id": "O",
+     "label": "O",
+     "keys": [
+      "KeyO"
+     ],
+     "name": "oh",
+     "word": "octopus",
+     "emoji": "1f419"
+    },
+    {
+     "id": "P",
+     "label": "P",
+     "keys": [
+      "KeyP"
+     ],
+     "name": "pee",
+     "word": "pig",
+     "emoji": "1f437"
+    },
+    {
+     "id": "Q",
+     "label": "Q",
+     "keys": [
+      "KeyQ"
+     ],
+     "name": "cue",
+     "word": "queen",
+     "emoji": "1f478"
+    },
+    {
+     "id": "R",
+     "label": "R",
+     "keys": [
+      "KeyR"
+     ],
+     "name": "ar",
+     "word": "rocket",
+     "emoji": "1f680"
+    },
+    {
+     "id": "S",
+     "label": "S",
+     "keys": [
+      "KeyS"
+     ],
+     "name": "ess",
+     "word": "sun",
+     "emoji": "1f31e"
+    },
+    {
+     "id": "T",
+     "label": "T",
+     "keys": [
+      "KeyT"
+     ],
+     "name": "tee",
+     "word": "turtle",
+     "emoji": "1f422"
+    },
+    {
+     "id": "U",
+     "label": "U",
+     "keys": [
+      "KeyU"
+     ],
+     "name": "you",
+     "word": "umbrella",
+     "emoji": "2602"
+    },
+    {
+     "id": "V",
+     "label": "V",
+     "keys": [
+      "KeyV"
+     ],
+     "name": "vee",
+     "word": "violin",
+     "emoji": "1f3bb"
+    },
+    {
+     "id": "W",
+     "label": "W",
+     "keys": [
+      "KeyW"
+     ],
+     "name": "double you",
+     "word": "whale",
+     "emoji": "1f433"
+    },
+    {
+     "id": "X",
+     "label": "X",
+     "keys": [
+      "KeyX"
+     ],
+     "name": "ex",
+     "word": "fox",
+     "emoji": "1f98a"
+    },
+    {
+     "id": "Y",
+     "label": "Y",
+     "keys": [
+      "KeyY"
+     ],
+     "name": "why",
+     "word": "yo-yo",
+     "emoji": "1fa80"
+    },
+    {
+     "id": "Z",
+     "label": "Z",
+     "keys": [
+      "KeyZ"
+     ],
+     "name": "zee",
+     "word": "zebra",
+     "emoji": "1f993"
+    }
+   ],
+   "order": [
+    "A",
+    "S",
+    "T",
+    "P",
+    "I",
+    "N",
+    "M",
+    "D",
+    "G",
+    "O",
+    "C",
+    "K",
+    "E",
+    "U",
+    "R",
+    "H",
+    "B",
+    "F",
+    "L",
+    "J",
+    "V",
+    "W",
+    "X",
+    "Y",
+    "Z",
+    "Q"
+   ],
+   "digits": [
+    "zero",
+    "one",
+    "two",
+    "three",
+    "four",
+    "five",
+    "six",
+    "seven",
+    "eight",
+    "nine"
+   ],
+   "words": [
+    {
+     "id": "CAT",
+     "text": "CAT",
+     "parts": [
+      "C",
+      "A",
+      "T"
+     ],
+     "emoji": "1f431"
+    },
+    {
+     "id": "DOG",
+     "text": "DOG",
+     "parts": [
+      "D",
+      "O",
+      "G"
+     ],
+     "emoji": "1f436"
+    },
+    {
+     "id": "SUN",
+     "text": "SUN",
+     "parts": [
+      "S",
+      "U",
+      "N"
+     ],
+     "emoji": "1f31e"
+    },
+    {
+     "id": "BUS",
+     "text": "BUS",
+     "parts": [
+      "B",
+      "U",
+      "S"
+     ],
+     "emoji": "1f68c"
+    },
+    {
+     "id": "PIG",
+     "text": "PIG",
+     "parts": [
+      "P",
+      "I",
+      "G"
+     ],
+     "emoji": "1f437"
+    },
+    {
+     "id": "COW",
+     "text": "COW",
+     "parts": [
+      "C",
+      "O",
+      "W"
+     ],
+     "emoji": "1f42e"
+    },
+    {
+     "id": "BEE",
+     "text": "BEE",
+     "parts": [
+      "B",
+      "E",
+      "E"
+     ],
+     "emoji": "1f41d"
+    },
+    {
+     "id": "FOX",
+     "text": "FOX",
+     "parts": [
+      "F",
+      "O",
+      "X"
+     ],
+     "emoji": "1f98a"
+    },
+    {
+     "id": "EGG",
+     "text": "EGG",
+     "parts": [
+      "E",
+      "G",
+      "G"
+     ],
+     "emoji": "1f95a"
+    },
+    {
+     "id": "CAR",
+     "text": "CAR",
+     "parts": [
+      "C",
+      "A",
+      "R"
+     ],
+     "emoji": "1f697"
+    },
+    {
+     "id": "OWL",
+     "text": "OWL",
+     "parts": [
+      "O",
+      "W",
+      "L"
+     ],
+     "emoji": "1f989"
+    },
+    {
+     "id": "MOM",
+     "text": "MOM",
+     "parts": [
+      "M",
+      "O",
+      "M"
+     ],
+     "emoji": "1f469"
+    },
+    {
+     "id": "DAD",
+     "text": "DAD",
+     "parts": [
+      "D",
+      "A",
+      "D"
+     ],
+     "emoji": "1f468"
+    },
+    {
+     "id": "DUCK",
+     "text": "DUCK",
+     "parts": [
+      "D",
+      "U",
+      "C",
+      "K"
+     ],
+     "emoji": "1f986"
+    },
+    {
+     "id": "FISH",
+     "text": "FISH",
+     "parts": [
+      "F",
+      "I",
+      "S",
+      "H"
+     ],
+     "emoji": "1f41f"
+    },
+    {
+     "id": "CAKE",
+     "text": "CAKE",
+     "parts": [
+      "C",
+      "A",
+      "K",
+      "E"
+     ],
+     "emoji": "1f370"
+    },
+    {
+     "id": "STAR",
+     "text": "STAR",
+     "parts": [
+      "S",
+      "T",
+      "A",
+      "R"
+     ],
+     "emoji": "2b50"
+    }
+   ],
+   "phrases": {
+    "letterWord": "{L}! {W}!",
+    "find": "Find the letter {L}!",
+    "findDigit": "Find the number {N}!",
+    "buildWord": "Let's spell {W}!",
+    "wordDone": "{W}! Hooray!",
+    "hello": "Hi! Let's play!",
+    "praise": [
+     "Great job!",
+     "Yay!",
+     "Awesome!",
+     "Well done!",
+     "Super!",
+     "You did it!"
+    ],
+    "tryAgain": "Oops! Try again!",
+    "sticker": "Yay! A new sticker!"
+   }
+  },
+  "uz": {
+   "name": "Oʻzbekcha",
+   "flag": "uz",
+   "voice": "uz-UZ-MadinaNeural",
+   "rate": "-12%",
+   "script": "latin",
+   "keyboard": {
+    "rows": [
+     [
+      "KeyQ:Q",
+      "KeyW:W",
+      "KeyE:E",
+      "KeyR:R",
+      "KeyT:T",
+      "KeyY:Y",
+      "KeyU:U",
+      "KeyI:I",
+      "KeyO:O",
+      "KeyP:P"
+     ],
+     [
+      "KeyA:A",
+      "KeyS:S",
+      "KeyD:D",
+      "KeyF:F",
+      "KeyG:G",
+      "KeyH:H",
+      "KeyJ:J",
+      "KeyK:K",
+      "KeyL:L",
+      "Quote:ʻ"
+     ],
+     [
+      "KeyZ:Z",
+      "KeyX:X",
+      "KeyC:C",
+      "KeyV:V",
+      "KeyB:B",
+      "KeyN:N",
+      "KeyM:M"
+     ]
+    ]
+   },
+   "units": [
+    {
+     "id": "A",
+     "label": "A",
+     "keys": [
+      "KeyA"
+     ],
+     "name": "a",
+     "word": "ari",
+     "emoji": "1f41d"
+    },
+    {
+     "id": "B",
+     "label": "B",
+     "keys": [
+      "KeyB"
+     ],
+     "name": "be",
+     "word": "baliq",
+     "emoji": "1f41f"
+    },
+    {
+     "id": "D",
+     "label": "D",
+     "keys": [
+      "KeyD"
+     ],
+     "name": "de",
+     "word": "daraxt",
+     "emoji": "1f333"
+    },
+    {
+     "id": "E",
+     "label": "E",
+     "keys": [
+      "KeyE"
+     ],
+     "name": "e",
+     "word": "echki",
+     "emoji": "1f410"
+    },
+    {
+     "id": "F",
+     "label": "F",
+     "keys": [
+      "KeyF"
+     ],
+     "name": "fe",
+     "word": "fil",
+     "emoji": "1f418"
+    },
+    {
+     "id": "G",
+     "label": "G",
+     "keys": [
+      "KeyG"
+     ],
+     "name": "ge",
+     "word": "gilos",
+     "emoji": "1f352"
+    },
+    {
+     "id": "H",
+     "label": "H",
+     "keys": [
+      "KeyH"
+     ],
+     "name": "he",
+     "word": "handalak",
+     "emoji": "1f348"
+    },
+    {
+     "id": "I",
+     "label": "I",
+     "keys": [
+      "KeyI"
+     ],
+     "name": "i",
+     "word": "it",
+     "emoji": "1f436"
+    },
+    {
+     "id": "J",
+     "label": "J",
+     "keys": [
+      "KeyJ"
+     ],
+     "name": "je",
+     "word": "joʻja",
+     "emoji": "1f425"
+    },
+    {
+     "id": "K",
+     "label": "K",
+     "keys": [
+      "KeyK"
+     ],
+     "name": "ke",
+     "word": "kapalak",
+     "emoji": "1f98b"
+    },
+    {
+     "id": "L",
+     "label": "L",
+     "keys": [
+      "KeyL"
+     ],
+     "name": "le",
+     "word": "lola",
+     "emoji": "1f337"
+    },
+    {
+     "id": "M",
+     "label": "M",
+     "keys": [
+      "KeyM"
+     ],
+     "name": "me",
+     "word": "mushuk",
+     "emoji": "1f431"
+    },
+    {
+     "id": "N",
+     "label": "N",
+     "keys": [
+      "KeyN"
+     ],
+     "name": "ne",
+     "word": "non",
+     "emoji": "1fad3"
+    },
+    {
+     "id": "O",
+     "label": "O",
+     "keys": [
+      "KeyO"
+     ],
+     "name": "o",
+     "word": "olma",
+     "emoji": "1f34e"
+    },
+    {
+     "id": "P",
+     "label": "P",
+     "keys": [
+      "KeyP"
+     ],
+     "name": "pe",
+     "word": "poyezd",
+     "emoji": "1f682"
+    },
+    {
+     "id": "Q",
+     "label": "Q",
+     "keys": [
+      "KeyQ"
+     ],
+     "name": "qe",
+     "word": "quyon",
+     "emoji": "1f430"
+    },
+    {
+     "id": "R",
+     "label": "R",
+     "keys": [
+      "KeyR"
+     ],
+     "name": "re",
+     "word": "raketa",
+     "emoji": "1f680"
+    },
+    {
+     "id": "S",
+     "label": "S",
+     "keys": [
+      "KeyS"
+     ],
+     "name": "se",
+     "word": "sabzi",
+     "emoji": "1f955"
+    },
+    {
+     "id": "T",
+     "label": "T",
+     "keys": [
+      "KeyT"
+     ],
+     "name": "te",
+     "word": "toshbaqa",
+     "emoji": "1f422"
+    },
+    {
+     "id": "U",
+     "label": "U",
+     "keys": [
+      "KeyU"
+     ],
+     "name": "u",
+     "word": "uy",
+     "emoji": "1f3e0"
+    },
+    {
+     "id": "V",
+     "label": "V",
+     "keys": [
+      "KeyV"
+     ],
+     "name": "ve",
+     "word": "vertolyot",
+     "emoji": "1f681"
+    },
+    {
+     "id": "X",
+     "label": "X",
+     "keys": [
+      "KeyX"
+     ],
+     "name": "xe",
+     "word": "xoʻroz",
+     "emoji": "1f413"
+    },
+    {
+     "id": "Y",
+     "label": "Y",
+     "keys": [
+      "KeyY"
+     ],
+     "name": "ye",
+     "word": "yulduz",
+     "emoji": "2b50"
+    },
+    {
+     "id": "Z",
+     "label": "Z",
+     "keys": [
+      "KeyZ"
+     ],
+     "name": "ze",
+     "word": "zebra",
+     "emoji": "1f993"
+    },
+    {
+     "id": "Oʻ",
+     "label": "Oʻ",
+     "keys": [
+      "KeyO"
+     ],
+     "name": "oʻ",
+     "word": "oʻrdak",
+     "emoji": "1f986"
+    },
+    {
+     "id": "Gʻ",
+     "label": "Gʻ",
+     "keys": [
+      "KeyG"
+     ],
+     "name": "gʻe",
+     "word": "gʻoz",
+     "emoji": "1fabf"
+    },
+    {
+     "id": "Sh",
+     "label": "Sh",
+     "keys": [
+      "KeyS",
+      "KeyH"
+     ],
+     "name": "she",
+     "word": "sher",
+     "emoji": "1f981"
+    },
+    {
+     "id": "Ch",
+     "label": "Ch",
+     "keys": [
+      "KeyC",
+      "KeyH"
+     ],
+     "name": "che",
+     "word": "choynak",
+     "emoji": "1fad6"
+    },
+    {
+     "id": "Ng",
+     "label": "Ng",
+     "keys": [
+      "KeyN",
+      "KeyG"
+     ],
+     "name": "nge",
+     "word": "dengiz",
+     "emoji": "1f30a"
+    }
+   ],
+   "order": [
+    "A",
+    "O",
+    "M",
+    "U",
+    "S",
+    "T",
+    "K",
+    "L",
+    "N",
+    "R",
+    "I",
+    "E",
+    "B",
+    "D",
+    "Q",
+    "Y",
+    "Z",
+    "G",
+    "H",
+    "J",
+    "P",
+    "V",
+    "X",
+    "F",
+    "Oʻ",
+    "Gʻ",
+    "Sh",
+    "Ch",
+    "Ng"
+   ],
+   "digits": [
+    "nol",
+    "bir",
+    "ikki",
+    "uch",
+    "toʻrt",
+    "besh",
+    "olti",
+    "yetti",
+    "sakkiz",
+    "toʻqqiz"
+   ],
+   "words": [
+    {
+     "id": "OT",
+     "text": "OT",
+     "parts": [
+      "O",
+      "T"
+     ],
+     "emoji": "1f434"
+    },
+    {
+     "id": "IT",
+     "text": "IT",
+     "parts": [
+      "I",
+      "T"
+     ],
+     "emoji": "1f436"
+    },
+    {
+     "id": "UY",
+     "text": "UY",
+     "parts": [
+      "U",
+      "Y"
+     ],
+     "emoji": "1f3e0"
+    },
+    {
+     "id": "OY",
+     "text": "OY",
+     "parts": [
+      "O",
+      "Y"
+     ],
+     "emoji": "1f319"
+    },
+    {
+     "id": "NON",
+     "text": "NON",
+     "parts": [
+      "N",
+      "O",
+      "N"
+     ],
+     "emoji": "1fad3"
+    },
+    {
+     "id": "ARI",
+     "text": "ARI",
+     "parts": [
+      "A",
+      "R",
+      "I"
+     ],
+     "emoji": "1f41d"
+    },
+    {
+     "id": "GUL",
+     "text": "GUL",
+     "parts": [
+      "G",
+      "U",
+      "L"
+     ],
+     "emoji": "1f337"
+    },
+    {
+     "id": "SUT",
+     "text": "SUT",
+     "parts": [
+      "S",
+      "U",
+      "T"
+     ],
+     "emoji": "1f95b"
+    },
+    {
+     "id": "ONA",
+     "text": "ONA",
+     "parts": [
+      "O",
+      "N",
+      "A"
+     ],
+     "emoji": "1f469"
+    },
+    {
+     "id": "OTA",
+     "text": "OTA",
+     "parts": [
+      "O",
+      "T",
+      "A"
+     ],
+     "emoji": "1f468"
+    },
+    {
+     "id": "OLMA",
+     "text": "OLMA",
+     "parts": [
+      "O",
+      "L",
+      "M",
+      "A"
+     ],
+     "emoji": "1f34e"
+    },
+    {
+     "id": "KEMA",
+     "text": "KEMA",
+     "parts": [
+      "K",
+      "E",
+      "M",
+      "A"
+     ],
+     "emoji": "1f6a2"
+    },
+    {
+     "id": "SHER",
+     "text": "SHER",
+     "parts": [
+      "SH",
+      "E",
+      "R"
+     ],
+     "emoji": "1f981"
+    },
+    {
+     "id": "BALIQ",
+     "text": "BALIQ",
+     "parts": [
+      "B",
+      "A",
+      "L",
+      "I",
+      "Q"
+     ],
+     "emoji": "1f41f"
+    },
+    {
+     "id": "QUYON",
+     "text": "QUYON",
+     "parts": [
+      "Q",
+      "U",
+      "Y",
+      "O",
+      "N"
+     ],
+     "emoji": "1f430"
+    }
+   ],
+   "phrases": {
+    "letterWord": "{L}! {W}!",
+    "find": "{L} harfini top!",
+    "findDigit": "{N} raqamini top!",
+    "buildWord": "Keling, yozamiz: {W}!",
+    "wordDone": "{W}! Barakalla!",
+    "hello": "Salom! Keling, oʻynaymiz!",
+    "praise": [
+     "Barakalla!",
+     "Ofarin!",
+     "Zoʻr!",
+     "Juda yaxshi!",
+     "Qoyil!",
+     "Ajoyib!"
+    ],
+    "tryAgain": "Voy! Yana urinib koʻr!",
+    "sticker": "Hurro! Yangi stiker!"
+   }
+  }
+ },
+ "countItems": [
+  "1f34e",
+  "2b50",
+  "1f388",
+  "1f425",
+  "1f98b",
+  "1f352",
+  "1f33c",
+  "1f41e"
+ ],
+ "stickers": [
+  "1f984",
+  "1f43c",
+  "1f98a",
+  "1f981",
+  "1f427",
+  "1f42c",
+  "1f98b",
+  "1f422",
+  "1f425",
+  "1f433",
+  "1f419",
+  "1f99c",
+  "1f995",
+  "1f9a5",
+  "1f428",
+  "1f42f",
+  "1f430",
+  "1f42e",
+  "1f437",
+  "1f438",
+  "1f41d",
+  "1f41e",
+  "1f9a9",
+  "1f989",
+  "1f994",
+  "1f9ad"
+ ],
+ "ui": {
+  "free": "1fa84",
+  "find": "1f50d",
+  "digits": "1f522",
+  "words": "1f9e9",
+  "home": "1f3e0",
+  "album": "1f4d2",
+  "play": "25b6",
+  "star": "2b50",
+  "heart": "1f496",
+  "gift": "1f381",
+  "balloon": "1f388",
+  "party": "1f389",
+  "rainbow": "1f308",
+  "sparkles": "2728",
+  "point": "1f447",
+  "mascots": [
+   "1f984",
+   "1f431",
+   "1f436",
+   "1f43c",
+   "1f430"
+  ]
+ }
+}

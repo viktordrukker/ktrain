@@ -1,0 +1,80 @@
+import { defineConfig, type Plugin } from "vite";
+import { createHash } from "node:crypto";
+import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join, relative } from "node:path";
+
+/**
+ * Writes dist/sw.js: a tiny service worker that precaches every built file
+ * (code, pictures, voice) so the game works fully offline after the first load.
+ */
+function offlinePrecache(): Plugin {
+  return {
+    name: "offline-precache",
+    apply: "build",
+    closeBundle() {
+      const dist = join(process.cwd(), "dist");
+      const files: string[] = [];
+      const walk = (dir: string) => {
+        for (const name of readdirSync(dir)) {
+          const p = join(dir, name);
+          if (statSync(p).isDirectory()) walk(p);
+          else files.push(relative(dist, p).split("\\").join("/"));
+        }
+      };
+      walk(dist);
+      const urls = files.filter((f) => f !== "sw.js" && !f.endsWith("index.json") && f !== "CREDITS.txt").sort();
+      const hash = createHash("sha256");
+      for (const f of urls) hash.update(f).update(readFileSync(join(dist, f)));
+      const version = hash.digest("hex").slice(0, 12);
+      const list = ["./", ...urls.filter((u) => u !== "index.html").map((u) => "./" + u)];
+      const sw = `// generated at build time
+const CACHE = "ktrain-v2-${version}";
+const URLS = ${JSON.stringify(list)};
+self.addEventListener("install", (e) => {
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    // add in small batches so one slow file does not stall everything
+    for (let i = 0; i < URLS.length; i += 20) await c.addAll(URLS.slice(i, i + 20));
+    await self.skipWaiting();
+  })());
+});
+self.addEventListener("activate", (e) => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+self.addEventListener("message", (e) => {
+  if (e.data === "version") e.source && e.source.postMessage({ version: CACHE, count: URLS.length });
+});
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  e.respondWith((async () => {
+    const c = await caches.open(CACHE);
+    const url = new URL(req.url);
+    const key = req.mode === "navigate" ? "./" : req;
+    const hit = await c.match(key, { ignoreSearch: url.pathname.endsWith("/") });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res.ok && url.pathname.includes("/assets/")) c.put(req, res.clone());
+      return res;
+    } catch (err) {
+      if (req.mode === "navigate") { const idx = await c.match("./"); if (idx) return idx; }
+      throw err;
+    }
+  })());
+});
+`;
+      writeFileSync(join(dist, "sw.js"), sw);
+      console.log(`[offline-precache] ${list.length} files, cache ${version}`);
+    },
+  };
+}
+
+export default defineConfig({
+  base: "./",
+  build: { target: "es2022", assetsInlineLimit: 0, chunkSizeWarningLimit: 800 },
+  plugins: [offlinePrecache()],
+});
