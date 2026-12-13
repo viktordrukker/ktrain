@@ -1,0 +1,18 @@
+# ktrain v2 on ktrain.thedrukkers.com (Caddy proxies ktrain:3000); old image ktrain-local:ktrain-e5baefd kept for rollback
+#   IMAGE=ktrain-v2:<tag> docker compose -p ktrain-v2 -f deploy/docker-compose.prod.yml up -d
+services:
+  ktrain:
+    image: ${IMAGE:?set IMAGE}
+    container_name: ktrain
+    restart: unless-stopped
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: 0.5
+    read_only: true
+    tmpfs: [/data, /config, /tmp]
+    networks:
+      caddy_net:
+        aliases: [ktrain]
+networks:
+  caddy_net:
+    external: true

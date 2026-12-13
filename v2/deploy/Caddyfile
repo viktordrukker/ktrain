@@ -1,0 +1,23 @@
+{
+	admin off
+	auto_https off
+	persist_config off
+}
+
+:3000 {
+	root * /srv
+	encode gzip
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Permissions-Policy "microphone=(self), fullscreen=(self), keyboard-map=(self), camera=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; font-src 'self'; worker-src 'self'; manifest-src 'self'; frame-ancestors 'none'"
+		-Server
+	}
+	@nocache path / /index.html /sw.js /manifest.webmanifest
+	header @nocache Cache-Control "no-cache"
+	@static path /assets/*
+	header @static Cache-Control "public, max-age=604800"
+	respond /healthz "ok" 200
+	file_server
+}
