@@ -81,6 +81,12 @@ with sync_playwright() as p:
     page.wait_for_timeout(600)
     check(page.evaluate("!!document.fullscreenElement") and not page.query_selector(".comeback"), "fullscreen: any key brings it back")
 
+    titles = []
+    page.on("request", lambda r: "/voice/ru/t_" in r.url and titles.append(r.url.rsplit("/", 1)[1]))
+    page.hover(".card-words", force=True)
+    page.wait_for_timeout(900)
+    check("t_words.mp3" in titles, f"home: hovering a card speaks its name ({titles})")
+
     open_card(page, "free")
     page.keyboard.press("KeyF")  # А on ЙЦУКЕН
     page.wait_for_timeout(700)

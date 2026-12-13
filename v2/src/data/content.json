@@ -743,6 +743,17 @@
     "firstLetter": "{W}! С какой буквы начинается?",
     "introFree": "Нажимай любые клавиши!",
     "pickGame": "Выбери игру!"
+   },
+   "titles": {
+    "free": "Волшебные клавиши",
+    "find": "Найди букву",
+    "words": "Собери слово",
+    "count": "Посчитаем",
+    "vocab": "Что это?",
+    "logic": "Подумай!",
+    "memory": "Найди пару",
+    "digits": "Найди цифру",
+    "album": "Мои наклейки"
    }
   },
   "en": {
@@ -1403,6 +1414,17 @@
     "firstLetter": "{W}! What letter does it start with?",
     "introFree": "Press any key!",
     "pickGame": "Pick a game!"
+   },
+   "titles": {
+    "free": "Magic keys",
+    "find": "Find the letter",
+    "words": "Build a word",
+    "count": "Let's count",
+    "vocab": "What is it?",
+    "logic": "Let's think!",
+    "memory": "Find the pairs",
+    "digits": "Find the number",
+    "album": "My stickers"
    }
   },
   "uz": {
@@ -2076,6 +2098,17 @@
     "firstLetter": "{W}! Qaysi harf bilan boshlanadi?",
     "introFree": "Istalgan tugmani bos!",
     "pickGame": "Oʻyinni tanla!"
+   },
+   "titles": {
+    "free": "Sehrli tugmalar",
+    "find": "Harfni top",
+    "words": "Soʻz yigʻ",
+    "count": "Sanaymiz",
+    "vocab": "Bu nima?",
+    "logic": "Oʻylab koʻr!",
+    "memory": "Juftini top",
+    "digits": "Raqamni top",
+    "album": "Mening stikerlarim"
    }
   }
  },

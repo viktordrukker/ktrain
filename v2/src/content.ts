@@ -94,6 +94,7 @@ export const voice = {
   game: (k: "odd" | "next" | "big" | "small" | "howMany" | "count" | "more" | "shadow" | "pairs" | "introFree" | "pickGame") =>
     `g_${k}`,
   firstLetter: (u: Unit) => `fl_${fid(u.id)}`,
+  title: (id: string) => `t_${id}`,
   tryAgain: "try",
   sticker: "sticker",
 };

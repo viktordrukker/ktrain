@@ -84,6 +84,8 @@ export class App {
   private homeFocus = -1;
   private idleTimer = 0;
   private idleCount = 0;
+  private titleTimer = 0;
+  private lastTitle = "";
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -245,6 +247,7 @@ export class App {
         sfx.pop();
         this.show("game", c);
       });
+      this.hoverTitle(card, c.id);
       grid.append(card);
     });
     const album = el("button", "album-btn");
@@ -253,9 +256,27 @@ export class App {
       e.preventDefault();
       this.show("album");
     });
+    this.hoverTitle(album, "album");
     wrap.append(themes, grid, album);
     this.screenEl.append(wrap);
     this.homeFocus = -1;
+    this.lastTitle = "";
+  }
+
+  /** Mouse users (who can't read yet) hear the game's name when resting on a card. Touch taps start the game at once. */
+  private hoverTitle(btn: HTMLElement, id: string) {
+    btn.addEventListener("pointerenter", (e) => {
+      if (e.pointerType !== "mouse") return;
+      clearTimeout(this.titleTimer);
+      this.titleTimer = window.setTimeout(() => this.sayTitle(id), 250);
+    });
+    btn.addEventListener("pointerleave", () => clearTimeout(this.titleTimer));
+  }
+
+  private sayTitle(id: string) {
+    if (this.screen !== "home" || this.parentOpen || this.lastTitle === id) return;
+    this.lastTitle = id;
+    say(settings.lang, [voice.title(id)]);
   }
 
   /** On the home screen, if nothing happens for a while, invite the child to pick a game. */
@@ -358,6 +379,8 @@ export class App {
       this.homeFocus = (this.homeFocus + d + cards.length) % cards.length;
       cards.forEach((c, i) => c.classList.toggle("focus", i === this.homeFocus));
       sfx.note(this.homeFocus + 2);
+      this.lastTitle = "";
+      this.sayTitle(CARDS[this.homeFocus].id);
       return;
     }
     if ((h.code === "Enter" || h.code === "NumpadEnter") && this.homeFocus >= 0) return this.show("game", CARDS[this.homeFocus]);

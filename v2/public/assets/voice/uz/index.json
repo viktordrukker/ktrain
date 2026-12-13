@@ -355,5 +355,14 @@
 "fl_4f-2bb": "uz-UZ-MadinaNeural|-12%|Oʻrdak! Qaysi harf bilan boshlanadi?",
 "fl_47-2bb": "uz-UZ-MadinaNeural|-12%|Gʻoz! Qaysi harf bilan boshlanadi?",
 "fl_53-68": "uz-UZ-MadinaNeural|-12%|Sher! Qaysi harf bilan boshlanadi?",
-"fl_43-68": "uz-UZ-MadinaNeural|-12%|Choynak! Qaysi harf bilan boshlanadi?"
+"fl_43-68": "uz-UZ-MadinaNeural|-12%|Choynak! Qaysi harf bilan boshlanadi?",
+"t_free": "uz-UZ-MadinaNeural|-12%|Sehrli tugmalar",
+"t_find": "uz-UZ-MadinaNeural|-12%|Harfni top",
+"t_words": "uz-UZ-MadinaNeural|-12%|Soʻz yigʻ",
+"t_count": "uz-UZ-MadinaNeural|-12%|Sanaymiz",
+"t_vocab": "uz-UZ-MadinaNeural|-12%|Bu nima?",
+"t_logic": "uz-UZ-MadinaNeural|-12%|Oʻylab koʻr!",
+"t_memory": "uz-UZ-MadinaNeural|-12%|Juftini top",
+"t_digits": "uz-UZ-MadinaNeural|-12%|Raqamni top",
+"t_album": "uz-UZ-MadinaNeural|-12%|Mening stikerlarim"
 }

@@ -179,6 +179,14 @@ GAME_PHRASES = {
         "pairs":"Bir xil rasmlarni top!", "firstLetter":"{W}! Qaysi harf bilan boshlanadi?", "introFree":"Istalgan tugmani bos!",
         "pickGame":"Oʻyinni tanla!"},
 }
+GAME_TITLES = {  # spoken when the mouse hovers a game card on the home screen
+ "ru": {"free":"Волшебные клавиши", "find":"Найди букву", "words":"Собери слово", "count":"Посчитаем",
+        "vocab":"Что это?", "logic":"Подумай!", "memory":"Найди пару", "digits":"Найди цифру", "album":"Мои наклейки"},
+ "en": {"free":"Magic keys", "find":"Find the letter", "words":"Build a word", "count":"Let's count",
+        "vocab":"What is it?", "logic":"Let's think!", "memory":"Find the pairs", "digits":"Find the number", "album":"My stickers"},
+ "uz": {"free":"Sehrli tugmalar", "find":"Harfni top", "words":"Soʻz yigʻ", "count":"Sanaymiz",
+        "vocab":"Bu nima?", "logic":"Oʻylab koʻr!", "memory":"Juftini top", "digits":"Raqamni top", "album":"Mening stikerlarim"},
+}
 LONG_WORDS = {  # level 3 of "build a word" (from the old ktrain banks, picture words only)
  "ru": [["ЗАЯЦ","1f430"],["МАШИНА","1f697"],["ЯБЛОКО","1f34e"],["РАКЕТА","1f680"],["ЦВЕТОК","1f337"],["ДЕРЕВО","1f333"],["РАДУГА","1f308"],["ЖИРАФ","1f992"]],
  "en": [["APPLE","1f34e"],["ROCKET","1f680"],["TURTLE","1f422"],["MONKEY","1f435"],["FLOWER","1f337"],["RAINBOW","1f308"],["BANANA","1f34c"],["ZEBRA","1f993"]],
@@ -213,6 +221,7 @@ content["themes"] = THEMES
 content["extraImages"] = ["1f9b8-200d-2640","1f9da-200d-2640","1f3f0","1f409","1f451","1f31f","1f3c6","2764","1f53a","1f7e6","1f535","1f914","1f524","1f440","1f9f8","1f3a8","2601","1f3b4","1f9e0"]
 for lang in content["languages"]:
     content["languages"][lang]["game"] = GAME_PHRASES[lang]
+    content["languages"][lang]["titles"] = GAME_TITLES[lang]
     content["languages"][lang]["words"] += LONG_WORDS[lang]
     # unit labels are matched case-insensitively against word parts
     compile_words(lang)
