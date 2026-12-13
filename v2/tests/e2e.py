@@ -7,10 +7,13 @@ from playwright.sync_api import sync_playwright
 
 DIST, SHOTS = sys.argv[1], sys.argv[2]
 os.makedirs(SHOTS, exist_ok=True)
-srv = subprocess.Popen([sys.executable, "-m", "http.server", "8080", "-d", DIST, "-b", "127.0.0.1"],
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-time.sleep(1)
-URL = "http://127.0.0.1:8080/"
+if DIST.startswith("http"):  # test a deployed site instead of a local build
+    srv, URL = None, DIST.rstrip("/") + "/"
+else:
+    srv = subprocess.Popen([sys.executable, "-m", "http.server", "8080", "-d", DIST, "-b", "127.0.0.1"],
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(1)
+    URL = "http://127.0.0.1:8080/"
 fails, errors = [], []
 
 def check(cond, msg):
@@ -70,6 +73,13 @@ with sync_playwright() as p:
     play(page)
     page.wait_for_timeout(600)
     shot(page, "02-home")
+    check(page.evaluate("!!document.fullscreenElement"), "fullscreen: entered on play")
+    page.evaluate("document.exitFullscreen()")
+    page.wait_for_selector(".comeback", timeout=3000)
+    shot(page, "02b-comeback")
+    page.keyboard.press("KeyK")
+    page.wait_for_timeout(600)
+    check(page.evaluate("!!document.fullscreenElement") and not page.query_selector(".comeback"), "fullscreen: any key brings it back")
 
     open_card(page, "free")
     page.keyboard.press("KeyF")  # А on ЙЦУКЕН
@@ -269,7 +279,7 @@ with sync_playwright() as p:
     ctx.close()
     browser.close()
 
-srv.terminate()
+srv and srv.terminate()
 uniq = sorted(set(errors))
 for e in uniq: print("ERROR", e)
 print(f"\n{len(fails)} failed checks, {len(uniq)} page errors")
