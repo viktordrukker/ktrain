@@ -605,6 +605,107 @@
       "Н"
      ],
      "emoji": "1f418"
+    },
+    {
+     "id": "ЗАЯЦ",
+     "text": "ЗАЯЦ",
+     "parts": [
+      "З",
+      "А",
+      "Я",
+      "Ц"
+     ],
+     "emoji": "1f430"
+    },
+    {
+     "id": "МАШИНА",
+     "text": "МАШИНА",
+     "parts": [
+      "М",
+      "А",
+      "Ш",
+      "И",
+      "Н",
+      "А"
+     ],
+     "emoji": "1f697"
+    },
+    {
+     "id": "ЯБЛОКО",
+     "text": "ЯБЛОКО",
+     "parts": [
+      "Я",
+      "Б",
+      "Л",
+      "О",
+      "К",
+      "О"
+     ],
+     "emoji": "1f34e"
+    },
+    {
+     "id": "РАКЕТА",
+     "text": "РАКЕТА",
+     "parts": [
+      "Р",
+      "А",
+      "К",
+      "Е",
+      "Т",
+      "А"
+     ],
+     "emoji": "1f680"
+    },
+    {
+     "id": "ЦВЕТОК",
+     "text": "ЦВЕТОК",
+     "parts": [
+      "Ц",
+      "В",
+      "Е",
+      "Т",
+      "О",
+      "К"
+     ],
+     "emoji": "1f337"
+    },
+    {
+     "id": "ДЕРЕВО",
+     "text": "ДЕРЕВО",
+     "parts": [
+      "Д",
+      "Е",
+      "Р",
+      "Е",
+      "В",
+      "О"
+     ],
+     "emoji": "1f333"
+    },
+    {
+     "id": "РАДУГА",
+     "text": "РАДУГА",
+     "parts": [
+      "Р",
+      "А",
+      "Д",
+      "У",
+      "Г",
+      "А"
+     ],
+     "emoji": "1f308"
+    },
+    {
+     "id": "ЖИРАФ",
+     "text": "ЖИРАФ",
+     "parts": [
+      "Ж",
+      "И",
+      "Р",
+      "А",
+      "Ф"
+     ],
+     "emoji": "1f992"
     }
    ],
    "phrases": {
@@ -624,6 +725,19 @@
     ],
     "tryAgain": "Ой! Попробуй ещё!",
     "sticker": "Ура! Новая наклейка!"
+   },
+   "game": {
+    "where": "Где {X}?",
+    "this": "{X}!",
+    "whereColor": "Где {X} шарик?",
+    "whereShape": "Где {X}?",
+    "odd": "Что здесь лишнее?",
+    "next": "Что будет дальше?",
+    "big": "Где самый большой?",
+    "small": "Где самый маленький?",
+    "howMany": "Сколько здесь?",
+    "count": "Давай посчитаем!",
+    "more": "Где больше?"
    }
   },
   "en": {
@@ -1144,6 +1258,109 @@
       "R"
      ],
      "emoji": "2b50"
+    },
+    {
+     "id": "APPLE",
+     "text": "APPLE",
+     "parts": [
+      "A",
+      "P",
+      "P",
+      "L",
+      "E"
+     ],
+     "emoji": "1f34e"
+    },
+    {
+     "id": "ROCKET",
+     "text": "ROCKET",
+     "parts": [
+      "R",
+      "O",
+      "C",
+      "K",
+      "E",
+      "T"
+     ],
+     "emoji": "1f680"
+    },
+    {
+     "id": "TURTLE",
+     "text": "TURTLE",
+     "parts": [
+      "T",
+      "U",
+      "R",
+      "T",
+      "L",
+      "E"
+     ],
+     "emoji": "1f422"
+    },
+    {
+     "id": "MONKEY",
+     "text": "MONKEY",
+     "parts": [
+      "M",
+      "O",
+      "N",
+      "K",
+      "E",
+      "Y"
+     ],
+     "emoji": "1f435"
+    },
+    {
+     "id": "FLOWER",
+     "text": "FLOWER",
+     "parts": [
+      "F",
+      "L",
+      "O",
+      "W",
+      "E",
+      "R"
+     ],
+     "emoji": "1f337"
+    },
+    {
+     "id": "RAINBOW",
+     "text": "RAINBOW",
+     "parts": [
+      "R",
+      "A",
+      "I",
+      "N",
+      "B",
+      "O",
+      "W"
+     ],
+     "emoji": "1f308"
+    },
+    {
+     "id": "BANANA",
+     "text": "BANANA",
+     "parts": [
+      "B",
+      "A",
+      "N",
+      "A",
+      "N",
+      "A"
+     ],
+     "emoji": "1f34c"
+    },
+    {
+     "id": "ZEBRA",
+     "text": "ZEBRA",
+     "parts": [
+      "Z",
+      "E",
+      "B",
+      "R",
+      "A"
+     ],
+     "emoji": "1f993"
     }
    ],
    "phrases": {
@@ -1163,6 +1380,19 @@
     ],
     "tryAgain": "Oops! Try again!",
     "sticker": "Yay! A new sticker!"
+   },
+   "game": {
+    "where": "Where is the {X}?",
+    "this": "{X}!",
+    "whereColor": "Where is the {X} balloon?",
+    "whereShape": "Where is the {X}?",
+    "odd": "Which one is different?",
+    "next": "What comes next?",
+    "big": "Which one is the biggest?",
+    "small": "Which one is the smallest?",
+    "howMany": "How many?",
+    "count": "Let's count!",
+    "more": "Where are there more?"
    }
   },
   "uz": {
@@ -1698,6 +1928,107 @@
       "N"
      ],
      "emoji": "1f430"
+    },
+    {
+     "id": "QUYOSH",
+     "text": "QUYOSH",
+     "parts": [
+      "Q",
+      "U",
+      "Y",
+      "O",
+      "SH"
+     ],
+     "emoji": "1f31e"
+    },
+    {
+     "id": "RAKETA",
+     "text": "RAKETA",
+     "parts": [
+      "R",
+      "A",
+      "K",
+      "E",
+      "T",
+      "A"
+     ],
+     "emoji": "1f680"
+    },
+    {
+     "id": "MUSHUK",
+     "text": "MUSHUK",
+     "parts": [
+      "M",
+      "U",
+      "SH",
+      "U",
+      "K"
+     ],
+     "emoji": "1f431"
+    },
+    {
+     "id": "KAPALAK",
+     "text": "KAPALAK",
+     "parts": [
+      "K",
+      "A",
+      "P",
+      "A",
+      "L",
+      "A",
+      "K"
+     ],
+     "emoji": "1f98b"
+    },
+    {
+     "id": "TARVUZ",
+     "text": "TARVUZ",
+     "parts": [
+      "T",
+      "A",
+      "R",
+      "V",
+      "U",
+      "Z"
+     ],
+     "emoji": "1f349"
+    },
+    {
+     "id": "DARAXT",
+     "text": "DARAXT",
+     "parts": [
+      "D",
+      "A",
+      "R",
+      "A",
+      "X",
+      "T"
+     ],
+     "emoji": "1f333"
+    },
+    {
+     "id": "SABZI",
+     "text": "SABZI",
+     "parts": [
+      "S",
+      "A",
+      "B",
+      "Z",
+      "I"
+     ],
+     "emoji": "1f955"
+    },
+    {
+     "id": "ZEBRA",
+     "text": "ZEBRA",
+     "parts": [
+      "Z",
+      "E",
+      "B",
+      "R",
+      "A"
+     ],
+     "emoji": "1f993"
     }
    ],
    "phrases": {
@@ -1717,6 +2048,19 @@
     ],
     "tryAgain": "Voy! Yana urinib koʻr!",
     "sticker": "Hurro! Yangi stiker!"
+   },
+   "game": {
+    "where": "{X} qayerda?",
+    "this": "{X}!",
+    "whereColor": "{X} shar qayerda?",
+    "whereShape": "{X} qayerda?",
+    "odd": "Qaysi biri ortiqcha?",
+    "next": "Keyingisi qaysi?",
+    "big": "Eng kattasi qaysi?",
+    "small": "Eng kichigi qaysi?",
+    "howMany": "Nechta?",
+    "count": "Keling, sanaymiz!",
+    "more": "Qayerda koʻproq?"
    }
   }
  },
@@ -1781,5 +2125,609 @@
    "1f43c",
    "1f430"
   ]
- }
+ },
+ "vocab": [
+  {
+   "emoji": "1f431",
+   "cat": "animals",
+   "ru": "кошка",
+   "en": "cat",
+   "uz": "mushuk"
+  },
+  {
+   "emoji": "1f436",
+   "cat": "animals",
+   "ru": "собака",
+   "en": "dog",
+   "uz": "it"
+  },
+  {
+   "emoji": "1f42e",
+   "cat": "animals",
+   "ru": "корова",
+   "en": "cow",
+   "uz": "sigir"
+  },
+  {
+   "emoji": "1f434",
+   "cat": "animals",
+   "ru": "лошадка",
+   "en": "horse",
+   "uz": "ot"
+  },
+  {
+   "emoji": "1f430",
+   "cat": "animals",
+   "ru": "зайчик",
+   "en": "bunny",
+   "uz": "quyon"
+  },
+  {
+   "emoji": "1f43b",
+   "cat": "animals",
+   "ru": "медведь",
+   "en": "bear",
+   "uz": "ayiq"
+  },
+  {
+   "emoji": "1f981",
+   "cat": "animals",
+   "ru": "лев",
+   "en": "lion",
+   "uz": "sher"
+  },
+  {
+   "emoji": "1f42f",
+   "cat": "animals",
+   "ru": "тигр",
+   "en": "tiger",
+   "uz": "yoʻlbars"
+  },
+  {
+   "emoji": "1f418",
+   "cat": "animals",
+   "ru": "слон",
+   "en": "elephant",
+   "uz": "fil"
+  },
+  {
+   "emoji": "1f992",
+   "cat": "animals",
+   "ru": "жираф",
+   "en": "giraffe",
+   "uz": "jirafa"
+  },
+  {
+   "emoji": "1f993",
+   "cat": "animals",
+   "ru": "зебра",
+   "en": "zebra",
+   "uz": "zebra"
+  },
+  {
+   "emoji": "1f435",
+   "cat": "animals",
+   "ru": "обезьянка",
+   "en": "monkey",
+   "uz": "maymun"
+  },
+  {
+   "emoji": "1f98a",
+   "cat": "animals",
+   "ru": "лиса",
+   "en": "fox",
+   "uz": "tulki"
+  },
+  {
+   "emoji": "1f994",
+   "cat": "animals",
+   "ru": "ёжик",
+   "en": "hedgehog",
+   "uz": "tipratikan"
+  },
+  {
+   "emoji": "1f427",
+   "cat": "animals",
+   "ru": "пингвин",
+   "en": "penguin",
+   "uz": "pingvin"
+  },
+  {
+   "emoji": "1f989",
+   "cat": "animals",
+   "ru": "сова",
+   "en": "owl",
+   "uz": "boyqush"
+  },
+  {
+   "emoji": "1f986",
+   "cat": "animals",
+   "ru": "утка",
+   "en": "duck",
+   "uz": "oʻrdak"
+  },
+  {
+   "emoji": "1f425",
+   "cat": "animals",
+   "ru": "цыплёнок",
+   "en": "chick",
+   "uz": "joʻja"
+  },
+  {
+   "emoji": "1f413",
+   "cat": "animals",
+   "ru": "петух",
+   "en": "rooster",
+   "uz": "xoʻroz"
+  },
+  {
+   "emoji": "1f41f",
+   "cat": "animals",
+   "ru": "рыбка",
+   "en": "fish",
+   "uz": "baliq"
+  },
+  {
+   "emoji": "1f433",
+   "cat": "animals",
+   "ru": "кит",
+   "en": "whale",
+   "uz": "kit"
+  },
+  {
+   "emoji": "1f42c",
+   "cat": "animals",
+   "ru": "дельфин",
+   "en": "dolphin",
+   "uz": "delfin"
+  },
+  {
+   "emoji": "1f422",
+   "cat": "animals",
+   "ru": "черепаха",
+   "en": "turtle",
+   "uz": "toshbaqa"
+  },
+  {
+   "emoji": "1f98b",
+   "cat": "animals",
+   "ru": "бабочка",
+   "en": "butterfly",
+   "uz": "kapalak"
+  },
+  {
+   "emoji": "1f41d",
+   "cat": "animals",
+   "ru": "пчела",
+   "en": "bee",
+   "uz": "ari"
+  },
+  {
+   "emoji": "1f41e",
+   "cat": "animals",
+   "ru": "божья коровка",
+   "en": "ladybug",
+   "uz": "xonqizi"
+  },
+  {
+   "emoji": "1f438",
+   "cat": "animals",
+   "ru": "лягушка",
+   "en": "frog",
+   "uz": "qurbaqa"
+  },
+  {
+   "emoji": "1f43c",
+   "cat": "animals",
+   "ru": "панда",
+   "en": "panda",
+   "uz": "panda"
+  },
+  {
+   "emoji": "1f428",
+   "cat": "animals",
+   "ru": "коала",
+   "en": "koala",
+   "uz": "koala"
+  },
+  {
+   "emoji": "1f34e",
+   "cat": "food",
+   "ru": "яблоко",
+   "en": "apple",
+   "uz": "olma"
+  },
+  {
+   "emoji": "1f34c",
+   "cat": "food",
+   "ru": "банан",
+   "en": "banana",
+   "uz": "banan"
+  },
+  {
+   "emoji": "1f347",
+   "cat": "food",
+   "ru": "виноград",
+   "en": "grapes",
+   "uz": "uzum"
+  },
+  {
+   "emoji": "1f349",
+   "cat": "food",
+   "ru": "арбуз",
+   "en": "watermelon",
+   "uz": "tarvuz"
+  },
+  {
+   "emoji": "1f348",
+   "cat": "food",
+   "ru": "дыня",
+   "en": "melon",
+   "uz": "qovun"
+  },
+  {
+   "emoji": "1f352",
+   "cat": "food",
+   "ru": "вишня",
+   "en": "cherries",
+   "uz": "gilos"
+  },
+  {
+   "emoji": "1f34b",
+   "cat": "food",
+   "ru": "лимон",
+   "en": "lemon",
+   "uz": "limon"
+  },
+  {
+   "emoji": "1f350",
+   "cat": "food",
+   "ru": "груша",
+   "en": "pear",
+   "uz": "nok"
+  },
+  {
+   "emoji": "1f955",
+   "cat": "food",
+   "ru": "морковка",
+   "en": "carrot",
+   "uz": "sabzi"
+  },
+  {
+   "emoji": "1f353",
+   "cat": "food",
+   "ru": "клубника",
+   "en": "strawberry",
+   "uz": "qulupnay"
+  },
+  {
+   "emoji": "1f345",
+   "cat": "food",
+   "ru": "помидор",
+   "en": "tomato",
+   "uz": "pomidor"
+  },
+  {
+   "emoji": "1f33d",
+   "cat": "food",
+   "ru": "кукуруза",
+   "en": "corn",
+   "uz": "makkajoʻxori"
+  },
+  {
+   "emoji": "1fad3",
+   "cat": "food",
+   "ru": "хлеб",
+   "en": "bread",
+   "uz": "non"
+  },
+  {
+   "emoji": "1f9c0",
+   "cat": "food",
+   "ru": "сыр",
+   "en": "cheese",
+   "uz": "pishloq"
+  },
+  {
+   "emoji": "1f95b",
+   "cat": "food",
+   "ru": "молоко",
+   "en": "milk",
+   "uz": "sut"
+  },
+  {
+   "emoji": "1f95a",
+   "cat": "food",
+   "ru": "яйцо",
+   "en": "egg",
+   "uz": "tuxum"
+  },
+  {
+   "emoji": "1f370",
+   "cat": "food",
+   "ru": "торт",
+   "en": "cake",
+   "uz": "tort"
+  },
+  {
+   "emoji": "1f697",
+   "cat": "transport",
+   "ru": "машина",
+   "en": "car",
+   "uz": "mashina"
+  },
+  {
+   "emoji": "1f68c",
+   "cat": "transport",
+   "ru": "автобус",
+   "en": "bus",
+   "uz": "avtobus"
+  },
+  {
+   "emoji": "1f682",
+   "cat": "transport",
+   "ru": "поезд",
+   "en": "train",
+   "uz": "poyezd"
+  },
+  {
+   "emoji": "2708",
+   "cat": "transport",
+   "ru": "самолёт",
+   "en": "airplane",
+   "uz": "samolyot"
+  },
+  {
+   "emoji": "1f6a2",
+   "cat": "transport",
+   "ru": "корабль",
+   "en": "ship",
+   "uz": "kema"
+  },
+  {
+   "emoji": "1f680",
+   "cat": "transport",
+   "ru": "ракета",
+   "en": "rocket",
+   "uz": "raketa"
+  },
+  {
+   "emoji": "1f681",
+   "cat": "transport",
+   "ru": "вертолёт",
+   "en": "helicopter",
+   "uz": "vertolyot"
+  },
+  {
+   "emoji": "1f6b2",
+   "cat": "transport",
+   "ru": "велосипед",
+   "en": "bicycle",
+   "uz": "velosiped"
+  },
+  {
+   "emoji": "26bd",
+   "cat": "things",
+   "ru": "мяч",
+   "en": "ball",
+   "uz": "toʻp"
+  },
+  {
+   "emoji": "1f3e0",
+   "cat": "things",
+   "ru": "дом",
+   "en": "house",
+   "uz": "uy"
+  },
+  {
+   "emoji": "1f333",
+   "cat": "things",
+   "ru": "дерево",
+   "en": "tree",
+   "uz": "daraxt"
+  },
+  {
+   "emoji": "1f337",
+   "cat": "things",
+   "ru": "цветок",
+   "en": "flower",
+   "uz": "gul"
+  },
+  {
+   "emoji": "1f31e",
+   "cat": "things",
+   "ru": "солнце",
+   "en": "sun",
+   "uz": "quyosh"
+  },
+  {
+   "emoji": "1f319",
+   "cat": "things",
+   "ru": "луна",
+   "en": "moon",
+   "uz": "oy"
+  },
+  {
+   "emoji": "2b50",
+   "cat": "things",
+   "ru": "звезда",
+   "en": "star",
+   "uz": "yulduz"
+  },
+  {
+   "emoji": "2602",
+   "cat": "things",
+   "ru": "зонтик",
+   "en": "umbrella",
+   "uz": "soyabon"
+  },
+  {
+   "emoji": "1fa81",
+   "cat": "things",
+   "ru": "воздушный змей",
+   "en": "kite",
+   "uz": "varrak"
+  },
+  {
+   "emoji": "1fad6",
+   "cat": "things",
+   "ru": "чайник",
+   "en": "teapot",
+   "uz": "choynak"
+  },
+  {
+   "emoji": "1f388",
+   "cat": "things",
+   "ru": "шарик",
+   "en": "balloon",
+   "uz": "shar"
+  },
+  {
+   "emoji": "26c4",
+   "cat": "things",
+   "ru": "снеговик",
+   "en": "snowman",
+   "uz": "qor odam"
+  }
+ ],
+ "colors": [
+  {
+   "id": "red",
+   "hex": "#ef4444",
+   "ru": "красный",
+   "en": "red",
+   "uz": "qizil"
+  },
+  {
+   "id": "blue",
+   "hex": "#3b82f6",
+   "ru": "синий",
+   "en": "blue",
+   "uz": "koʻk"
+  },
+  {
+   "id": "yellow",
+   "hex": "#facc15",
+   "ru": "жёлтый",
+   "en": "yellow",
+   "uz": "sariq"
+  },
+  {
+   "id": "green",
+   "hex": "#22c55e",
+   "ru": "зелёный",
+   "en": "green",
+   "uz": "yashil"
+  },
+  {
+   "id": "orange",
+   "hex": "#fb923c",
+   "ru": "оранжевый",
+   "en": "orange",
+   "uz": "toʻq sariq"
+  },
+  {
+   "id": "purple",
+   "hex": "#a855f7",
+   "ru": "фиолетовый",
+   "en": "purple",
+   "uz": "binafsha"
+  },
+  {
+   "id": "pink",
+   "hex": "#f472b6",
+   "ru": "розовый",
+   "en": "pink",
+   "uz": "pushti"
+  }
+ ],
+ "shapes": [
+  {
+   "id": "circle",
+   "ru": "круг",
+   "en": "circle",
+   "uz": "doira"
+  },
+  {
+   "id": "square",
+   "ru": "квадрат",
+   "en": "square",
+   "uz": "kvadrat"
+  },
+  {
+   "id": "triangle",
+   "ru": "треугольник",
+   "en": "triangle",
+   "uz": "uchburchak"
+  },
+  {
+   "id": "star",
+   "ru": "звезда",
+   "en": "star",
+   "uz": "yulduz"
+  },
+  {
+   "id": "heart",
+   "ru": "сердечко",
+   "en": "heart",
+   "uz": "yurak"
+  }
+ ],
+ "themes": {
+  "meadow": {
+   "mascot": "1f984",
+   "icon": "1f308",
+   "burst": [
+    "2b50",
+    "1f496",
+    "1f308"
+   ]
+  },
+  "ice": {
+   "mascot": "1f478",
+   "icon": "2744",
+   "burst": [
+    "2744",
+    "1f48e",
+    "2728"
+   ]
+  },
+  "stage": {
+   "mascot": "1f469-200d-1f3a4",
+   "icon": "1f3a4",
+   "burst": [
+    "1f49c",
+    "2b50",
+    "1f3b6"
+   ]
+  },
+  "heroes": {
+   "mascot": "1f40e",
+   "icon": "1f6e1",
+   "burst": [
+    "1f6e1",
+    "2b50",
+    "1f3c6"
+   ]
+  }
+ },
+ "extraImages": [
+  "1f9b8-200d-2640",
+  "1f9da-200d-2640",
+  "1f3f0",
+  "1f409",
+  "1f451",
+  "1f31f",
+  "1f3c6",
+  "2764",
+  "1f53a",
+  "1f7e6",
+  "1f535",
+  "1f914",
+  "1f524",
+  "1f440",
+  "1f9f8",
+  "1f3a8",
+  "2601"
+ ]
 }

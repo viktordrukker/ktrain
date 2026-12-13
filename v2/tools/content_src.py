@@ -130,6 +130,62 @@ content = {
         "point":"1f447","mascots":["1f984","1f431","1f436","1f43c","1f430"]}
 }
 
+
+# ---------------------------------------------------------------- vocabulary & thinking games
+# (emoji, category, ru, en, uz)
+VOCAB = [
+ ("1f431","animals","кошка","cat","mushuk"),("1f436","animals","собака","dog","it"),("1f42e","animals","корова","cow","sigir"),
+ ("1f434","animals","лошадка","horse","ot"),("1f430","animals","зайчик","bunny","quyon"),("1f43b","animals","медведь","bear","ayiq"),
+ ("1f981","animals","лев","lion","sher"),("1f42f","animals","тигр","tiger","yoʻlbars"),("1f418","animals","слон","elephant","fil"),
+ ("1f992","animals","жираф","giraffe","jirafa"),("1f993","animals","зебра","zebra","zebra"),("1f435","animals","обезьянка","monkey","maymun"),
+ ("1f98a","animals","лиса","fox","tulki"),("1f994","animals","ёжик","hedgehog","tipratikan"),("1f427","animals","пингвин","penguin","pingvin"),
+ ("1f989","animals","сова","owl","boyqush"),("1f986","animals","утка","duck","oʻrdak"),("1f425","animals","цыплёнок","chick","joʻja"),
+ ("1f413","animals","петух","rooster","xoʻroz"),("1f41f","animals","рыбка","fish","baliq"),("1f433","animals","кит","whale","kit"),
+ ("1f42c","animals","дельфин","dolphin","delfin"),("1f422","animals","черепаха","turtle","toshbaqa"),("1f98b","animals","бабочка","butterfly","kapalak"),
+ ("1f41d","animals","пчела","bee","ari"),("1f41e","animals","божья коровка","ladybug","xonqizi"),("1f438","animals","лягушка","frog","qurbaqa"),
+ ("1f43c","animals","панда","panda","panda"),("1f428","animals","коала","koala","koala"),
+ ("1f34e","food","яблоко","apple","olma"),("1f34c","food","банан","banana","banan"),("1f347","food","виноград","grapes","uzum"),
+ ("1f349","food","арбуз","watermelon","tarvuz"),("1f348","food","дыня","melon","qovun"),("1f352","food","вишня","cherries","gilos"),
+ ("1f34b","food","лимон","lemon","limon"),("1f350","food","груша","pear","nok"),("1f955","food","морковка","carrot","sabzi"),
+ ("1f353","food","клубника","strawberry","qulupnay"),("1f345","food","помидор","tomato","pomidor"),("1f33d","food","кукуруза","corn","makkajoʻxori"),
+ ("1fad3","food","хлеб","bread","non"),("1f9c0","food","сыр","cheese","pishloq"),("1f95b","food","молоко","milk","sut"),
+ ("1f95a","food","яйцо","egg","tuxum"),("1f370","food","торт","cake","tort"),
+ ("1f697","transport","машина","car","mashina"),("1f68c","transport","автобус","bus","avtobus"),("1f682","transport","поезд","train","poyezd"),
+ ("2708","transport","самолёт","airplane","samolyot"),("1f6a2","transport","корабль","ship","kema"),("1f680","transport","ракета","rocket","raketa"),
+ ("1f681","transport","вертолёт","helicopter","vertolyot"),("1f6b2","transport","велосипед","bicycle","velosiped"),
+ ("26bd","things","мяч","ball","toʻp"),("1f3e0","things","дом","house","uy"),("1f333","things","дерево","tree","daraxt"),
+ ("1f337","things","цветок","flower","gul"),("1f31e","things","солнце","sun","quyosh"),("1f319","things","луна","moon","oy"),
+ ("2b50","things","звезда","star","yulduz"),("2602","things","зонтик","umbrella","soyabon"),("1fa81","things","воздушный змей","kite","varrak"),
+ ("1fad6","things","чайник","teapot","choynak"),("1f388","things","шарик","balloon","shar"),("26c4","things","снеговик","snowman","qor odam"),
+]
+COLORS = [("red","#ef4444","красный","red","qizil"),("blue","#3b82f6","синий","blue","koʻk"),("yellow","#facc15","жёлтый","yellow","sariq"),
+          ("green","#22c55e","зелёный","green","yashil"),("orange","#fb923c","оранжевый","orange","toʻq sariq"),
+          ("purple","#a855f7","фиолетовый","purple","binafsha"),("pink","#f472b6","розовый","pink","pushti")]
+SHAPES = [("circle","круг","circle","doira"),("square","квадрат","square","kvadrat"),("triangle","треугольник","triangle","uchburchak"),
+          ("star","звезда","star","yulduz"),("heart","сердечко","heart","yurak")]
+GAME_PHRASES = {
+ "ru": {"where":"Где {X}?", "this":"{X}!", "whereColor":"Где {X} шарик?", "whereShape":"Где {X}?", "odd":"Что здесь лишнее?",
+        "next":"Что будет дальше?", "big":"Где самый большой?", "small":"Где самый маленький?", "howMany":"Сколько здесь?",
+        "count":"Давай посчитаем!", "more":"Где больше?"},
+ "en": {"where":"Where is the {X}?", "this":"{X}!", "whereColor":"Where is the {X} balloon?", "whereShape":"Where is the {X}?",
+        "odd":"Which one is different?", "next":"What comes next?", "big":"Which one is the biggest?", "small":"Which one is the smallest?",
+        "howMany":"How many?", "count":"Let's count!", "more":"Where are there more?"},
+ "uz": {"where":"{X} qayerda?", "this":"{X}!", "whereColor":"{X} shar qayerda?", "whereShape":"{X} qayerda?",
+        "odd":"Qaysi biri ortiqcha?", "next":"Keyingisi qaysi?", "big":"Eng kattasi qaysi?", "small":"Eng kichigi qaysi?",
+        "howMany":"Nechta?", "count":"Keling, sanaymiz!", "more":"Qayerda koʻproq?"},
+}
+LONG_WORDS = {  # level 3 of "build a word" (from the old ktrain banks, picture words only)
+ "ru": [["ЗАЯЦ","1f430"],["МАШИНА","1f697"],["ЯБЛОКО","1f34e"],["РАКЕТА","1f680"],["ЦВЕТОК","1f337"],["ДЕРЕВО","1f333"],["РАДУГА","1f308"],["ЖИРАФ","1f992"]],
+ "en": [["APPLE","1f34e"],["ROCKET","1f680"],["TURTLE","1f422"],["MONKEY","1f435"],["FLOWER","1f337"],["RAINBOW","1f308"],["BANANA","1f34c"],["ZEBRA","1f993"]],
+ "uz": [["QUYOSH","1f31e"],["RAKETA","1f680"],["MUSHUK","1f431"],["KAPALAK","1f98b"],["TARVUZ","1f349"],["DARAXT","1f333"],["SABZI","1f955"],["ZEBRA","1f993"]],
+}
+THEMES = {  # original worlds inspired by the child's favourite stories (no copyrighted characters)
+ "meadow": {"mascot":"1f984","icon":"1f308","burst":["2b50","1f496","1f308"]},
+ "ice":    {"mascot":"1f478","icon":"2744","burst":["2744","1f48e","2728"]},
+ "stage":  {"mascot":"1f469-200d-1f3a4","icon":"1f3a4","burst":["1f49c","2b50","1f3b6"]},
+ "heroes": {"mascot":"1f40e","icon":"1f6e1","burst":["1f6e1","2b50","1f3c6"]},
+}
+
 def compile_words(lang):
     """Split word strings into the language's units (handles Uzbek digraphs)."""
     units = sorted((u["label"].upper() for u in content["languages"][lang]["units"]), key=len, reverse=True)
@@ -145,7 +201,14 @@ def compile_words(lang):
         out.append({"id": w, "text": w, "parts": parts, "emoji": emoji})
     content["languages"][lang]["words"] = out
 
+content["vocab"] = [{"emoji": e, "cat": c, "ru": r, "en": en, "uz": u} for e, c, r, en, u in VOCAB]
+content["colors"] = [{"id": i, "hex": h, "ru": r, "en": en, "uz": u} for i, h, r, en, u in COLORS]
+content["shapes"] = [{"id": i, "ru": r, "en": en, "uz": u} for i, r, en, u in SHAPES]
+content["themes"] = THEMES
+content["extraImages"] = ["1f9b8-200d-2640","1f9da-200d-2640","1f3f0","1f409","1f451","1f31f","1f3c6","2764","1f53a","1f7e6","1f535","1f914","1f524","1f440","1f9f8","1f3a8","2601"]
 for lang in content["languages"]:
+    content["languages"][lang]["game"] = GAME_PHRASES[lang]
+    content["languages"][lang]["words"] += LONG_WORDS[lang]
     # unit labels are matched case-insensitively against word parts
     compile_words(lang)
     L = content["languages"][lang]

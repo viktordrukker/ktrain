@@ -29,7 +29,37 @@ export interface LangPack {
   words: Word[];
   phrases: { praise: string[] } & Record<string, unknown>;
 }
+export interface VocabItem {
+  emoji: string;
+  cat: string;
+  ru: string;
+  en: string;
+  uz: string;
+}
+export interface ColorItem {
+  id: string;
+  hex: string;
+  ru: string;
+  en: string;
+  uz: string;
+}
+export interface ShapeItem {
+  id: string;
+  ru: string;
+  en: string;
+  uz: string;
+}
+export interface Theme {
+  mascot: string;
+  icon: string;
+  burst: string[];
+}
+export type ThemeId = "meadow" | "ice" | "stage" | "heroes";
 interface Content {
+  vocab: VocabItem[];
+  colors: ColorItem[];
+  shapes: ShapeItem[];
+  themes: Record<ThemeId, Theme>;
   languages: Record<Lang, LangPack>;
   countItems: string[];
   stickers: string[];
@@ -55,6 +85,13 @@ export const voice = {
   wordDone: (w: Word) => `wd_${fid(w.id)}`,
   praise: (i: number) => `p_${i}`,
   hello: "hello",
+  vocabName: (v: VocabItem) => `v_${v.emoji}`,
+  vocabWhere: (v: VocabItem) => `vw_${v.emoji}`,
+  colorName: (c: ColorItem) => `c_${c.id}`,
+  colorWhere: (c: ColorItem) => `cw_${c.id}`,
+  shapeName: (s: ShapeItem) => `s_${s.id}`,
+  shapeWhere: (s: ShapeItem) => `sw_${s.id}`,
+  game: (k: "odd" | "next" | "big" | "small" | "howMany" | "count" | "more") => `g_${k}`,
   tryAgain: "try",
   sticker: "sticker",
 };

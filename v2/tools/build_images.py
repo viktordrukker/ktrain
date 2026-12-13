@@ -11,6 +11,9 @@ for L in content["languages"].values():
     cps |= {u["emoji"] for u in L["units"] if u["emoji"]}
     cps |= {w["emoji"] for w in L["words"]}
 cps |= set(content["countItems"]) | set(content["stickers"])
+cps |= {v["emoji"] for v in content.get("vocab", [])}
+for t in content.get("themes", {}).values(): cps |= {t["mascot"], t["icon"], *t["burst"]}
+cps |= set(content.get("extraImages", []))
 cps |= {v for k, v in content["ui"].items() if isinstance(v, str)} | set(content["ui"]["mascots"])
 BASE = "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/3D/png/512/emoji_u{}.png"
 missing = []
@@ -18,7 +21,7 @@ for cp in sorted(cps):
     dst = os.path.join(out, cp + ".webp")
     if os.path.exists(dst): continue
     data = None
-    for cand in (cp, cp + "_fe0f"):
+    for cand in (cp.replace("-", "_"), cp.replace("-", "_") + "_fe0f"):
         try:
             data = urllib.request.urlopen(BASE.format(cand), timeout=30).read(); break
         except Exception:

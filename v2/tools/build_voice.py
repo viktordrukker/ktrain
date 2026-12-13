@@ -28,6 +28,14 @@ def clips(lang, L):
         c[f"bw_{fid(w['id'])}"] = fill(P["buildWord"], W=t)
         c[f"wd_{fid(w['id'])}"] = fill(P["wordDone"], W=t)
     for i, p in enumerate(P["praise"]): c[f"p_{i}"] = p
+    G = L["game"]
+    for v in content["vocab"]:
+        c[f"v_{v['emoji']}"] = fill(G["this"], X=v[lang]); c[f"vw_{v['emoji']}"] = fill(G["where"], X=v[lang])
+    for v in content["colors"]:
+        c[f"c_{v['id']}"] = fill(G["this"], X=v[lang]); c[f"cw_{v['id']}"] = fill(G["whereColor"], X=v[lang])
+    for v in content["shapes"]:
+        c[f"s_{v['id']}"] = fill(G["this"], X=v[lang]); c[f"sw_{v['id']}"] = fill(G["whereShape"], X=v[lang])
+    for k in ("odd", "next", "big", "small", "howMany", "count", "more"): c[f"g_{k}"] = G[k]
     c["hello"] = P["hello"]; c["try"] = P["tryAgain"]; c["sticker"] = P["sticker"]
     return c
 
