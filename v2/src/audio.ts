@@ -36,18 +36,35 @@ export function unlockAudio() {
 
 const buffers = new Map<string, Promise<AudioBuffer | null>>();
 
+/** TTS clips carry ~0.5 s of silence at each end; cut it so reactions feel instant. */
+function trim(buf: AudioBuffer): AudioBuffer {
+  const d = buf.getChannelData(0);
+  const th = 0.012;
+  let a = 0;
+  let b = d.length - 1;
+  while (a < b && Math.abs(d[a]) < th) a++;
+  while (b > a && Math.abs(d[b]) < th) b--;
+  const pad = Math.floor(buf.sampleRate * 0.04);
+  a = Math.max(0, a - pad);
+  b = Math.min(d.length, b + pad * 3);
+  if (b - a < buf.sampleRate * 0.1) return buf;
+  const out = audio().createBuffer(buf.numberOfChannels, b - a, buf.sampleRate);
+  for (let ch = 0; ch < buf.numberOfChannels; ch++) out.copyToChannel(buf.getChannelData(ch).subarray(a, b), ch);
+  return out;
+}
+
 async function fetchClip(lang: Lang, name: string): Promise<AudioBuffer | null> {
   const c = audio();
   try {
     const custom = await getRecording(lang, name);
-    if (custom) return await c.decodeAudioData(await custom.arrayBuffer());
+    if (custom) return trim(await c.decodeAudioData(await custom.arrayBuffer()));
   } catch {
     /* fall back to the bundled clip */
   }
   try {
     const res = await fetch(`./assets/voice/${lang}/${name}.mp3`);
     if (!res.ok) return null;
-    return await c.decodeAudioData(await res.arrayBuffer());
+    return trim(await c.decodeAudioData(await res.arrayBuffer()));
   } catch {
     return null;
   }
@@ -72,6 +89,22 @@ export function preload(lang: Lang, names: string[]) {
 }
 
 let voiceToken = 0;
+let speaking = 0;
+let idleWaiters: (() => void)[] = [];
+
+/** Resolves when no voice clip is playing. */
+export function voiceIdle(): Promise<void> {
+  if (!speaking) return Promise.resolve();
+  return new Promise((r) => idleWaiters.push(r));
+}
+function speakEnd() {
+  speaking = Math.max(0, speaking - 1);
+  if (!speaking) {
+    const w = idleWaiters;
+    idleWaiters = [];
+    w.forEach((f) => f());
+  }
+}
 let current: AudioBufferSourceNode | null = null;
 
 export function stopVoice() {
@@ -87,6 +120,15 @@ export function stopVoice() {
 /** Plays clips one after another; a newer call interrupts an older one. Resolves when done. */
 export async function say(lang: Lang, names: string[], opts: { gap?: number } = {}): Promise<boolean> {
   stopVoice();
+  speaking++;
+  try {
+    return await sayInner(lang, names, opts);
+  } finally {
+    speakEnd();
+  }
+}
+
+async function sayInner(lang: Lang, names: string[], opts: { gap?: number }): Promise<boolean> {
   const token = voiceToken;
   const c = audio();
   for (const name of names) {

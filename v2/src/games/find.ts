@@ -185,9 +185,10 @@ export class FindGame extends BaseGame {
       if (t.digit === 0) grid.append(el("div", "zero-bubble"));
       this.reveal.append(grid);
     }
+    const rewarded = this.ctx.reward(x, y);
     await say(lang, [...t.after, praiseClip(lang)], { gap: 120 });
     if (!this.alive) return;
-    await this.ctx.reward(x, y);
+    await rewarded;
     if (!this.alive) return;
     this.later(() => this.next(), 500);
   }

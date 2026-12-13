@@ -90,9 +90,10 @@ export class CountGame extends BaseGame {
     sfx.chime();
     fx.stars(x, y, 24);
     this.ctx.mascot("happy");
+    const rewarded = this.ctx.reward(x, y);
     await say(lang, [voice.digit(this.n), praiseClip(lang)], { gap: 120 });
     if (!this.alive) return;
-    await this.ctx.reward(x, y);
+    await rewarded;
     this.later(() => this.next(), 500);
   }
 

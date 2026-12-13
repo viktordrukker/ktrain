@@ -165,9 +165,10 @@ abstract class ChoiceGame extends BaseGame {
       progress.levels[this.levelKey] = this.level + 1;
     }
     save();
+    const rewarded = this.ctx.reward(x, y);
     await say(this.ctx.lang, [...r.after, praiseClip(this.ctx.lang)], { gap: 120 });
     if (!this.alive) return;
-    await this.ctx.reward(x, y);
+    await rewarded;
     this.later(() => this.next(), 500);
   }
 

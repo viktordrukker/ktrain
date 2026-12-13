@@ -108,10 +108,11 @@ export class WordsGame extends BaseGame {
     const [x, y] = center(this.pic);
     this.ctx.celebrate(x, y);
     this.ctx.mascot("dance");
+    const rewarded = this.ctx.reward(x, y);
     await say(lang, [voice.wordDone(w), praiseClip(lang)], { gap: 150 });
     this.row.classList.remove("cheer");
     if (!this.alive) return;
-    await this.ctx.reward(x, y);
+    await rewarded;
     this.later(() => this.next(), 600);
   }
 

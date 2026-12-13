@@ -2,7 +2,7 @@ import { type Lang, type ThemeId, content, img, pack, voice, scriptOf } from "./
 import { settings, progress, save } from "./store";
 import { KeyGuard, browserGuard, enterFullscreen, exitFullscreen, isFullscreen, type KeyHit } from "./input";
 import { OnScreenKeyboard } from "./keyboard";
-import { unlockAudio, say, sfx, stopVoice, preload, applyVolume } from "./audio";
+import { unlockAudio, say, sfx, stopVoice, preload, applyVolume, voiceIdle } from "./audio";
 import * as fx from "./fx";
 import { el, picture, sleep, pick, type Game, type Ctx, type Mood } from "./games/common";
 import { FreeGame } from "./games/free";
@@ -428,7 +428,8 @@ export class App {
     this.updateStars();
     save();
     if (progress.stars < 5) return;
-    await sleep(500);
+    await voiceIdle();
+    await sleep(300);
     progress.stars = 0;
     const left = content.stickers.filter((s) => !progress.stickers.includes(s));
     const sticker = pick(left.length ? left : content.stickers);
