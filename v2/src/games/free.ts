@@ -43,8 +43,8 @@ export class FreeGame extends BaseGame {
   }
 
   private swap(node: HTMLElement) {
-    const old = this.card.firstElementChild as HTMLElement | null;
-    if (old) {
+    for (const old of [...this.card.children] as HTMLElement[]) {
+      if (old.classList.contains("leave")) continue;
       old.classList.add("leave");
       setTimeout(() => old.remove(), 350);
     }

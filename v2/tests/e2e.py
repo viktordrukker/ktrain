@@ -44,7 +44,7 @@ def go_home(page):
     page.wait_for_selector(".cards")
 
 def target_code(page):
-    return page.evaluate("document.querySelector('.key.target')?.dataset.code ?? null")
+    return page.evaluate("document.querySelector('.key.target, .key.target-soft')?.dataset.code ?? null")
 
 def stars(page):
     return page.evaluate("document.querySelectorAll('.star-slot.on').length")
@@ -213,11 +213,11 @@ with sync_playwright() as p:
 
     # Uzbek digraph in find mode: force a progressed level so Sh can appear
     ctx, page = new_page(browser, "uz")
-    page.evaluate("""() => { const f={}; ['A','O','M','U','S','T','K','L','N','R','I','E','B','D','Q','Y','Z','G','H','J','P','V','X','F','Oʻ','Gʻ'].forEach(k=>f['uz:'+k]=5);
+    page.evaluate("""() => { const f={}; ['A','O','M','U','S','T','K','L','N','R','I','E','B','D','Q','Y','Z','G','H','J','P','V','X','F','Oʻ','Gʻ'].forEach(k=>f['uz:'+k]=60);
         localStorage.setItem('ktrain2.progress', JSON.stringify({finds:f, words:{}, stars:0, stickers:[], presses:0, seen:{}, levels:{}})); }""")
     page.reload(); play(page); open_card(page, "find")
     seen_digraph = False
-    for _ in range(25):
+    for _ in range(45):
         label = page.inner_text(".find-bubble")
         c = target_code(page)
         if not c: page.wait_for_timeout(500); continue

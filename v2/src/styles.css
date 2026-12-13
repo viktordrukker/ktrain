@@ -1,6 +1,6 @@
 :root {
   --font: "Nunito Variable", "Nunito", system-ui, sans-serif;
-  --key: min(calc((100vw - 48px) / 14), 8.4vh);
+  --key: min(calc((100vw - 32px) / 15.6), 8.4vh);
   --ink: #23324a;
   --card: rgba(255, 255, 255, 0.82);
 }
@@ -533,10 +533,10 @@ body[data-screen="start"] .mascot {
   box-shadow: 0 1vh 3vh rgba(0, 0, 0, 0.12);
 }
 .kbd-all {
-  --key: min(calc((100vw - 48px) / 14.5), 7.2vh);
+  --key: min(calc((100vw - 32px) / 16.6), 7.2vh);
 }
 .kbd-digits {
-  --key: min(calc((100vw - 48px) / 11), 12vh);
+  --key: min(calc((100vw - 32px) / 12), 12vh);
 }
 .kbd-row {
   display: flex;
@@ -848,7 +848,7 @@ body[data-screen="start"] .mascot {
 }
 .choice-card {
   position: relative;
-  width: min(30vh, 26vw);
+  width: min(42vh, 28vw);
   aspect-ratio: 1;
   border-radius: 4vh;
   background: rgba(255, 255, 255, 0.9);
@@ -857,8 +857,11 @@ body[data-screen="start"] .mascot {
   place-items: center;
   transition: transform 0.2s, opacity 0.3s;
 }
+.choice-grid[data-n="3"] .choice-card {
+  width: min(38vh, 27vw);
+}
 .choice-grid[data-n="4"] .choice-card {
-  width: min(26vh, 21vw);
+  width: min(32vh, 21vw);
 }
 .choice-card.focus {
   outline: 0.8vh solid #ffd60a;
@@ -909,7 +912,7 @@ body[data-screen="start"] .mascot {
   height: 88%;
 }
 .group-pic {
-  width: 6.5vh;
+  width: 22%;
 }
 
 /* ------------------------------------------------------------ overlays */
@@ -1128,10 +1131,10 @@ body[data-screen="start"] .mascot {
 
 @media (orientation: portrait) {
   :root {
-    --key: min(calc((100vw - 32px) / 13.4), 6.4vh);
+    --key: min(calc((100vw - 24px) / 15.6), 6.4vh);
   }
   .kbd-all {
-    --key: min(calc((100vw - 32px) / 14), 5.6vh);
+    --key: min(calc((100vw - 24px) / 16.6), 5.6vh);
   }
   .cards {
     grid-template-columns: repeat(3, 27vw);
@@ -1142,11 +1145,15 @@ body[data-screen="start"] .mascot {
   .choice-grid {
     flex-wrap: wrap;
   }
-  .choice-card {
-    width: 38vw;
+  .choice-card,
+  .choice-grid[data-n="3"] .choice-card {
+    width: 42vw;
   }
   .choice-grid[data-n="4"] .choice-card {
-    width: 36vw;
+    width: 40vw;
+  }
+  .cards {
+    grid-template-columns: repeat(3, 28vw);
   }
   .album-grid {
     grid-template-columns: repeat(5, 14vw);
