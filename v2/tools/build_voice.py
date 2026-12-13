@@ -1,11 +1,9 @@
 """Generate all voice clips with Edge neural TTS.  Usage: python build_voice.py <content.json> <outdir> [customdir]
 Clip names must match src/content.ts (voice.*). Clips are cached: a clip is regenerated only if its text changed.
-Files in <customdir>/<lang>/<name>.mp3 (your own recordings) replace generated ones."""
+Files in <customdir>/<lang>/<name>.mp3 (your own recordings) replace generated ones.
+Clips made on a laptop by tools/voice-local (index value "local:...|<text>") are kept while their text is unchanged.
+Importable: tools/voice-local uses clips() to get the same names and texts."""
 import asyncio, json, os, shutil, sys
-import edge_tts
-
-content = json.load(open(sys.argv[1])); out = sys.argv[2]
-custom = sys.argv[3] if len(sys.argv) > 3 else None
 
 def fid(s): return "-".join(format(ord(c), "x") for c in s)
 def cap(s): return s[:1].upper() + s[1:]
@@ -44,6 +42,7 @@ def clips(lang, L):
     return c
 
 async def gen(text, voice, rate, path, sem):
+    import edge_tts
     async with sem:
         for attempt in range(4):
             try:
@@ -63,7 +62,8 @@ async def main():
         for name, text in want.items():
             p = os.path.join(d, name + ".mp3")
             key = f"{L['voice']}|{L.get('rate','')}|{text}"
-            if old.get(name) == key and os.path.exists(p) and os.path.getsize(p) > 0: continue
+            have = os.path.exists(p) and os.path.getsize(p) > 0
+            if have and (old.get(name) == key or (old.get(name, "").startswith("local:") and old[name].endswith("|" + text))): continue
             jobs.append(gen(text, L["voice"], L.get("rate", "+0%"), p, sem)); old[name] = key
         print(lang, len(want), "clips,", len(jobs), "to generate", flush=True)
         await asyncio.gather(*jobs)
@@ -75,4 +75,7 @@ async def main():
                     shutil.copyfile(os.path.join(custom, lang, f), os.path.join(d, f)); old[f[:-4]] = "custom"
                     print("custom:", lang, f)
         json.dump({k: v for k, v in old.items() if k in want}, open(idx_path, "w"), ensure_ascii=False, indent=0)
-asyncio.run(main())
+if __name__ == "__main__":
+    content = json.load(open(sys.argv[1])); out = sys.argv[2]
+    custom = sys.argv[3] if len(sys.argv) > 3 else None
+    asyncio.run(main())

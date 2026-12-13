@@ -1,2 +1,4 @@
 node_modules
 dist
+voice-local-out/
+.venv-voice/
