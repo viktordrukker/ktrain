@@ -248,6 +248,8 @@ with sync_playwright() as p:
     for _ in range(45):
         label = page.inner_text(".find-bubble")
         c = target_code(page)
+        if not c and page.query_selector(".find-bubble.by-picture"):
+            page.keyboard.press("Digit1"); page.wait_for_timeout(300); c = target_code(page)  # a miss reveals the key
         if not c: page.wait_for_timeout(500); continue
         if label.replace("\n", "") in ("Sh", "Ch", "Ng"):
             page.keyboard.press(c); page.wait_for_timeout(300)
