@@ -250,11 +250,17 @@ export class LogicGame extends ChoiceGame {
   }
 
   protected make(level: number): Round {
-    const kinds = level < 4 ? ["size", "more"] : level < 10 ? ["odd", "size", "more", "odd"] : ["odd", "next", "next", "size", "more", "odd"];
+    const kinds =
+      level < 4
+        ? ["size", "more", "shadow"]
+        : level < 10
+          ? ["odd", "size", "more", "odd", "shadow"]
+          : ["odd", "next", "next", "size", "more", "odd", "shadow"];
     const kind = pick(kinds);
     if (kind === "odd") return this.odd(level);
     if (kind === "next") return this.next_(level);
     if (kind === "more") return this.more(level);
+    if (kind === "shadow") return this.shadow(level);
     return this.size(level);
   }
 
@@ -295,6 +301,23 @@ export class LogicGame extends ChoiceGame {
       options: opts.map((v) => picture(v.emoji, "pic choice-pic")),
       correct: opts.indexOf(answer),
       after: [voice.vocabName(answer)],
+    };
+  }
+
+  /** Silhouette on top, pictures below: whose shadow is it? */
+  private shadow(level: number): Round {
+    const target = pick(vocab);
+    const others = distractors(target, level < 8 ? 1 : 2, level >= 14);
+    const { list, idx } = placeAt(others, target);
+    const header = el("div", "shadow-box");
+    header.append(picture(target.emoji, "pic shadow-pic"));
+    return {
+      id: `shadow:${target.emoji}`,
+      prompt: [voice.game("shadow")],
+      header,
+      options: list.map((v) => picture(v.emoji, "pic choice-pic")),
+      correct: idx,
+      after: [voice.vocabName(target)],
     };
   }
 

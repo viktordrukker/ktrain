@@ -364,7 +364,7 @@ body[data-screen="start"] .mascot {
 }
 .cards {
   display: grid;
-  grid-template-columns: repeat(4, min(25vh, 20vw));
+  grid-template-columns: repeat(4, min(24vh, 20vw));
   gap: 2.4vh;
 }
 .card {
@@ -913,6 +913,104 @@ body[data-screen="start"] .mascot {
 }
 .group-pic {
   width: 30%;
+}
+
+/* memory (pairs) */
+.memory-wrap {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: 1vh 4vw 4vh;
+}
+.memory-grid {
+  display: grid;
+  grid-template-columns: repeat(3, min(24vh, 22vw));
+  gap: 2.4vh;
+}
+.memory-grid[data-n="8"] {
+  grid-template-columns: repeat(4, min(24vh, 19vw));
+}
+.mem-card {
+  position: relative;
+  aspect-ratio: 1;
+  perspective: 800px;
+}
+.mem-inner {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.45s;
+  transform-style: preserve-3d;
+}
+.mem-card.flipped .mem-inner {
+  transform: rotateY(180deg);
+}
+.mem-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 3vh;
+  display: grid;
+  place-items: center;
+  backface-visibility: hidden;
+  box-shadow: 0 0.8vh 0 rgba(0, 0, 0, 0.12), 0 1.6vh 3vh rgba(0, 0, 0, 0.12);
+}
+.mem-back {
+  background: linear-gradient(150deg, #c4b5fd, #8b5cf6);
+}
+.mem-back img {
+  width: 45%;
+  opacity: 0.9;
+}
+.mem-front {
+  background: #fff;
+  transform: rotateY(180deg);
+}
+.mem-front img {
+  width: 75%;
+}
+.mem-card .badge {
+  position: absolute;
+  left: 1vh;
+  top: 1vh;
+  width: 3.8vh;
+  height: 3.8vh;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.85);
+  color: #6b7280;
+  font-weight: 900;
+  font-size: 2.4vh;
+  display: grid;
+  place-items: center;
+  z-index: 2;
+}
+.mem-card.matched .mem-front {
+  box-shadow: 0 0 0 0.8vh #4ade80;
+}
+.mem-card.matched {
+  animation: hop 0.6s;
+}
+
+/* shadow round */
+.shadow-box {
+  padding: 1.5vh 4vh;
+  border-radius: 3vh;
+  background: var(--card);
+}
+.shadow-pic {
+  width: 22vh;
+  filter: brightness(0) opacity(0.75);
+}
+
+/* find: picture-first round */
+.find-bubble.by-picture .bubble-pic {
+  width: 78%;
+}
+.find-bubble.by-picture .hidden-letter {
+  display: none;
+}
+
+.card.nudge {
+  animation: tilt 0.6s backwards;
 }
 
 /* ------------------------------------------------------------ overlays */

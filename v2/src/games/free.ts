@@ -19,6 +19,7 @@ export class FreeGame extends BaseGame {
     hint.append(picture("2728", "pic pulse"));
     this.card.append(hint);
     this.ctx.stage.append(this.card);
+    say(this.ctx.lang, [voice.game("introFree")]);
   }
 
   key(hit: KeyHit) {

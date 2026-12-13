@@ -737,7 +737,12 @@
     "small": "Где самый маленький?",
     "howMany": "Сколько здесь?",
     "count": "Давай посчитаем!",
-    "more": "Где больше?"
+    "more": "Где больше?",
+    "shadow": "Чья это тень?",
+    "pairs": "Найди одинаковые картинки!",
+    "firstLetter": "{W}! С какой буквы начинается?",
+    "introFree": "Нажимай любые клавиши!",
+    "pickGame": "Выбери игру!"
    }
   },
   "en": {
@@ -1392,7 +1397,12 @@
     "small": "Which one is the smallest?",
     "howMany": "How many?",
     "count": "Let's count!",
-    "more": "Where are there more?"
+    "more": "Where are there more?",
+    "shadow": "Whose shadow is this?",
+    "pairs": "Find the matching pictures!",
+    "firstLetter": "{W}! What letter does it start with?",
+    "introFree": "Press any key!",
+    "pickGame": "Pick a game!"
    }
   },
   "uz": {
@@ -2060,7 +2070,12 @@
     "small": "Eng kichigi qaysi?",
     "howMany": "Nechta?",
     "count": "Keling, sanaymiz!",
-    "more": "Qayerda koʻproq?"
+    "more": "Qayerda koʻproq?",
+    "shadow": "Bu kimning soyasi?",
+    "pairs": "Bir xil rasmlarni top!",
+    "firstLetter": "{W}! Qaysi harf bilan boshlanadi?",
+    "introFree": "Istalgan tugmani bos!",
+    "pickGame": "Oʻyinni tanla!"
    }
   }
  },
@@ -2728,6 +2743,8 @@
   "1f440",
   "1f9f8",
   "1f3a8",
-  "2601"
+  "2601",
+  "1f3b4",
+  "1f9e0"
  ]
 }

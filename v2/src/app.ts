@@ -2,7 +2,7 @@ import { type Lang, type ThemeId, content, img, pack, voice, scriptOf } from "./
 import { settings, progress, save } from "./store";
 import { KeyGuard, browserGuard, enterFullscreen, exitFullscreen, isFullscreen, type KeyHit } from "./input";
 import { OnScreenKeyboard } from "./keyboard";
-import { unlockAudio, say, sfx, stopVoice, preload, applyVolume, voiceIdle } from "./audio";
+import { unlockAudio, say, sfx, stopVoice, preload, applyVolume, voiceIdle, setMusic } from "./audio";
 import * as fx from "./fx";
 import { el, picture, sleep, pick, type Game, type Ctx, type Mood } from "./games/common";
 import { FreeGame } from "./games/free";
@@ -10,6 +10,7 @@ import { FindGame } from "./games/find";
 import { WordsGame } from "./games/words";
 import { CountGame } from "./games/count";
 import { VocabGame, LogicGame } from "./games/choice";
+import { MemoryGame } from "./games/memory";
 import { makeGear } from "./parent";
 
 type Screen = "start" | "home" | "game" | "album";
@@ -53,6 +54,7 @@ const CARDS: CardDef[] = [
     },
   },
   { id: "logic", hue: 0, make: () => new LogicGame(), render: () => [picture("1f914", "pic card-pic")] },
+  { id: "memory", hue: 290, make: () => new MemoryGame(), render: () => [picture("1f3b4", "pic card-pic")] },
   {
     id: "digits",
     hue: 180,
@@ -80,6 +82,8 @@ export class App {
   private exited = false;
   private wrongLayout = 0;
   private homeFocus = -1;
+  private idleTimer = 0;
+  private idleCount = 0;
 
   constructor(root: HTMLElement) {
     this.root = root;
@@ -169,7 +173,12 @@ export class App {
     this.screenEl.replaceChildren();
     document.body.dataset.screen = s;
     if (s === "start") this.renderStart();
-    if (s === "home") this.renderHome();
+    clearTimeout(this.idleTimer);
+    if (s === "home") {
+      this.renderHome();
+      this.idleCount = 0;
+      this.armHomeIdle();
+    }
     if (s === "album") this.renderAlbum();
     if (s === "game" && game) this.startGame(game);
   }
@@ -196,6 +205,7 @@ export class App {
     await enterFullscreen();
     this.preloadLang();
     this.show("home");
+    setMusic(settings.music);
     say(settings.lang, [voice.hello]);
   }
 
@@ -246,6 +256,24 @@ export class App {
     wrap.append(themes, grid, album);
     this.screenEl.append(wrap);
     this.homeFocus = -1;
+  }
+
+  /** On the home screen, if nothing happens for a while, invite the child to pick a game. */
+  private armHomeIdle() {
+    clearTimeout(this.idleTimer);
+    if (this.idleCount >= 3) return;
+    this.idleTimer = window.setTimeout(() => {
+      if (this.screen !== "home" || this.parentOpen) return;
+      this.idleCount++;
+      say(settings.lang, [voice.game("pickGame")]);
+      this.screenEl.querySelectorAll<HTMLElement>(".card").forEach((c, i) => {
+        c.classList.remove("nudge");
+        void c.offsetWidth;
+        c.style.animationDelay = `${i * 80}ms`;
+        c.classList.add("nudge");
+      });
+      this.armHomeIdle();
+    }, this.idleCount === 0 ? 15000 : 40000);
   }
 
   private renderAlbum() {
@@ -313,7 +341,10 @@ export class App {
 
   private dispatch(h: KeyHit) {
     if (this.screen === "game" && this.game) return this.game.key(h);
-    if (this.screen === "home") return this.homeKey(h);
+    if (this.screen === "home") {
+      this.armHomeIdle();
+      return this.homeKey(h);
+    }
     if (this.screen === "album") {
       sfx.note(Math.floor(Math.random() * 10));
       fx.stars(Math.random() * innerWidth, innerHeight * 0.5, 8);
@@ -385,6 +416,7 @@ export class App {
   private closeParent(changed: boolean) {
     this.parentOpen = false;
     applyVolume();
+    setMusic(settings.music && !this.exited);
     if (changed) {
       this.applyTheme();
       this.preloadLang();
@@ -398,6 +430,7 @@ export class App {
     this.exited = true;
     browserGuard.playing = false;
     this.guard.active = false;
+    setMusic(false);
     exitFullscreen();
     this.show("start");
   }

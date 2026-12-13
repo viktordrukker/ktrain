@@ -170,6 +170,56 @@ function tone(freq: number, type: OscillatorType, t: number, dur: number, peak =
   o.stop(t + dur + 0.05);
 }
 
+// ---------------------------------------------------------------- quiet background music
+// A slow random walk over a pentatonic scale with soft chords; ducks while the voice speaks.
+
+let musicGain: GainNode | null = null;
+let musicTimer = 0;
+let musicStep = 4;
+
+export function setMusic(on: boolean) {
+  const c = audio();
+  if (!musicGain) {
+    musicGain = c.createGain();
+    musicGain.gain.value = 0;
+    musicGain.connect(sfxGain);
+  }
+  clearInterval(musicTimer);
+  if (!on) {
+    musicGain.gain.setTargetAtTime(0, c.currentTime, 0.3);
+    return;
+  }
+  musicGain.gain.setTargetAtTime(0.16, c.currentTime, 0.5);
+  let beat = 0;
+  musicTimer = window.setInterval(() => {
+    if (!musicGain || c.state !== "running") return;
+    const t = c.currentTime;
+    musicGain.gain.setTargetAtTime(speaking ? 0.05 : 0.16, t, 0.15);
+    musicStep = Math.max(0, Math.min(9, musicStep + Math.floor(Math.random() * 5) - 2));
+    const f = PENTA[musicStep];
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = "sine";
+    o.frequency.value = f;
+    env(g, t, 0.02, 0.5, 0.9);
+    o.connect(g).connect(musicGain);
+    o.start(t);
+    o.stop(t + 1);
+    if (beat++ % 8 === 0) {
+      for (const k of [0, 2, 4]) {
+        const ob = c.createOscillator();
+        const gb = c.createGain();
+        ob.type = "triangle";
+        ob.frequency.value = PENTA[k] / 2;
+        env(gb, t, 0.3, 0.18, 3.2);
+        ob.connect(gb).connect(musicGain);
+        ob.start(t);
+        ob.stop(t + 3.6);
+      }
+    }
+  }, 480);
+}
+
 // C major pentatonic: every combination sounds pleasant
 const PENTA = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3, 587.3, 659.3, 784.0, 880.0, 1046.5, 1174.7, 1318.5];
 

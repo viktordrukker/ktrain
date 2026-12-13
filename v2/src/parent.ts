@@ -178,6 +178,9 @@ function openPanel(hooks: ParentHooks) {
       settings.voice = v;
       applyVolume();
     }),
+    toggle("Тихая музыка", settings.music, (v) => {
+      settings.music = v;
+    }),
     toggle("Показывать и маленькие буквы (Аа)", settings.lowercase, (v) => {
       settings.lowercase = v;
       changed = true;
@@ -219,7 +222,7 @@ function openPanel(hooks: ParentHooks) {
         "p",
         "tip",
         `Нажатий всего: ${progress.presses}. Наклеек: ${progress.stickers.length}. Слов собрано: ${words}. ` +
-          `Уровни: счёт ${progress.levels[`count:${settings.lang}`] ?? 0}, «Что это?» ${progress.levels[`vocab:${settings.lang}`] ?? 0}, «Подумай» ${progress.levels[`logic:${settings.lang}`] ?? 0}.`,
+          `Уровни: пары ${progress.levels.memory ?? 0}, счёт ${progress.levels[`count:${settings.lang}`] ?? 0}, «Что это?» ${progress.levels[`vocab:${settings.lang}`] ?? 0}, «Подумай» ${progress.levels[`logic:${settings.lang}`] ?? 0}.`,
       ),
     );
   };

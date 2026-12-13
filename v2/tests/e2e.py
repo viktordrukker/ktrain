@@ -151,6 +151,24 @@ with sync_playwright() as p:
         page.wait_for_timeout(3000)
         go_home(page)
 
+    open_card(page, "memory")
+    page.wait_for_timeout(600)
+    shot(page, "12m-memory")
+    srcs = page.eval_on_selector_all(".mem-front img", "els => els.map(e => e.getAttribute('src'))")
+    check(len(srcs) == 6 and len(set(srcs)) == 3, f"memory: 3 pairs dealt ({len(srcs)} cards)")
+    first = {}
+    page.keyboard.press("Digit1"); page.keyboard.press("Digit2"); page.wait_for_timeout(1300)  # maybe a mismatch: flips back
+    for i, sname in enumerate(srcs):
+        first.setdefault(sname, []).append(i)
+    for sname, (a, b) in first.items():
+        if page.evaluate(f"document.querySelectorAll('.mem-card')[{a}].classList.contains('matched')"): continue
+        page.keyboard.press(f"Digit{a+1}"); page.wait_for_timeout(150); page.keyboard.press(f"Digit{b+1}"); page.wait_for_timeout(700)
+    page.wait_for_timeout(300)
+    shot(page, "12n-memory-done")
+    check(len(page.query_selector_all(".mem-card.matched")) == 6, "memory: all pairs matched")
+    page.wait_for_timeout(2500)
+    go_home(page)
+
     open_card(page, "digits")
     c = target_code(page)
     check(c and c.startswith("Digit"), f"digits: target {c}")

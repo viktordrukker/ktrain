@@ -166,13 +166,18 @@ SHAPES = [("circle","круг","circle","doira"),("square","квадрат","squ
 GAME_PHRASES = {
  "ru": {"where":"Где {X}?", "this":"{X}!", "whereColor":"Где {X} шарик?", "whereShape":"Где {X}?", "odd":"Что здесь лишнее?",
         "next":"Что будет дальше?", "big":"Где самый большой?", "small":"Где самый маленький?", "howMany":"Сколько здесь?",
-        "count":"Давай посчитаем!", "more":"Где больше?"},
+        "count":"Давай посчитаем!", "more":"Где больше?", "shadow":"Чья это тень?", "pairs":"Найди одинаковые картинки!",
+        "firstLetter":"{W}! С какой буквы начинается?", "introFree":"Нажимай любые клавиши!", "pickGame":"Выбери игру!"},
  "en": {"where":"Where is the {X}?", "this":"{X}!", "whereColor":"Where is the {X} balloon?", "whereShape":"Where is the {X}?",
         "odd":"Which one is different?", "next":"What comes next?", "big":"Which one is the biggest?", "small":"Which one is the smallest?",
-        "howMany":"How many?", "count":"Let's count!", "more":"Where are there more?"},
+        "howMany":"How many?", "count":"Let's count!", "more":"Where are there more?", "shadow":"Whose shadow is this?",
+        "pairs":"Find the matching pictures!", "firstLetter":"{W}! What letter does it start with?", "introFree":"Press any key!",
+        "pickGame":"Pick a game!"},
  "uz": {"where":"{X} qayerda?", "this":"{X}!", "whereColor":"{X} shar qayerda?", "whereShape":"{X} qayerda?",
         "odd":"Qaysi biri ortiqcha?", "next":"Keyingisi qaysi?", "big":"Eng kattasi qaysi?", "small":"Eng kichigi qaysi?",
-        "howMany":"Nechta?", "count":"Keling, sanaymiz!", "more":"Qayerda koʻproq?"},
+        "howMany":"Nechta?", "count":"Keling, sanaymiz!", "more":"Qayerda koʻproq?", "shadow":"Bu kimning soyasi?",
+        "pairs":"Bir xil rasmlarni top!", "firstLetter":"{W}! Qaysi harf bilan boshlanadi?", "introFree":"Istalgan tugmani bos!",
+        "pickGame":"Oʻyinni tanla!"},
 }
 LONG_WORDS = {  # level 3 of "build a word" (from the old ktrain banks, picture words only)
  "ru": [["ЗАЯЦ","1f430"],["МАШИНА","1f697"],["ЯБЛОКО","1f34e"],["РАКЕТА","1f680"],["ЦВЕТОК","1f337"],["ДЕРЕВО","1f333"],["РАДУГА","1f308"],["ЖИРАФ","1f992"]],
@@ -205,7 +210,7 @@ content["vocab"] = [{"emoji": e, "cat": c, "ru": r, "en": en, "uz": u} for e, c,
 content["colors"] = [{"id": i, "hex": h, "ru": r, "en": en, "uz": u} for i, h, r, en, u in COLORS]
 content["shapes"] = [{"id": i, "ru": r, "en": en, "uz": u} for i, r, en, u in SHAPES]
 content["themes"] = THEMES
-content["extraImages"] = ["1f9b8-200d-2640","1f9da-200d-2640","1f3f0","1f409","1f451","1f31f","1f3c6","2764","1f53a","1f7e6","1f535","1f914","1f524","1f440","1f9f8","1f3a8","2601"]
+content["extraImages"] = ["1f9b8-200d-2640","1f9da-200d-2640","1f3f0","1f409","1f451","1f31f","1f3c6","2764","1f53a","1f7e6","1f535","1f914","1f524","1f440","1f9f8","1f3a8","2601","1f3b4","1f9e0"]
 for lang in content["languages"]:
     content["languages"][lang]["game"] = GAME_PHRASES[lang]
     content["languages"][lang]["words"] += LONG_WORDS[lang]

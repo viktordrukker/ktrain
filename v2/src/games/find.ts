@@ -15,6 +15,7 @@ interface Target {
   after: string[];
   unit?: Unit;
   digit?: number;
+  byPicture?: boolean;
 }
 
 export class FindGame extends BaseGame {
@@ -77,18 +78,27 @@ export class FindGame extends BaseGame {
     this.busy = false;
     this.misses = 0;
     this.step = 0;
-    const t = pickLearning(this.pool(), this.score, this.last);
+    const pool = this.pool();
+    let t = pickLearning(pool, this.score, this.last);
+    // once a few letters are known, sometimes start from the picture: hear the word, find its first letter
+    const u = t.unit;
+    if (u?.emoji && u.word && u.word.toUpperCase().startsWith(u.label.toUpperCase()) && pool.length >= 6 && this.score(t) >= 2 && Math.random() < 0.4)
+      t = { ...t, prompt: voice.firstLetter(u), byPicture: true };
     this.target = this.last = t;
     this.reveal.replaceChildren();
     this.bubble.className = "find-bubble appear";
     this.bubble.replaceChildren();
-    if (t.keys.length > 1) {
+    if (t.byPicture && t.unit?.emoji) {
+      this.bubble.classList.add("by-picture");
+      this.bubble.append(picture(t.unit.emoji, "pic bubble-pic"), el("span", "part hidden-letter", disp(t.label)));
+    } else if (t.keys.length > 1) {
       // Uzbek digraph: show each key's letter so the child sees the two presses
       for (const ch of t.label) this.bubble.append(el("span", "part", ch));
     } else this.bubble.append(el("span", "part", disp(t.label)));
     this.bubble.style.setProperty("--hue", String(Math.floor(Math.random() * 360)));
     this.ctx.kbd?.clearDone();
-    this.hint(this.score(t) < 3);
+    if (t.byPicture) this.ctx.kbd?.target(null);
+    else this.hint(this.score(t) < 3);
     say(this.ctx.lang, [t.prompt]);
     this.armIdle();
   }
@@ -170,7 +180,11 @@ export class FindGame extends BaseGame {
     fx.stars(x, y, 22);
     this.ctx.mascot("happy");
     // reveal the picture (letters) or the counted objects (digits)
-    if (t.unit?.emoji) {
+    if (t.byPicture) {
+      const L = el("div", "big-letter", disp(t.label));
+      L.style.setProperty("--hue", String(Math.floor(Math.random() * 360)));
+      this.reveal.append(L);
+    } else if (t.unit?.emoji) {
       const p = picture(t.unit.emoji, "pic reveal-pic pop-in");
       this.reveal.append(p);
       if (t.unit.word) this.reveal.append(el("div", "word-caption", t.unit.word));

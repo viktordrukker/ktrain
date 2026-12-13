@@ -91,7 +91,9 @@ export const voice = {
   colorWhere: (c: ColorItem) => `cw_${c.id}`,
   shapeName: (s: ShapeItem) => `s_${s.id}`,
   shapeWhere: (s: ShapeItem) => `sw_${s.id}`,
-  game: (k: "odd" | "next" | "big" | "small" | "howMany" | "count" | "more") => `g_${k}`,
+  game: (k: "odd" | "next" | "big" | "small" | "howMany" | "count" | "more" | "shadow" | "pairs" | "introFree" | "pickGame") =>
+    `g_${k}`,
+  firstLetter: (u: Unit) => `fl_${fid(u.id)}`,
   tryAgain: "try",
   sticker: "sticker",
 };

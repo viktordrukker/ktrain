@@ -35,7 +35,10 @@ def clips(lang, L):
         c[f"c_{v['id']}"] = fill(G["this"], X=v[lang]); c[f"cw_{v['id']}"] = fill(G["whereColor"], X=v[lang])
     for v in content["shapes"]:
         c[f"s_{v['id']}"] = fill(G["this"], X=v[lang]); c[f"sw_{v['id']}"] = fill(G["whereShape"], X=v[lang])
-    for k in ("odd", "next", "big", "small", "howMany", "count", "more"): c[f"g_{k}"] = G[k]
+    for k in ("odd", "next", "big", "small", "howMany", "count", "more", "shadow", "pairs", "introFree", "pickGame"): c[f"g_{k}"] = G[k]
+    for u in L["units"]:  # "Арбуз! С какой буквы начинается?" — only words that really start with the letter
+        if u["word"] and u["word"].upper().startswith(u["label"].upper()):
+            c[f"fl_{fid(u['id'])}"] = fill(G["firstLetter"], W=u["word"])
     c["hello"] = P["hello"]; c["try"] = P["tryAgain"]; c["sticker"] = P["sticker"]
     return c
 
