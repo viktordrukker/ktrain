@@ -152,8 +152,10 @@ with sync_playwright() as p:
         shot(page, f"1{i}-{g}")
         rounds = page.locator(".steps i").count(); ok = True
         for r in range(rounds):
-            ok = SOLVE[g](page) and ok
-            if not until(page, f"document.querySelectorAll('.steps i.on').length > {r} || !document.querySelector('.game')", 20000): ok = False; break
+            solved = SOLVE[g](page)
+            if not solved: print(f"     round {r + 1} of {g} not solved", flush=True); shot(page, f"fail-{g}-{r}")
+            ok = solved and ok
+            if not until(page, f"document.querySelectorAll('.steps i.on').length > {r} || !document.querySelector('.game')", 20000): ok = False; print(f"     no new round after {r + 1}", flush=True); shot(page, f"fail-{g}-{r}-stuck"); break
         check(ok and until(page, ".walk, .choose-plant".join(["!!document.querySelector('", "')"]), 20000), f"walk: stop {i + 1} '{g}', {rounds} rounds")
         page.wait_for_timeout(400)
     check(page.query_selector(".choose-plant") is not None, "garden: after the walk she chooses a plant"); shot(page, "20-plant")
@@ -163,6 +165,11 @@ with sync_playwright() as p:
     check(len(s["log"]) == 6 and all(e["ok"] >= 1 for e in s["log"]) and s["srs"], "learning: results and repetition dates are written down")
     back(page); page.wait_for_timeout(500); shot(page, "22-walk-done")
     check(page.locator(".stop.past").count() == 6 and not page.query_selector(".stop.now"), "walk: done for today")
+
+    # ------------------------------------------------------------ the device pauses audio: the game must go on
+    c3, p3 = new_page(browser); p3.evaluate("AudioContext.prototype.resume = () => Promise.resolve(); window.__o = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function () {}")
+    play(p3); open_card(p3, "vocab"); solve_choice(p3)
+    check(until(p3, "document.querySelector('.choice-card') && !document.querySelector('.choice-card.right')", 9000), "sound: a silent device does not freeze the game"); c3.close()
 
     # ------------------------------------------------------------ first visit: no waiting for the network
     c2, p2 = new_page(browser, progress={"levels": {"vocab:ru": 0}}); play(p2); open_card(p2, "vocab")
@@ -212,7 +219,7 @@ with sync_playwright() as p:
     ids = [w["id"] for w in CONTENT["languages"]["ru"]["words"]]
     lv = {"count:ru": 40, "logic:ru": 60, "words:ru": 3, "sounds:ru": 30, "robot": 3, "blueprint": 2, "feelings:ru": 10}
     ctx, page = new_page(browser, progress={"levels": lv, "words": {f"ru:{i}": 1 for i in ids}}); play(page)
-    def seek(g, sel, label, tries=16):
+    def seek(g, sel, label, tries=30):
         open_card(page, g)
         for _ in range(tries):
             page.wait_for_timeout(500)
@@ -271,6 +278,7 @@ with sync_playwright() as p:
         if done > 1500: break
         page.wait_for_timeout(1000)
     check(done > 1500, f"offline: {done} files are kept")
+    page.evaluate("navigator.serviceWorker.ready.then(() => 1)"); page.wait_for_timeout(1500)
     ctx.set_offline(True); page.reload(); page.wait_for_selector(".play-btn", timeout=10000); play(page); open_card(page, "vocab"); shot(page, "90-offline")
     check(page.evaluate("fetch('./assets/voice/en/l_41.mp3').then(r => r.ok)"), "offline: the voice works"); ctx.close(); browser.close()
 

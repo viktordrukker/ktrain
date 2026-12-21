@@ -167,6 +167,7 @@ export async function say(lang: Lang, names: string[], opts: { gap?: number } = 
 async function sayInner(lang: Lang, names: string[], opts: { gap?: number }): Promise<boolean> {
   const token = voiceToken;
   const c = audio();
+  if (c.state !== "running") c.resume().catch(() => {});
   for (const name of names) {
     wanted++;
     // a slow network must not hold up the game: after 2.5 s it goes on without this phrase
@@ -178,7 +179,12 @@ async function sayInner(lang: Lang, names: string[], opts: { gap?: number }): Pr
       const src = c.createBufferSource();
       src.buffer = buf;
       src.connect(voiceGain);
-      src.onended = () => resolve();
+      // "ended" may never come when the device pauses audio (a call, sleep): go on by the clock then
+      const t = setTimeout(resolve, buf.duration * 1000 + 400);
+      src.onended = () => {
+        clearTimeout(t);
+        resolve();
+      };
       current = src;
       src.start();
     });
