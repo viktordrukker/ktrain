@@ -30,17 +30,18 @@ VOICE_DIR = V2 / "public" / "assets" / "voice"
 LANGS = ("ru", "en", "uz")
 CB_LANGS = ("ru", "en")
 # Chatterbox: emotion strength per role (0.25 calm .. 2.0 dramatic); low cfg keeps the pace natural
-CB_EXAGGERATION = {"name": 0.5, "cheer": 0.85, "ask": 0.6, "praise": 1.0, "comfort": 0.45, "hello": 0.75}
+CB_EXAGGERATION = {"name": 0.5, "cheer": 0.65, "ask": 0.55, "praise": 0.7, "comfort": 0.4, "hello": 0.7, "story": 0.6}
 
 # ---------------------------------------------------------------- the voice and its emotions
 VOICE = ("A young woman, warm, soft and tender voice, a loving kindergarten teacher talking to a "
          "three-year-old girl, smiling while speaking, slow and very clear pronunciation")
 STYLES = {
-    "name":    "clear, friendly, slow, smiling",
-    "cheer":   "happy, playful, bright, smiling",
-    "ask":     "gentle, warm, curious, inviting, slow",
-    "praise":  "delighted, excited, proud, loving",
-    "comfort": "soft, tender, kind, reassuring, slow",
+    "name":    "clear, friendly, calm, smiling",
+    "cheer":   "warm, glad, smiling, calm",
+    "ask":     "gentle, warm, curious, inviting",
+    "praise":  "warm, proud, loving, quietly happy",
+    "story":   "calm, warm storyteller, soft and interested",
+    "comfort": "soft, tender, kind, reassuring, slow, almost whispering",
     "hello":   "warm, loving, joyful greeting",
 }
 REF_TEXT = {  # what each candidate voice says (8-10 s)
@@ -51,8 +52,9 @@ REF_TEXT = {  # what each candidate voice says (8-10 s)
 
 def style_of(name: str) -> str:
     if name == "hello": return "hello"
-    if name == "try": return "comfort"
-    if name == "sticker" or name.startswith(("p_", "wd_")): return "praise"
+    if name in ("try", "g_slow", "g_evening", "fh_sad", "fh_scared", "fh_angry"): return "comfort"
+    if name.startswith(("or_", "fe_", "fh_", "ms_")): return "story"
+    if name in ("g_planted",) or name.startswith(("p_", "wd_")): return "praise"
     if name.startswith(("l_", "d_")): return "name"
     if name.startswith(("lw_", "v_", "c_", "s_", "t_")) or name in ("g_count", "g_introFree"): return "cheer"
     return "ask"  # f_, fd_, bw_, vw_, cw_, sw_, fl_, g_* questions
@@ -171,7 +173,7 @@ def cmd_pick(args):
     sf.write(REFS / f"{args.lang}.wav", wav[: sr * 20], sr)
     print(f"voice for {args.lang}: {src} -> {REFS / (args.lang + '.wav')}")
 
-SAMPLE = ["hello", "l_", "lw_", "f_", "fl_", "bw_", "wd_", "p_0", "p_1", "try", "sticker", "g_shadow", "g_odd", "vw_", "t_free", "d_3"]
+SAMPLE = ["hello", "l_", "lw_", "f_", "fl_", "bw_", "wd_", "p_0", "p_1", "try", "g_evening", "g_plant", "fe_0", "fh_sad", "or_plant", "sy_", "vw_", "d_3"]
 
 def cmd_sample(args):
     clips = all_clips(); rows = []

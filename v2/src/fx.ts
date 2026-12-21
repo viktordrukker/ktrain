@@ -1,31 +1,18 @@
-/** Full-screen canvas for confetti, stars, bubbles and balloons. Runs only while particles exist. */
-
-type Kind = "confetti" | "star" | "bubble" | "balloon" | "spark" | "image";
+/** Two quiet effects drawn on one canvas: a soft ring where something happened, a few leaves when a task is done. */
 interface P {
-  kind: Kind;
-  x: number;
-  y: number;
-  vx: number;
-  vy: number;
-  g: number;
-  life: number;
-  max: number;
-  size: number;
-  rot: number;
-  vr: number;
+  leaf: boolean;
+  x: number; y: number; vx: number; vy: number;
+  life: number; max: number; size: number; rot: number; vr: number;
   color: string;
-  img?: HTMLImageElement;
 }
-
-const COLORS = ["#ff5d8f", "#ffb703", "#fb8500", "#8ecae6", "#219ebc", "#06d6a0", "#a06cd5", "#ff70a6", "#ffd60a", "#4cc9f0"];
-const pick = <T,>(a: T[]) => a[Math.floor(Math.random() * a.length)];
-
+const LEAVES = ["#8fae5d", "#c9a24a", "#b9764f", "#a9c270", "#e3c27a"];
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
 let canvas: HTMLCanvasElement;
 let g: CanvasRenderingContext2D;
 let parts: P[] = [];
 let running = false;
+let last = 0;
 let dpr = 1;
-const imgCache = new Map<string, HTMLImageElement>();
 
 export function initFx(el: HTMLCanvasElement) {
   canvas = el;
@@ -39,29 +26,16 @@ export function initFx(el: HTMLCanvasElement) {
   addEventListener("resize", resize);
 }
 
-function add(p: Partial<P> & { x: number; y: number }) {
-  if (parts.length > 600) parts.splice(0, parts.length - 600);
-  parts.push({
-    kind: "confetti",
-    vx: 0,
-    vy: 0,
-    g: 0,
-    life: 0,
-    max: 1.5,
-    size: 10,
-    rot: Math.random() * 6.28,
-    vr: (Math.random() - 0.5) * 8,
-    color: pick(COLORS),
-    ...p,
-  });
-  if (!running) {
-    running = true;
-    last = performance.now();
-    requestAnimationFrame(frame);
-  }
+function add(p: P) {
+  if (calm.matches) return;
+  parts = parts.slice(-24);
+  parts.push(p);
+  if (running) return;
+  running = true;
+  last = performance.now();
+  requestAnimationFrame(frame);
 }
 
-let last = 0;
 function frame(now: number) {
   const dt = Math.min(0.05, (now - last) / 1000);
   last = now;
@@ -69,147 +43,44 @@ function frame(now: number) {
   g.clearRect(0, 0, innerWidth, innerHeight);
   parts = parts.filter((p) => (p.life += dt) < p.max);
   for (const p of parts) {
-    p.vy += p.g * dt;
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.rot += p.vr * dt;
     const t = p.life / p.max;
-    g.globalAlpha = t > 0.75 ? (1 - t) / 0.25 : 1;
-    draw(p, t);
+    g.save();
+    g.translate(p.x, p.y);
+    if (p.leaf) {
+      p.x += (p.vx + Math.sin(p.life * 2.4 + p.rot) * 26) * dt;
+      p.y += p.vy * dt;
+      p.rot += p.vr * dt;
+      g.globalAlpha = 0.9 * Math.min(1, (1 - t) * 2.5, t * 8);
+      g.rotate(p.rot);
+      g.fillStyle = p.color;
+      g.beginPath();
+      g.moveTo(-p.size, 0);
+      g.quadraticCurveTo(0, -p.size * 0.75, p.size, 0);
+      g.quadraticCurveTo(0, p.size * 0.75, -p.size, 0);
+      g.fill();
+    } else {
+      g.globalAlpha = 0.55 * (1 - t);
+      g.strokeStyle = p.color;
+      g.lineWidth = 5 * (1 - t) + 1;
+      g.beginPath();
+      g.arc(0, 0, p.size * (0.5 + 0.7 * Math.sqrt(t)), 0, 6.3);
+      g.stroke();
+    }
+    g.restore();
   }
-  g.globalAlpha = 1;
   if (parts.length) requestAnimationFrame(frame);
   else running = false;
 }
 
-function starPath(r: number) {
-  g.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = (i * Math.PI) / 5 - Math.PI / 2;
-    const rr = i % 2 ? r * 0.45 : r;
-    g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr);
-  }
-  g.closePath();
+export function ring(x: number, y: number, color = "#e0a93f") {
+  add({ leaf: false, x, y, vx: 0, vy: 0, life: 0, max: 0.6, size: innerHeight * 0.08, rot: 0, vr: 0, color });
 }
 
-function draw(p: P, t: number) {
-  g.save();
-  g.translate(p.x, p.y);
-  g.rotate(p.rot);
-  g.fillStyle = p.color;
-  switch (p.kind) {
-    case "confetti":
-      g.scale(1, Math.cos(p.life * 9));
-      g.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-      break;
-    case "star":
-      starPath(p.size);
-      g.fill();
-      g.lineWidth = 2;
-      g.strokeStyle = "rgba(255,255,255,.8)";
-      g.stroke();
-      break;
-    case "spark":
-      g.beginPath();
-      g.arc(0, 0, p.size * (1 - t), 0, 6.28);
-      g.fill();
-      break;
-    case "bubble": {
-      g.rotate(-p.rot);
-      g.beginPath();
-      g.arc(0, 0, p.size, 0, 6.28);
-      g.fillStyle = "rgba(255,255,255,.18)";
-      g.fill();
-      g.lineWidth = 3;
-      g.strokeStyle = p.color;
-      g.stroke();
-      g.beginPath();
-      g.arc(-p.size * 0.35, -p.size * 0.35, p.size * 0.18, 0, 6.28);
-      g.fillStyle = "rgba(255,255,255,.85)";
-      g.fill();
-      break;
-    }
-    case "balloon": {
-      g.rotate(-p.rot + Math.sin(p.life * 3) * 0.12);
-      g.strokeStyle = "rgba(80,80,80,.6)";
-      g.lineWidth = 2;
-      g.beginPath();
-      g.moveTo(0, p.size * 1.2);
-      g.quadraticCurveTo(p.size * 0.3, p.size * 2, 0, p.size * 2.8);
-      g.stroke();
-      g.beginPath();
-      g.ellipse(0, 0, p.size, p.size * 1.2, 0, 0, 6.28);
-      g.fill();
-      g.beginPath();
-      g.ellipse(-p.size * 0.35, -p.size * 0.45, p.size * 0.2, p.size * 0.32, -0.5, 0, 6.28);
-      g.fillStyle = "rgba(255,255,255,.55)";
-      g.fill();
-      break;
-    }
-    case "image":
-      if (p.img?.complete) g.drawImage(p.img, -p.size / 2, -p.size / 2, p.size, p.size);
-      break;
-  }
-  g.restore();
-}
-
-// ---------------------------------------------------------------- public effects
-
-export function confetti(x = innerWidth / 2, y = innerHeight / 2, n = 90) {
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const s = 300 + Math.random() * 700;
-    add({ kind: "confetti", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 400, g: 900, max: 2 + Math.random(), size: 10 + Math.random() * 10 });
-  }
-}
-
-export function stars(x: number, y: number, n = 14, spread = 1) {
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const s = (150 + Math.random() * 450) * spread;
-    add({ kind: "star", x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 150, g: 500, max: 1.1 + Math.random() * 0.6, size: 9 + Math.random() * 14, color: pick(["#ffd60a", "#ffb703", "#fff1a8", "#ff70a6"]) });
-  }
-}
-
-export function sparks(x: number, y: number, color?: string) {
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    add({ kind: "spark", x, y, vx: Math.cos(a) * 260, vy: Math.sin(a) * 260, max: 0.5, size: 7, color: color ?? pick(COLORS) });
-  }
-}
-
-export function bubbles(n = 18) {
+export function leaves(x: number, y: number, n = 5) {
   for (let i = 0; i < n; i++)
-    add({ kind: "bubble", x: Math.random() * innerWidth, y: innerHeight + 40, vx: (Math.random() - 0.5) * 60, vy: -(120 + Math.random() * 200), max: 4 + Math.random() * 2, size: 18 + Math.random() * 34 });
-}
-
-export function balloons(n = 10) {
-  for (let i = 0; i < n; i++)
-    add({ kind: "balloon", x: Math.random() * innerWidth, y: innerHeight + 80 + Math.random() * 200, vx: (Math.random() - 0.5) * 40, vy: -(140 + Math.random() * 140), max: 6, size: 30 + Math.random() * 22, vr: 0 });
-}
-
-export function shower(x: number, dir: number) {
-  for (let i = 0; i < 24; i++)
-    add({ kind: "star", x, y: innerHeight * (0.15 + Math.random() * 0.5), vx: dir * (500 + Math.random() * 600), vy: (Math.random() - 0.5) * 200, max: 1.6, size: 8 + Math.random() * 10, color: pick(["#ffd60a", "#fff", "#8ecae6"]) });
-}
-
-export function imageBurst(src: string, x: number, y: number, n = 8, size = 70) {
-  let im = imgCache.get(src);
-  if (!im) {
-    im = new Image();
-    im.src = src;
-    imgCache.set(src, im);
-  }
-  for (let i = 0; i < n; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const s = 200 + Math.random() * 400;
-    add({ kind: "image", img: im, x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 300, g: 700, max: 1.8, size: size * (0.6 + Math.random() * 0.6), vr: (Math.random() - 0.5) * 4 });
-  }
-}
-
-/** Palm smash: a ring of everything at once. */
-export function splat(x: number, y: number) {
-  confetti(x, y, 50);
-  stars(x, y, 20, 1.4);
-  sparks(x, y);
+    add({
+      leaf: true, x: x + (Math.random() - 0.5) * innerWidth * 0.18, y: y - innerHeight * (0.05 + Math.random() * 0.12),
+      vx: (Math.random() - 0.5) * 30, vy: 46 + Math.random() * 40, life: 0, max: 2 + Math.random(), size: 8 + Math.random() * 7,
+      rot: Math.random() * 6, vr: (Math.random() - 0.5) * 1.6, color: LEAVES[i % LEAVES.length],
+    });
 }

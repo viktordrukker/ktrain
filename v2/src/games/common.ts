@@ -1,6 +1,6 @@
 import type { KeyHit } from "../input";
 import type { OnScreenKeyboard, KbdMode } from "../keyboard";
-import { type Lang, img, pack, content } from "../content";
+import { type Lang, img, pack, content, letterKind } from "../content";
 import { settings } from "../store";
 
 export type Mood = "happy" | "think" | "oops" | "dance" | "idle";
@@ -9,11 +9,11 @@ export interface Ctx {
   lang: Lang;
   stage: HTMLElement;
   kbd: OnScreenKeyboard | null;
-  /** add a star (5 stars = sticker); resolves after any sticker show */
+  /** one round done; on the daily walk the last one ends the activity (then it never resolves) */
   reward(x?: number, y?: number): Promise<void>;
   mascot(m: Mood): void;
   celebrate(x?: number, y?: number, big?: boolean): void;
-  /** a wrong answer (counts against the level stars on the adventure map) */
+  /** a wrong try: used to choose the next level, never shown to the child */
   miss(): void;
 }
 
@@ -21,7 +21,6 @@ export interface Game {
   kbdMode: KbdMode | null;
   start(ctx: Ctx): void;
   key(hit: KeyHit): void;
-  smash?(hit: KeyHit): void;
   stop(): void;
 }
 
@@ -53,13 +52,18 @@ export function shuffle<T>(a: T[]): T[] {
 
 export const praiseClip = (lang: Lang) => `p_${Math.floor(Math.random() * pack(lang).phrases.praise.length)}`;
 /** Praise now and then, not after every answer: keeps the pace quick. */
-export const somePraise = (lang: Lang, chance = 0.35): string[] => (Math.random() < chance ? [praiseClip(lang)] : []);
+export const somePraise = (lang: Lang, chance = 0.3): string[] => (Math.random() < chance ? [praiseClip(lang)] : []);
 
 /** Letter as shown on screen: capitals, optionally with the small letter. */
 export function disp(label: string): string {
   if (!settings.lowercase) return label;
   const low = label.toLowerCase();
   return low === label ? label : label + low;
+}
+
+/** A letter in the colour of its kind: vowels warm, consonants blue. */
+export function letterEl(cls: string, label: string): HTMLElement {
+  return el("div", `${cls} ${letterKind(label)}`, disp(label));
 }
 
 /** Centre of an element, for aiming effects. */

@@ -1,5 +1,5 @@
 /** On-screen keyboard that mirrors the physical keys (by event.code) in the selected language. */
-import { type Lang, keyLabels, pack, img, content } from "./content";
+import { type Lang, keyLabels, letterKind, pack, img, content } from "./content";
 
 const DIGITS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0"];
 // row offsets (in key widths) like a real keyboard
@@ -23,13 +23,13 @@ export class OnScreenKeyboard {
       rowEl.className = "kbd-row";
       const off = mode === "digits" ? 0 : (mode === "all" ? [0, 0.15, 0.5, 0.9][ri] : OFFSETS[ri]) ?? 0;
       rowEl.style.paddingLeft = `calc(var(--key) * ${off})`;
-      row.forEach((code, ci) => {
+      row.forEach((code) => {
         const k = document.createElement("div");
         k.className = "key";
         k.dataset.code = code;
         const label = code.startsWith("Digit") ? code.slice(5) : labels.get(code) ?? "";
         k.textContent = label;
-        k.style.setProperty("--hue", String((ci * 29 + ri * 13) % 360));
+        if (!code.startsWith("Digit")) k.classList.add(letterKind(label));
         rowEl.appendChild(k);
         this.keys.set(code, k);
       });

@@ -35,7 +35,7 @@ python tools/voice-local/make_voice.py pick ru 2   # выбрать понрав
 #   своя запись вместо варианта:  pick ru путь/к/записи.wav   (10–15 с, тихая комната, весёлым голосом)
 #   узбекский тем же голосом, что русский:  pick uz voice-local-out/design/ru/2.wav
 python tools/voice-local/make_voice.py sample      # ~16 фраз на язык, рядом старый голос → voice-local-out/sample/index.html
-python tools/voice-local/make_voice.py all         # все ~1100 фраз прямо в public/assets/voice/  (можно прервать и продолжить)
+python tools/voice-local/make_voice.py all         # все ~1500 фраз прямо в public/assets/voice/  (можно прервать и продолжить)
 git add public/assets/voice tools/voice-local/refs && git commit -m "voice: VoxCPM2" && git push
 ```
 После `git push` сервер подхватит голос при следующей сборке dev.

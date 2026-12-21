@@ -28,6 +28,9 @@ export interface LangPack {
   digits: string[];
   words: Word[];
   phrases: { praise: string[] } & Record<string, unknown>;
+  missions: string[];
+  syllables: Record<string, string[]>; // vocabulary picture -> syllables
+  firstSound: string[][]; // groups of pictures whose words start with the same sound
 }
 export interface VocabItem {
   emoji: string;
@@ -49,21 +52,17 @@ export interface ShapeItem {
   en: string;
   uz: string;
 }
-export interface Theme {
-  mascot: string;
-  icon: string;
-  burst: string[];
-}
-export type ThemeId = "meadow" | "ice" | "stage" | "heroes";
+export type Feeling = "happy" | "sad" | "angry" | "scared" | "wow";
 interface Content {
   vocab: VocabItem[];
   colors: ColorItem[];
   shapes: ShapeItem[];
-  themes: Record<ThemeId, Theme>;
   languages: Record<Lang, LangPack>;
   countItems: string[];
-  stickers: string[];
-  ui: Record<string, string> & { mascots: string[] };
+  plants: string[];
+  order: { id: string; pics: string[] }[];
+  feelings: { pic: string; feel: Feeling }[];
+  ui: { home: string; point: string };
 }
 
 export const content = raw as unknown as Content;
@@ -77,7 +76,7 @@ export const fid = (s: string) => [...s].map((c) => c.codePointAt(0)!.toString(1
 
 export type GamePhrase =
   | "odd" | "next" | "big" | "small" | "howMany" | "count" | "more" | "shadow" | "pairs" | "introFree" | "pickGame"
-  | "levelDone" | "chest" | "chapterDone" | "robotGo" | "robotPlan" | "robotBump" | "robotStars" | "robotFix"
+  | "walkStart" | "walkNext" | "plant" | "planted" | "evening" | "slow" | "trace" | "traceDigit" | "order" | "left" | "robotGo" | "robotPlan" | "robotBump" | "robotStars" | "robotFix"
   | "bpCopy" | "bpMirror" | "bpAlmost" | "total" | "missing";
 
 export const voice = {
@@ -100,7 +99,14 @@ export const voice = {
   firstLetter: (u: Unit) => `fl_${fid(u.id)}`,
   title: (id: string) => `t_${id}`,
   tryAgain: "try",
-  sticker: "sticker",
+  blend: (cp: string) => `sy_${cp}`,
+  syllables: (cp: string) => `sx_${cp}`,
+  clap: (cp: string) => `sc_${cp}`,
+  sameSound: (cp: string) => `fs_${cp}`,
+  order: (id: string) => `or_${id}`,
+  feeling: (i: number) => `fe_${i}`,
+  feelHelp: (f: Feeling) => `fh_${f}`,
+  mission: (i: number) => `ms_${i}`,
 };
 
 /** Label printed on an on-screen key for this language, keyed by event.code. */
@@ -135,4 +141,11 @@ export function scriptOf(ch: string): "cyrillic" | "latin" | null {
   if (/[Ѐ-ӿ]/.test(ch)) return "cyrillic";
   if (/[A-Za-z]/.test(ch)) return "latin";
   return null;
+}
+
+/** Russian primers print vowels red and consonants blue; the colour tells the child something, so we keep it everywhere. */
+const VOWELS = new Set(["А", "Е", "Ё", "И", "О", "У", "Ы", "Э", "Ю", "Я", "A", "E", "I", "O", "U", "Oʻ"]);
+export function letterKind(label: string): "vow" | "con" | "sign" {
+  if (VOWELS.has(label)) return "vow";
+  return label === "Ь" || label === "Ъ" || !/\p{L}/u.test(label) ? "sign" : "con";
 }

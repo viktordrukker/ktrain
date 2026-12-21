@@ -3,7 +3,7 @@
   "short_name": "Клавиши",
   "start_url": "./",
   "display": "fullscreen",
-  "background_color": "#7dd3fc",
-  "theme_color": "#38bdf8",
-  "icons": [{ "src": "./assets/img/1f984.webp", "sizes": "448x448", "type": "image/webp", "purpose": "any" }]
+  "background_color": "#a5c9bd",
+  "theme_color": "#a5c9bd",
+  "icons": [{ "src": "./assets/img/1f98a.webp", "sizes": "448x448", "type": "image/webp", "purpose": "any" }]
 }

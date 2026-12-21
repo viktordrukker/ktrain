@@ -6,7 +6,7 @@
  * Wrong turn = gentle bump, the program stays for fixing. After two failed runs a dotted path hints the way.
  */
 import type { KeyHit } from "../input";
-import { BaseGame, el, picture, shuffle, center, praiseClip, pick } from "./common";
+import { BaseGame, el, picture, shuffle, center, praiseClip } from "./common";
 import { voice } from "../content";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
@@ -294,7 +294,7 @@ export class RobotGame extends BaseGame {
       const s = this.starEls.get(k)!;
       s.classList.add("got");
       const [x, y] = center(s);
-      fx.stars(x, y, 12);
+      fx.ring(x, y);
       sfx.chime();
     }
     if (direct && this.got.size === this.stars.length) await this.win();
@@ -374,11 +374,5 @@ export class RobotGame extends BaseGame {
     if (!this.alive) return;
     await rewarded;
     this.later(() => this.next(), 350);
-  }
-
-  smash() {
-    sfx.splat();
-    fx.splat(innerWidth / 2, innerHeight / 2);
-    if (pick([true, false])) this.ctx.mascot("dance");
   }
 }

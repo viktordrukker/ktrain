@@ -5,7 +5,7 @@ import { BaseGame, el, picture, shuffle, center, praiseClip } from "./common";
 import { content, voice, type VocabItem } from "../content";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
-import { progress, save, settings } from "../store";
+import { progress, save } from "../store";
 
 export class MemoryGame extends BaseGame {
   kbdMode = null;
@@ -35,7 +35,7 @@ export class MemoryGame extends BaseGame {
     this.grid.dataset.n = String(deck.length);
     this.open = [];
     this.busy = false;
-    const back = content.themes[settings.theme].icon;
+    const back = "1f33f";
     this.cards = deck.map((item, i) => {
       const card = el("button", "mem-card pop-in");
       card.style.animationDelay = `${i * 70}ms`;
@@ -79,16 +79,15 @@ export class MemoryGame extends BaseGame {
       b.el.classList.add("matched");
       const [x, y] = center(b.el);
       sfx.chime();
-      fx.stars(x, y, 16);
+      fx.ring(x, y);
       this.ctx.mascot("happy");
       this.busy = false;
       if (this.cards.every((k) => k.done)) return void this.won();
       say(this.ctx.lang, [voice.vocabName(a.item)]);
       return;
     }
-    await new Promise((r) => setTimeout(r, 1000));
+    await new Promise((r) => setTimeout(r, 1200));
     if (!this.alive) return;
-    sfx.boop();
     a.el.classList.remove("flipped");
     b.el.classList.remove("flipped");
     this.open = [];
@@ -108,10 +107,5 @@ export class MemoryGame extends BaseGame {
     if (!this.alive) return;
     await rewarded;
     this.later(() => this.deal(), 400);
-  }
-
-  smash() {
-    sfx.splat();
-    fx.splat(innerWidth / 2, innerHeight / 2);
   }
 }

@@ -252,68 +252,34 @@ export function setMusic(on: boolean) {
 // C major pentatonic: every combination sounds pleasant
 const PENTA = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3, 587.3, 659.3, 784.0, 880.0, 1046.5, 1174.7, 1318.5];
 
+/** Quiet wooden sounds. Every sound means something: heard you / not that one / right / finished. */
 export const sfx = {
-  /** xylophone-like note; i picks a pentatonic step */
+  /** kalimba-like note; i picks a pentatonic step */
   note(i: number) {
-    const c = audio();
-    const f = PENTA[((i % PENTA.length) + PENTA.length) % PENTA.length];
-    const t = c.currentTime;
-    tone(f, "sine", t, 0.6, 0.45);
-    tone(f * 4, "sine", t, 0.12, 0.12);
+    const f = PENTA[((i % 8) + 8) % 8];
+    const t = audio().currentTime;
+    tone(f, "sine", t, 0.55, 0.26);
+    tone(f * 3, "sine", t, 0.08, 0.04);
   },
+  /** a key or a button was heard */
   pop() {
     const t = audio().currentTime;
-    tone(500, "sine", t, 0.12, 0.6, 1400);
+    tone(330, "sine", t, 0.07, 0.2, 260);
   },
-  /** gentle "not that one" sound — never harsh */
+  /** "not that one": low and soft, never a buzzer */
   boop() {
     const t = audio().currentTime;
-    tone(320, "sine", t, 0.18, 0.35, 220);
-    tone(240, "sine", t + 0.12, 0.2, 0.3, 180);
+    tone(220, "sine", t, 0.2, 0.22, 185);
   },
+  /** right */
   chime() {
     const t = audio().currentTime;
-    [523.3, 659.3, 784.0, 1046.5].forEach((f, i) => tone(f, "triangle", t + i * 0.07, 0.35, 0.3));
+    tone(523.3, "sine", t, 0.4, 0.22);
+    tone(784, "sine", t + 0.12, 0.55, 0.2);
   },
-  fanfare() {
+  /** the whole task is finished */
+  done() {
     const t = audio().currentTime;
-    const seq = [523.3, 659.3, 784.0, 659.3, 784.0, 1046.5];
-    seq.forEach((f, i) => {
-      tone(f, "triangle", t + i * 0.11, i === seq.length - 1 ? 0.7 : 0.16, 0.32);
-      tone(f / 2, "sine", t + i * 0.11, 0.16, 0.18);
-    });
-  },
-  boing() {
-    const t = audio().currentTime;
-    tone(150, "triangle", t, 0.35, 0.5, 600);
-  },
-  whoosh() {
-    const c = audio();
-    const t = c.currentTime;
-    const len = 0.4;
-    const buf = c.createBuffer(1, Math.floor(c.sampleRate * len), c.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
-    const src = c.createBufferSource();
-    src.buffer = buf;
-    const f = c.createBiquadFilter();
-    f.type = "bandpass";
-    f.frequency.setValueAtTime(400, t);
-    f.frequency.exponentialRampToValueAtTime(3000, t + len);
-    const g = c.createGain();
-    g.gain.value = 0.35;
-    src.connect(f).connect(g).connect(sfxGain);
-    src.start(t);
-  },
-  bubbles() {
-    const t = audio().currentTime;
-    for (let i = 0; i < 6; i++) tone(300 + Math.random() * 900, "sine", t + i * 0.06, 0.08, 0.3, 1200 + Math.random() * 800);
-  },
-  /** "boom" for palm-smashes: funny, not scary */
-  splat() {
-    const t = audio().currentTime;
-    tone(700, "square", t, 0.25, 0.12, 90);
-    tone(200, "sine", t, 0.3, 0.4, 60);
-    for (let i = 0; i < 4; i++) tone(900 + i * 220, "sine", t + 0.18 + i * 0.05, 0.08, 0.15);
+    [392, 523.3, 659.3].forEach((f, k) => tone(f, "sine", t + k * 0.16, 0.7, 0.2));
   },
 };

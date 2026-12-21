@@ -10,11 +10,12 @@ cps = set()
 for L in content["languages"].values():
     cps |= {u["emoji"] for u in L["units"] if u["emoji"]}
     cps |= {w["emoji"] for w in L["words"]}
-cps |= set(content["countItems"]) | set(content["stickers"])
+cps |= set(content["countItems"])
 cps |= {v["emoji"] for v in content.get("vocab", [])}
-for t in content.get("themes", {}).values(): cps |= {t["mascot"], t["icon"], *t["burst"]}
+for o in content["order"]: cps |= set(o["pics"])
+cps |= {f["pic"] for f in content["feelings"]}
 cps |= set(content.get("extraImages", []))
-cps |= {v for k, v in content["ui"].items() if isinstance(v, str)} | set(content["ui"]["mascots"])
+cps |= set(content["ui"].values())
 BASE = "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/3D/png/512/emoji_u{}.png"
 missing = []
 for cp in sorted(cps):
@@ -31,6 +32,8 @@ for cp in sorted(cps):
     im = Image.open(io.BytesIO(data)).convert("RGBA")
     im.thumbnail((448, 448), Image.LANCZOS)
     im.save(dst, "WEBP", quality=82, method=6)
+for f in os.listdir(out):  # drop pictures no longer used
+    if f.endswith(".webp") and f[:-5] not in cps: os.remove(os.path.join(out, f))
 print("missing:", missing)
 files = sorted(f for f in os.listdir(out) if f.endswith(".webp"))
 per = 30

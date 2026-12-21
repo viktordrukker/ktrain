@@ -3,8 +3,9 @@
  * A 4-year-old will not get through both; a grown-up does it in 5 seconds.
  */
 import { el, picture, shuffle } from "./games/common";
-import { type Lang, type ThemeId, LANGS, pack, content, voice, img } from "./content";
-import { settings, progress, save, resetProgress, findKey } from "./store";
+import { type Lang, LANGS, pack, content, voice, img } from "./content";
+import { type GameId, type Place, settings, progress, save, resetProgress, findKey } from "./store";
+import { accuracy, box, minutesOn, moreTime, timeLeft, today, walk } from "./learn";
 import { applyVolume, clip, forgetClip, say } from "./audio";
 import { listRecordings, putRecording, deleteRecording } from "./recordings";
 
@@ -14,11 +15,18 @@ export interface ParentHooks {
   onExit(): void;
 }
 
-const THEME_NAMES: Record<ThemeId, string> = {
-  meadow: "Радужная поляна",
-  ice: "Ледяное королевство",
-  stage: "Звёздная сцена",
-  heroes: "Богатырская застава",
+const PLACE_NAMES: [Place | "auto", string][] = [["auto", "Каждый день новое"], ["valley", "Долина"], ["forest", "Лес"], ["sea", "Море"], ["snow", "Зима"]];
+
+const GAME_NAMES: Record<GameId, string> = {
+  sounds: "Слышать звуки и слоги", find: "Узнавать буквы", trace: "Писать буквы", words: "Набирать слова", count: "Считать", digits: "Узнавать цифры",
+  logic: "Логика", memory: "Память", robot: "Планировать шаги (робот)", blueprint: "Строить по схеме", order: "Что сначала, что потом", feelings: "Понимать чувства", vocab: "Знать слова", free: "Свободные клавиши",
+};
+/** The same skill away from the screen: learning sticks when it is met in real life. */
+const AT_HOME: Partial<Record<GameId, string>> = {
+  sounds: "По дороге: «Я вижу что-то на звук ммм…». Хлопайте слова по слогам.", find: "Ищите одну букву дня на вывесках и упаковках.", trace: "Пишите буквы пальцем на муке, песке или запотевшем стекле.",
+  words: "Подпишите вместе рисунок одним коротким словом.", count: "Считайте ступеньки, ложки, пуговицы. Спрашивайте «а если убрать одну?».", digits: "Ищите цифры на домах, в лифте, на часах.",
+  logic: "Бусы с узором: красная, синяя, синяя, красная… «Какая дальше?»", memory: "Карточки парами или «что пропало со стола?».", robot: "Ходите «роботом»: ребёнок командует «два шага вперёд, направо».",
+  blueprint: "Конструктор по инструкции, потом та же модель по памяти.", order: "Готовьте вместе и проговаривайте: сначала, потом, в конце.", feelings: "Называйте чувства вслух, и свои тоже: «я расстроилась, посижу и подышу».", vocab: "Книжка на ночь, вопросы «почему?» и «что будет дальше?».",
 };
 
 export function makeGear(hooks: ParentHooks): HTMLElement {
@@ -128,7 +136,7 @@ function openPanel(hooks: ParentHooks) {
   };
 
   const top = el("div", "panel-top");
-  top.append(el("h2", "", "Настройки для родителей"));
+  top.append(el("h2", "", "Для родителей"));
   const x = el("button", "btn", "▶ Вернуться в игру");
   x.onclick = close;
   top.append(x);
@@ -157,18 +165,37 @@ function openPanel(hooks: ParentHooks) {
   layoutTip.textContent = tipFor();
   p.append(layoutTip);
 
-  // theme
-  p.append(el("h3", "", "Мир (ребёнок может выбрать и сам на главном экране)"));
-  p.append(
-    seg<ThemeId>(
-      (Object.keys(THEME_NAMES) as ThemeId[]).map((t) => [t, THEME_NAMES[t]]),
-      settings.theme,
-      (v) => {
-        settings.theme = v;
-        changed = true;
-      },
-    ),
-  );
+  // time
+  p.append(el("h3", "", "Время в день"));
+  p.append(seg([["10", "10 минут"], ["15", "15"], ["20", "20"], ["30", "30"], ["0", "Без ограничения"]], String(settings.limit), (v) => {
+    settings.limit = Number(v);
+    renderTime();
+  }));
+  const timeBox = el("div");
+  p.append(timeBox);
+  const renderTime = () => {
+    const week = Array.from({ length: 7 }, (_, k) => today(new Date(Date.now() - (6 - k) * 86400000)));
+    const left = timeLeft();
+    timeBox.replaceChildren(
+      el("p", "tip", `За 7 дней, по минутам: ${week.map(minutesOn).join(", ")}. ` + (left === Infinity ? "" : left > 0 ? `Сегодня осталось ${Math.ceil(left / 60)} мин. ` : "На сегодня всё, в игре вечер. ") +
+        "Прогулка из шести занятий длится около 10 минут. ВОЗ советует детям 3–4 лет не больше часа экрана в день, и чем меньше, тем лучше."),
+    );
+    if (left <= 0) {
+      const b = el("button", "btn", "Разрешить ещё 10 минут");
+      b.onclick = () => {
+        moreTime(10);
+        renderTime();
+      };
+      timeBox.append(b);
+    }
+  };
+  renderTime();
+
+  p.append(el("h3", "", "Где гуляем"));
+  p.append(seg<Place | "auto">(PLACE_NAMES, settings.place, (v) => {
+    settings.place = v;
+    changed = true;
+  }));
 
   // options
   p.append(el("h3", "", "Звук и буквы"));
@@ -202,29 +229,34 @@ function openPanel(hooks: ParentHooks) {
   p.append(opts);
 
   // progress
-  p.append(el("h3", "", "Успехи"));
+  p.append(el("h3", "", "Чему учимся"));
   const prog = el("div", "progress");
   p.append(prog);
   const renderProgress = () => {
-    const L = pack(settings.lang);
-    prog.replaceChildren();
+    const lang = settings.lang;
+    const L = pack(lang);
+    const day = walk(lang);
+    prog.replaceChildren(el("p", "tip", `Сегодня пройдено занятий: ${day.done} из ${day.steps.length}. Всего прогулок: ${progress.garden.length}.`));
     const grid = el("div", "prog-grid");
     for (const id of L.order) {
-      const n = progress.finds[findKey(settings.lang, id)] ?? 0;
-      const c = el("div", "prog-cell lvl" + Math.min(3, n), id);
-      c.title = `найдено: ${n}`;
+      const b = box(findKey(lang, id));
+      const c = el("div", `prog-cell lvl${b >= 3 ? 3 : b > 0 ? 1 : 0}`, id);
+      c.title = b >= 3 ? "помнит через неделю и дольше" : b > 0 ? "учит" : "ещё не начали";
       grid.append(c);
     }
-    prog.append(grid);
-    const words = Object.entries(progress.words).filter(([k]) => k.startsWith(settings.lang + ":")).length;
-    prog.append(
-      el(
-        "p",
-        "tip",
-        `Нажатий всего: ${progress.presses}. Наклеек: ${progress.stickers.length}. Слов собрано: ${words}. ` +
-          `Уровни: пары ${progress.levels.memory ?? 0}, счёт ${progress.levels[`count:${settings.lang}`] ?? 0}, «Что это?» ${progress.levels[`vocab:${settings.lang}`] ?? 0}, «Подумай» ${progress.levels[`logic:${settings.lang}`] ?? 0}.`,
-      ),
-    );
+    prog.append(grid, el("p", "tip", "Зелёные буквы она помнит через неделю и дольше. Жёлтые сейчас учит. Буквы возвращаются через 1, 3, 7, 14 и 30 дней."));
+    const table = el("div", "skills");
+    for (const g of Object.keys(AT_HOME) as GameId[]) {
+      const a = accuracy(g, lang);
+      const traced = progress.log.filter((x) => x.g === "trace" && x.l === lang).reduce((n, x) => n + x.ok, 0);
+      const [cls, txt] = g === "trace" ? ["none", `обвела: ${traced}`] : a === null ? ["none", "мало данных"] : a >= 0.85 ? ["good", "уверенно"] : a >= 0.6 ? ["mid", "учится"] : ["low", "пока трудно"];
+      const row = el("div", "skill");
+      const text = el("div");
+      text.append(el("b", "", GAME_NAMES[g]), el("span", "", AT_HOME[g]));
+      row.append(el("i", cls, txt), text);
+      table.append(row);
+    }
+    prog.append(table, el("p", "tip", "Если занятие даётся трудно, игра сама возвращается на шаг назад. Лучше всего навыки закрепляются вне экрана: под каждым есть, что сделать вместе."));
   };
   renderProgress();
 
@@ -273,7 +305,7 @@ function openPanel(hooks: ParentHooks) {
   };
   danger.append(reset, exit);
   p.append(danger);
-  p.append(el("p", "tip credits", "Картинки: Noto Emoji 3D (Google, Apache 2.0). Голос: нейросетевой синтез Microsoft Edge."));
+  p.append(el("p", "tip credits", "Пейзажи и лисёнок нарисованы для этой игры. Предметы: Noto Emoji (Google, Apache 2.0), перерисованные под гуашь. Шрифт: Andika (SIL, OFL), сделан для тех, кто учится читать. Голос: синтез Microsoft Edge."));
   o.append(p);
 }
 

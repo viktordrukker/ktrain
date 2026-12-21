@@ -8,7 +8,6 @@ import type { KeyHit } from "../input";
 import { BaseGame, el, shuffle, center, praiseClip } from "./common";
 import { content, voice } from "../content";
 import { say, sfx, stopVoice } from "../audio";
-import * as fx from "../fx";
 import { progress, save } from "../store";
 
 interface Tier {
@@ -248,10 +247,5 @@ export class BlueprintGame extends BaseGame {
     if (!this.alive) return;
     await rewarded;
     this.later(() => this.next(), 400);
-  }
-
-  smash() {
-    sfx.splat();
-    fx.splat(innerWidth / 2, innerHeight / 2);
   }
 }

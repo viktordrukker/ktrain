@@ -1,4 +1,5 @@
-import "@fontsource-variable/nunito";
+import "@fontsource/andika/400.css";
+import "@fontsource/andika/700.css";
 import "./styles.css";
 import { App } from "./app";
 

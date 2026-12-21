@@ -1,11 +1,12 @@
 /** "Find the letter" / "Find the number": the voice asks, the on-screen keyboard shows where. */
 import type { KeyHit } from "../input";
-import { BaseGame, el, picture, disp, pick, countItems, center, somePraise, pickLearning } from "./common";
-import { type Unit, pack, voice, digitForCode } from "../content";
+import { BaseGame, el, picture, disp, letterEl, pick, countItems, center, somePraise } from "./common";
+import { type Unit, pack, voice, digitForCode, letterKind } from "../content";
 import { normalizeCode } from "../keyboard";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save, findKey } from "../store";
+import { pickNext, review } from "../learn";
 
 interface Target {
   id: string;
@@ -79,14 +80,14 @@ export class FindGame extends BaseGame {
     this.misses = 0;
     this.step = 0;
     const pool = this.pool();
-    let t = pickLearning(pool, this.score, this.last);
+    let t = pickNext(pool, (x) => findKey(this.ctx.lang, x.id), this.score, this.last);
     // once a few letters are known, sometimes start from the picture: hear the word, find its first letter
     const u = t.unit;
     if (u?.emoji && u.word && u.word.toUpperCase().startsWith(u.label.toUpperCase()) && pool.length >= 6 && this.score(t) >= 2 && Math.random() < 0.4)
       t = { ...t, prompt: voice.firstLetter(u), byPicture: true };
     this.target = this.last = t;
     this.reveal.replaceChildren();
-    this.bubble.className = "find-bubble appear";
+    this.bubble.className = `paper find-bubble ${letterKind(t.label)}`;
     this.bubble.replaceChildren();
     if (t.byPicture && t.unit?.emoji) {
       this.bubble.classList.add("by-picture");
@@ -95,10 +96,9 @@ export class FindGame extends BaseGame {
       // Uzbek digraph: show each key's letter so the child sees the two presses
       for (const ch of t.label) this.bubble.append(el("span", "part", ch));
     } else this.bubble.append(el("span", "part", disp(t.label)));
-    this.bubble.style.setProperty("--hue", String(Math.floor(Math.random() * 360)));
     this.ctx.kbd?.clearDone();
     if (t.byPicture) this.ctx.kbd?.target(null);
-    else this.hint(this.score(t) < 3);
+    else this.hint(this.score(t) < 1);
     say(this.ctx.lang, [t.prompt]);
     this.armIdle();
   }
@@ -173,18 +173,17 @@ export class FindGame extends BaseGame {
     const { lang } = this.ctx;
     const k = findKey(lang, t.id);
     progress.finds[k] = (progress.finds[k] ?? 0) + 1;
+    review(k, this.misses === 0);
     save();
     this.ctx.kbd?.target(null);
     sfx.chime();
     const [x, y] = center(this.bubble);
-    this.bubble.className = "find-bubble burst";
-    fx.stars(x, y, 22);
+    this.bubble.className = `paper find-bubble found ${letterKind(t.label)}`;
+    fx.leaves(x, y);
     this.ctx.mascot("happy");
     // reveal the picture (letters) or the counted objects (digits)
     if (t.byPicture) {
-      const L = el("div", "big-letter", disp(t.label));
-      L.style.setProperty("--hue", String(Math.floor(Math.random() * 360)));
-      this.reveal.append(L);
+      this.reveal.append(letterEl("big-letter", t.label));
     } else if (t.unit?.emoji) {
       const p = picture(t.unit.emoji, "pic reveal-pic pop-in");
       this.reveal.append(p);
@@ -201,16 +200,10 @@ export class FindGame extends BaseGame {
       this.reveal.append(grid);
     }
     const rewarded = this.ctx.reward(x, y);
-    await say(lang, [...t.after, ...somePraise(lang, 0.25)], { gap: 60 });
+    await say(lang, [...t.after, ...somePraise(lang, 0.25)], { gap: 180 });
     if (!this.alive) return;
     await rewarded;
     if (!this.alive) return;
-    this.later(() => this.next(), 200);
-  }
-
-  smash() {
-    sfx.splat();
-    fx.splat(innerWidth / 2, innerHeight * 0.35);
-    if (this.target && !this.busy) this.hint(true);
+    this.later(() => this.next(), 400);
   }
 }

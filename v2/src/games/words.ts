@@ -1,10 +1,11 @@
 /** "Build a word": picture + letter tiles; the keyboard shows the next key. Short words first. */
 import type { KeyHit } from "../input";
-import { BaseGame, el, picture, disp, center, pickLearning } from "./common";
-import { type Word, pack, voice, unitByLabel } from "../content";
+import { BaseGame, el, picture, disp, center } from "./common";
+import { type Word, pack, voice, unitByLabel, letterKind } from "../content";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save } from "../store";
+import { pickNext, review } from "../learn";
 
 export class WordsGame extends BaseGame {
   kbdMode = "letters" as const;
@@ -20,6 +21,7 @@ export class WordsGame extends BaseGame {
   private tier = 0;
   private ear = false; // spell by ear: letters stay hidden, the key is shown only after a miss
   private hinted = false;
+  private missed = 0;
   private idle = 0;
 
   private score = (w: Word) => progress.words[`${this.ctx.lang}:${w.id}`] ?? 0;
@@ -46,7 +48,7 @@ export class WordsGame extends BaseGame {
   private next() {
     const { lang } = this.ctx;
     this.busy = false;
-    const w = pickLearning(this.pool(), this.score, this.last);
+    const w = pickNext(this.pool(), (x) => `${lang}:w:${x.id}`, this.score, this.last);
     this.word = this.last = w;
     this.tile = 0;
     this.step = 0;
@@ -56,11 +58,11 @@ export class WordsGame extends BaseGame {
     this.hinted = false;
     this.pic.replaceChildren(picture(w.emoji, "pic words-img pop-in"));
     this.row.replaceChildren();
-    this.tiles = w.parts.map((p, i) => {
+    this.tiles = w.parts.map((p) => {
       const label = disp(p.length > 1 ? p[0] + p.slice(1).toLowerCase() : p);
       const t = el("div", "tile" + (this.ear ? " blank" : ""), this.ear ? "" : label);
       t.dataset.label = label;
-      t.style.setProperty("--hue", String((i * 70 + 20) % 360));
+      t.classList.add(letterKind(p));
       this.row.append(t);
       return t;
     });
@@ -109,7 +111,7 @@ export class WordsGame extends BaseGame {
       t.textContent = t.dataset.label ?? "";
       this.hinted = false;
       const [x, y] = center(t);
-      fx.sparks(x, y);
+      fx.ring(x, y);
       sfx.note(this.tile * 2 + 2);
       const u = unitByLabel(this.ctx.lang, this.word.parts[this.tile]);
       this.tile++;
@@ -122,6 +124,7 @@ export class WordsGame extends BaseGame {
     this.ctx.kbd?.press(hit.code, "soft");
     sfx.boop();
     this.ctx.miss();
+    this.missed++;
     if (this.ear && !this.hinted) this.hint();
     const t = this.tiles[this.tile];
     t.classList.remove("wiggle");
@@ -138,6 +141,8 @@ export class WordsGame extends BaseGame {
     this.ctx.kbd?.target(null);
     const k = `${lang}:${w.id}`;
     progress.words[k] = (progress.words[k] ?? 0) + 1;
+    review(`${lang}:w:${w.id}`, this.missed === 0);
+    this.missed = 0;
     save();
     this.row.classList.add("cheer");
     const [x, y] = center(this.pic);
@@ -148,11 +153,6 @@ export class WordsGame extends BaseGame {
     this.row.classList.remove("cheer");
     if (!this.alive) return;
     await rewarded;
-    this.later(() => this.next(), 250);
-  }
-
-  smash() {
-    sfx.splat();
-    fx.splat(innerWidth / 2, innerHeight * 0.35);
+    this.later(() => this.next(), 500);
   }
 }

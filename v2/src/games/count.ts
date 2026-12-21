@@ -29,7 +29,7 @@ export class CountGame extends BaseGame {
 
   private next() {
     const lvl = progress.levels[this.levelKey] ?? 0;
-    if (lvl >= 22 && Math.random() < 0.5) return this.sum(lvl);
+    if (lvl >= 22 && Math.random() < 0.5) return lvl >= 30 && Math.random() < 0.5 ? this.left() : this.sum(lvl);
     const max = lvl < 6 ? 3 : lvl < 16 ? 5 : 9;
     let n = 1 + Math.floor(Math.random() * max);
     if (n === this.last) n = (n % max) + 1;
@@ -47,6 +47,26 @@ export class CountGame extends BaseGame {
     }
     this.ctx.kbd?.target(null);
     say(this.ctx.lang, [voice.game("howMany")]);
+  }
+
+  /** "5 - 2": some have gone (only their outlines stay), how many are left? */
+  private left() {
+    const all = 3 + Math.floor(Math.random() * 4);
+    const gone = 1 + Math.floor(Math.random() * Math.min(3, all - 1));
+    this.n = this.last = all - gone;
+    this.busy = false;
+    this.misses = 0;
+    const item = pick(content.vocab.filter((v) => v.cat === "animals")).emoji;
+    this.grid.replaceChildren();
+    this.grid.classList.remove("sum");
+    this.grid.dataset.n = String(all);
+    for (let i = 0; i < all; i++) {
+      const away = i >= all - gone;
+      const p = picture(item, away ? "pic count-pic gone-pic" : "pic count-pic");
+      this.grid.append(p);
+    }
+    this.ctx.kbd?.target(null);
+    say(this.ctx.lang, [voice.game("left")]);
   }
 
   /** "2 + 3": two groups of the same thing, how many altogether? (sum up to 9) */
@@ -97,7 +117,7 @@ export class CountGame extends BaseGame {
     this.busy = true;
     const { lang } = this.ctx;
     await say(lang, [voice.game("count")]);
-    const pics = [...this.grid.querySelectorAll<HTMLElement>(".count-pic")];
+    const pics = [...this.grid.querySelectorAll<HTMLElement>(".count-pic:not(.gone-pic)")];
     for (let i = 0; i < pics.length && this.alive; i++) {
       pics[i].classList.add("counted");
       sfx.note(i + 2);
@@ -118,17 +138,12 @@ export class CountGame extends BaseGame {
     this.ctx.kbd?.target(null);
     const [x, y] = center(this.grid);
     sfx.chime();
-    fx.stars(x, y, 24);
+    fx.leaves(x, y);
     this.ctx.mascot("happy");
     const rewarded = this.ctx.reward(x, y);
-    await say(lang, [voice.digit(this.n), ...somePraise(lang)], { gap: 60 });
+    await say(lang, [voice.digit(this.n), ...somePraise(lang)], { gap: 180 });
     if (!this.alive) return;
     await rewarded;
-    this.later(() => this.next(), 200);
-  }
-
-  smash() {
-    sfx.splat();
-    fx.splat(innerWidth / 2, innerHeight * 0.35);
+    this.later(() => this.next(), 400);
   }
 }

@@ -1,3 +1,4 @@
-Pictures: Noto Emoji 3D by Google — https://github.com/googlefonts/noto-emoji — Apache License 2.0.
+Landscapes, the fox and the robot: painted by this project (v2/tools/art-paint).
+Other pictures: Noto Emoji by Google (https://github.com/googlefonts/noto-emoji), Apache License 2.0; modified (repainted).
 Voice: generated with Microsoft Edge neural text-to-speech (ru-RU-SvetlanaNeural, en-US-AnaNeural, uz-UZ-MadinaNeural).
-Font: Nunito by Vernon Adams et al. — SIL Open Font License 1.1.
+Font: Andika by SIL International, SIL Open Font License 1.1.

@@ -11,13 +11,15 @@ import { type VocabItem, content, voice } from "../content";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save } from "../store";
+import { pickNext, review } from "../learn";
 
-interface Round {
+export interface Round {
   id: string; // progress key
   prompt: string[];
   options: HTMLElement[];
   correct: number;
   after: string[];
+  praise?: boolean; // false: the "after" line already says enough
   header?: HTMLElement;
 }
 
@@ -45,7 +47,7 @@ export function balloonEl(color: string): HTMLElement {
 
 const BRIGHT = content.colors.map((c) => c.hex);
 
-abstract class ChoiceGame extends BaseGame {
+export abstract class ChoiceGame extends BaseGame {
   kbdMode = null;
   protected round: Round | null = null;
   private busy = false;
@@ -123,8 +125,6 @@ abstract class ChoiceGame extends BaseGame {
     else if ((hit.code === "Space" || hit.code === "Enter" || hit.code === "NumpadEnter") && this.focusIdx >= 0) this.answer(this.focusIdx);
     else {
       sfx.pop();
-      // any other key: repeat the question (a 4-year-old will press anything)
-      if (Math.random() < 0.3) say(this.ctx.lang, this.round.prompt);
     }
   }
 
@@ -159,24 +159,21 @@ abstract class ChoiceGame extends BaseGame {
     this.cards().forEach((c, j) => j !== i && c.classList.add("fade"));
     const [x, y] = center(card);
     sfx.chime();
-    fx.stars(x, y, 20);
+    fx.leaves(x, y);
     this.ctx.mascot("happy");
+    if (r.id.includes(":")) review(`${this.ctx.lang}:${r.id}`, this.misses === 0);
     if (this.misses === 0) {
       progress.seen[r.id] = (progress.seen[r.id] ?? 0) + 1;
       progress.levels[this.levelKey] = this.level + 1;
     }
     save();
     const rewarded = this.ctx.reward(x, y);
-    await say(this.ctx.lang, [...r.after, ...somePraise(this.ctx.lang)], { gap: 60 });
+    await say(this.ctx.lang, [...r.after, ...(r.praise === false ? [] : somePraise(this.ctx.lang))], { gap: 180 });
     if (!this.alive) return;
     await rewarded;
-    this.later(() => this.next(), 200);
+    this.later(() => this.next(), 400);
   }
 
-  smash() {
-    sfx.splat();
-    fx.splat(innerWidth / 2, innerHeight / 2);
-  }
 }
 
 // ------------------------------------------------------------------ helpers
@@ -231,7 +228,7 @@ export class VocabGame extends ChoiceGame {
         after: [voice.shapeName(target)],
       };
     }
-    const target = pickLearning(vocab, (v) => seen(`v:${v.emoji}`));
+    const target = pickNext(vocab, (v) => `${this.ctx.lang}:v:${v.emoji}`, (v) => seen(`v:${v.emoji}`));
     const { list, idx } = placeAt(distractors(target, n - 1, level >= 15), target);
     return {
       id: `v:${target.emoji}`,

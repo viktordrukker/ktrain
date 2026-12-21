@@ -39,7 +39,17 @@ def clips(lang, L):
     for u in L["units"]:  # "Арбуз! С какой буквы начинается?" — only words that really start with the letter
         if u["word"] and u["word"].upper().startswith(u["label"].upper()):
             c[f"fl_{fid(u['id'])}"] = fill(G["firstLetter"], W=u["word"])
-    c["hello"] = P["hello"]; c["try"] = P["tryAgain"]; c["sticker"] = P["sticker"]
+    c["hello"] = P["hello"]; c["try"] = P["tryAgain"]
+    word = {v["emoji"]: v[lang] for v in content["vocab"]}; S = L["soundPhrases"]
+    for e, syl in L["syllables"].items():
+        parts = " ".join(cap(x) + "." for x in syl)
+        c[f"sy_{e}"] = fill(S["blend"], S=parts); c[f"sx_{e}"] = parts; c[f"sc_{e}"] = fill(S["clap"], W=word[e])
+    for group in L["firstSound"]:
+        for e in group: c[f"fs_{e}"] = fill(S["first"], W=word[e])
+    for o in content["order"]: c[f"or_{o['id']}"] = o[lang]
+    for i, f in enumerate(content["feelings"]): c[f"fe_{i}"] = f[lang] + " " + G["feel"]
+    for k, t in L["feelHelp"].items(): c[f"fh_{k}"] = t
+    for i, t in enumerate(L["missions"]): c[f"ms_{i}"] = t
     return c
 
 async def gen(text, voice, rate, path, sem):

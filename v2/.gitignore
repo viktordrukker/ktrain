@@ -2,7 +2,5 @@ node_modules
 dist
 voice-local-out/
 .venv-voice/
-art-local-out/*
-!art-local-out/choices.json
 .venv-cb/
-.venv-art/
+art-src/
