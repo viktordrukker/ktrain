@@ -41,8 +41,12 @@ def back(page): page.click(".home-btn", force=True); page.wait_for_selector(".bo
 def state(page): page.wait_for_timeout(450); return page.evaluate("JSON.parse(localStorage.getItem('ktrain2.progress'))")
 def target(page): return page.evaluate("document.querySelector('.key.target, .key.target-soft')?.dataset.code ?? null")
 def until(page, js, ms=15000):
-    try: page.wait_for_function(js, timeout=ms); return True
-    except Exception: return False
+    # plain polling: the site's CSP forbids the eval behind wait_for_function
+    end = time.time() + ms / 1000
+    while time.time() < end:
+        if page.evaluate(f"!!({js})"): return True
+        page.wait_for_timeout(80)
+    return False
 
 # ------------------------------------------------------------------ one round of each activity; returns True when solved
 def solve_choice(page):
