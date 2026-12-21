@@ -55,11 +55,13 @@ function trim(buf: AudioBuffer): AudioBuffer {
 
 const bytes = new Map<string, Promise<ArrayBuffer | null>>();
 
-function fetchBytes(lang: Lang, name: string): Promise<ArrayBuffer | null> {
+let wanted = 0; // clips the game is waiting for right now
+
+function fetchBytes(lang: Lang, name: string, priority: RequestPriority = "high"): Promise<ArrayBuffer | null> {
   const k = `${lang}/${name}`;
   let p = bytes.get(k);
   if (!p) {
-    p = fetch(`./assets/voice/${lang}/${name}.mp3`)
+    p = fetch(`./assets/voice/${lang}/${name}.mp3`, { priority })
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .catch(() => null);
     bytes.set(k, p);
@@ -77,9 +79,14 @@ export async function prefetchVoice(lang: Lang) {
   }
   let i = 0;
   const worker = async () => {
-    while (i < names.length) await fetchBytes(lang, names[i++]);
+    while (i < names.length) {
+      // step aside while the child is waiting for a phrase
+      while (wanted > 0) await new Promise((r) => setTimeout(r, 60));
+      await fetchBytes(lang, names[i++], "low");
+    }
   };
-  await Promise.all(Array.from({ length: 6 }, worker));
+  await Promise.all(Array.from({ length: 4 }, worker));
+  dispatchEvent(new Event("voice-ready"));
 }
 
 async function fetchClip(lang: Lang, name: string): Promise<AudioBuffer | null> {
@@ -161,7 +168,10 @@ async function sayInner(lang: Lang, names: string[], opts: { gap?: number }): Pr
   const token = voiceToken;
   const c = audio();
   for (const name of names) {
-    const buf = await clip(lang, name);
+    wanted++;
+    // a slow network must not hold up the game: after 2.5 s it goes on without this phrase
+    const buf = await Promise.race([clip(lang, name), new Promise<null>((r) => setTimeout(() => r(null), 2500))]);
+    wanted--;
     if (token !== voiceToken) return false;
     if (!buf) continue;
     await new Promise<void>((resolve) => {

@@ -34,7 +34,7 @@ self.addEventListener("install", (e) => {
   e.waitUntil((async () => {
     const c = await caches.open(CACHE);
     // add in small batches so one slow file does not stall everything
-    for (let i = 0; i < URLS.length; i += 20) await c.addAll(URLS.slice(i, i + 20));
+    for (let i = 0; i < URLS.length; i += 8) await c.addAll(URLS.slice(i, i + 8));
     await self.skipWaiting();
   })());
 });

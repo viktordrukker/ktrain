@@ -164,6 +164,11 @@ with sync_playwright() as p:
     back(page); page.wait_for_timeout(500); shot(page, "22-walk-done")
     check(page.locator(".stop.past").count() == 6 and not page.query_selector(".stop.now"), "walk: done for today")
 
+    # ------------------------------------------------------------ first visit: no waiting for the network
+    c2, p2 = new_page(browser, progress={"levels": {"vocab:ru": 0}}); play(p2); open_card(p2, "vocab")
+    t = time.time(); solve_choice(p2); until(p2, "document.querySelector('.choice-card') && !document.querySelector('.choice-card.right')", 20000)
+    dt = time.time() - t; check(dt < 7, f"speed: next question {dt:.1f} s after the first one was asked, on a cold start"); c2.close()
+
     # ------------------------------------------------------------ every activity from the book
     for g in ("sounds", "find", "trace", "words", "count", "digits", "logic", "memory", "robot", "blueprint", "order", "feelings", "vocab"):
         open_card(page, g); shot(page, f"30-{g}")
@@ -260,8 +265,8 @@ with sync_playwright() as p:
         ctx.close()
 
     # ------------------------------------------------------------ offline
-    ctx, page = new_page(browser, "en"); page.evaluate("navigator.serviceWorker.ready")
-    for _ in range(90):
+    ctx, page = new_page(browser, "en"); play(page)
+    for _ in range(150):
         done = page.evaluate("async () => { const k = await caches.keys(); if (!k.length) return 0; const c = await caches.open(k[0]); return (await c.keys()).length; }")
         if done > 1500: break
         page.wait_for_timeout(1000)
