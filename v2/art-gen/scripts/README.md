@@ -23,3 +23,13 @@ Weights (16 GB) are fetched from Hugging Face at the first start. The same seed 
 | `sheet.py` | contact sheets |
 
 Valley pieces and things for the experiments: `python extras.py valley|things > jobs.json`, paint with `gen.py jobs.json <raw>`, then `python finish.py word <raw> ../valley` (or `../things`).
+
+Worlds with a painted path (`paths.py`): a sketch of the path is laid over the finished world, only the lower part is painted again from it, and only the surroundings of the path are blended back.
+
+```
+python paths.py guide ../worlds guides > paths.json      # sketches and jobs
+python gen.py paths.json raw
+python paths.py join ../worlds raw ../worlds-path        # finished pictures and points.json
+```
+
+Real centres of the stops are in `MOVED`, seeds in `SEED`, boxes where the old picture stays in `KEEP`.
