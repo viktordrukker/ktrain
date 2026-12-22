@@ -1,0 +1,23 @@
+# Making a picture again
+
+Needs Python 3.11+, about 15 GB of memory and 16 GB of disk. No graphics card.
+
+```
+python -m venv venv && . venv/bin/activate
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install diffusers transformers accelerate safetensors rembg onnxruntime opencv-python-headless pillow
+python primer.py > jobs.json                         # prompts and seeds -> list of jobs
+python gen.py jobs.json raw --only fox,owl           # paints into raw/, skips what is there
+python finish.py primer raw ../primer                # right size and weight
+```
+
+Weights (16 GB) are fetched from Hugging Face at the first start. The same seed gives the same picture on the same kind of processor; elsewhere small details may differ.
+
+| File | What it holds |
+|---|---|
+| `gen.py` | the painter: job list in, PNG out; can be stopped and started again |
+| `heroes_draft.py` | four designs for every hero |
+| `moods.py` | the chosen designs and their four moods |
+| `worlds.py`, `primer.py`, `words.py` | backgrounds, ideas, words of the reading game |
+| `finish.py` | cutting out, sizes, weight, calm middle for backgrounds |
+| `sheet.py` | contact sheets |

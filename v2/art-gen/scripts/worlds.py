@@ -1,0 +1,17 @@
+"""Backgrounds without people. Prints the job list: python worlds.py > jobs.json  (1088 is cut to 1080 in finish.py)"""
+import json
+STYLE = "Background painting from a hand-drawn 2D anime feature film, gouache and poster paint, rich hand-painted detail, soft natural colours, calm warm mood, atmospheric depth, gentle light. "
+LAND = " Wide landscape view. The interesting details are along the top and at the left and right sides; the middle and the whole lower third are quiet, open and low in contrast. Empty scene, nobody there, no people, no animals, no writing."
+PORT = " Tall vertical view. The interesting details are in the upper third and along the side edges; the middle and the whole lower third are quiet, open and low in contrast. Empty scene, nobody there, no people, no animals, no writing."
+W = {
+ "sky": ("A flying library high above the clouds in the early morning: old wooden buildings with tiled roofs, round windows, bookshelves on open balconies, small propellers and patched canvas sails, floating at the {side}. Peach and pale-blue sky, a few folded paper birds far away.", "Below spreads a wide smooth sea of pale cream clouds."),
+ "snow": ("A snowy mountain valley at dusk with lanterns carved from clear ice, each with a warm candle light, standing along the edges and near small wooden houses with snowy roofs at the {side}. Dark fir trees, lilac-blue evening sky with the first stars.", "In front lies a wide smooth untouched field of soft blue snow."),
+ "sound": ("A calm city at night: narrow street between old brick and wooden houses with balconies, plants and warm windows, strings of round paper lanterns with soft amber light hanging across the top, at the {side}. Deep blue-violet sky.", "The wide street of smooth dark paving stones in front is empty and quiet, with only a faint warm reflection."),
+ "spark": ("The inside of a big old tower clock: large brass gear wheels, wooden beams, springs, pendulum and copper pipes in warm half-shadow at the {side}, a round milky glass clock face glowing with daylight behind the wheels.", "In front is a wide smooth worn wooden floor in soft warm brown light with a little dust in the air."),
+ "cubs": ("A misty mountain forest in the morning: tall mossy trees, ferns, rope bridges with wooden planks hanging between the trunks and small wooden platforms high up at the {side}, blue mountains far away.", "In front is a wide soft clearing of pale green moss and light morning fog."),
+ "swift": ("The roofs of an old town at the blue hour: tiled roofs, chimneys, dormer windows with a few warm lights, a slender clock-less tower, weather vanes at the {side}, a clear deep-blue sky with a thin glow at the horizon and the first stars.", "In front is one wide smooth plain roof slope in quiet slate blue."),
+ "steppe": ("The spring steppe in soft morning sun: white felt yurts with ornament bands and thin smoke at the {side}, low green hills, distant snowy mountains, scattered red tulips near the edges, a big sky with light clouds.", "In front is a wide smooth meadow of pale green young grass."),
+}
+if __name__ == "__main__":
+    print(json.dumps([dict(id=f"{k}-{o}", prompt=STYLE + a.format(side="left and right edges" if o == "land" else "upper part of the picture") + " " + b + t, w=w, h=h, seed=11)
+                      for k, (a, b) in W.items() for o, w, h, t in (("land", 1920, 1088, LAND), ("port", 1088, 1920, PORT))], indent=1))
