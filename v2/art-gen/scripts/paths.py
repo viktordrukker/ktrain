@@ -8,9 +8,13 @@ from PIL import Image, ImageDraw
 from finish import world, save
 PTS = {"land": [(10, 86), (24, 90), (38, 83), (51, 90), (64, 83), (77, 89), (90, 80)], "port": [(17, 91), (44, 94), (72, 91), (83, 82), (57, 79), (31, 80), (50, 70)]}
 TOP = {"land": 632, "port": 1216}  # the part below this line is repainted
-MOVED = {}  # real centres where the painter moved a stop: {"id": {number: (x, y)}}
+MOVED = {
+ "sky-land": {1: (10.4, 87), 2: (24.4, 90.6), 3: (38.1, 83.3), 4: (51.2, 90.8), 5: (64, 83.6), 6: (77.1, 89.5), 7: (89.8, 80.3)},
+ "sky-port": {1: (17.2, 91.7), 2: (44.6, 94.6), 3: (71.9, 91.8), 4: (82.9, 82.8), 5: (57, 79.7), 6: (30.7, 80.9), 7: (49.4, 70.6)},
+ "cubs-land": {2: (24, 88.6), 3: (38.6, 82.6), 5: (65, 82.4)},
+}  # real centres where the painter moved a stop: {"id": {number: (x, y)}}
 SEED = {"snow-port": 53}
-KEEP = {"snow-land": [(600, 760, 812, 842)]}  # places where the painter added something of its own: the first picture stays
+KEEP = {"snow-land": [(600, 760, 830, 846), (600, 760, 690, 868)]}  # places where the painter added something of its own: the first picture stays
 ALL = [f"{k}-{o}" for k in ("sky", "snow", "sound", "spark", "cubs", "swift", "steppe") for o in ("land", "port")]
 # path colour, darker line, stop colour, stop edge, stream (None: no water), seams across the path
 LOOK = {
