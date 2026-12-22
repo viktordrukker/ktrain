@@ -10,6 +10,7 @@ import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save } from "../store";
 import { level, levelUpKey, review } from "../learn";
+import { listened } from "../names";
 
 export interface Round {
   id: string; // progress key
@@ -151,7 +152,7 @@ export abstract class ChoiceGame extends BaseGame {
     const r = this.round;
     if (!r || this.busy) return;
     const card = this.cards()[i];
-    if (i !== r.correct) return this.missed();
+    if (i !== r.correct) return listened() ? undefined : this.missed();
     card.classList.add("right");
     this.cards().forEach((c, j) => j !== i && c.classList.add("fade"));
     await this.solved(card, [...r.after, ...somePraise(this.ctx.lang)]);

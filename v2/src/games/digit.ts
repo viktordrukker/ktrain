@@ -108,7 +108,7 @@ export class DigitGame extends BaseGame {
     await say(this.ctx.lang, [voice.num(this.n)]);
     sfx.chime();
     progress.seen[`digit:${this.n}`] = (progress.seen[`digit:${this.n}`] ?? 0) + 1;
-    if (this.kind === "hear") review(numKey(this.n), this.misses === 0);
+    if (this.kind === "hear") review(numKey(this.n), this.misses <= 1);
     if (this.misses) this.ctx.miss();
     save();
     if (!(await this.wait(700))) return;

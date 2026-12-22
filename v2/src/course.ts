@@ -2,7 +2,7 @@
  * The first season: numbers from 1 to 9. Fifteen lessons of ten tasks, a hundred and fifty in all, and more where it is needed.
  *  - One new number at a time; it is shown first, then met four times in its first lesson and in every lesson after that.
  *  - A lesson of review follows every new number or two. Things, colours and arrangements always change, only the number stays.
- *  - A lesson counts as done when seven of ten were right at the first try; otherwise the same numbers come again with other things.
+ *  - A lesson counts as done when seven of ten were right (one press beside the answer is allowed: she may only want to hear it); otherwise the same numbers come again with other things.
  *  - A number is known when it was right on several different days (learn.ts, review), not when it was right once.
  */
 import { progress, save } from "./store";

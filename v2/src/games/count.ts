@@ -207,7 +207,8 @@ export class CountGame extends BaseGame {
     sfx.chime();
     const [x, y] = center(k);
     fx.leaves(x, y);
-    answered(this.n, this.misses === 0);
+    // one press beside it is not a mistake: on a tablet that is how a digit is heard
+    answered(this.n, this.misses <= 1);
     if (this.misses) this.ctx.miss();
     if (!(await this.wait(650))) return;
     this.row.quiet = false;

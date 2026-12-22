@@ -12,6 +12,7 @@ import { nameIt, say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save, findKey } from "../store";
 import { pickNext, review } from "../learn";
+import { listened } from "../names";
 
 type Step = "key" | "start" | "small" | "all" | "syl";
 
@@ -153,7 +154,7 @@ export class AbcGame extends BaseGame {
           b.classList.add("right");
           return void this.good(b, s === "syl" ? this.after : [o.clip]);
         }
-        this.bad();
+        if (!listened()) this.bad();
       });
       row.append(b);
     });
@@ -162,7 +163,7 @@ export class AbcGame extends BaseGame {
 
   private tile(b: HTMLElement, ok: boolean) {
     if (this.busy || b.classList.contains("right")) return;
-    if (!ok) return this.bad();
+    if (!ok) return listened() ? undefined : this.bad();
     b.classList.add("right");
     sfx.note(this.left + 2);
     if (--this.left === 0) void this.good(b, []);
