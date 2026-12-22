@@ -356,5 +356,14 @@
 "tp_6": "local:voxcpm2-uz-skazka|story|Mening onam.",
 "tp_7": "local:voxcpm2-uz-skazka|story|Katta motor.",
 "tp_8": "local:voxcpm2-uz-skazka|story|Yashil daraxt.",
-"tp_9": "local:voxcpm2-uz-skazka|story|Kichik mushuk."
+"tp_9": "local:voxcpm2-uz-skazka|story|Kichik mushuk.",
+"sm_0": "local:voxcpm2-uz-skazka|story|Mashinada uch kishi bor edi. Yana ikki kishi oʻtirdi. Endi necha kishi?",
+"sm_1": "local:voxcpm2-uz-skazka|story|Mashinada toʻrtta gʻildirak bor. Bittasini yechib olishdi. Nechta qoldi?",
+"sm_2": "local:voxcpm2-uz-skazka|story|Turargohda oltita mashina bor edi. Ikkitasi ketdi. Nechta qoldi?",
+"sm_3": "local:voxcpm2-uz-skazka|story|Velosipedda ikkita gʻildirak bor. Ikkita velosipedda nechta gʻildirak bor?",
+"sm_4": "local:voxcpm2-uz-skazka|story|Avtobusda beshta yoʻlovchi bor. Bekatda yana beshtasi chiqdi. Endi nechta?",
+"sm_5": "local:voxcpm2-uz-skazka|story|Yettita olma bor edi. Uchtasini yeyishdi. Nechta qoldi?",
+"sm_6": "local:voxcpm2-uz-skazka|story|Parovozda uchta vagon bor. Yana toʻrttasini ulashdi. Endi nechta vagon?",
+"sm_7": "local:voxcpm2-uz-skazka|story|Sen toʻrt yoshdasan. Ikki yildan keyin necha yoshga toʻlasan?",
+"sm_8": "local:voxcpm2-uz-skazka|story|Qutida oʻnta kubik bor. Toʻrttasidan minora qurishdi. Qutida nechta qoldi?"
 }

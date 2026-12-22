@@ -3220,5 +3220,86 @@
 "semitones": 4.5,
 "lost": 0.0,
 "dur": 0.95
+},
+"sm_0": {
+"cer": 0.0,
+"heard": "Masina da uç kisi boredi. Yana iki kisi otirdi. Endine çe kisi.",
+"heard2": "Mashinada uch kishi bor edi. Yana ikki kishi o‘tirdi. Endi necha kishi?",
+"takes": 1,
+"semitones": -0.3,
+"lost": 0.0,
+"dur": 4.73
+},
+"sm_1": {
+"cer": 0.0,
+"heard": "Maashina da turta gildirak bor.  Bittas niya chib olishdi.  Neshta koldi.",
+"heard2": "Mashinada to’rtta gildirak bor. Bittasini yechib olishdi. Nechta qoldi.",
+"takes": 4,
+"semitones": -0.2,
+"lost": 0.5,
+"dur": 4.84
+},
+"sm_2": {
+"cer": 0.033,
+"heard": "Turar goda altita maşina bor edi.  İki tasik etdi, nish takoldi.",
+"heard2": "Turargohda oltita mashina bor edi. Ikkitasi ketdi, nishta qoldi.",
+"takes": 1,
+"semitones": 1.3,
+"lost": 0.0,
+"dur": 3.97
+},
+"sm_3": {
+"cer": 0.0,
+"heard": "Velospedda ikkita gildirak bor, ikkita velospedda nekita gildirak bor?",
+"heard2": "Velosipedda ikkita gildirak bor, ikkita velosipedda nechta gildirak bor.",
+"takes": 4,
+"semitones": -2.2,
+"lost": 1.0,
+"dur": 4.14
+},
+"sm_4": {
+"cer": 0.071,
+"heard": "Avtobusta 5-tayol avci bor.  Bekatta yana 5-taysi çıqdı.  Endin jta.",
+"heard2": "Avtobusda beshta yo’lovchi bor. Bekatda yana beshtasi chiqdi. Endin ishda.",
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 5.15
+},
+"sm_5": {
+"cer": 0.058,
+"heard": "Yeddi ta olma bar idi.  Uqtasni yeyishdi.  Nishta qaldi?",
+"heard2": "Yetita olma bor edi. Uxtasini yeyishdi. Nechta qoldi.",
+"takes": 1,
+"semitones": 0.8,
+"lost": 0.0,
+"dur": 4.52
+},
+"sm_6": {
+"cer": 0.045,
+"heard": "Parovazda uçtawaghan bar.  Yana turtasini ulashdi.  Endi neshtawaghan.",
+"heard2": "Parvozda uchta vagon bor. Yana to’rtasini o’lashdi. Endi nechta vagon.",
+"takes": 1,
+"semitones": 0.3,
+"lost": 0.0,
+"dur": 4.98
+},
+"sm_7": {
+"cer": 0.0,
+"heard": "Sen turt yoştasen, ikki yilden ki in neça yoşkat ulasen.",
+"heard2": "Sen toʼrt yoshdasan, ikki yildan keyin necha yoshga toʼlasan.",
+"takes": 1,
+"semitones": 1.4,
+"lost": 0.0,
+"dur": 3.68
+},
+"sm_8": {
+"cer": 0.058,
+"heard": "Kutida onta kubik bar, turttasidan minara kurishdi, Kutida nechta kaldi?",
+"heard2": "Kutida o‘nta kubok bor. To‘rtasidan minora qurishdi. Kutida nechta qoldi?",
+"takes": 1,
+"semitones": 2.5,
+"lost": 0.0,
+"dur": 5.17
 }
 }
