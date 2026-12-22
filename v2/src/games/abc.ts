@@ -30,6 +30,7 @@ export class AbcGame extends BaseGame {
   private left = 0;
   private typed = 0;
   private idle = 0;
+  private pages = 0;
   private waits = 0;
   private after: string[] = []; // the word taken apart, once it is solved
 
@@ -50,6 +51,13 @@ export class AbcGame extends BaseGame {
     const L = pack(this.ctx.lang);
     return L.order.map((id) => L.units.find((u) => u.id === id)!);
   }
+  /** A word is cut into the letters of its own language: SH is one letter in Uzbek and two in English. */
+  private cut(w: string): string[] {
+    const units = this.units().map((x) => x.label.toUpperCase()).sort((x, y) => y.length - x.length);
+    const out: string[] = [];
+    for (let i = 0; i < w.length; i += out.at(-1)!.length) out.push(units.find((x) => w.startsWith(x, i)) ?? w[i]);
+    return out;
+  }
   private starts = (u: Unit) => !!u.emoji && !!u.word && u.word.toUpperCase().startsWith(u.label.toUpperCase());
 
   private next() {
@@ -59,7 +67,9 @@ export class AbcGame extends BaseGame {
     const seen = (u: Unit) => progress.seen[`abc:${lang}:${u.id}`] ?? 0;
     // two letters to begin with; one more when the earlier ones have been met three times each
     const open = Math.min(all.length, 2 + all.filter((u) => seen(u) >= 3).length);
-    const u = (this.u = this.last = pickNext(all.slice(0, open), (x) => `${lang}:abc:${x.id}`, seen, this.last));
+    // every other page is for a letter that is not firm yet, the least met first; the rest is review
+    const weak = all.slice(0, open).filter((x) => seen(x) < 3 && x !== this.last).sort((a, b) => seen(a) - seen(b));
+    const u = (this.u = this.last = this.pages++ % 2 === 0 && weak.length ? weak[0] : pickNext(all.slice(0, open), (x) => `${lang}:abc:${x.id}`, seen, this.last));
     this.misses = 0;
     const low = u.label.toLowerCase();
     this.steps = ["key", ...(this.starts(u) ? (["start"] as Step[]) : []), ...(low !== u.label ? (["small"] as Step[]) : []), pack(lang).cons && Math.random() < 0.5 ? "syl" : "all"];
@@ -87,7 +97,7 @@ export class AbcGame extends BaseGame {
     } else if (s === "start") {
       const others = shuffle(this.units().filter((x) => x.id !== u.id && this.starts(x) && x.emoji !== u.emoji && !x.word!.toUpperCase().startsWith(u.label[0].toUpperCase()))).slice(0, 2);
       // not the picture from the page: another thing with the same first letter, if the language has one
-      const more = pack(lang).read.filter((w) => w.w.startsWith(u.label.toUpperCase()) && w.emoji !== u.emoji);
+      const more = pack(lang).read.filter((w) => this.cut(w.w)[0] === u.label.toUpperCase() && w.emoji !== u.emoji && !(lang === "en" && /^(SH|CH|TH|KN|WR|PH)/.test(w.w)));
       const w = more.length ? more[Math.floor(Math.random() * more.length)] : null;
       const right = { cp: w?.emoji ?? u.emoji!, clip: w ? voice.word(w.w) : voice.letterWord(u), ok: true };
       this.cards(shuffle([right, ...others.map((x) => ({ cp: x.emoji!, clip: voice.letterWord(x), ok: false }))]).map((o) => ({ node: picture(o.cp, "pic"), ok: o.ok, clip: o.clip })));
@@ -108,10 +118,11 @@ export class AbcGame extends BaseGame {
       this.prompt = [voice.word(w.w), voice.game("abcSyl")];
     } else {
       const L = u.label.toUpperCase();
-      const pool = pack(lang).read.filter((w) => w.w.length >= 4 && w.w.includes(L));
-      const word = [...pool].sort((a, b) => b.w.split(L).length - a.w.split(L).length || Math.random() - 0.5)[Math.floor(Math.random() * Math.min(4, pool.length))]?.w ?? u.word!.toUpperCase();
-      const parts: string[] = word.match(/[OG]ʻ|SH|CH|NG|./gu) ?? [];
-      const tiles = L.length > 1 && !parts.includes(L) ? [...word] : parts;
+      const times = (w: string) => this.cut(w).filter((x) => x === L).length;
+      // only words in which the letter can really be found
+      const pool = pack(lang).read.filter((w) => w.w.length >= 4 && times(w.w));
+      const word = [...pool].sort((a, b) => times(b.w) - times(a.w) || Math.random() - 0.5)[Math.floor(Math.random() * Math.min(4, pool.length))]?.w ?? u.word!.toUpperCase();
+      const tiles = this.cut(word);
       this.left = tiles.filter((p) => p === L).length;
       const row = el("div", "abc-tiles");
       tiles.forEach((p, i) => {

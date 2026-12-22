@@ -39,7 +39,7 @@ en_units = [
  ("E","ee","eagle","1f985"),("F","ef","fox","1f98a"),("G","jee","guitar","1f3b8"),("H","aitch","horse","1f434"),
  ("I","eye","igloo","igloo"),("J","jay","jellyfish","1fabc"),("K","kay","kite","1fa81"),("L","el","lighthouse","lighthouse"),
  ("M","em","moon","1f319"),("N","en","night","night"),("O","oh","owl","1f989"),("P","pee","piano","1f3b9"),
- ("Q","cue","queen","1f478"),("R","ar","rocket","1f680"),("S","ess","ship","1f6a2"),("T","tee","telescope","1f52d"),
+ ("Q","cue","queen","1f478"),("R","ar","rocket","1f680"),("S","ess","star","2b50"),("T","tee","telescope","1f52d"),
  ("U","you","umbrella","2602"),("V","vee","volcano","1f30b"),("W","double you","whale","1f433"),("X","ex","box","1f4e6"),
  ("Y","why","yacht","yacht"),("Z","zee","zebra","1f993"),
 ]

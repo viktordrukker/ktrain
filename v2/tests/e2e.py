@@ -538,6 +538,18 @@ with sync_playwright() as p:
     run("ru", "comic", 0, 4); run("ru", "logic", 30, 4); run("ru", "robot", 4, 1); run("ru", "blueprint", 4, 1); run("ru", "memory", 9, 1)
     for lang in ("en", "uz"):
         for g, lv, n in (("count", 0, 2), ("digit", 0, 3), ("farm", 0, 9), ("forest", 0, 9), ("sea", 0, 7), ("africa", 0, 7), ("food", 0, 8), ("keys", 0, 3), ("keys", 14, 4), ("abc", 0, 2), ("mul", 8, 2), ("eqn", 8, 2), ("phys", 4, 5), ("tale", 0, 1), ("read", 4, 2), ("read", 32, 3), ("read", 60, 4), ("type", 12, 2), ("type", 40, 2), ("math", 12, 3), ("car", 10, 5), ("space", 10, 2), ("body", 10, 2), ("house", 0, 5), ("money", 12, 3), ("clock", 9, 3), ("comic", 0, 1), ("trace", 0, 1), ("memory", 0, 1)): run(lang, g, lv, n)
+    # the letters that share a sign with another one, and the first six, each on its own page
+    for lang, ids in (("en", ("S", "C", "T")), ("uz", ("s", "h", "n", "g", "c"))):
+        LANG["v"] = lang; bad = []
+        for u in [u for u in L()["units"] if u["label"].upper() in [i.upper() for i in ids]]:
+            seen = {f"abc:{lang}:{x['id']}": 40 for x in L()["units"]}; seen[f"abc:{lang}:{u['id']}"] = 0
+            c, pg = new_page(browser, lang, progress={"v": 7, "seen": seen}); play(pg); open_card(pg, "abc"); done = False
+            for _ in range(5):
+                until(pg, "document.querySelector('.abc-page:not(.right):not(.small)')", 20000); mine = pg.inner_text(".abc-letter").replace("\n", "") == u["label"]; ok = solve_abc(pg)
+                if not ok or mine: done = ok; break
+            if not done: bad.append(u["label"]); shot(pg, f"bad-letter-{lang}-{u['label']}")
+            c.close()
+        check(not bad, f"{lang}: every shared letter can be found in a word {bad}")
     LANG["v"] = "ru"
 
     # Uzbek digraph: two keys for one letter

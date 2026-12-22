@@ -499,7 +499,6 @@
 "lw_4d": "local:qwen3-skazka|praise|M! moon!",
 "lw_4f": "local:qwen3-skazka|praise|O! owl!",
 "lw_50": "local:qwen3-skazka|praise|P! piano!",
-"lw_53": "local:qwen3-skazka|praise|S! ship!",
 "lw_54": "local:qwen3-skazka|praise|T! telescope!",
 "lw_56": "local:qwen3-skazka|praise|V! volcano!",
 "g_startName": "local:qwen3-skazka|ask|Hello! Type your name and we will begin.",
@@ -666,5 +665,6 @@
 "t_farm": "en-US-AnaNeural|+0%|The farm",
 "t_sea": "en-US-AnaNeural|+0%|The sea",
 "t_africa": "en-US-AnaNeural|+0%|Hot countries",
-"t_food": "en-US-AnaNeural|+0%|Where food comes from"
+"t_food": "en-US-AnaNeural|+0%|Where food comes from",
+"lw_53": "en-US-AnaNeural|+0%|S! star!"
 }
