@@ -373,7 +373,7 @@ with sync_playwright() as p:
     b = page.query_selector(".tray-piece").bounding_box(); page.mouse.move(b["x"] + 20, b["y"] + 20); page.mouse.down(); page.mouse.move(400, 600, steps=8); page.mouse.up(); page.wait_for_timeout(300)
     v = state(page)["valley"]; check(len(v) == 1 and abs(v[0]["x"] - 29) < 3, "valley: a piece stands where the finger left it")
     for _ in range(5): page.keyboard.press("Digit1"); page.wait_for_timeout(250)
-    b = page.query_selector(".piece").bounding_box(); page.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2); page.mouse.down(); page.mouse.move(b["x"] + 200, b["y"] + b["height"] / 2, steps=6); page.mouse.up()
+    b = page.query_selector(".piece").bounding_box(); page.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2); page.mouse.down(); page.mouse.move(b["x"] + b["width"] / 2 + 150, b["y"] + b["height"] / 2, steps=6); page.mouse.up()
     page.wait_for_timeout(1800); shot(page, "21-valley-built"); s = state(page)
     check(len(s["valley"]) == 6 and not s["bag"] and s["walks"] == 1 and s["valley"][0]["x"] > v[0]["x"] + 5, "valley: everything is placed and can be moved")
     check(len(s["log"]) == 6 and all(e["ok"] >= 1 for e in s["log"]) and s["srs"], "learning: results and repetition dates are written down")
