@@ -63,6 +63,7 @@ SCRIBBLE = {"snow-land": [(1820, 1035, 1912, 1078)]}
 STROKES = {"sound-land": [(316, 525, 345, 621), (1886, 457, 1920, 546), (1842, 1042, 1894, 1074)], "spark-land": [(1838, 1040, 1906, 1072)]}
 # paper margins left by the model: part of the raw picture to use
 CUT = {"spark-port": (54, 90, 1036, 1836)}
+CALM = {"swift-land": 0.62}  # how much contrast goes from the button area, where 0.34 is too little
 def world(im, name=""):
     if name in CUT: im = im.crop(CUT[name])
     w, h = (1920, 1080) if im.width > im.height else (1080, 1920)
@@ -71,7 +72,7 @@ def world(im, name=""):
     x, y = (im.width - w) // 2, (im.height - h) // 2; f = np.array(im.convert("RGB").crop((x, y, x + w, y + h))).astype(np.float32)
     # cards and buttons lie in the middle and below: there the contrast goes down softly, the hue stays
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); u, v = xx / w - .5, yy / h
-    m = np.maximum(np.clip((v - .5) / .3, 0, 1), np.exp(-((u / .3) ** 2 + ((v - .55) / .24) ** 2)))[..., None] * 0.34
+    m = np.maximum(np.clip((v - .5) / .3, 0, 1), np.exp(-((u / .3) ** 2 + ((v - .55) / .24) ** 2)))[..., None] * CALM.get(name, 0.34)
     soft = cv2.GaussianBlur(f, (0, 0), 38)
     r = np.clip(f * (1 - m) + soft * m, 0, 255).astype(np.uint8)
     for x0, y0, x1, y1 in SCRIBBLE.get(name, []):
