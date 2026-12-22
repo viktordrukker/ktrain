@@ -1,0 +1,65 @@
+"""Chosen designs and their moods. The body never changes: only the part with the face is repainted and laid back.
+python moods.py bases            > jobs.json   corrected base pictures (needs drafts in raw/hd)
+python moods.py faces <raw dir>  > jobs.json   cuts the face parts out of <raw>/base/<id>.png and lists the repaint jobs
+python moods.py join  <raw dir>                lays the new faces back: <raw>/mood/<id>-<mood>.png"""
+import json, os, sys
+import numpy as np, cv2
+from PIL import Image
+
+SAME = "Edit this drawing. Keep the same characters, faces, hair, clothes, poses, colours, pencil lines and paint style, plain light-grey background. "
+ROBOTS = ("Character art from a hand-drawn 2D anime feature film for the whole family. Fine dark-brown pencil lines, soft hand-painted gouache shading, muted natural colours, warm daylight. "
+          "Two tiny old repair robots standing side by side, clearly machines, not people: no nose, no lips, no shoes, no clothes, no hair. ")
+RBACK = " Both robots whole from top to feet with free space around them, turned slightly to the right, calm friendly look. Plain even light-grey studio background, no ground shadow, no writing."
+# (reference drafts, prompt, w, h, seed)
+BASES = {
+ "sound1": (["sound-a"], SAME + "Change only two instruments: the girl on the left now holds a flat round wooden frame drum with a cream skin, like a big tambourine without metal, in both hands. The girl on the right now holds a small pear-shaped wooden folk lute with a very long thin neck and only two strings, no sound hole.", 1024, 1024, 5),
+ "steppe1": (["steppe-c"], SAME + "Change only this: the tall boy wears a cream-coloured felt coat with blue curling folk ornaments along the edges and a leather belt instead of the white cloak, and he has a round wooden shield on his back. The small boy smiles calmly with a closed mouth.", 1152, 1024, 5),
+ "steppe2": ([], "", 1152, 1024, 7),
+ "spark1": ([], ROBOTS + "The left robot is a brass ball the size of an apple with a cream enamel belly plate, two round amber glass lenses as eyes with brass shutter lids, short thick jointed arms with three-finger grippers and two stubby metal feet. The right robot is a tall thin column of dark-green enamel with brass rings, a small brass dome head with two round amber glass lenses with shutter lids, long thin jointed arms with grippers and flat metal feet. Each wears a small brown leather belt with a tiny screwdriver, pliers and spanner. Rivets, screws, scratches." + RBACK, 896, 832, 41),
+ "spark2": ([], ROBOTS + "The left robot is round and low like a brass teapot without a spout, with dark-red enamel panels, two big round glass lens eyes in brass rims, a small speaker grille below them, short jointed arms with pincers, three short metal legs. The right robot is tall and narrow like a brass thermos flask with sky-blue enamel panels, two big round glass lens eyes in brass rims, a small speaker grille below them, long jointed arms with pincers, two thin metal legs with round pads. Leather tool belts with tiny screwdrivers and spanners." + RBACK, 896, 832, 42),
+ "spark3": (["spark-b"], SAME + "Change only this: both robots have plain round metal pads instead of shoes and metal pincers instead of gloves. The blue robot has no nose and no lips, its eyes are two round glass lenses in brass rims like the red robot's eyes. The red robot also has two short jointed metal arms and a brown leather tool belt.", 832, 832, 5),
+}
+from heroes_draft import STYLE, GROUP
+BASES["steppe2"] = ([], STYLE + "Three twelve-year-old friends stand in a row in front of one calm sand-coloured steppe horse with a dark mane, seen from the side behind them. On the left a black-haired boy in a long cream felt coat with blue curling ornaments and a leather belt. In the middle a girl with a long ash-blond braid in a dark-red wool dress over trousers, her hand on the horse's neck. On the right a black-haired boy in a brown leather coat with a fur collar. Each of the three carries a round wooden shield on the back. Boots, no other weapons." + GROUP, 1152, 1024, 7)
+
+FACE = "Edit this drawing. Keep the same person, same head position and angle, same hair, clothes, colours, pencil lines and paint style. Change only the facial expression: "
+FACES = FACE.replace("person", "three characters").replace("head position", "head positions").replace("the facial expression", "the facial expressions of all three")
+MOOD = {"happy": "a warm glad smile with the mouth only a little open, soft raised cheeks, bright eyes looking at the viewer.",
+        "think": "curious and thoughtful, having an idea: eyes looking up to the right, both eyebrows lifted high and round, small closed mouth with a slight hint of a smile. Not sad, not worried.",
+        "cheer": "laughing with joy, mouth wide open in a cheerful laugh, eyes closed in happy upward curves."}
+# id: (crop x, y, w, h in the base picture, size for repainting w, h, group?)
+CROP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "crops.json"))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "crops.json")) else {}
+SEED = {}
+
+def faces(raw):
+    os.makedirs(f"{raw}/face-in", exist_ok=True); jobs = []
+    for k, (x, y, w, h, W, H, prefix, words) in CROP.items():
+        if not os.path.exists(f"{raw}/base/{k}.png"): continue
+        p = f"{raw}/face-in/{k}.png"; Image.open(f"{raw}/base/{k}.png").convert("RGB").crop((x, y, x + w, y + h)).resize((W, H), Image.LANCZOS).save(p)
+        for m, t in MOOD.items():
+            jobs.append(dict(id=f"{k}-{m}", prompt=(FACES if prefix else FACE) + (words or {}).get(m, t), w=W, h=H, seed=SEED.get(f"{k}-{m}", 3), ref=[os.path.abspath(p)]))
+    print(json.dumps(jobs, indent=1))
+
+def join(raw):
+    os.makedirs(f"{raw}/mood", exist_ok=True)
+    for k, (x, y, w, h, W, H, *_ ) in CROP.items():
+        if not os.path.exists(f"{raw}/base/{k}.png"): continue
+        base = np.array(Image.open(f"{raw}/base/{k}.png").convert("RGB")).astype(np.float32); Image.fromarray(base.astype(np.uint8)).save(f"{raw}/mood/{k}-calm.png")
+        for m in MOOD:
+            f = f"{raw}/face/{k}-{m}.png"
+            if not os.path.exists(f): continue
+            old = base[y:y + h, x:x + w]; new = np.array(Image.open(f).convert("RGB").resize((w, h), Image.LANCZOS)).astype(np.float32)
+            # shift by a pixel or two if the repaint moved, using the border where nothing should change
+            g = lambda i: cv2.cvtColor(i.astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32)
+            (dx, dy), _ = cv2.phaseCorrelate(g(old), g(new), cv2.createHanningWindow((w, h), cv2.CV_32F))
+            if abs(dx) < 6 and abs(dy) < 6: new = cv2.warpAffine(new, np.float32([[1, 0, -dx], [0, 1, -dy]]), (w, h), borderMode=cv2.BORDER_REPLICATE)
+            new += np.median((old - new).reshape(-1, 3), 0)
+            e = max(6, min(w, h) // 9); a = np.zeros((h, w), np.float32); a[e:-e, e:-e] = 1; a = cv2.GaussianBlur(a, (0, 0), e / 2.5)[..., None]
+            out = base.copy(); out[y:y + h, x:x + w] = old * (1 - a) + new * a
+            Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(f"{raw}/mood/{k}-{m}.png"); print(k, m, f"shift {dx:.1f} {dy:.1f}", file=sys.stderr)
+
+if __name__ == "__main__":
+    c = sys.argv[1]; raw = sys.argv[2] if len(sys.argv) > 2 else "raw"
+    if c == "bases": print(json.dumps([dict(id=k, prompt=p, w=w, h=h, seed=s, ref=[os.path.abspath(f"{raw}/hd/{r}.png") for r in rs]) for k, (rs, p, w, h, s) in BASES.items()], indent=1))
+    if c == "faces": faces(raw)
+    if c == "join": join(raw)
