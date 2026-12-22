@@ -24,7 +24,7 @@ def style_of(name):
     if name in ("try", "g_slow") or name.startswith(("cr_", "cn_", "cd_")): return "tender"
     if name.startswith("p_") or name == "g_planted" or name.startswith(("lw_", "t_")): return "praise"
     if name.startswith("cm_"): return "serious"
-    if name.startswith(("st_", "sm_", "ms_", "ca_", "ce_", "tp_", "cw_")): return "story"
+    if name.startswith(("st_", "sm_", "ms_", "wo_", "ca_", "ce_", "tp_", "cw_")): return "story"
     if name.startswith(("l_", "n_", "sl_", "rw_", "c_", "s_", "co_", "ck_", "ch_")) or name in ("g_plus", "g_minus", "g_equals"): return "name"
     return "ask"
 
@@ -152,6 +152,9 @@ def worker(a, engine, langs):
         idx = {k: v for k, v in read_json(d / "index.json", {}).items() if k in want}
         for f in d.glob("*.mp3"):
             if f.stem not in want: f.unlink()  # clip no longer in the game
+        failed = {k: v for k, v in failed.items() if k[0] != lang or k[1] in want}
+        if (d / "scores.json").exists():
+            save_json(d / "scores.json", {k: v for k, v in read_json(d / "scores.json", {}).items() if k in want})
         names = [n for n in want if (not a.only or n.startswith(tuple(a.only))) and (not a.names or n in a.names)][: a.limit]
         for n in names:
             value = f"local:{label}|{style_of(n)}|{want[n]}"

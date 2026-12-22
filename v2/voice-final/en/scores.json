@@ -2698,5 +2698,176 @@
 "semitones": -2.5,
 "lost": 0.0,
 "dur": 1.13
+},
+"wq_car_2": {
+"cer": 0.0,
+"heard": "Why does a car need longer to stop on a wet road?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.3,
+"lost": 0.0,
+"dur": 2.58
+},
+"wh_car_2": {
+"cer": 0.0,
+"heard": "Remember a wet bathroom floor.  What is it like?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 3.22
+},
+"wb_car_2": {
+"cer": 0.01,
+"heard": "There is water between the tire and the road and the wheel slides.  That is why we drive slower in the rain.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.8,
+"lost": 0.0,
+"dur": 5.78
+},
+"wao_car_2": {
+"cer": 0.029,
+"heard": "Water stops the tires from gripping.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.4,
+"lost": 0.0,
+"dur": 2.02
+},
+"wbo_car_2": {
+"cer": 0.0,
+"heard": "A wet car is heavier.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.3,
+"lost": 0.0,
+"dur": 1.64
+},
+"wco_car_2": {
+"cer": 0.0,
+"heard": "The engine likes water.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.0,
+"lost": 0.0,
+"dur": 1.56
+},
+"wq_car_3": {
+"cer": 0.0,
+"heard": "Why does the battery not run out while the car is driving?",
+"heard2": null,
+"takes": 1,
+"semitones": -3.4,
+"lost": 0.0,
+"dur": 2.87
+},
+"wh_car_3": {
+"cer": 0.0,
+"heard": "What keeps turning in the car and could make electricity?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.0,
+"lost": 0.0,
+"dur": 2.77
+},
+"wb_car_3": {
+"cer": 0.0,
+"heard": "The engine turns a generator, and the generator makes electricity and charges the battery.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 5.15
+},
+"wao_car_3": {
+"cer": 0.0,
+"heard": "The engine charges it.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 1.31
+},
+"wbo_car_3": {
+"cer": 0.0,
+"heard": "It never runs out.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 1.12
+},
+"wco_car_3": {
+"cer": 0.0,
+"heard": "The sun warms it.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 1.12
+},
+"wq_car_4": {
+"cer": 0.0,
+"heard": "Why is the engine warm even after the ride?",
+"heard2": null,
+"takes": 1,
+"semitones": -3.3,
+"lost": 0.0,
+"dur": 2.68
+},
+"wh_car_4": {
+"cer": 0.0,
+"heard": "What happens to the fuel inside the engine?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 2.41
+},
+"wb_car_4": {
+"cer": 0.0,
+"heard": "Fuel burned inside many times a second and the iron got hot.  That is why it cools down slowly.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 6.39
+},
+"wao_car_4": {
+"cer": 0.0,
+"heard": "Fuel was burning inside.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 1.36
+},
+"wbo_car_4": {
+"cer": 0.0,
+"heard": "The road warmed it.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 1.21
+},
+"wco_car_4": {
+"cer": 0.0,
+"heard": "It is tired.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 0.84
+},
+"cd_car_0": {
+"cer": 0.0,
+"heard": "The lights are off and the engine is silent.  What shall we check?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.5,
+"lost": 0.0,
+"dur": 3.79
 }
 }
