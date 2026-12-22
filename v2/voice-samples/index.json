@@ -1,0 +1,274 @@
+[
+ {
+  "id": "qwen3-mama",
+  "engine": "Qwen3-TTS 1.7B (VoiceDesign + Base clone)",
+  "voice": "mama",
+  "licence": "Apache-2.0",
+  "notes": "Designed voice, cloned for every clip. No Uzbek. Base model takes no emotion instruction: emotion comes only from the text.",
+  "rtf": 5.7,
+  "clips": [
+   {
+    "lang": "ru",
+    "name": "hello",
+    "text": "Привет! Я рада тебя видеть.",
+    "cer": 0.0,
+    "f0_sd": 2.15
+   },
+   {
+    "lang": "ru",
+    "name": "g_readPic",
+    "text": "Прочитай слово и найди картинку.",
+    "cer": 0.0,
+    "f0_sd": 1.84
+   },
+   {
+    "lang": "ru",
+    "name": "g_line",
+    "text": "Проведи машину по числам. Где она остановится?",
+    "cer": 0.0,
+    "f0_sd": 3.63
+   },
+   {
+    "lang": "ru",
+    "name": "n_7",
+    "text": "Семь",
+    "cer": 0.0,
+    "f0_sd": 1.88
+   },
+   {
+    "lang": "ru",
+    "name": "rw_41c-410-428-418-41d-410",
+    "text": "Машина.",
+    "cer": 0.0,
+    "f0_sd": 2.01
+   },
+   {
+    "lang": "ru",
+    "name": "sl_41c-410",
+    "text": "Ма.",
+    "cer": 0.0,
+    "f0_sd": 1.57
+   },
+   {
+    "lang": "ru",
+    "name": "st_0_0",
+    "text": "Кошка сидит на машине.",
+    "cer": 0.0,
+    "f0_sd": 2.35
+   },
+   {
+    "lang": "ru",
+    "name": "sm_1",
+    "text": "У машины четыре колеса. Одно сняли для ремонта. Сколько осталось?",
+    "cer": 0.0,
+    "f0_sd": 2.73
+   },
+   {
+    "lang": "ru",
+    "name": "ca_car_engine",
+    "text": "Мотор. В нём сгорает бензин и толкает поршни. Поршни крутят вал.",
+    "cer": 0.0,
+    "f0_sd": 2.76
+   },
+   {
+    "lang": "ru",
+    "name": "cm_3_1",
+    "text": "Подходит незнакомый взрослый: «Пойдём, у меня в машине щенок».",
+    "cer": 0.0,
+    "f0_sd": 2.33
+   },
+   {
+    "lang": "ru",
+    "name": "cr_2_0",
+    "text": "Мама вздохнула и обняла его. Осколки убрали вместе. От правды стало легче.",
+    "cer": 0.0,
+    "f0_sd": 2.45
+   },
+   {
+    "lang": "ru",
+    "name": "p_2",
+    "text": "Ты внимательно смотрела.",
+    "cer": 0.0,
+    "f0_sd": 1.89
+   },
+   {
+    "lang": "ru",
+    "name": "g_evening",
+    "text": "Солнышко садится. Пора отдохнуть. До завтра!",
+    "cer": 0.0,
+    "f0_sd": 2.48
+   },
+   {
+    "lang": "en",
+    "name": "hello",
+    "text": "Hello! I am glad to see you.",
+    "cer": 0.0,
+    "f0_sd": 2.19
+   },
+   {
+    "lang": "en",
+    "name": "st_0_0",
+    "text": "The cat is on the car.",
+    "cer": 0.0,
+    "f0_sd": 1.28
+   },
+   {
+    "lang": "en",
+    "name": "sm_1",
+    "text": "A car has four wheels. One was taken off for repair. How many are left?",
+    "cer": 0.0,
+    "f0_sd": 2.33
+   },
+   {
+    "lang": "en",
+    "name": "ca_car_engine",
+    "text": "Engine. Fuel burns inside and pushes the pistons. The pistons turn a shaft.",
+    "cer": 0.0,
+    "f0_sd": 2.21
+   },
+   {
+    "lang": "en",
+    "name": "cr_2_0",
+    "text": "Mum sighed and hugged him. They cleaned up together. The truth made it easier.",
+    "cer": 0.013,
+    "f0_sd": 2.5
+   }
+  ]
+ },
+ {
+  "id": "qwen3-skazka",
+  "engine": "Qwen3-TTS 1.7B (VoiceDesign + Base clone)",
+  "voice": "skazka",
+  "licence": "Apache-2.0",
+  "notes": "Designed voice, cloned for every clip. No Uzbek. Base model takes no emotion instruction: emotion comes only from the text.",
+  "rtf": 5.5,
+  "clips": [
+   {
+    "lang": "ru",
+    "name": "hello",
+    "text": "Привет! Я рада тебя видеть.",
+    "cer": 0.0,
+    "f0_sd": 3.14
+   },
+   {
+    "lang": "ru",
+    "name": "g_readPic",
+    "text": "Прочитай слово и найди картинку.",
+    "cer": 0.0,
+    "f0_sd": 4.34
+   },
+   {
+    "lang": "ru",
+    "name": "g_line",
+    "text": "Проведи машину по числам. Где она остановится?",
+    "cer": 0.0,
+    "f0_sd": 6.6
+   },
+   {
+    "lang": "ru",
+    "name": "n_7",
+    "text": "Семь",
+    "cer": 0.0,
+    "f0_sd": 3.14
+   },
+   {
+    "lang": "ru",
+    "name": "rw_41c-410-428-418-41d-410",
+    "text": "Машина.",
+    "cer": 0.0,
+    "f0_sd": 3.13
+   },
+   {
+    "lang": "ru",
+    "name": "sl_41c-410",
+    "text": "Ма.",
+    "cer": 0.0,
+    "f0_sd": 2.02
+   },
+   {
+    "lang": "ru",
+    "name": "st_0_0",
+    "text": "Кошка сидит на машине.",
+    "cer": 0.0,
+    "f0_sd": 4.42
+   },
+   {
+    "lang": "ru",
+    "name": "sm_1",
+    "text": "У машины четыре колеса. Одно сняли для ремонта. Сколько осталось?",
+    "cer": 0.0,
+    "f0_sd": 4.94
+   },
+   {
+    "lang": "ru",
+    "name": "ca_car_engine",
+    "text": "Мотор. В нём сгорает бензин и толкает поршни. Поршни крутят вал.",
+    "cer": 0.0,
+    "f0_sd": 3.9
+   },
+   {
+    "lang": "ru",
+    "name": "cm_3_1",
+    "text": "Подходит незнакомый взрослый: «Пойдём, у меня в машине щенок».",
+    "cer": 0.0,
+    "f0_sd": 3.89
+   },
+   {
+    "lang": "ru",
+    "name": "cr_2_0",
+    "text": "Мама вздохнула и обняла его. Осколки убрали вместе. От правды стало легче.",
+    "cer": 0.0,
+    "f0_sd": 4.28
+   },
+   {
+    "lang": "ru",
+    "name": "p_2",
+    "text": "Ты внимательно смотрела.",
+    "cer": 0.0,
+    "f0_sd": 3.96
+   },
+   {
+    "lang": "ru",
+    "name": "g_evening",
+    "text": "Солнышко садится. Пора отдохнуть. До завтра!",
+    "cer": 0.0,
+    "f0_sd": 3.81
+   },
+   {
+    "lang": "en",
+    "name": "hello",
+    "text": "Hello! I am glad to see you.",
+    "cer": 0.0,
+    "f0_sd": 4.56
+   },
+   {
+    "lang": "en",
+    "name": "st_0_0",
+    "text": "The cat is on the car.",
+    "cer": 0.0,
+    "f0_sd": 3.83
+   },
+   {
+    "lang": "en",
+    "name": "sm_1",
+    "text": "A car has four wheels. One was taken off for repair. How many are left?",
+    "cer": 0.0,
+    "f0_sd": 4.48
+   },
+   {
+    "lang": "en",
+    "name": "ca_car_engine",
+    "text": "Engine. Fuel burns inside and pushes the pistons. The pistons turn a shaft.",
+    "cer": 0.0,
+    "f0_sd": 4.12
+   },
+   {
+    "lang": "en",
+    "name": "cr_2_0",
+    "text": "Mum sighed and hugged him. They cleaned up together. The truth made it easier.",
+    "cer": 0.013,
+    "f0_sd": 3.99
+   }
+  ]
+ }
+]

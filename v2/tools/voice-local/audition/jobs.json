@@ -1,0 +1,140 @@
+[
+ {
+  "lang": "ru",
+  "name": "hello",
+  "text": "Привет! Я рада тебя видеть.",
+  "emotion": "hello"
+ },
+ {
+  "lang": "ru",
+  "name": "g_readPic",
+  "text": "Прочитай слово и найди картинку.",
+  "emotion": "ask"
+ },
+ {
+  "lang": "ru",
+  "name": "g_line",
+  "text": "Проведи машину по числам. Где она остановится?",
+  "emotion": "ask"
+ },
+ {
+  "lang": "ru",
+  "name": "n_7",
+  "text": "Семь",
+  "emotion": "name"
+ },
+ {
+  "lang": "ru",
+  "name": "rw_41c-410-428-418-41d-410",
+  "text": "Машина.",
+  "emotion": "name"
+ },
+ {
+  "lang": "ru",
+  "name": "sl_41c-410",
+  "text": "Ма.",
+  "emotion": "name"
+ },
+ {
+  "lang": "ru",
+  "name": "st_0_0",
+  "text": "Кошка сидит на машине.",
+  "emotion": "story"
+ },
+ {
+  "lang": "ru",
+  "name": "sm_1",
+  "text": "У машины четыре колеса. Одно сняли для ремонта. Сколько осталось?",
+  "emotion": "story"
+ },
+ {
+  "lang": "ru",
+  "name": "ca_car_engine",
+  "text": "Мотор. В нём сгорает бензин и толкает поршни. Поршни крутят вал.",
+  "emotion": "story"
+ },
+ {
+  "lang": "ru",
+  "name": "cm_3_1",
+  "text": "Подходит незнакомый взрослый: «Пойдём, у меня в машине щенок».",
+  "emotion": "serious"
+ },
+ {
+  "lang": "ru",
+  "name": "cr_2_0",
+  "text": "Мама вздохнула и обняла его. Осколки убрали вместе. От правды стало легче.",
+  "emotion": "tender"
+ },
+ {
+  "lang": "ru",
+  "name": "p_2",
+  "text": "Ты внимательно смотрела.",
+  "emotion": "praise"
+ },
+ {
+  "lang": "ru",
+  "name": "g_evening",
+  "text": "Солнышко садится. Пора отдохнуть. До завтра!",
+  "emotion": "whisper"
+ },
+ {
+  "lang": "en",
+  "name": "hello",
+  "text": "Hello! I am glad to see you.",
+  "emotion": "hello"
+ },
+ {
+  "lang": "en",
+  "name": "st_0_0",
+  "text": "The cat is on the car.",
+  "emotion": "story"
+ },
+ {
+  "lang": "en",
+  "name": "sm_1",
+  "text": "A car has four wheels. One was taken off for repair. How many are left?",
+  "emotion": "story"
+ },
+ {
+  "lang": "en",
+  "name": "ca_car_engine",
+  "text": "Engine. Fuel burns inside and pushes the pistons. The pistons turn a shaft.",
+  "emotion": "story"
+ },
+ {
+  "lang": "en",
+  "name": "cr_2_0",
+  "text": "Mum sighed and hugged him. They cleaned up together. The truth made it easier.",
+  "emotion": "tender"
+ },
+ {
+  "lang": "uz",
+  "name": "hello",
+  "text": "Salom! Seni koʻrganimdan xursandman.",
+  "emotion": "hello"
+ },
+ {
+  "lang": "uz",
+  "name": "st_0_0",
+  "text": "Mushuk mashina ustida.",
+  "emotion": "story"
+ },
+ {
+  "lang": "uz",
+  "name": "sm_1",
+  "text": "Mashinada toʻrtta gʻildirak bor. Bittasini yechib olishdi. Nechta qoldi?",
+  "emotion": "story"
+ },
+ {
+  "lang": "uz",
+  "name": "ca_car_engine",
+  "text": "Motor. Uning ichida benzin yonadi va porshenlarni itaradi. Porshenlar valni aylantiradi.",
+  "emotion": "story"
+ },
+ {
+  "lang": "uz",
+  "name": "cr_2_0",
+  "text": "Onasi xoʻrsinib, uni quchoqladi. Siniqlarni birga yigʻishdi. Rost gapdan yengil boʻldi.",
+  "emotion": "tender"
+ }
+]
