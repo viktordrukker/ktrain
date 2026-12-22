@@ -30,24 +30,24 @@ P = {
  "clock": "A round wooden wall clock with plain hour marks instead of numbers and two black hands, on a dark-green wall in warm light.",
  "hotair-balloon": "A big striped hot-air balloon with a wicker basket flying above green hills.",
  "shield": "A round wooden shield with an iron rim, an iron boss in the middle and a painted simple sun ornament, leaning against a grey stone wall with moss.",
- "lynx": "A lynx with tufted black ears, spotted fur and amber eyes standing in a winter forest seen from the side, with a very short stubby bobtail, realistic animal.",
+ "lynx": "Head and chest of a lynx with long black ear tufts, cheek ruff, spotted fur and amber eyes in a winter forest, facing the viewer, realistic animal.",
  "horse": "A brown mare horse with a dark mane and tail walking in tall meadow grass, whole body seen from the side, smooth belly line.",
  "excavator": "A yellow excavator with a raised bucket arm and tracks digging a heap of earth, seen from the side.",
  "spinning-top": "A colourful striped wooden spinning top toy balancing on its point on the wooden floor of a warm room.",
  "anchor": "A big old iron ship anchor with a ring and rope standing in the sand of a beach.",
- "fox": "A red fox with a white chest and a bushy tail sitting in autumn grass, realistic wild animal.",
- "jellyfish": "A pale pink see-through jellyfish with long tentacles floating in deep blue sea water.",
+ "fox": "A red fox with a white chest standing in autumn grass seen from the side, with exactly one long bushy tail with a white tip, realistic wild animal.",
+ "jellyfish": "A pale pink see-through jellyfish with long tentacles floating deep under water, dark blue sea all around with soft light rays from above, no surface, no sky.",
  "kite": "A red and yellow diamond-shaped kite with a long ribbon tail flying in a windy blue sky.",
  "moon": "A big golden crescent moon in a deep blue night sky with few small stars above dark soft clouds.",
  "night": "A quiet village at night, little houses with one lit window under a large dark-blue sky full of stars.",
  "owl": "A brown owl with big orange eyes sitting on a branch at night, facing the viewer, realistic animal.",
- "piano": "A black grand piano with an open lid and white and black keys in a warm room with a window.",
- "queen": "A kind grown-up queen with a golden crown, dark skin, grey-streaked braided hair and a long wine-red dress with a high collar in a castle hall with a tall window, half-length portrait.",
+ "piano": "A plain black grand piano without any label, with an open lid and white and black keys, seen from the front side in a warm room with a window.",
+ "queen": "A kind grown-up queen, about fifty years old, with a warm gentle smile, a golden crown, light brown skin, dark brown hair in a bun and a long wine-red dress with a white lace collar in a castle hall with a tall window, half-length portrait.",
  "umbrella": "One open red umbrella with a wooden handle standing on wet pavement in the rain.",
  "whale": "A big blue whale swimming in deep blue water, whole body seen from the side.",
  "box": "One closed brown cardboard box tied with string on a wooden floor of a sunny room.",
  "yacht": "A white sailing yacht with two tall white triangular sails leaning in the wind on a blue sea.",
- "zebra": "A zebra standing in dry yellow savanna grass, whole body seen from the side.",
+ "zebra": "A zebra mare standing in tall dry yellow savanna grass that reaches up to her belly, whole body seen from the side.",
  "sea": "The open sea with one big rolling turquoise wave with white foam and a clear horizon.",
  "snake": "A green snake coiled in loops with a raised head on a warm flat stone, calm, mouth closed.",
  "giraffe": "A giraffe with a long neck in the savanna next to one flat-topped tree, whole body visible.",
@@ -62,5 +62,9 @@ P = {
  "staircase-entrance": "The front entrance of a brick apartment house: a few wide stone steps with a railing leading up to a green wooden door under a small roof with a lamp.",
  "sword-in-stone": "An old sword stuck upright with its blade deep in a big mossy grey rock, only the hilt and the upper part of the blade visible, in a forest clearing with a ray of light.",
 }
+# places have no single thing in the middle, so they get a sentence of their own
+PLACE = " A simple, clear view of the whole place, painted in full colour up to all four edges of the picture. Nobody there. No writing."
+P["forest"] = "A forest path leading between tall green trees, thick trunks, green leaves, soft sun rays falling on the path."
+P["night"] = "Night over a small village: three little houses with one warm lit window at the bottom, above them a very large dark-blue sky full of bright stars and the Milky Way."
 if __name__ == "__main__":
-    print(json.dumps([dict(id=k, prompt=STYLE + p + TAIL, w=640, h=640, seed=21) for k, p in P.items()], indent=1))
+    print(json.dumps([dict(id=k, prompt=STYLE + p + (PLACE if k in ("forest", "night") else TAIL), w=640, h=640, seed=21) for k, p in P.items()], indent=1))
