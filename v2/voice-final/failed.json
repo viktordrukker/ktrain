@@ -288,5 +288,45 @@
 "cer": 0.25,
 "semitones": 0.0,
 "reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_4c-49-51",
+"text": "Liq.",
+"heard": "Leak.",
+"heard2": "lik.",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_51-55",
+"text": "Qu.",
+"heard": "Q",
+"heard2": "Q?",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_4a-41",
+"text": "Ja.",
+"heard": "Yeah.",
+"heard2": "Ya.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_47-49",
+"text": "Gi.",
+"heard": "G.",
+"heard2": "G.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
 }
 ]

@@ -1087,5 +1087,284 @@
 "semitones": 0.0,
 "lost": 0.0,
 "dur": 0.46
+},
+"sl_4c-49-51": {
+"cer": 0.333,
+"heard": "Leak.",
+"heard2": "lik.",
+"takes": 6,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"rw_51-55-59-4f-4e": {
+"cer": 0.0,
+"heard": "Qiyan?",
+"heard2": "Quyon?",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"sl_51-55": {
+"cer": 0.5,
+"heard": "Q",
+"heard2": "Q?",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"sl_59-4f-4e": {
+"cer": 0.0,
+"heard": "Yon.",
+"heard2": "Yon.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.55
+},
+"rw_53-41-42-5a-49": {
+"cer": 0.2,
+"heard": "Sabtza.",
+"heard2": "Sapzi?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.75
+},
+"sl_53-41-42": {
+"cer": 0.0,
+"heard": "Sab",
+"heard2": "Sa’b?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.73
+},
+"sl_5a-49": {
+"cer": 0.0,
+"heard": "the",
+"heard2": "Zi…",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.7
+},
+"rw_5a-45-42-52-41": {
+"cer": 0.0,
+"heard": "Zebra",
+"heard2": "Zebra.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.65
+},
+"sl_5a-45-42": {
+"cer": 0.0,
+"heard": "Zeb",
+"heard2": "Zeb.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.6
+},
+"sl_52-41": {
+"cer": 0.0,
+"heard": "Ra",
+"heard2": "Ra.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"rw_53-49-47-49-52": {
+"cer": 0.0,
+"heard": "Sigir",
+"heard2": "Sigir.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.76
+},
+"sl_53-49": {
+"cer": 0.0,
+"heard": "Si.",
+"heard2": "Si.",
+"takes": 3,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.52
+},
+"sl_47-49-52": {
+"cer": 0.0,
+"heard": "Gir.",
+"heard2": "Gir.",
+"takes": 3,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.59
+},
+"rw_54-55-4c-4b-49": {
+"cer": 0.0,
+"heard": "Tulki.",
+"heard2": "To’lki?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.78
+},
+"sl_54-55-4c": {
+"cer": 0.0,
+"heard": "Tool",
+"heard2": "Tul.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.55
+},
+"sl_4b-49": {
+"cer": 0.0,
+"heard": "Ki.",
+"heard2": "ki…",
+"takes": 3,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.54
+},
+"rw_4a-4f-2bb-4a-41": {
+"cer": 0.0,
+"heard": "Georgia",
+"heard2": "Joja!",
+"takes": 6,
+"semitones": 0.0,
+"lost": 1.0,
+"dur": 0.64
+},
+"sl_4a-4f-2bb": {
+"cer": 0.0,
+"heard": "ジョウ",
+"heard2": "Jo.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 1.0,
+"dur": 0.58
+},
+"sl_4a-41": {
+"cer": 0.5,
+"heard": "Yeah.",
+"heard2": "Ya.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.47
+},
+"rw_50-41-4e-44-41": {
+"cer": 0.0,
+"heard": "PANDA",
+"heard2": "Panda!",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.66
+},
+"sl_50-41-4e": {
+"cer": 0.0,
+"heard": "PAN",
+"heard2": "Pan.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.56
+},
+"sl_44-41": {
+"cer": 0.0,
+"heard": "Da.",
+"heard2": "Da’",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.59
+},
+"rw_42-41-4e-41-4e": {
+"cer": 0.0,
+"heard": "Banan,",
+"heard2": "Banan?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.74
+},
+"sl_4e-41-4e": {
+"cer": 0.0,
+"heard": "Naan",
+"heard2": "Nan.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.58
+},
+"rw_51-4f-56-55-4e": {
+"cer": 0.2,
+"heard": "Kovon",
+"heard2": "Kovun.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.69
+},
+"sl_51-4f": {
+"cer": 0.0,
+"heard": "Ka",
+"heard2": "Qo.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.37
+},
+"sl_56-55-4e": {
+"cer": 0.0,
+"heard": "vun.",
+"heard2": "Vo’n",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"rw_47-49-4c-4f-53": {
+"cer": 0.2,
+"heard": "GELOS.",
+"heard2": "Gelos.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.65
+},
+"sl_47-49": {
+"cer": 0.5,
+"heard": "G.",
+"heard2": "G.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.69
+},
+"sl_4c-4f-53": {
+"cer": 0.0,
+"heard": "Loss",
+"heard2": "Los.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.71
+},
+"rw_4c-49-4d-4f-4e": {
+"cer": 0.2,
+"heard": "Lamon",
+"heard2": "Lamon",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.66
 }
 }
