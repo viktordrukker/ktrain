@@ -21,3 +21,5 @@ Weights (16 GB) are fetched from Hugging Face at the first start. The same seed 
 | `worlds.py`, `primer.py`, `words.py` | backgrounds, ideas, words of the reading game |
 | `finish.py` | cutting out, sizes, weight, calm middle for backgrounds |
 | `sheet.py` | contact sheets |
+
+Valley pieces and things for the experiments: `python extras.py valley|things > jobs.json`, paint with `gen.py jobs.json <raw>`, then `python finish.py word <raw> ../valley` (or `../things`).

@@ -99,13 +99,20 @@ def full_bleed(im):
 # tails that the animal does not have: outline of the part to paint over, in the finished 512 px picture
 TAIL = {"1f428": [(394.8, 396.9), (393.2, 403.4), (391.1, 410.5), (385.9, 420.9), (376.7, 433.0), (366.0, 442.1), (356.0, 447.4), (353.1, 449.7), (359.7, 456.5), (362.3, 463.6), (362.3, 471.5), (358.1, 484.6), (467.5, 484.6), (467.5, 396.9)], "1f43c": [(419.1, 391.6), (417.8, 398.2), (416.8, 405.2), (413.6, 415.7), (409.7, 426.2), (404.5, 436.6), (399.5, 443.5), (397.4, 447.1), (404.7, 457.1), (467.5, 457.1), (467.5, 391.6)]}
 SMOOTH = {"1f436": [(203, 393, 224, 422)], "1f40e": [(300, 205, 318, 228)], "1f69c": [(411, 299, 430, 316), (438, 297, 451, 316)]}  # a scribble in the fur
-SOLID = ("1f411",)
+SOLID = ("1f411", "1f4d6", "26bd", "1f370")
+FLOOD = ("1fa99", "1f3a0")  # the cutter spoils these: take away only what is joined to the plain edge of the picture
+def flood(im, t=7):
+    r = np.array(im.convert("RGB")); h, w = r.shape[:2]; g = cv2.GaussianBlur(r, (0, 0), 0.8); m = np.zeros((h + 2, w + 2), np.uint8)
+    for x, y in ((1, 1), (w - 2, 1), (1, h - 2), (w - 2, h - 2)): cv2.floodFill(g.copy(), m, (x, y), 0, (t,) * 3, (t,) * 3, cv2.FLOODFILL_MASK_ONLY | (255 << 8) | 4)
+    f = (m[1:-1, 1:-1] == 0).astype(np.uint8); f = cv2.morphologyEx(f, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
+    n, l, st, _ = cv2.connectedComponentsWithStats(f); f = np.isin(l, [i for i in range(1, n) if st[i, 4] > 300]).astype(np.uint8) * 255
+    return Image.fromarray(np.dstack([r, cv2.GaussianBlur(cv2.erode(f, np.ones((3, 3), np.uint8)), (0, 0), 0.7)]))
 # fake lettering, plates and badges: filled with the colour around them
-PLAIN = {"1f69c": [[(424.5, 209), (438.5, 208), (438, 223), (431, 225.5), (425, 222)]], "1f3e1": [[(204.5, 284.5), (214.5, 284.5), (214.5, 297), (204.5, 297)]], "1f681": [[(329, 263), (367, 261), (368, 272), (329, 276)]], '1f697': [[(59.9, 304.7), (93.2, 310.3), (92.7, 326.0), (59.4, 320.9)]], '1f68c': [[(82.6, 324.9), (106.4, 325.5), (105.9, 337.1), (82.6, 336.6)], [(89.7, 306.3), (91.2, 301.2), (95.3, 299.2), (99.8, 301.2), (101.8, 306.3), (99.8, 311.3), (95.3, 313.3), (91.2, 311.3)]], '1f682': [[(453.0, 250.0), (466.7, 250.0), (466.7, 263.1), (453.0, 263.1)], [(372.7, 251.0), (386.4, 251.0), (386.4, 261.1), (372.7, 261.1)]], '1f9c3': [[(300.6, 404.2), (350.1, 366.4), (350.1, 427.0), (300.6, 468.9)]], '1f6b2': [[(274.9, 273.9), (319.4, 231.5), (324.4, 236.6), (280.0, 280.0)], [(198.2, 206.8), (203.7, 206.8), (218.4, 254.2), (212.8, 255.3)]]}
-NEAR = {'1f9c3': [(322, 362)], '1f6b2': [(267, 290), (221, 266)], '1f681': [(322, 272)]}  # where to take the colour, when the spot itself is a bad sample
+PLAIN = {"1f415": [[(280, 288), (309, 266), (334, 266), (329, 276), (312, 306), (280, 309)]], "1f69c": [[(424.5, 209), (438.5, 208), (438, 223), (431, 225.5), (425, 222)]], "1f3e1": [[(204.5, 284.5), (214.5, 284.5), (214.5, 297), (204.5, 297)]], "1f681": [[(329, 263), (367, 261), (368, 272), (329, 276)]], '1f697': [[(59.9, 304.7), (93.2, 310.3), (92.7, 326.0), (59.4, 320.9)]], '1f68c': [[(82.6, 324.9), (106.4, 325.5), (105.9, 337.1), (82.6, 336.6)], [(89.7, 306.3), (91.2, 301.2), (95.3, 299.2), (99.8, 301.2), (101.8, 306.3), (99.8, 311.3), (95.3, 313.3), (91.2, 311.3)]], '1f682': [[(453.0, 250.0), (466.7, 250.0), (466.7, 263.1), (453.0, 263.1)], [(372.7, 251.0), (386.4, 251.0), (386.4, 261.1), (372.7, 261.1)]], '1f9c3': [[(300.6, 404.2), (350.1, 366.4), (350.1, 427.0), (300.6, 468.9)]], '1f6b2': [[(274.9, 273.9), (319.4, 231.5), (324.4, 236.6), (280.0, 280.0)], [(198.2, 206.8), (203.7, 206.8), (218.4, 254.2), (212.8, 255.3)]]}
+NEAR = {"1f415": [(309, 326)], '1f9c3': [(322, 362)], '1f6b2': [(267, 290), (221, 266)], '1f681': [(322, 272)]}  # where to take the colour, when the spot itself is a bad sample
 def word(im, name=""):
-    a = cutout(im)
-    if name in SOLID:  # white wool that the cutter took for background
+    a = flood(im) if name in FLOOD else cutout(im)
+    if name in SOLID:  # white wool, pages or cream that the cutter took for background
         m = (np.array(a)[..., 3] > 128).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); c, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)
         f = cv2.drawContours(np.zeros_like(m), [max(c, key=cv2.contourArea)], -1, 255, -1); r = np.array(im.convert("RGB").resize(a.size)); a = Image.fromarray(np.dstack([r, np.maximum(cv2.erode(f, np.ones((5, 5), np.uint8)), np.array(a)[..., 3])]))
     b = box(a, 2); a = a.crop(b); s = min(460 / a.width, 460 / a.height); a = a.resize((round(a.width * s), round(a.height * s)), Image.LANCZOS)

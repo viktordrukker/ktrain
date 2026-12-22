@@ -15,12 +15,12 @@ VALLEY = {
 }
 THINGS = {
  "1f511": "One old brass key with a round bow, lying diagonally.", "1f944": "One plain silver soup spoon, lying diagonally.", "1f9e6": "A pair of two woollen socks with blue and cream stripes.", "1f9ca": "One clear pale-blue ice cube with smooth edges and a few drops of water.",
- "1faa8": "One smooth grey river stone with fine speckles.", "1fa99": "One round golden coin with a raised rim and a simple embossed sun in the middle, without any letters or numbers, seen from the front.", "270f": "One yellow wooden pencil with a sharp dark tip and a pink eraser, plain without any writing, lying diagonally.",
+ "1faa8": "One smooth grey river stone with fine speckles.", "1fa99": "One round golden coin with a raised rim and a simple embossed sun in the middle, without any letters or numbers, seen from the front.", "270f": "A single yellow wooden pencil standing upright on its own, sharp dark tip at the top and a pink eraser at the bottom, plain without any writing.",
  "1f950": "One golden-brown croissant.", "1f366": "One swirl of white soft ice cream in a crisp wafer cone, upright.", "1f4d6": "One open book lying flat with completely blank empty cream pages and a blue cover, no pictures, seen from the front and above.",
  "1f9f8": "One plain light-brown plush teddy bear with button eyes and stitched seams sitting, seen from the front, without clothes and without labels.", "1f35e": "One rectangular loaf of white bread with a golden crust and one cut slice in front of it.",
  "1f50d": "One magnifying glass with a round lens, a brass ring and a wooden handle, lying diagonally.", "1f916": "One small friendly garden robot of an original design: a rounded sage-green metal watering-can shaped body, a lantern-like head with two round amber lens eyes, a small leaf-shaped antenna, two arms and two short legs, standing, seen from the front.",
  "1f331": "One small green seedling with two leaves growing from a small heap of dark soil.",
 }
-SEED = dict.fromkeys(("26f5", "1fab5", "1f407", "1f3a0", "1f415", "1f339", "1fabb"), 43)  # second tries
+SEED = dict.fromkeys(("270f", "26f5", "1fab5", "1f407", "1f3a0", "1f415", "1f339", "1fabb"), 43)  # second tries
 if __name__ == "__main__":
     print(json.dumps([dict(id=k, prompt=STYLE + p.rstrip(".") + "." + TAIL, w=512, h=512, seed=SEED.get(k, 41)) for k, p in dict(valley=VALLEY, things=THINGS)[sys.argv[1]].items()], indent=1))
