@@ -5569,5 +5569,284 @@
 "semitones": -0.3,
 "lost": 0.0,
 "dur": 2.63
+},
+"g_tipTable": {
+"cer": 0.0,
+"heard": "Look along the row, then down the column.  What is not there yet?",
+"heard2": null,
+"takes": 2,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 3.87
+},
+"g_evening": {
+"cer": 0.0,
+"heard": "The sun is setting.  Time to rest.  See you tomorrow.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 3.67
+},
+"g_slow": {
+"cer": 0.0,
+"heard": "Slowly, with one finger",
+"heard2": null,
+"takes": 1,
+"semitones": -5.9,
+"lost": 0.0,
+"dur": 1.87
+},
+"g_trace": {
+"cer": 0.0,
+"heard": "Trace the letter. Start at the yellow dot.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 2.81
+},
+"g_again": {
+"cer": 0.0,
+"heard": "What else could he do?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.4,
+"lost": 0.0,
+"dur": 1.2
+},
+"g_readFind": {
+"cer": 0.0,
+"heard": "Find where it is written.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 1.43
+},
+"g_readPic": {
+"cer": 0.0,
+"heard": "Read the word and find the picture.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.2,
+"lost": 0.0,
+"dur": 1.94
+},
+"g_readWord": {
+"cer": 0.0,
+"heard": "Find the right spelling.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.8,
+"lost": 0.0,
+"dur": 1.54
+},
+"g_readSent": {
+"cer": 0.0,
+"heard": "Read and choose the picture.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.6,
+"lost": 0.0,
+"dur": 1.57
+},
+"g_readDo": {
+"cer": 0.0,
+"heard": "Read and do it.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 1.4
+},
+"g_typeCopy": {
+"cer": 0.0,
+"heard": "Type this word.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.6,
+"lost": 0.0,
+"dur": 1.12
+},
+"g_typeEar": {
+"cer": 0.0,
+"heard": "Now write what you hear.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 1.49
+},
+"g_typePhrase": {
+"cer": 0.0,
+"heard": "Type the line, press space between the words.",
+"heard2": null,
+"takes": 1,
+"semitones": -5.2,
+"lost": 0.0,
+"dur": 2.61
+},
+"g_typeName": {
+"cer": 0.0,
+"heard": "Type your name.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 1.04
+},
+"g_line": {
+"cer": 0.0,
+"heard": "Drive the car along the numbers.  Where will it stop?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 3.15
+},
+"g_ten": {
+"cer": 0.0,
+"heard": "How many more to make 10?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.7,
+"lost": 0.0,
+"dur": 1.52
+},
+"g_scale": {
+"cer": 0.0,
+"heard": "Make the scales level.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.3,
+"lost": 0.0,
+"dur": 1.54
+},
+"g_build": {
+"cer": 0.0,
+"heard": "Build this number. A stick is 10, a cube is 1.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 3.63
+},
+"g_which": {
+"cer": 0.0,
+"heard": "What number is this?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.7,
+"lost": 0.0,
+"dur": 1.01
+},
+"g_seq": {
+"cer": 0.0,
+"heard": "What number comes next?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 1.43
+},
+"g_cmp": {
+"cer": 0.0,
+"heard": "Which number is bigger?",
+"heard2": null,
+"takes": 1,
+"semitones": 3.8,
+"lost": 0.0,
+"dur": 1.28
+},
+"g_solve": {
+"cer": 0.0,
+"heard": "What do we get?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 0.99
+},
+"g_plus": {
+"cer": 0.0,
+"heard": "Plus,",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"g_minus": {
+"cer": 0.0,
+"heard": "Minus.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.65
+},
+"g_equals": {
+"cer": 0.0,
+"heard": "equals",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.72
+},
+"g_pay": {
+"cer": 0.0,
+"heard": "Pay exactly what it costs.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 1.87
+},
+"g_coins": {
+"cer": 0.0,
+"heard": "How much money is here?",
+"heard2": null,
+"takes": 1,
+"semitones": 5.5,
+"lost": 0.0,
+"dur": 1.43
+},
+"g_enough": {
+"cer": 0.0,
+"heard": "Is there enough money for this?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 1.54
+},
+"g_change": {
+"cer": 0.0,
+"heard": "How much change will you get?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 1.74
+},
+"g_both": {
+"cer": 0.0,
+"heard": "How much are both things together?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.0,
+"lost": 0.0,
+"dur": 1.88
+},
+"g_clockRead": {
+"cer": 0.0,
+"heard": "What time is it?",
+"heard2": null,
+"takes": 1,
+"semitones": 3.0,
+"lost": 0.0,
+"dur": 1.04
 }
 }
