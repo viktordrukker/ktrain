@@ -4,18 +4,20 @@ export type Place = "valley" | "forest" | "sea" | "snow";
 export const PLACES: Place[] = ["valley", "forest", "sea", "snow"];
 
 export type GameId =
-  | "count" | "digit" | "order" | "keys" | "abc" | "read" | "type" | "math" | "mul" | "eqn" | "phys" | "car" | "space" | "body" | "house" | "money" | "clock" | "comic" | "tale" | "sudoku" | "trace" | "robot" | "blueprint" | "logic" | "memory";
+  | "count" | "digit" | "farm" | "forest" | "sea" | "africa" | "food" | "order" | "keys" | "abc" | "read" | "type" | "math" | "mul" | "eqn" | "phys" | "car" | "space" | "body" | "house" | "money" | "clock" | "comic" | "tale" | "sudoku" | "trace" | "robot" | "blueprint" | "logic" | "memory";
 
 export interface Settings {
   lang: Lang;
   sfx: number; // 0..1
   voice: boolean;
-  speech: boolean; // the generated voice; off until its stress and intonation are good
+  speech: boolean; // the generated voice reads whole phrases; off until its stress and intonation are good. Names are always said
   lowercase: boolean; // also show small letters next to capitals
   tune: boolean; // quiet music
   place: Place | "auto"; // auto: another place every day
   limit: number; // minutes of play a day, 0 = no limit
   name: string; // the child's name, for typing it
+  auto: boolean; // the next season opens by itself when this one is learned
+  open: Partial<Record<GameId, boolean>>; // opened or closed by a parent; the rest follows the seasons
 }
 
 /** One finished activity: how many answers were right and how many tries missed. */
@@ -32,7 +34,8 @@ export interface Progress {
   finds: Record<string, number>; // "ru:А" -> times found
   seen: Record<string, number>; // tasks solved without a miss
   levels: Record<string, number>; // per game difficulty
-  probe: Record<string, number>; // how big the jumps are while the right level is being looked for; 0 = found
+  work: Record<string, { n: number; ok: number }>; // tasks done on the present step of a skill
+  course: { lesson: number; at: number; ok: number; total: number; weak: Record<number, number> }; // the numbers from 1 to 9 (course.ts)
   srs: Record<string, { b: number; d: number }>; // spaced repetition: box and the day number when it is due
   last: Record<string, number>; // "ru:count" -> day number of the last practice
   log: LogEntry[];
@@ -52,9 +55,9 @@ export interface Progress {
 const SKEY = "ktrain2.settings";
 const PKEY = "ktrain2.progress";
 
-const defaults: Settings = { lang: "ru", sfx: 0.5, voice: true, speech: false, lowercase: false, tune: true, place: "auto", limit: 20, name: "" };
+const defaults: Settings = { lang: "ru", sfx: 0.5, voice: true, speech: false, lowercase: false, tune: true, place: "auto", limit: 20, name: "", auto: true, open: {} };
 const emptyProgress = (): Progress => ({
-  v: 0, finds: {}, seen: {}, levels: {}, probe: {}, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [], valley: [], bag: [], walks: 0, chapter: 0, steps: 0, shown: {}, world: "sky",
+  v: 0, finds: {}, seen: {}, levels: {}, work: {}, course: { lesson: 0, at: 0, ok: 0, total: 0, weak: {} }, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [], valley: [], bag: [], walks: 0, chapter: 0, steps: 0, shown: {}, world: "sky",
 });
 
 function load<T>(key: string, fallback: T): T {

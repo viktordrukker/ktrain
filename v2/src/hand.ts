@@ -26,13 +26,14 @@ export async function showHand(els: (Element | null | undefined)[], drag = false
   h.className = "show-hand";
   h.src = img(content.ui.point);
   h.alt = "";
-  document.body.append(h);
-  live = h;
   const pos = (e: Element, press: boolean) => {
     const [x, y] = at(e);
     h.style.transform = `translate(${x}px, ${y}px) translate(-50%, -6%) scaleY(-1) scale(${press ? 0.84 : 1})`;
   };
+  // it appears where it is needed, it does not fly in from the corner
   pos(list[0], false);
+  document.body.append(h);
+  live = h;
   await sleep(60);
   h.classList.add("in");
   for (const [i, e] of list.entries()) {

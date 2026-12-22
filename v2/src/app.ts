@@ -1,6 +1,7 @@
 import { type Lang, content, pack, voice, scriptOf } from "./content";
 import { type GameId, settings, progress, save } from "./store";
 import { KeyGuard, browserGuard, enterFullscreen, exitFullscreen, isFullscreen, type KeyHit } from "./input";
+import { initNames } from "./names";
 import { initTouch, isIOS, isTouch } from "./touch";
 import { OnScreenKeyboard } from "./keyboard";
 import { unlockAudio, say, speaks, sfx, stopVoice, preload, prefetchVoice, applyVolume, voiceIdle, setMusic, setTheme } from "./audio";
@@ -12,7 +13,7 @@ import { TypeGame } from "./games/type";
 import { MathGame } from "./games/math";
 import { MoneyGame } from "./games/money";
 import { ClockGame } from "./games/clock";
-import { KnowGame } from "./games/know";
+import { KnowGame, PlaceGame } from "./games/know";
 import { ComicGame } from "./games/comic";
 import { CountGame } from "./games/count";
 import { DigitGame } from "./games/digit";
@@ -33,8 +34,8 @@ import { makeGear } from "./parent";
 import { find, pieceEl, renderValley } from "./valley";
 import { renderAlbum } from "./album";
 import { foxPic, scene, type FoxMood } from "./art";
-import { heroBadge, heroMood, heroPic, isPainted, renderWorlds, world, worldScene } from "./worlds";
-import { CHAPTERS, advance, type Chapter } from "./path";
+import { heroBadge, heroMood, heroPic, isPainted, renderWorlds, world, worldPath, worldScene } from "./worlds";
+import { CHAPTERS, KNOWS, SKILLS, advance, isOpen, type Chapter } from "./path";
 import { hideHand, showHand } from "./hand";
 
 type Screen = "home" | "games" | "game" | "garden" | "album" | "worlds" | "evening";
@@ -53,6 +54,11 @@ const GAMES: Record<GameId, () => Game> = {
   space: () => new KnowGame("space"),
   body: () => new KnowGame("body"),
   house: () => new KnowGame("house"),
+  farm: () => new PlaceGame("farm"),
+  forest: () => new PlaceGame("forest"),
+  sea: () => new PlaceGame("sea"),
+  africa: () => new PlaceGame("africa"),
+  food: () => new PlaceGame("food"),
   money: () => new MoneyGame(),
   clock: () => new ClockGame(),
   comic: () => new ComicGame(),
@@ -72,10 +78,8 @@ const GAMES: Record<GameId, () => Game> = {
   logic: () => new LogicGame(),
   memory: () => new MemoryGame(),
 };
-/** The book has two shelves: what she can do (practice), and what she finds out (first it is explained, then asked). */
-const SKILLS: GameId[] = ["count", "digit", "keys", "abc", "read", "type", "trace", "math", "mul", "eqn", "money", "clock", "logic", "sudoku", "robot", "blueprint", "memory"];
-const KNOWS: GameId[] = ["order", "phys", "house", "car", "space", "body", "comic", "tale"];
-const BOOK: GameId[] = [...SKILLS, ...KNOWS];
+/** The book shows what is open: by the season, or by a parent. */
+const book = () => [...SKILLS, ...KNOWS].filter(isOpen);
 
 function foxImg(m: FoxMood, cls: string) {
   const i = el("img", `pic ${cls}`);
@@ -170,6 +174,16 @@ function icon(g: GameId, lang: Lang): HTMLElement {
       d.innerHTML = '<svg viewBox="0 0 100 90"><path d="M50 84 C8 54 6 18 30 12 C42 10 48 20 50 28 C52 20 58 10 70 12 C94 18 92 54 50 84 Z" fill="#c0463a"/><path d="M16 46 H36 L43 32 L53 62 L60 46 H84" fill="none" stroke="#fcfaf2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
       return d;
     }
+    case "farm":
+      return picture("1f42e", "pic icon-pic");
+    case "forest":
+      return picture("1f994", "pic icon-pic");
+    case "sea":
+      return picture("1f433", "pic icon-pic");
+    case "africa":
+      return picture("1f992", "pic icon-pic");
+    case "food":
+      return picture("1f353", "pic icon-pic");
     case "house":
       return picture("1f3e0", "pic icon-pic");
     case "money": {
@@ -211,10 +225,8 @@ function icon(g: GameId, lang: Lang): HTMLElement {
       return t;
     }
     case "memory": {
-      const t = el("div", "icon-pair");
-      const w = pack(lang).read[1];
-      const c = wordEl(w);
-      t.append(c, picture(w.emoji));
+      const t = el("div", "icon-pair twins");
+      t.append(picture("1f98b"), picture("1f98b"));
       return t;
     }
     default:
@@ -267,6 +279,7 @@ export class App {
   constructor(root: HTMLElement) {
     this.root = root;
     browserGuard.init();
+    initNames(); // before the taps are held back until the finger lifts
     initTouch(() => this.back());
     this.build();
     this.guard.onKey = (h) => this.onKey(h);
@@ -337,8 +350,24 @@ export class App {
 
   private paintBg() {
     const name = this.screen === "evening" ? "evening" : this.screen === "garden" ? "yard" : settings.place !== "auto" ? settings.place : "";
-    this.bg.style.backgroundImage = `url(${name ? scene(name) : worldScene()})`;
+    const way = this.screen === "home" && !name ? worldPath() : null;
+    this.bg.style.backgroundImage = `url(${way ? way.src : name ? scene(name) : worldScene()})`;
+    // the painted way has to be on the screen whole: a little stretching is not seen, cut stones are
+    this.bg.style.backgroundSize = way && this.stretch() ? "100% 100%" : "";
     document.body.dataset.world = world();
+  }
+
+  private get ratio() {
+    return innerWidth / innerHeight / (innerHeight > innerWidth ? 9 / 16 : 16 / 9);
+  }
+  private stretch() {
+    return this.ratio > 0.74 && this.ratio < 1.36;
+  }
+  /** Where a point of the picture is on the screen, in %. */
+  private onScreen([x, y]: [number, number]): [number, number] {
+    if (this.stretch()) return [x, y];
+    const k = this.ratio;
+    return k > 1 ? [x, 100 - (100 - y) * k] : [Math.max(7, Math.min(93, 50 + (x - 50) / k)), y];
   }
 
   /**
@@ -347,7 +376,7 @@ export class App {
    */
   private updateSteps() {
     this.stepsEl.replaceChildren(...Array.from({ length: this.session?.rounds ?? 0 }, () => el("div", "slot")));
-    this.stepsEl.classList.toggle("shelf", !this.session);
+    this.stepsEl.classList.toggle("free", !this.session);
   }
   private addToken(x: number, y: number, token?: Element) {
     let slot = this.stepsEl.querySelector<HTMLElement>(".slot:not(.on)");
@@ -440,15 +469,16 @@ export class App {
     });
   }
 
-  /** Today's walk: six stones and the valley at the end. One clear next step. */
+  /** Today's walk: six stops and the valley at the end. One clear next step. */
   private renderHome() {
     const lang = settings.lang;
     const day = learn.walk(lang);
     const wrap = el("div", "walk");
     const tall = innerHeight > innerWidth;
-    const own = SPOTS[world()]?.[tall ? "port" : "land"];
-    const spots = own ?? (tall ? PORT : LAND);
-    wrap.append(this.paving(spots));
+    const way = settings.place === "auto" ? worldPath() : null;
+    const spots = way ? way.points.map((p) => this.onScreen(p)) : (SPOTS[world()]?.[tall ? "port" : "land"] ?? (tall ? PORT : LAND));
+    if (way) wrap.classList.add("painted");
+    else wrap.append(this.paving(spots));
     spots.forEach(([x, y], i) => {
       const gate = i === day.steps.length;
       const state = i < day.done ? "past" : i === day.done && !(gate && day.planted) ? "now" : "later";
@@ -534,7 +564,6 @@ export class App {
     }
     if (i > day.done) {
       // not yet: the next stone shows itself
-      sfx.boop();
       return this.nudge(this.screenEl.querySelector(".stop.now"));
     }
     sfx.pop();
@@ -553,7 +582,9 @@ export class App {
   private renderBook() {
     const grid = el("div", "book");
     const ui = pack(settings.lang).ui;
-    for (const [title, list] of [[ui.skill, SKILLS], [ui.know, KNOWS]] as const) {
+    for (const [title, all] of [[ui.skill, SKILLS], [ui.know, KNOWS]] as const) {
+      const list = all.filter(isOpen);
+      if (!list.length) continue;
       const shelf = el("div", "shelf");
       list.forEach((g) => {
         const b = el("button", `paper card card-${g}`);
@@ -667,7 +698,7 @@ export class App {
 
   private startGame(id: GameId) {
     this.gameId = id;
-    document.body.classList.toggle("wide", ["car", "space", "body", "house", "comic", "phys", "tale", "order", "memory"].includes(id));
+    document.body.classList.toggle("wide", ["car", "space", "body", "house", "farm", "forest", "sea", "africa", "food", "comic", "phys", "tale", "order", "memory", "count", "digit"].includes(id));
     this.tally = { ok: 0, miss: 0 };
     this.fox("calm");
     const g = GAMES[id]();
@@ -695,6 +726,7 @@ export class App {
       lang: settings.lang,
       stage,
       kbd: this.kbd,
+      rounds: this.session?.rounds ?? 0,
       reward: (x = innerWidth / 2, y = innerHeight / 2, token) => (this.game === g ? this.roundDone(x, y, token) : Promise.resolve()),
       mascot: (m) => this.game === g && this.mood(m),
       celebrate: (x = innerWidth / 2, y = innerHeight / 2) => {
@@ -814,7 +846,7 @@ export class App {
       const b = list[this.focus];
       if (!b) return;
       if (this.screen === "home") return this.openStop(Number(b.dataset.i));
-      return this.show("game", BOOK[this.focus]);
+      return this.show("game", book()[this.focus]);
     }
     if (!h.code.startsWith("Arrow")) return;
     const d = /Right|Down/.test(h.code) ? 1 : -1;
@@ -823,7 +855,7 @@ export class App {
     sfx.pop();
     const day = learn.walk(settings.lang);
     this.lastTitle = "";
-    this.sayTitle(this.screen === "home" ? (day.steps[Number(list[this.focus].dataset.i)] ?? "garden") : BOOK[this.focus]);
+    this.sayTitle(this.screen === "home" ? (day.steps[Number(list[this.focus].dataset.i)] ?? "garden") : book()[this.focus]);
   }
 
   /** Banging on the keyboard is not rewarded: nothing flashes, a calm voice reminds how to press. */

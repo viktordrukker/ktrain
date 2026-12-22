@@ -8,7 +8,7 @@ import { pack, voice, letterKind, codeFor, unitByLabel, type ReadWord } from "..
 import { say, sfx } from "../audio";
 import * as fx from "../fx";
 import { progress, save, settings } from "../store";
-import { levelUp, pickNext, review } from "../learn";
+import { level, levelUp, pickNext, review } from "../learn";
 
 interface Line {
   text: string; // capitals, with spaces
@@ -34,7 +34,7 @@ export class TypeGame extends BaseGame {
   private last?: ReadWord;
 
   private get level() {
-    return progress.levels[`type:${this.ctx.lang}`] ?? 0;
+    return level(`type:${this.ctx.lang}`);
   }
 
   protected begin() {
@@ -140,11 +140,10 @@ export class TypeGame extends BaseGame {
     }
     if (/^(Quote|Backquote|Shift|Control|Alt|Meta|CapsLock|Tab|Enter|Backspace|Arrow)/.test(hit.code)) return;
     this.ctx.kbd?.press(hit.code, "soft");
-    sfx.boop();
     this.misses++;
     this.here++;
     this.ctx.miss();
-    if (this.here >= 2) this.help();
+    if (this.here >= 3) this.help();
   }
 
   private async done() {

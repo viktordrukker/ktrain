@@ -14,7 +14,9 @@ type Kind = "pay" | "coins" | "enough" | "both" | "change";
 const COINS = [1, 2, 5, 10];
 
 function coin(n: number, tag: "button" | "span" = "span"): HTMLElement {
-  return el(tag, `coin c${n}`, String(n));
+  const c = el(tag, `coin c${n}`, String(n));
+  c.dataset.say = voice.num(n);
+  return c;
 }
 /** The fewest coins for a sum, big ones first. */
 function split(sum: number, max = 10): number[] {

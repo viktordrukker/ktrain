@@ -7,7 +7,7 @@ import { say, sfx, stopVoice } from "../audio";
 import { firstTimes, showHand } from "../hand";
 import * as fx from "../fx";
 import { progress, save } from "../store";
-import { levelUp } from "../learn";
+import { level, levelUp } from "../learn";
 
 const COLOR = ["red", "blue", "yellow", "green"];
 
@@ -23,7 +23,7 @@ export class SudokuGame extends BaseGame {
   private told = false;
 
   private get level() {
-    return progress.levels["sudoku"] ?? 0;
+    return level("sudoku");
   }
 
   protected begin() {
@@ -124,15 +124,15 @@ export class SudokuGame extends BaseGame {
     if (j >= 0 || this.full[i] !== v) {
       this.misses++;
       this.ctx.miss();
-      this.ctx.mascot("think");
-      sfx.boop();
+      if (this.misses < 3) return;
+      // several tries in a row: what stands in the way shows itself
       if (j >= 0) {
         // show the one that is in the way
         const c = this.board.children[j];
         c.classList.remove("clash");
         void (c as HTMLElement).offsetWidth;
         c.classList.add("clash");
-        if (this.misses < 3) say(this.ctx.lang, [voice.game("sudokuNo")]);
+        if (this.misses === 3) say(this.ctx.lang, [voice.game("sudokuNo")]);
       } else {
         // it fits now but leaves no way on: offer a place where only one shape is possible
         const only = this.now.findIndex((x, k) => x < 0 && [0, 1, 2, 3].filter((q) => this.clash(this.now, k, q) < 0).length === 1);

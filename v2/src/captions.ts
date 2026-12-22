@@ -10,12 +10,10 @@ export function captionFor(lang: Lang, clip: string): string {
       return (L.game as Record<string, string>)[clip.slice(2)] ?? "";
     case "ms":
       return L.missions[Number(a)] ?? "";
+    case "pn":
+      return "";
     case "ca":
       return T?.parts[b] ? `${T.parts[b].name}. ${T.parts[b].does}` : "";
-    case "wh":
-      return T?.why[Number(b)]?.hint ?? "";
-    case "cn":
-      return T?.early[b] ?? "";
     default:
       return "";
   }

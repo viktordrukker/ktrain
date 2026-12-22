@@ -9,10 +9,10 @@ import type { KeyHit } from "../input";
 import { BaseGame, el, letterPic, picture, center, pick, shuffle, letterEl, somePraise } from "./common";
 import { type Unit, pack, voice, codeFor, letterKind, type ReadWord } from "../content";
 import { normalizeCode } from "../keyboard";
-import { say, speaks, sfx, stopVoice } from "../audio";
+import { nameIt, say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save, settings, findKey } from "../store";
-import { levelUp, review } from "../learn";
+import { level, levelUp, review } from "../learn";
 
 const PAIRS = [["KeyF", "KeyJ"], ["KeyD", "KeyK"], ["KeyS", "KeyL"], ["KeyA", "Semicolon"], ["KeyG", "KeyH"], ["KeyR", "KeyU"], ["KeyE", "KeyI"], ["KeyT", "KeyY"], ["KeyW", "KeyO"], ["KeyQ", "KeyP"],
   ["KeyV", "KeyM"], ["KeyB", "KeyN"], ["KeyC", "Comma"], ["KeyX", "Period"], ["KeyZ", "Quote"], ["BracketLeft", "BracketRight"], ["Backquote"]];
@@ -43,7 +43,7 @@ export class KeysGame extends BaseGame {
   private shown = new Set<number>();
 
   private get level() {
-    return progress.levels[`keys:${this.ctx.lang}`] ?? 0;
+    return level(`keys:${this.ctx.lang}`);
   }
   /** Units typed with one key, by the key. */
   private byCode = new Map<string, Unit>();
@@ -81,7 +81,7 @@ export class KeysGame extends BaseGame {
     const plan: Kind[] = fresh.length && !this.shown.has(open) ? ["new"] : ["row", "ear", "pic", "word", "row", "word"];
     let k = plan[this.n % plan.length];
     if (k === "word" && !words.length) k = "row";
-    if (k === "ear" && !speaks()) k = "pic";
+    if (k === "ear" && !settings.voice) k = "pic";
     // every keyboard lesson starts with her own name
     const name = settings.name.trim().toUpperCase();
     const mine = [...name].map((c) => codeFor(this.ctx.lang, c)).filter((c): c is string => !!c && this.byCode.has(c));
@@ -208,18 +208,13 @@ export class KeysGame extends BaseGame {
     if (/^(Shift|Control|Alt|Meta|CapsLock|Tab|Enter|Backspace|Arrow|Space|Digit|Numpad)/.test(hit.code)) return;
     if (this.ctx.lang === "uz" && /^(Quote|Backquote)/.test(hit.code)) return;
     this.ctx.kbd?.press(code, "soft");
-    sfx.boop();
     this.misses++;
     this.here++;
     this.ctx.miss();
-    this.arm();
-    // first she hears what she has pressed, then sees where to go
+    // a key says what it is, right or wrong; where to go is shown after a while
     const wrong = this.byCode.get(code);
-    if (this.here === 1 && wrong) say(this.ctx.lang, [voice.letter(wrong)]);
-    else {
-      this.ctx.kbd?.target(c.code, true);
-      say(this.ctx.lang, [voice.letter(c.u!)]);
-    }
+    if (wrong) void nameIt(this.ctx.lang, [voice.letter(wrong)]);
+    if (this.here >= 4) this.ctx.kbd?.target(c.code, true);
   }
 
   private async done() {

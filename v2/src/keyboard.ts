@@ -1,5 +1,5 @@
 /** On-screen keyboard that mirrors the physical keys (by event.code) in the selected language. */
-import { type Lang, keyLabels, letterKind, pack, img, content } from "./content";
+import { type Lang, keyLabels, letterKind, pack, img, content, unitByLabel, voice } from "./content";
 
 const DIGITS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9", "Digit0"];
 // row offsets (in key widths) like a real keyboard
@@ -30,6 +30,9 @@ export class OnScreenKeyboard {
         k.dataset.code = code;
         const label = code.startsWith("Digit") ? code.slice(5) : labels.get(code) ?? "";
         k.textContent = label;
+        const u = code.startsWith("Digit") ? null : unitByLabel(lang, label);
+        if (u) k.dataset.say = voice.letter(u);
+        else if (code.startsWith("Digit")) k.dataset.say = voice.num(Number(label));
         if (label && !code.startsWith("Digit")) k.classList.add(letterKind(label));
         rowEl.appendChild(k);
         this.keys.set(code, k);

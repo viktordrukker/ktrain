@@ -11,7 +11,7 @@ import { say, sfx, stopVoice } from "../audio";
 import { firstTimes, showHand } from "../hand";
 import * as fx from "../fx";
 import { progress, save } from "../store";
-import { levelUp } from "../learn";
+import { level, levelUp } from "../learn";
 import { int } from "./answer";
 
 type Kind = "lever" | "gears" | "wires" | "float" | "light";
@@ -38,7 +38,7 @@ export class PhysGame extends BaseGame {
   private auto: { at: () => Element | null | undefined; run: () => void } | null = null;
 
   private get level() {
-    return progress.levels[`phys:${this.ctx.lang}`] ?? 0;
+    return level(`phys:${this.ctx.lang}`);
   }
 
   protected begin() {
@@ -95,8 +95,6 @@ export class PhysGame extends BaseGame {
   private miss(tip: string[]) {
     this.misses++;
     this.ctx.miss();
-    this.ctx.mascot("think");
-    sfx.boop();
     this.arm();
     if (tip.length) say(this.ctx.lang, tip);
   }

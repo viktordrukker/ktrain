@@ -111,7 +111,7 @@ export class MulGame extends AnswerGame {
       if ((r === a && c === b) || (r === b && c === a)) {
         this.write(a, "×", b, "=", a * b);
         void this.solved(g);
-      } else this.wrong(r * c);
+      } else this.wrong();
     };
     const ctl = el("div", "m-ctl");
     ctl.append(this.button("✓", "ok", ok));

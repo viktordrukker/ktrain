@@ -1,16 +1,29 @@
-/** "Word and picture": a memory game where every pair is a written word and its picture. 4, then 5 and 6 pairs. */
+/**
+ * Pairs. While reading has not begun, a pair is a digit and as many things: numbers are met once more, in another way.
+ * Later a pair is a written word and its picture.
+ */
 import type { KeyHit } from "../input";
 import { BaseGame, el, picture, shuffle, center, praiseClip } from "./common";
-import { pack, voice, type ReadWord } from "../content";
+import { pack, voice } from "../content";
+
+interface Pair {
+  written: () => HTMLElement;
+  shown: () => HTMLElement;
+  clip: string;
+}
 import { wordEl } from "./read";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
-import { progress, save } from "../store";
+import { save } from "../store";
+import { level, levelUpKey } from "../learn";
+import { isOpen } from "../path";
+import { met } from "../course";
+import { group } from "./count";
 
 export class MemoryGame extends BaseGame {
   kbdMode = null;
   private grid!: HTMLElement;
-  private cards: { el: HTMLElement; item: ReadWord; word: boolean; done: boolean }[] = [];
+  private cards: { el: HTMLElement; item: Pair; word: boolean; done: boolean }[] = [];
   private open: number[] = [];
   private busy = false;
 
@@ -27,11 +40,14 @@ export class MemoryGame extends BaseGame {
   }
 
   private deal() {
-    const lvl = progress.levels[this.levelKey] ?? 0;
-    const pairs = lvl < 3 ? 4 : lvl < 7 ? 5 : 6;
+    const lvl = level(this.levelKey);
+    const pairs = lvl < 2 ? 3 : lvl < 4 ? 4 : lvl < 7 ? 5 : 6;
     const max = lvl < 3 ? 5 : lvl < 7 ? 6 : 8;
     const pool = shuffle(pack(this.ctx.lang).read.filter((w) => w.w.length <= max));
-    const items = pool.filter((w, i) => pool.findIndex((x) => x.emoji === w.emoji) === i).slice(0, pairs);
+    const things = shuffle(["1f34e", "1f353", "2b50", "1f98b", "1f350", "1f337"]);
+    const items: Pair[] = isOpen("read")
+      ? pool.filter((w, i) => pool.findIndex((x) => x.emoji === w.emoji) === i).slice(0, pairs).map((w) => ({ written: () => wordEl(w), shown: () => picture(w.emoji), clip: voice.word(w.w) }))
+      : shuffle(met()).slice(0, pairs).map((n, i) => ({ written: () => el("span", "mem-num con", String(n)), shown: () => group(n, things[i], n <= 6 ? "dice" : "rows"), clip: voice.num(n) }));
     const deck = shuffle(items.flatMap((item) => [{ item, word: true }, { item, word: false }]));
     this.grid.replaceChildren();
     this.grid.dataset.n = String(deck.length);
@@ -43,7 +59,7 @@ export class MemoryGame extends BaseGame {
       card.style.animationDelay = `${i * 70}ms`;
       const inner = el("div", "mem-inner");
       const front = el("div", "mem-face mem-front");
-      front.append(word ? wordEl(item) : picture(item.emoji));
+      front.append(word ? item.written() : item.shown());
       const b = el("div", "mem-face mem-back");
       b.append(picture(back, "pic"));
       inner.append(b, front);
@@ -56,7 +72,7 @@ export class MemoryGame extends BaseGame {
       this.grid.append(card);
       return { el: card, item, word, done: false };
     });
-    say(this.ctx.lang, [voice.game("pairs")]);
+    say(this.ctx.lang, [voice.game(isOpen("read") ? "pairs" : "pairsNum")]);
   }
 
   key(hit: KeyHit) {
@@ -70,6 +86,7 @@ export class MemoryGame extends BaseGame {
     if (this.busy || !c || c.done || this.open.includes(i)) return;
     c.el.classList.add("flipped");
     sfx.note(i + 2);
+    void say(this.ctx.lang, [c.item.clip]);
     this.open.push(i);
     if (this.open.length < 2) return;
     const [a, b] = this.open.map((j) => this.cards[j]);
@@ -86,7 +103,7 @@ export class MemoryGame extends BaseGame {
       this.ctx.mascot("happy");
       this.busy = false;
       if (this.cards.every((k) => k.done)) return void this.won();
-      say(this.ctx.lang, [voice.word(a.item.w)]);
+      say(this.ctx.lang, [a.item.clip]);
       return;
     }
     await new Promise((r) => setTimeout(r, 1200));
@@ -100,12 +117,12 @@ export class MemoryGame extends BaseGame {
   private async won() {
     this.busy = true;
     stopVoice();
-    progress.levels[this.levelKey] = (progress.levels[this.levelKey] ?? 0) + 1;
+    levelUpKey(this.levelKey, true);
     save();
     const [x, y] = center(this.grid);
     this.ctx.celebrate(x, y);
     this.ctx.mascot("dance");
-    const rewarded = this.ctx.reward(x, y, picture(this.cards[0].item.emoji));
+    const rewarded = this.ctx.reward(x, y, this.cards.find((c) => !c.word)!.item.written());
     await say(this.ctx.lang, [praiseClip(this.ctx.lang)]);
     if (!this.alive) return;
     await rewarded;

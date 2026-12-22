@@ -1,14 +1,14 @@
 /**
  * What arithmetic, money and the clock share: a written task with a place for the answer, things to touch below it,
- * typed digits, two gentle misses and then a picture that shows how to work it out.
+ * typed digits; a wrong answer only leaves the box empty again. If she waits, a picture shows how to work it out.
  */
 import type { KeyHit } from "../input";
 import { BaseGame, el, center, somePraise } from "./common";
 import { digitForCode, voice } from "../content";
-import { say, sfx, stopVoice } from "../audio";
+import { nameIt, say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { type GameId, progress, save } from "../store";
-import { levelUp } from "../learn";
+import { level, levelUp } from "../learn";
 
 export const int = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
 
@@ -46,6 +46,7 @@ export abstract class AnswerGame extends BaseGame {
   protected after: string[] = [];
   protected prompt: string[] = [];
   private idle = 0;
+  private waits = 0;
   protected help: () => void = () => {};
   /** keys a task handles itself; true = taken */
   protected own: (code: string, digit: number | null) => boolean = () => false;
@@ -68,7 +69,7 @@ export abstract class AnswerGame extends BaseGame {
   }
 
   protected get level() {
-    return progress.levels[`${this.game}:${this.ctx.lang}`] ?? 0;
+    return level(`${this.game}:${this.ctx.lang}`);
   }
 
   protected begin() {
@@ -95,7 +96,7 @@ export abstract class AnswerGame extends BaseGame {
 
   private next() {
     this.typed = "";
-    this.misses = 0;
+    this.misses = this.waits = 0;
     this.help = this.onWrong = () => {};
     this.own = () => false;
     this.onTyped = () => {};
@@ -116,14 +117,24 @@ export abstract class AnswerGame extends BaseGame {
     clearTimeout(this.idle);
     this.idle = window.setTimeout(() => {
       if (!this.alive || this.busy) return;
+      if (this.waits++) {
+        // an answer after help does not count as solved alone
+        this.misses = Math.max(1, this.misses);
+        this.help();
+      }
       say(this.ctx.lang, this.prompt, { gap: 60 });
       this.arm();
-    }, 16000);
+    }, 13000);
   }
 
   /** The written sum. "?" is the place for the answer. */
   protected write(...parts: (string | number)[]) {
-    this.eq.replaceChildren(...parts.map((p) => (p === "?" ? el("span", "box now", "") : el("span", typeof p === "number" ? "num-t" : "sign-t", String(p)))));
+    this.eq.replaceChildren(...parts.map((p) => {
+      if (p === "?") return el("span", "box now", "");
+      const e = el("span", typeof p === "number" ? "num-t" : "sign-t", String(p));
+      if (typeof p === "number" && p >= 0 && p <= 100) e.dataset.say = sayNum(p).join(" ");
+      return e;
+    }));
   }
   protected setBox(s: string) {
     const b = this.eq.querySelector(".box");
@@ -143,6 +154,7 @@ export abstract class AnswerGame extends BaseGame {
   key(hit: KeyHit) {
     if (this.busy) return;
     const d = digitForCode(hit.code);
+    if (d !== null) void nameIt(this.ctx.lang, [voice.num(d)]);
     this.arm();
     if (this.own(hit.code, d)) return;
     if (/Backspace|Delete/.test(hit.code)) {
@@ -169,25 +181,16 @@ export abstract class AnswerGame extends BaseGame {
 
   protected check(n: number) {
     if (n === this.answer) void this.solved();
-    else this.wrong(this.game === "clock" ? undefined : n);
+    else this.wrong();
   }
 
-  /** The first miss says which way to look, the second shows how to work it out. */
-  protected wrong(n?: number) {
+  /** Nothing happens: the box is empty again. After three tries in a row the picture comes by itself. */
+  protected wrong() {
     this.misses++;
     this.ctx.miss();
-    sfx.boop();
-    this.ctx.mascot("think");
-    this.eq.classList.remove("shake");
-    void this.eq.offsetWidth;
-    this.eq.classList.add("shake");
     this.setBox("");
     this.onWrong();
-    if (this.misses === 1) say(this.ctx.lang, [n === undefined ? voice.tryAgain : voice.game(n > this.answer ? "tooMany" : "tooFew")]);
-    else {
-      this.help();
-      say(this.ctx.lang, this.prompt, { gap: 60 });
-    }
+    if (this.misses === 3) this.help();
   }
 
   protected async solved(at: Element = this.eq) {

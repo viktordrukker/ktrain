@@ -5,10 +5,15 @@ description: Design rules for ktrain v2, a learning game for a four-year-old. Us
 
 # Calm design for a small child
 
-Adapted from the `frontend-design` skill (ground the design in the subject, spend boldness in one place, move only with a reason) for one reader: a girl of four who talks well, builds with blocks and looks through books on how cars work. Her father asked for useful skills, not extra sensory load; a kind, hand-painted, anime-countryside feeling; nothing pop.
+Adapted from the `frontend-design` skill (ground the design in the subject, spend boldness in one place, move only with a reason) for children of about four, all over the world, in three languages. The father of the first player asked for useful skills, not extra sensory load; a kind, hand-painted, anime-countryside feeling; nothing pop.
 
-## Do not underestimate her
-Her father has corrected this four times ("she knew what stairs are a year ago"). Calm does not mean babyish. No naming of animals, no "find the frog", no counting to three. The default is reading syllables and words, sums within ten and then twenty, typing words and lines, cutaway pictures of real things with their real names (gearbox, radiator, gullet), stories with a real choice. Never ask where a thing is or what it is called; ask why, what broke, what comes first, and give a hint she can check herself. If a task has nothing to work out, raise the level or drop it. A right answer must move the level fast: she should meet something new within a few minutes. Let her act on things: drive, weigh, build, take apart. Text on the screen is welcome: it is what she is learning to read.
+## Two kinds of activity
+The first player forgot all her digits after the game had jumped ahead (2026-12-22). Design for every child, not to please a parent.
+- **Skill** (numbers, letters, keys, reading, sums): small even steps, many tasks of one kind, one new thing at a time, every fourth task from what is already passed, known only when right on another day. No jumps. A wrong answer does nothing at all: no sound, no shake, no words. Help comes with time.
+- **Knowledge** is an encyclopedia to touch: no questions to answer, nothing to get wrong. Touch, it comes nearer, says its name, one true fact, a "why" with its answer; chains of pictures for those who cannot read.
+- Everything that has a name says it when pointed at (`data-say`).
+- Calm does not mean babyish: real things, real names, real reasons.
+- Parents decide which seasons and activities are open.
 
 ## The one memorable thing
 The painted place (`tools/art-paint/paint.js`): meadow, forest, sea, winter, evening, garden. Everything else stays quiet so the place can breathe. During an activity the place is blurred and veiled: attention belongs to the task.
@@ -18,7 +23,7 @@ The painted place (`tools/art-paint/paint.js`): meadow, forest, sea, winter, eve
 - A stop leaves a find for "My valley", which she builds herself over months.
 - The book of discoveries shows the known in colour and the rest as shadows.
 - No coins, scores, streaks, ranks or random prizes, nothing that can be lost.
-- A mistake tells something: what was chosen, which way to look, how to check it. The checklist per activity is `v2/PEDAGOGY.md`.
+- The checklist per activity is `v2/PEDAGOGY.md`.
 
 ## Before adding anything, answer
 1. What does she learn from it? No answer: leave it out.
@@ -39,12 +44,11 @@ The painted place (`tools/art-paint/paint.js`): meadow, forest, sea, winter, eve
 ## Motion and sound
 - Under half a second, only as an answer to her action. No idle loops, no bouncing, no confetti.
 - Finished task: up to eight leaves fall. Nothing else.
-- Sounds are quiet and wooden, and each has one meaning: heard, not that one, right, finished.
+- Sounds are quiet and wooden, and each has one meaning: heard, right, finished. There is no sound for a mistake.
 - Banging on the keys gives no show, only "Slowly. With one finger."
 
 ## Learning
-- A mistake costs nothing and is never shown as a score. After the second miss the answer lights up.
-- About four answers in five should be right; `learn.ts` steps back when it gets hard.
+- A mistake is never shown. If the child waits long, the task is repeated, then shown, then the answer lights up.
 - Praise effort and result ("You looked carefully"), not the person ("Super!"), and not every time.
 - No stars, coins, streaks, chests or daily pressure. The garden grows by one plant she chose herself.
 - The day ends: six stops, then a thing to do away from the screen, then evening.

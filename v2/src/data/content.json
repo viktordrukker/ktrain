@@ -809,15 +809,10 @@
     "oddTip": "Чем похожи три из них?",
     "newWorld": "Ты открыла новый мир!",
     "chooseWorld": "С кем пойдём сегодня?",
-    "countSame": "Найди, где столько же.",
-    "countGive": "Каждому по одному. Положи столько же и нажми на галочку.",
-    "countMore": "Где больше?",
+    "countHow": "Сколько здесь?",
+    "pairsNum": "Найди пару: цифра и столько же предметов.",
+    "digitHear": "Послушай и найди цифру.",
     "digitMeet": "Обведи цифру.",
-    "digitPick": "Какой цифрой это записать?",
-    "digitFind": "Где столько?",
-    "digitKey": "Нажми эту цифру на клавиатуре.",
-    "digitHole": "Какой цифры не хватает?",
-    "digitFlip": "Какая цифра написана правильно?",
     "order": "Что было сначала? Поставь картинки по порядку.",
     "taleWatch": "Посмотри историю. Потом разложишь её сама.",
     "lesson": "Сначала посмотрим, как это работает."
@@ -850,7 +845,264 @@
     "sudoku": "Судоку",
     "count": "Сколько?",
     "digit": "Цифры",
-    "order": "Что сначала?"
+    "order": "Что сначала?",
+    "farm": "Ферма",
+    "forest": "Лес",
+    "sea": "Море",
+    "food": "Откуда еда",
+    "africa": "Жаркие страны"
+   },
+   "pages": {
+    "farm": {
+     "1f42e": {
+      "name": "Корова",
+      "fact": "Весь день ест траву и даёт молоко.",
+      "q": "Почему корова всё время жуёт?",
+      "a": "Трава жёсткая. Корова глотает её, а потом возвращает в рот и жуёт ещё раз."
+     },
+     "1f434": {
+      "name": "Лошадь",
+      "fact": "Умеет спать стоя.",
+      "q": "Зачем лошади подковы?",
+      "a": "Копыта стираются о дорогу, как карандаш о бумагу. Подкова их бережёт."
+     },
+     "1f411": {
+      "name": "Овца",
+      "fact": "Из её шерсти вяжут тёплые носки.",
+      "q": "Овце больно, когда её стригут?",
+      "a": "Нет, это как стрижка волос. Потом шерсть вырастет снова."
+     },
+     "1f413": {
+      "name": "Петух",
+      "fact": "Поёт раньше всех, когда ещё темно.",
+      "q": "Почему петух кричит?",
+      "a": "Он говорит другим петухам: это мой двор."
+     },
+     "1f425": {
+      "name": "Цыплёнок",
+      "fact": "Три недели растёт в яйце и сам разбивает скорлупу.",
+      "q": "Как он дышит в яйце?",
+      "a": "В скорлупе есть крошечные дырочки. Через них проходит воздух."
+     },
+     "1f986": {
+      "name": "Утка",
+      "fact": "Умеет плавать, ходить и летать.",
+      "q": "Почему утка не намокает?",
+      "a": "Она смазывает перья жиром, и вода скатывается каплями."
+     },
+     "1f437": {
+      "name": "Свинья",
+      "fact": "Очень умная: может выучить своё имя.",
+      "q": "Почему свинья лежит в луже?",
+      "a": "Она почти не потеет. Грязь охлаждает её и бережёт от солнца."
+     },
+     "1f436": {
+      "name": "Собака",
+      "fact": "Чует запахи намного лучше человека.",
+      "q": "Почему собака виляет хвостом?",
+      "a": "Хвостом она разговаривает. Чаще всего он говорит: я рада!"
+     },
+     "1f431": {
+      "name": "Кошка",
+      "fact": "В темноте видит лучше нас и любит гулять ночью.",
+      "q": "Почему кошка падает на лапы?",
+      "a": "Она успевает повернуться в воздухе."
+     }
+    },
+    "forest": {
+     "1f43b": {
+      "name": "Медведь",
+      "fact": "Зимой спит в берлоге.",
+      "q": "Почему медведь спит зимой?",
+      "a": "Зимой ему нечего есть. Летом он наедается, а потом спит до весны."
+     },
+     "1f98a": {
+      "name": "Лиса",
+      "fact": "Слышит мышку даже под снегом.",
+      "q": "Зачем лисе пушистый хвост?",
+      "a": "Она укрывается им, как одеялом."
+     },
+     "1f430": {
+      "name": "Заяц",
+      "fact": "Не роет нор, а спит в ямке под кустом.",
+      "q": "Зачем зайцу длинные уши?",
+      "a": "Чтобы издалека услышать опасность. А в жару уши помогают остыть."
+     },
+     "1f994": {
+      "name": "Ёж",
+      "fact": "Когда страшно, сворачивается в колючий клубок.",
+      "q": "Ёжик носит яблоки на иголках?",
+      "a": "Нет, это только в сказках. Он ест жуков и червяков."
+     },
+     "1f989": {
+      "name": "Сова",
+      "fact": "Охотится ночью и летает бесшумно.",
+      "q": "Почему сова крутит головой?",
+      "a": "Её глаза не двигаются. Чтобы посмотреть вбок, она поворачивает голову."
+     },
+     "1f43f": {
+      "name": "Белка",
+      "fact": "Осенью прячет жёлуди и орехи на зиму.",
+      "q": "Белка помнит, где всё спрятала?",
+      "a": "Не всё. Из забытых желудей вырастают новые дубы."
+     },
+     "1f98c": {
+      "name": "Олень",
+      "fact": "Каждый год у него вырастают новые рога.",
+      "q": "Куда деваются старые рога?",
+      "a": "Они сами отпадают в конце зимы. Это не больно."
+     },
+     "1f344": {
+      "name": "Мухомор",
+      "fact": "Красивый, но ядовитый. Его не трогают.",
+      "q": "Гриб это растение?",
+      "a": "Нет. Растения питаются светом, а грибы так не умеют. Они живут сами по себе."
+     },
+     "1f41e": {
+      "name": "Божья коровка",
+      "fact": "Съедает вредных тлей и спасает растения.",
+      "q": "Почему она такая яркая?",
+      "a": "Цвет предупреждает птиц: не ешь меня, я горькая."
+     }
+    },
+    "sea": {
+     "1f433": {
+      "name": "Кит",
+      "fact": "Самое большое животное на Земле.",
+      "q": "Кит это рыба?",
+      "a": "Нет. Он дышит воздухом, как мы, и всплывает, чтобы вдохнуть."
+     },
+     "1f42c": {
+      "name": "Дельфин",
+      "fact": "У каждого свой свист, как имя. Так они зовут друг друга.",
+      "q": "Как дельфин спит?",
+      "a": "Половина головы спит, а вторая следит, чтобы он вовремя вдохнул."
+     },
+     "1f41f": {
+      "name": "Рыба",
+      "fact": "Дышит под водой жабрами.",
+      "q": "Рыбы спят?",
+      "a": "Да, только с открытыми глазами: у них нет век."
+     },
+     "1fabc": {
+      "name": "Медуза",
+      "fact": "Почти вся состоит из воды.",
+      "q": "Почему медузу не трогают?",
+      "a": "Её щупальца жгутся, как крапива."
+     },
+     "1f427": {
+      "name": "Пингвин",
+      "fact": "Птица, которая не летает, а плавает.",
+      "q": "Как пингвины греются?",
+      "a": "Встают тесно вместе и по очереди греются в середине."
+     },
+     "1f6a2": {
+      "name": "Корабль",
+      "fact": "Везёт людей и грузы через море.",
+      "q": "Почему железный корабль не тонет?",
+      "a": "Внутри он пустой, там воздух. Вода выталкивает его вверх."
+     },
+     "2693": {
+      "name": "Якорь",
+      "fact": "Держит корабль на месте.",
+      "q": "Как якорь держит такой большой корабль?",
+      "a": "Он цепляется за дно, а тяжёлая цепь лежит и не даёт сдвинуться."
+     }
+    },
+    "food": {
+     "1f34e": {
+      "name": "Яблоко",
+      "fact": "Внутри семечки. Из семечка может вырасти яблоня.",
+      "q": "Почему разрезанное яблоко темнеет?",
+      "a": "Его трогает воздух. Такое яблоко можно есть."
+     },
+     "1f955": {
+      "name": "Морковь",
+      "fact": "Это корень. Он растёт под землёй.",
+      "q": "Почему морковь оранжевая?",
+      "a": "В ней есть каротин. Он помогает глазам видеть в сумерках."
+     },
+     "1f33d": {
+      "name": "Кукуруза",
+      "fact": "Каждое зёрнышко это семечко.",
+      "q": "Как получается попкорн?",
+      "a": "В зёрнышке есть капелька воды. От жара она становится паром, и зёрнышко лопается."
+     },
+     "1f33e": {
+      "name": "Пшеница",
+      "fact": "Из её зёрен делают муку, а из муки хлеб.",
+      "q": "Почему хлеб мягкий, с дырочками?",
+      "a": "В тесте живут дрожжи. Они надувают пузырьки."
+     },
+     "1f345": {
+      "name": "Помидор",
+      "fact": "Сначала зелёный, а потом краснеет.",
+      "q": "Помидор это овощ или ягода?",
+      "a": "Для повара овощ, а для учёного ягода: внутри у него семена."
+     },
+     "1f353": {
+      "name": "Клубника",
+      "fact": "Её семечки сидят снаружи.",
+      "q": "Зачем клубника красная и сладкая?",
+      "a": "Чтобы птицы её заметили, съели и разнесли семечки."
+     },
+     "1f41d": {
+      "name": "Пчела",
+      "fact": "Собирает сладкий сок цветов и делает мёд.",
+      "q": "Зачем пчела летает с цветка на цветок?",
+      "a": "Она переносит пыльцу. Без этого не будет яблок и вишен."
+     },
+     "1f349": {
+      "name": "Арбуз",
+      "fact": "Лежит на земле и растёт на длинном стебле.",
+      "q": "Почему арбуз такой сочный?",
+      "a": "Он почти весь из воды. Её собирают корни глубоко в земле."
+     }
+    },
+    "africa": {
+     "1f981": {
+      "name": "Лев",
+      "fact": "Живёт большой семьёй. Она называется прайд.",
+      "q": "Зачем льву грива?",
+      "a": "С ней он кажется больше и страшнее."
+     },
+     "1f418": {
+      "name": "Слон",
+      "fact": "Хоботом дышит, берёт ветки и набирает воду.",
+      "q": "Зачем слону большие уши?",
+      "a": "Он машет ими, как веером, и остывает."
+     },
+     "1f992": {
+      "name": "Жираф",
+      "fact": "Самый высокий зверь: достанет до окна второго этажа.",
+      "q": "Зачем жирафу длинная шея?",
+      "a": "Чтобы есть листья на верхушках, где никто не достаёт."
+     },
+     "1f993": {
+      "name": "Зебра",
+      "fact": "У каждой свои полоски, одинаковых зебр нет.",
+      "q": "Зачем зебре полоски?",
+      "a": "Учёные думают, что полоски мешают мухам сесть."
+     },
+     "1f435": {
+      "name": "Обезьяна",
+      "fact": "Берёт вещи и руками, и ногами.",
+      "q": "Зачем обезьяне хвост?",
+      "a": "Хвост помогает не упасть, когда она прыгает по веткам."
+     },
+     "1f42f": {
+      "name": "Тигр",
+      "fact": "Любит воду и хорошо плавает.",
+      "q": "Почему тигр полосатый?",
+      "a": "В высокой траве полоски похожи на тени и прячут его."
+     },
+     "1f422": {
+      "name": "Черепаха",
+      "fact": "Может прожить дольше ста лет.",
+      "q": "Может ли черепаха снять панцирь?",
+      "a": "Нет. Это её кости, панцирь растёт вместе с ней."
+     }
+    }
    },
    "missions": [
     "Найди дома три круглых предмета.",
@@ -3125,15 +3377,10 @@
     "oddTip": "How are three of them alike?",
     "newWorld": "You have opened a new world!",
     "chooseWorld": "Who shall we go with today?",
-    "countSame": "Find the same number.",
-    "countGive": "One for each. Put as many and press the tick.",
-    "countMore": "Where are there more?",
+    "countHow": "How many are here?",
+    "pairsNum": "Find a pair: a number and as many things.",
+    "digitHear": "Listen and find the number.",
     "digitMeet": "Trace the number.",
-    "digitPick": "Which number is it?",
-    "digitFind": "Where are there so many?",
-    "digitKey": "Press this number on the keyboard.",
-    "digitHole": "Which number is missing?",
-    "digitFlip": "Which number is written the right way?",
     "order": "What came first? Put the pictures in order.",
     "taleWatch": "Watch the story. Then you will put it together.",
     "lesson": "First let us see how it works."
@@ -3166,7 +3413,264 @@
     "sudoku": "Sudoku",
     "count": "How many?",
     "digit": "Numbers",
-    "order": "What comes first?"
+    "order": "What comes first?",
+    "farm": "The farm",
+    "forest": "The forest",
+    "sea": "The sea",
+    "food": "Where food comes from",
+    "africa": "Hot countries"
+   },
+   "pages": {
+    "farm": {
+     "1f42e": {
+      "name": "Cow",
+      "fact": "It eats grass all day and gives milk.",
+      "q": "Why is a cow always chewing?",
+      "a": "Grass is tough. The cow swallows it, brings it back up and chews it again."
+     },
+     "1f434": {
+      "name": "Horse",
+      "fact": "It can sleep standing up.",
+      "q": "Why does a horse wear shoes?",
+      "a": "Hooves wear down on the road like a pencil on paper. A horseshoe protects them."
+     },
+     "1f411": {
+      "name": "Sheep",
+      "fact": "Warm socks are knitted from its wool.",
+      "q": "Does it hurt when a sheep is shorn?",
+      "a": "No, it is like a haircut. The wool grows again."
+     },
+     "1f413": {
+      "name": "Rooster",
+      "fact": "It sings before anyone else, while it is still dark.",
+      "q": "Why does a rooster crow?",
+      "a": "It tells other roosters: this yard is mine."
+     },
+     "1f425": {
+      "name": "Chick",
+      "fact": "It grows in the egg for three weeks and breaks the shell itself.",
+      "q": "How does it breathe in the egg?",
+      "a": "The shell has tiny holes. Air comes in through them."
+     },
+     "1f986": {
+      "name": "Duck",
+      "fact": "It can swim, walk and fly.",
+      "q": "Why does a duck stay dry?",
+      "a": "It rubs oil on its feathers, and the water rolls off in drops."
+     },
+     "1f437": {
+      "name": "Pig",
+      "fact": "It is very clever and can learn its name.",
+      "q": "Why does a pig lie in the mud?",
+      "a": "It hardly sweats. Mud cools it and keeps the sun off."
+     },
+     "1f436": {
+      "name": "Dog",
+      "fact": "It smells things far better than people do.",
+      "q": "Why does a dog wag its tail?",
+      "a": "It talks with its tail. Most often it says: I am glad!"
+     },
+     "1f431": {
+      "name": "Cat",
+      "fact": "It sees better than we do in the dark and likes to walk at night.",
+      "q": "Why does a cat land on its feet?",
+      "a": "It has time to turn around in the air."
+     }
+    },
+    "forest": {
+     "1f43b": {
+      "name": "Bear",
+      "fact": "It sleeps in a den in winter.",
+      "q": "Why does a bear sleep in winter?",
+      "a": "There is nothing to eat in winter. It eats a lot in summer and then sleeps until spring."
+     },
+     "1f98a": {
+      "name": "Fox",
+      "fact": "It can hear a mouse even under the snow.",
+      "q": "Why does a fox have a fluffy tail?",
+      "a": "It covers itself with it like a blanket."
+     },
+     "1f430": {
+      "name": "Hare",
+      "fact": "It does not dig a burrow but sleeps in a hollow under a bush.",
+      "q": "Why does a hare have long ears?",
+      "a": "To hear danger from far away. On hot days they help it cool down."
+     },
+     "1f994": {
+      "name": "Hedgehog",
+      "fact": "When it is scared, it rolls into a prickly ball.",
+      "q": "Does a hedgehog carry apples on its back?",
+      "a": "No, only in fairy tales. It eats beetles and worms."
+     },
+     "1f989": {
+      "name": "Owl",
+      "fact": "It hunts at night and flies without a sound.",
+      "q": "Why does an owl turn its head so far?",
+      "a": "Its eyes cannot move. To look sideways it turns its head."
+     },
+     "1f43f": {
+      "name": "Squirrel",
+      "fact": "In autumn it hides acorns and nuts for winter.",
+      "q": "Does a squirrel remember where everything is?",
+      "a": "Not everything. New oak trees grow from the forgotten acorns."
+     },
+     "1f98c": {
+      "name": "Deer",
+      "fact": "It grows new antlers every year.",
+      "q": "What happens to the old antlers?",
+      "a": "They fall off by themselves at the end of winter. It does not hurt."
+     },
+     "1f344": {
+      "name": "Fly agaric",
+      "fact": "Pretty but poisonous. Do not touch it.",
+      "q": "Is a mushroom a plant?",
+      "a": "No. Plants feed on light, and mushrooms cannot. They are a kind of their own."
+     },
+     "1f41e": {
+      "name": "Ladybird",
+      "fact": "It eats greenfly and saves the plants.",
+      "q": "Why is it so bright?",
+      "a": "The colour warns birds: do not eat me, I taste bitter."
+     }
+    },
+    "sea": {
+     "1f433": {
+      "name": "Whale",
+      "fact": "The biggest animal on Earth.",
+      "q": "Is a whale a fish?",
+      "a": "No. It breathes air like us and comes up for a breath."
+     },
+     "1f42c": {
+      "name": "Dolphin",
+      "fact": "Each has its own whistle, like a name. That is how they call each other.",
+      "q": "How does a dolphin sleep?",
+      "a": "One half of its head sleeps while the other makes sure it breathes in time."
+     },
+     "1f41f": {
+      "name": "Fish",
+      "fact": "It breathes under water with gills.",
+      "q": "Do fish sleep?",
+      "a": "Yes, but with open eyes: they have no eyelids."
+     },
+     "1fabc": {
+      "name": "Jellyfish",
+      "fact": "It is almost all water.",
+      "q": "Why should you not touch a jellyfish?",
+      "a": "Its tentacles sting like nettles."
+     },
+     "1f427": {
+      "name": "Penguin",
+      "fact": "A bird that does not fly but swims.",
+      "q": "How do penguins keep warm?",
+      "a": "They stand close together and take turns in the middle."
+     },
+     "1f6a2": {
+      "name": "Ship",
+      "fact": "It carries people and goods across the sea.",
+      "q": "Why does an iron ship not sink?",
+      "a": "It is hollow, with air inside. The water pushes it up."
+     },
+     "2693": {
+      "name": "Anchor",
+      "fact": "It keeps the ship in place.",
+      "q": "How can an anchor hold such a big ship?",
+      "a": "It hooks into the sea floor, and the heavy chain keeps it there."
+     }
+    },
+    "food": {
+     "1f34e": {
+      "name": "Apple",
+      "fact": "It has seeds inside. A seed can become an apple tree.",
+      "q": "Why does a cut apple turn brown?",
+      "a": "The air touches it. You can still eat it."
+     },
+     "1f955": {
+      "name": "Carrot",
+      "fact": "It is a root. It grows under the ground.",
+      "q": "Why is a carrot orange?",
+      "a": "It has carotene inside. It helps your eyes see in dim light."
+     },
+     "1f33d": {
+      "name": "Corn",
+      "fact": "Every kernel is a seed.",
+      "q": "How does popcorn pop?",
+      "a": "There is a drop of water in each kernel. Heat turns it into steam, and the kernel bursts."
+     },
+     "1f33e": {
+      "name": "Wheat",
+      "fact": "Its grains become flour, and flour becomes bread.",
+      "q": "Why is bread soft and full of holes?",
+      "a": "Yeast lives in the dough. It blows little bubbles."
+     },
+     "1f345": {
+      "name": "Tomato",
+      "fact": "First it is green, then it turns red.",
+      "q": "Is a tomato a vegetable or a berry?",
+      "a": "For a cook it is a vegetable, for a scientist a berry: it has seeds inside."
+     },
+     "1f353": {
+      "name": "Strawberry",
+      "fact": "Its seeds sit on the outside.",
+      "q": "Why is a strawberry red and sweet?",
+      "a": "So that birds notice it, eat it and carry the seeds away."
+     },
+     "1f41d": {
+      "name": "Bee",
+      "fact": "It gathers sweet juice from flowers and makes honey.",
+      "q": "Why does a bee fly from flower to flower?",
+      "a": "It carries pollen. Without that there would be no apples or cherries."
+     },
+     "1f349": {
+      "name": "Watermelon",
+      "fact": "It lies on the ground and grows on a long stem.",
+      "q": "Why is a watermelon so juicy?",
+      "a": "It is almost all water. Its roots gather it deep in the ground."
+     }
+    },
+    "africa": {
+     "1f981": {
+      "name": "Lion",
+      "fact": "It lives in a big family called a pride.",
+      "q": "Why does a lion have a mane?",
+      "a": "It makes him look bigger and more frightening."
+     },
+     "1f418": {
+      "name": "Elephant",
+      "fact": "It breathes, picks up branches and draws water with its trunk.",
+      "q": "Why does an elephant have big ears?",
+      "a": "It waves them like a fan to cool down."
+     },
+     "1f992": {
+      "name": "Giraffe",
+      "fact": "The tallest animal: it could look into an upstairs window.",
+      "q": "Why does a giraffe have a long neck?",
+      "a": "To eat leaves at the top, where nobody else can reach."
+     },
+     "1f993": {
+      "name": "Zebra",
+      "fact": "Each has its own stripes; no two are alike.",
+      "q": "Why does a zebra have stripes?",
+      "a": "Scientists think that stripes make it hard for flies to land."
+     },
+     "1f435": {
+      "name": "Monkey",
+      "fact": "It can hold things with its hands and its feet.",
+      "q": "Why does a monkey have a tail?",
+      "a": "The tail helps it not to fall when it jumps from branch to branch."
+     },
+     "1f42f": {
+      "name": "Tiger",
+      "fact": "It likes water and swims well.",
+      "q": "Why is a tiger striped?",
+      "a": "In tall grass the stripes look like shadows and hide it."
+     },
+     "1f422": {
+      "name": "Tortoise",
+      "fact": "It can live for more than a hundred years.",
+      "q": "Can a tortoise take off its shell?",
+      "a": "No. The shell is part of its bones and grows with it."
+     }
+    }
    },
    "missions": [
     "Find three round things at home.",
@@ -5344,15 +5848,10 @@
     "oddTip": "Uchtasi nimasi bilan oʻxshash?",
     "newWorld": "Sen yangi dunyoni ochding!",
     "chooseWorld": "Bugun kim bilan boramiz?",
-    "countSame": "Xuddi shuncha qayerda? Top.",
-    "countGive": "Har biriga bittadan. Shuncha qoʻy va belgini bos.",
-    "countMore": "Qayerda koʻp?",
+    "countHow": "Bu yerda nechta?",
+    "pairsNum": "Juftini top: raqam va shuncha narsa.",
+    "digitHear": "Eshit va raqamni top.",
     "digitMeet": "Raqamni chiz.",
-    "digitPick": "Bu qaysi raqam?",
-    "digitFind": "Shuncha qayerda?",
-    "digitKey": "Bu raqamni klaviaturada bos.",
-    "digitHole": "Qaysi raqam yetishmayapti?",
-    "digitFlip": "Qaysi raqam toʻgʻri yozilgan?",
     "order": "Avval nima boʻldi? Rasmlarni tartib bilan qoʻy.",
     "taleWatch": "Hikoyani koʻr. Keyin oʻzing terasan.",
     "lesson": "Avval bu qanday ishlashini koʻramiz."
@@ -5385,7 +5884,264 @@
     "sudoku": "Sudoku",
     "count": "Nechta?",
     "digit": "Raqamlar",
-    "order": "Avval nima?"
+    "order": "Avval nima?",
+    "farm": "Ferma",
+    "forest": "Oʻrmon",
+    "sea": "Dengiz",
+    "food": "Ovqat qayerdan",
+    "africa": "Issiq oʻlkalar"
+   },
+   "pages": {
+    "farm": {
+     "1f42e": {
+      "name": "Sigir",
+      "fact": "Kun boʻyi oʻt yeydi va sut beradi.",
+      "q": "Nega sigir doim kavshanadi?",
+      "a": "Oʻt qattiq. Sigir uni yutadi, keyin ogʻziga qaytarib, yana chaynaydi."
+     },
+     "1f434": {
+      "name": "Ot",
+      "fact": "Tik turib uxlay oladi.",
+      "q": "Otga taqa nega kerak?",
+      "a": "Tuyoq yoʻlda qogʻozdagi qalamdek yeyiladi. Taqa uni asraydi."
+     },
+     "1f411": {
+      "name": "Qoʻy",
+      "fact": "Uning junidan issiq paypoq toʻqiladi.",
+      "q": "Junini olganda qoʻyga ogʻriydimi?",
+      "a": "Yoʻq, bu soch olishga oʻxshaydi. Jun yana oʻsib chiqadi."
+     },
+     "1f413": {
+      "name": "Xoʻroz",
+      "fact": "Hammadan oldin, hali qorongʻida qichqiradi.",
+      "q": "Nega xoʻroz qichqiradi?",
+      "a": "U boshqa xoʻrozlarga aytadi: bu hovli meniki."
+     },
+     "1f425": {
+      "name": "Joʻja",
+      "fact": "Tuxum ichida uch hafta oʻsadi va poʻchoqni oʻzi yoradi.",
+      "q": "Tuxumda u qanday nafas oladi?",
+      "a": "Poʻchoqda juda mayda teshikchalar bor. Havo oʻshalardan oʻtadi."
+     },
+     "1f986": {
+      "name": "Oʻrdak",
+      "fact": "Suzadi, yuradi va uchadi.",
+      "q": "Nega oʻrdak hoʻl boʻlmaydi?",
+      "a": "U patlariga yogʻ surtadi, suv esa tomchi boʻlib tushib ketadi."
+     },
+     "1f437": {
+      "name": "Choʻchqa",
+      "fact": "Juda aqlli: oʻz ismini oʻrgana oladi.",
+      "q": "Nega choʻchqa loyga yotadi?",
+      "a": "U deyarli terlamaydi. Loy uni salqinlatadi va quyoshdan asraydi."
+     },
+     "1f436": {
+      "name": "It",
+      "fact": "Hidni odamdan ancha yaxshi sezadi.",
+      "q": "Nega it dumini likillatadi?",
+      "a": "U dumi bilan gapiradi. Koʻpincha bu: men xursandman, degani."
+     },
+     "1f431": {
+      "name": "Mushuk",
+      "fact": "Qorongʻida bizdan yaxshi koʻradi va tunda sayr qilishni yaxshi koʻradi.",
+      "q": "Nega mushuk oyogʻiga tushadi?",
+      "a": "U havoda aylanib olishga ulguradi."
+     }
+    },
+    "forest": {
+     "1f43b": {
+      "name": "Ayiq",
+      "fact": "Qishda inida uxlaydi.",
+      "q": "Nega ayiq qishda uxlaydi?",
+      "a": "Qishda yeydigan narsa yoʻq. Yozda toʻyib yeydi, keyin bahorgacha uxlaydi."
+     },
+     "1f98a": {
+      "name": "Tulki",
+      "fact": "Sichqonni qor ostida ham eshitadi.",
+      "q": "Tulkiga momiq dum nega kerak?",
+      "a": "U dumi bilan koʻrpadek oʻranib yotadi."
+     },
+     "1f430": {
+      "name": "Quyon",
+      "fact": "In qazimaydi, buta tagidagi chuqurchada uxlaydi.",
+      "q": "Quyonga uzun quloq nega kerak?",
+      "a": "Xavfni uzoqdan eshitish uchun. Issiqda esa quloqlari salqinlatadi."
+     },
+     "1f994": {
+      "name": "Tipratikan",
+      "fact": "Qoʻrqsa, tikanli koptok boʻlib oladi.",
+      "q": "Tipratikan ignasida olma tashiydimi?",
+      "a": "Yoʻq, bu faqat ertaklarda. U qoʻngʻiz va chuvalchang yeydi."
+     },
+     "1f989": {
+      "name": "Boyqush",
+      "fact": "Tunda ov qiladi va ovozsiz uchadi.",
+      "q": "Nega boyqush boshini buradi?",
+      "a": "Uning koʻzlari qimirlamaydi. Yonga qarash uchun boshini buradi."
+     },
+     "1f43f": {
+      "name": "Olmaxon",
+      "fact": "Kuzda qishga yongʻoq yashiradi.",
+      "q": "Olmaxon hammasini eslab qoladimi?",
+      "a": "Hammasini emas. Unutilganidan yangi daraxtlar oʻsib chiqadi."
+     },
+     "1f98c": {
+      "name": "Bugʻu",
+      "fact": "Har yili yangi shox chiqaradi.",
+      "q": "Eski shoxlari qayerga ketadi?",
+      "a": "Qish oxirida oʻzi tushib ketadi. Bu ogʻrimaydi."
+     },
+     "1f344": {
+      "name": "Zaharli qoʻziqorin",
+      "fact": "Chiroyli, lekin zaharli. Unga tegilmaydi.",
+      "q": "Qoʻziqorin oʻsimlikmi?",
+      "a": "Yoʻq. Oʻsimlik yorugʻlikdan oziqlanadi, qoʻziqorin esa bunday qila olmaydi."
+     },
+     "1f41e": {
+      "name": "Xonqizi",
+      "fact": "Zararli bitlarni yeb, oʻsimliklarni qutqaradi.",
+      "q": "Nega u juda yorqin?",
+      "a": "Rangi qushlarni ogohlantiradi: meni yema, men achchiqman."
+     }
+    },
+    "sea": {
+     "1f433": {
+      "name": "Kit",
+      "fact": "Yerdagi eng katta hayvon.",
+      "q": "Kit baliqmi?",
+      "a": "Yoʻq. U bizdek havodan nafas oladi va nafas olish uchun suv yuziga chiqadi."
+     },
+     "1f42c": {
+      "name": "Delfin",
+      "fact": "Har birining oʻz hushtagi bor, xuddi ismdek. Ular shunday chaqirishadi.",
+      "q": "Delfin qanday uxlaydi?",
+      "a": "Boshining yarmi uxlaydi, yarmi esa vaqtida nafas olishini kuzatadi."
+     },
+     "1f41f": {
+      "name": "Baliq",
+      "fact": "Suv ostida jabrasi bilan nafas oladi.",
+      "q": "Baliqlar uxlaydimi?",
+      "a": "Ha, faqat koʻzi ochiq: ularda qovoq yoʻq."
+     },
+     "1fabc": {
+      "name": "Meduza",
+      "fact": "Deyarli butunlay suvdan iborat.",
+      "q": "Nega meduzaga tegilmaydi?",
+      "a": "Uning paypaslagichlari qichitqi oʻtdek achitadi."
+     },
+     "1f427": {
+      "name": "Pingvin",
+      "fact": "Uchmaydigan, lekin suzadigan qush.",
+      "q": "Pingvinlar qanday isinadi?",
+      "a": "Zich turib olishadi va navbat bilan oʻrtada isinishadi."
+     },
+     "1f6a2": {
+      "name": "Kema",
+      "fact": "Odamlar va yuklarni dengizdan olib oʻtadi.",
+      "q": "Nega temir kema choʻkmaydi?",
+      "a": "Ichi boʻsh, u yerda havo bor. Suv uni yuqoriga itaradi."
+     },
+     "2693": {
+      "name": "Langar",
+      "fact": "Kemani bir joyda ushlab turadi.",
+      "q": "Langar shunday katta kemani qanday ushlaydi?",
+      "a": "U dengiz tubiga ilinadi, ogʻir zanjir esa qimirlashga qoʻymaydi."
+     }
+    },
+    "food": {
+     "1f34e": {
+      "name": "Olma",
+      "fact": "Ichida urugʻi bor. Urugʻdan olma daraxti oʻsadi.",
+      "q": "Nega kesilgan olma qorayadi?",
+      "a": "Unga havo tegadi. Bunday olmani yesa boʻladi."
+     },
+     "1f955": {
+      "name": "Sabzi",
+      "fact": "Bu ildiz. U yer ostida oʻsadi.",
+      "q": "Nega sabzi toʻq sariq?",
+      "a": "Unda karotin bor. U koʻzga gʻira-shirada koʻrishga yordam beradi."
+     },
+     "1f33d": {
+      "name": "Makkajoʻxori",
+      "fact": "Har bir doni urugʻ.",
+      "q": "Popkorn qanday hosil boʻladi?",
+      "a": "Don ichida bir tomchi suv bor. Issiqda u bugʻga aylanadi va don yoriladi."
+     },
+     "1f33e": {
+      "name": "Bugʻdoy",
+      "fact": "Donidan un, undan esa non qilinadi.",
+      "q": "Nega non yumshoq va teshik-teshik?",
+      "a": "Xamirda xamirturush yashaydi. U pufakchalar hosil qiladi."
+     },
+     "1f345": {
+      "name": "Pomidor",
+      "fact": "Avval yashil boʻladi, keyin qizaradi.",
+      "q": "Pomidor sabzavotmi yoki rezavor meva?",
+      "a": "Oshpaz uchun sabzavot, olim uchun rezavor meva: ichida urugʻi bor."
+     },
+     "1f353": {
+      "name": "Qulupnay",
+      "fact": "Urugʻlari tashqarisida turadi.",
+      "q": "Nega qulupnay qizil va shirin?",
+      "a": "Qushlar uni koʻrib yesin va urugʻini tarqatsin, deb."
+     },
+     "1f41d": {
+      "name": "Ari",
+      "fact": "Gullarning shirin sharbatini yigʻib, asal qiladi.",
+      "q": "Nega ari guldan gulga uchadi?",
+      "a": "U changni tashiydi. Busiz olma ham, gilos ham boʻlmaydi."
+     },
+     "1f349": {
+      "name": "Tarvuz",
+      "fact": "Yerda yotadi va uzun palakda oʻsadi.",
+      "q": "Nega tarvuz sersuv?",
+      "a": "U deyarli butunlay suv. Suvni ildizlari yer tagidan yigʻadi."
+     }
+    },
+    "africa": {
+     "1f981": {
+      "name": "Sher",
+      "fact": "Katta oila boʻlib yashaydi. U prayd deyiladi.",
+      "q": "Sherga yol nega kerak?",
+      "a": "Yoli bilan u kattaroq va qoʻrqinchliroq koʻrinadi."
+     },
+     "1f418": {
+      "name": "Fil",
+      "fact": "Xartumi bilan nafas oladi, shox ushlaydi va suv tortadi.",
+      "q": "Filga katta quloq nega kerak?",
+      "a": "U quloqlarini yelpigʻichdek silkitib, salqinlaydi."
+     },
+     "1f992": {
+      "name": "Jirafa",
+      "fact": "Eng baland hayvon: ikkinchi qavat derazasiga yetadi.",
+      "q": "Jirafaga uzun boʻyin nega kerak?",
+      "a": "Hech kim yetmaydigan balanddagi barglarni yeyish uchun."
+     },
+     "1f993": {
+      "name": "Zebra",
+      "fact": "Har birining chiziqlari oʻzgacha, bir xil zebra yoʻq.",
+      "q": "Zebraga chiziqlar nega kerak?",
+      "a": "Olimlar chiziqlar pashshalarning qoʻnishiga xalaqit beradi, deb oʻylashadi."
+     },
+     "1f435": {
+      "name": "Maymun",
+      "fact": "Narsalarni qoʻli bilan ham, oyogʻi bilan ham ushlaydi.",
+      "q": "Maymunga dum nega kerak?",
+      "a": "Shoxdan shoxga sakraganda dumi yiqilmaslikka yordam beradi."
+     },
+     "1f42f": {
+      "name": "Yoʻlbars",
+      "fact": "Suvni yaxshi koʻradi va yaxshi suzadi.",
+      "q": "Nega yoʻlbars yoʻl-yoʻl?",
+      "a": "Baland oʻtda chiziqlar soyaga oʻxshaydi va uni yashiradi."
+     },
+     "1f422": {
+      "name": "Toshbaqa",
+      "fact": "Yuz yildan ortiq yashashi mumkin.",
+      "q": "Toshbaqa kosasini yecha oladimi?",
+      "a": "Yoʻq. Bu uning suyagi, kosasi oʻzi bilan birga oʻsadi."
+     }
+    }
    },
    "missions": [
     "Uydan uchta dumaloq narsa top.",
@@ -8461,6 +9217,362 @@
    ]
   }
  },
+ "pages": {
+  "farm": {
+   "bg": "yard",
+   "night": [
+    "1f431"
+   ],
+   "still": [],
+   "things": [
+    {
+     "id": "1f42e",
+     "x": 20,
+     "y": 50,
+     "w": 25,
+     "chain": [
+      "1f33e",
+      "1f42e",
+      "1f95b",
+      "1f9c0"
+     ]
+    },
+    {
+     "id": "1f434",
+     "x": 47,
+     "y": 40,
+     "w": 21,
+     "chain": []
+    },
+    {
+     "id": "1f411",
+     "x": 34,
+     "y": 70,
+     "w": 18,
+     "chain": [
+      "1f411",
+      "1f9e6"
+     ]
+    },
+    {
+     "id": "1f413",
+     "x": 10,
+     "y": 76,
+     "w": 14,
+     "chain": []
+    },
+    {
+     "id": "1f425",
+     "x": 23,
+     "y": 85,
+     "w": 10,
+     "chain": [
+      "1f95a",
+      "1f425",
+      "1f413"
+     ]
+    },
+    {
+     "id": "1f986",
+     "x": 80,
+     "y": 57,
+     "w": 13,
+     "chain": []
+    },
+    {
+     "id": "1f437",
+     "x": 62,
+     "y": 78,
+     "w": 19,
+     "chain": []
+    },
+    {
+     "id": "1f436",
+     "x": 81,
+     "y": 82,
+     "w": 15,
+     "chain": []
+    },
+    {
+     "id": "1f431",
+     "x": 93,
+     "y": 72,
+     "w": 13,
+     "chain": []
+    }
+   ]
+  },
+  "forest": {
+   "bg": "forest",
+   "night": [
+    "1f989",
+    "1f994",
+    "1f98a"
+   ],
+   "still": [
+    "1f344"
+   ],
+   "things": [
+    {
+     "id": "1f43b",
+     "x": 20,
+     "y": 62,
+     "w": 25,
+     "chain": []
+    },
+    {
+     "id": "1f98a",
+     "x": 44,
+     "y": 76,
+     "w": 19,
+     "chain": []
+    },
+    {
+     "id": "1f430",
+     "x": 61,
+     "y": 63,
+     "w": 13,
+     "chain": []
+    },
+    {
+     "id": "1f994",
+     "x": 62,
+     "y": 87,
+     "w": 13,
+     "chain": []
+    },
+    {
+     "id": "1f989",
+     "x": 77,
+     "y": 27,
+     "w": 13,
+     "chain": []
+    },
+    {
+     "id": "1f43f",
+     "x": 88,
+     "y": 60,
+     "w": 13,
+     "chain": [
+      "1f43f",
+      "1f331",
+      "1f333"
+     ]
+    },
+    {
+     "id": "1f98c",
+     "x": 36,
+     "y": 44,
+     "w": 18,
+     "chain": []
+    },
+    {
+     "id": "1f344",
+     "x": 28,
+     "y": 88,
+     "w": 12,
+     "chain": []
+    },
+    {
+     "id": "1f41e",
+     "x": 86,
+     "y": 86,
+     "w": 9,
+     "chain": []
+    }
+   ]
+  },
+  "sea": {
+   "bg": "deep",
+   "night": [],
+   "still": [],
+   "things": [
+    {
+     "id": "1f433",
+     "x": 27,
+     "y": 53,
+     "w": 40,
+     "chain": []
+    },
+    {
+     "id": "1f42c",
+     "x": 74,
+     "y": 47,
+     "w": 22,
+     "chain": []
+    },
+    {
+     "id": "1f41f",
+     "x": 55,
+     "y": 72,
+     "w": 16,
+     "chain": []
+    },
+    {
+     "id": "1fabc",
+     "x": 88,
+     "y": 72,
+     "w": 13,
+     "chain": []
+    },
+    {
+     "id": "1f427",
+     "x": 86,
+     "y": 11,
+     "w": 14,
+     "chain": []
+    },
+    {
+     "id": "1f6a2",
+     "x": 36,
+     "y": 13,
+     "w": 27,
+     "chain": []
+    },
+    {
+     "id": "2693",
+     "x": 70,
+     "y": 88,
+     "w": 11,
+     "chain": []
+    }
+   ]
+  },
+  "food": {
+   "bg": "garden",
+   "night": [],
+   "still": [],
+   "things": [
+    {
+     "id": "1f34e",
+     "x": 14,
+     "y": 34,
+     "w": 15,
+     "chain": [
+      "1f331",
+      "1f333",
+      "1f34e"
+     ]
+    },
+    {
+     "id": "1f955",
+     "x": 34,
+     "y": 55,
+     "w": 13,
+     "chain": []
+    },
+    {
+     "id": "1f33d",
+     "x": 53,
+     "y": 50,
+     "w": 14,
+     "chain": []
+    },
+    {
+     "id": "1f33e",
+     "x": 72,
+     "y": 55,
+     "w": 16,
+     "chain": [
+      "1f33e",
+      "1f35e",
+      "1f950"
+     ]
+    },
+    {
+     "id": "1f345",
+     "x": 24,
+     "y": 80,
+     "w": 14,
+     "chain": []
+    },
+    {
+     "id": "1f353",
+     "x": 44,
+     "y": 86,
+     "w": 12,
+     "chain": []
+    },
+    {
+     "id": "1f41d",
+     "x": 87,
+     "y": 32,
+     "w": 12,
+     "chain": [
+      "1f33c",
+      "1f41d",
+      "1f34e"
+     ]
+    },
+    {
+     "id": "1f349",
+     "x": 73,
+     "y": 84,
+     "w": 18,
+     "chain": []
+    }
+   ]
+  },
+  "africa": {
+   "bg": "savanna",
+   "night": [
+    "1f981",
+    "1f42f"
+   ],
+   "still": [],
+   "things": [
+    {
+     "id": "1f981",
+     "x": 16,
+     "y": 73,
+     "w": 22,
+     "chain": []
+    },
+    {
+     "id": "1f418",
+     "x": 37,
+     "y": 50,
+     "w": 29,
+     "chain": []
+    },
+    {
+     "id": "1f992",
+     "x": 61,
+     "y": 38,
+     "w": 27,
+     "chain": []
+    },
+    {
+     "id": "1f993",
+     "x": 57,
+     "y": 76,
+     "w": 20,
+     "chain": []
+    },
+    {
+     "id": "1f435",
+     "x": 90,
+     "y": 38,
+     "w": 15,
+     "chain": []
+    },
+    {
+     "id": "1f42f",
+     "x": 84,
+     "y": 79,
+     "w": 21,
+     "chain": []
+    },
+    {
+     "id": "1f422",
+     "x": 36,
+     "y": 89,
+     "w": 12,
+     "chain": []
+    }
+   ]
+  }
+ },
  "comics": [
   {
    "id": "toy",
@@ -9660,6 +10772,428 @@
    "yacht",
    "yogurt"
   ],
+  "paths": {
+   "sky-land": [
+    [
+     10.4,
+     87
+    ],
+    [
+     24.4,
+     90.6
+    ],
+    [
+     38.1,
+     83.3
+    ],
+    [
+     51.2,
+     90.8
+    ],
+    [
+     64,
+     83.6
+    ],
+    [
+     77.1,
+     89.5
+    ],
+    [
+     89.8,
+     80.3
+    ]
+   ],
+   "sky-port": [
+    [
+     17.2,
+     91.7
+    ],
+    [
+     44.6,
+     94.6
+    ],
+    [
+     71.9,
+     91.8
+    ],
+    [
+     82.9,
+     82.8
+    ],
+    [
+     57,
+     79.7
+    ],
+    [
+     30.7,
+     80.9
+    ],
+    [
+     49.4,
+     70.6
+    ]
+   ],
+   "snow-land": [
+    [
+     10,
+     86
+    ],
+    [
+     24,
+     90
+    ],
+    [
+     38,
+     83
+    ],
+    [
+     51,
+     90
+    ],
+    [
+     64,
+     83
+    ],
+    [
+     77,
+     89
+    ],
+    [
+     90,
+     80
+    ]
+   ],
+   "snow-port": [
+    [
+     17,
+     91
+    ],
+    [
+     44,
+     94
+    ],
+    [
+     72,
+     91
+    ],
+    [
+     83,
+     82
+    ],
+    [
+     57,
+     79
+    ],
+    [
+     31,
+     80
+    ],
+    [
+     50,
+     70
+    ]
+   ],
+   "sound-land": [
+    [
+     10,
+     86
+    ],
+    [
+     24,
+     90
+    ],
+    [
+     38,
+     83
+    ],
+    [
+     51,
+     90
+    ],
+    [
+     64,
+     83
+    ],
+    [
+     77,
+     89
+    ],
+    [
+     90,
+     80
+    ]
+   ],
+   "sound-port": [
+    [
+     17,
+     91
+    ],
+    [
+     44,
+     94
+    ],
+    [
+     72,
+     91
+    ],
+    [
+     83,
+     82
+    ],
+    [
+     57,
+     79
+    ],
+    [
+     31,
+     80
+    ],
+    [
+     50,
+     70
+    ]
+   ],
+   "spark-land": [
+    [
+     10,
+     86
+    ],
+    [
+     24,
+     90
+    ],
+    [
+     38,
+     83
+    ],
+    [
+     51,
+     90
+    ],
+    [
+     64,
+     83
+    ],
+    [
+     77,
+     89
+    ],
+    [
+     90,
+     80
+    ]
+   ],
+   "spark-port": [
+    [
+     17,
+     91
+    ],
+    [
+     44,
+     94
+    ],
+    [
+     72,
+     91
+    ],
+    [
+     83,
+     82
+    ],
+    [
+     57,
+     79
+    ],
+    [
+     31,
+     80
+    ],
+    [
+     50,
+     70
+    ]
+   ],
+   "cubs-land": [
+    [
+     10,
+     86
+    ],
+    [
+     24,
+     88.6
+    ],
+    [
+     38.6,
+     82.6
+    ],
+    [
+     51,
+     90
+    ],
+    [
+     65,
+     82.4
+    ],
+    [
+     77,
+     89
+    ],
+    [
+     90,
+     80
+    ]
+   ],
+   "cubs-port": [
+    [
+     17,
+     91
+    ],
+    [
+     44,
+     94
+    ],
+    [
+     72,
+     91
+    ],
+    [
+     83,
+     82
+    ],
+    [
+     57,
+     79
+    ],
+    [
+     31,
+     80
+    ],
+    [
+     50,
+     70
+    ]
+   ],
+   "swift-land": [
+    [
+     10,
+     86
+    ],
+    [
+     24,
+     90
+    ],
+    [
+     38,
+     83
+    ],
+    [
+     51,
+     90
+    ],
+    [
+     64,
+     83
+    ],
+    [
+     77,
+     89
+    ],
+    [
+     90,
+     80
+    ]
+   ],
+   "swift-port": [
+    [
+     17,
+     91
+    ],
+    [
+     44,
+     94
+    ],
+    [
+     72,
+     91
+    ],
+    [
+     83,
+     82
+    ],
+    [
+     57,
+     79
+    ],
+    [
+     31,
+     80
+    ],
+    [
+     50,
+     70
+    ]
+   ],
+   "steppe-land": [
+    [
+     10,
+     86
+    ],
+    [
+     24,
+     88.6
+    ],
+    [
+     38.6,
+     82.4
+    ],
+    [
+     51,
+     90
+    ],
+    [
+     64.1,
+     83
+    ],
+    [
+     77,
+     89
+    ],
+    [
+     90,
+     80
+    ]
+   ],
+   "steppe-port": [
+    [
+     17,
+     91
+    ],
+    [
+     44,
+     94
+    ],
+    [
+     72,
+     91
+    ],
+    [
+     81.8,
+     81.6
+    ],
+    [
+     57,
+     79
+    ],
+    [
+     31,
+     80
+    ],
+    [
+     50,
+     70
+    ]
+   ]
+  },
   "music": []
  }
 }

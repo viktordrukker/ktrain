@@ -4,7 +4,7 @@
  */
 import { content, pack, voice, type Lang } from "./content";
 import { progress, save, settings } from "./store";
-import { CHAPTERS, met, share, unlocked, type WorldId } from "./path";
+import { CHAPTERS, isOpen, met, share, unlocked, type WorldId } from "./path";
 import { foxPic, moodPic, scene, type FoxMood } from "./art";
 import { el, type Mood } from "./games/common";
 import { say, sfx } from "./audio";
@@ -21,6 +21,13 @@ export const heroMood = (m: Mood) => heroPic((/fox-(\w+)\.webp/.exec(moodPic(m))
 export const isPainted = () => painted(world());
 export function worldScene(w: WorldId = world()): string {
   return content.art.worlds.includes(w) ? `./assets/worlds/${w}-${innerHeight > innerWidth ? "port" : "land"}.webp` : scene(STAND_IN[w]);
+}
+
+/** The same place with the way painted into it, and where its seven stops are (in % of the picture). Only for the first screen. */
+export function worldPath(): { src: string; points: [number, number][] } | null {
+  const shape = innerHeight > innerWidth ? "port" : "land";
+  const points = content.art.paths[`${world()}-${shape}`];
+  return points && isPainted() ? { src: `./assets/worlds/${world()}-path-${shape}.webp`, points } : null;
 }
 
 const pic = (src: string, cls: string) => {
@@ -63,16 +70,16 @@ export function renderWorlds(host: HTMLElement, icon: (g: GameId) => HTMLElement
     at = i;
     cards.forEach((b, k) => b.classList.toggle("on", k === i));
     info.replaceChildren(
-      ...CHAPTERS[i].goals.map((g) => {
-        const d = el("div", "goal" + (met(g, lang) ? " met" : ""));
-        d.append(icon(g.g));
+      ...(CHAPTERS[i].games.length ? CHAPTERS[i].games : CHAPTERS[i].goals.map((g) => g.g)).map((g) => {
+        const goal = CHAPTERS[i].goals.find((x) => x.g === g);
+        const d = el("div", "goal" + (goal && met(goal, lang) ? " met" : "") + (isOpen(g) ? "" : " shut"));
+        d.append(icon(g));
         return d;
       }),
     );
   };
   const tap = (i: number) => {
     if (!unlocked(i)) {
-      sfx.boop();
       return show(i); // what is needed for it can be seen
     }
     sfx.pop();

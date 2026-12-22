@@ -254,7 +254,7 @@ export class RobotGame extends BaseGame {
   private press(d: Dir) {
     if (this.busy || !this.lv) return;
     if (!this.lv.program) return void this.step(d, true);
-    if (this.prog.length >= MAX_CMDS) return void sfx.boop();
+    if (this.prog.length >= MAX_CMDS) return;
     this.prog.push(d);
     sfx.note(this.prog.length + 2);
     this.renderStrip();
@@ -276,7 +276,6 @@ export class RobotGame extends BaseGame {
       this.bot.classList.remove("bump");
       void this.bot.offsetWidth;
       this.bot.classList.add("bump");
-      sfx.boop();
       this.ctx.mascot("oops");
       if (direct) {
         this.ctx.miss();

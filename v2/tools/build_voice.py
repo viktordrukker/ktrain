@@ -36,15 +36,14 @@ def clips(lang, L):
     for t, T in L["topics"].items():
         for k, p in T["parts"].items():
             c[f"ca_{t}_{k}"] = f"{p['name']}. {p['does']}"
-            c[f"cq_{t}_{k}"] = p["ask"]
+            c[f"pn_{t}_{k}"] = p["name"] + "."
         for i, x in enumerate(T["chains"]):  # the first one keeps its short name
             n = f"{t}_{i}" if i else t
-            c[f"cc_{n}"] = x["ask"]; c[f"ce_{n}"] = x["end"]
+            c[f"ce_{n}"] = x["end"]
         for i, x in enumerate(T["why"]):
-            c[f"wq_{t}_{i}"] = x["q"]; c[f"wh_{t}_{i}"] = x["hint"]; c[f"wb_{t}_{i}"] = x["because"]
-            for k in "abc": c[f"w{k}o_{t}_{i}"] = x[k] + "."
-        for k, x in T["early"].items(): c[f"cn_{t}_{k}"] = x
-        for i, f in enumerate(T["fix"]): c[f"cd_{t}_{i}"] = f
+            c[f"wq_{t}_{i}"] = x["q"]; c[f"wb_{t}_{i}"] = x["because"]
+    for t, T in L["pages"].items():  # names only: the texts are on the page
+        for k, p in T.items(): c[f"pn_{t}_{k}"] = p["name"] + "."
     for i, x in enumerate(L["clock"]["hour"]): c[f"ck_{i + 1}"] = x
     for i, x in enumerate(L["clock"]["half"]): c[f"ch_{i + 1}"] = x
     for i, x in enumerate(L["clock"]["later"]): c[f"cl_{i + 1}"] = x

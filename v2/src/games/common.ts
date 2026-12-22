@@ -9,6 +9,8 @@ export interface Ctx {
   lang: Lang;
   stage: HTMLElement;
   kbd: OnScreenKeyboard | null;
+  /** how many finds end this stop of the walk; 0 in free play */
+  rounds: number;
   /** one round done; on the daily walk the last one ends the activity (then it never resolves).
    *  The token is what she has just made, small: it goes to the row on top. */
   reward(x?: number, y?: number, token?: Element): Promise<void>;

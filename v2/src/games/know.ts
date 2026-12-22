@@ -1,69 +1,75 @@
 /**
- * The encyclopedia: a picture that explains how something works (car, planets, body, house).
- *  fix   – something happened: which part?               why   – a question about the reason, three possible answers
- *  ask   – a riddle about what a part does               label – read the name, find it
- *  chain – follow the power, the water, the air in order, or build step by step from cards; then the picture comes to life
- * The first visit is a lesson: the picture explains itself part by part, and only then come the questions.
- * Nothing is asked by name alone: she knows what a wheel is. A wrong tap is a small lesson: the voice tells what was tapped,
- * and a wrong reason gets something to think about, not "no".
+ * The encyclopedia. Knowledge is not a test: there is nothing to answer here and nothing to get wrong.
+ *  - A page is a place or a big picture. Whatever is touched comes nearer and tells about itself: its name, one fact, a "why" with an answer,
+ *    and a chain of pictures that needs no reading: grass, cow, milk, cheese.
+ *  - What has been opened keeps its colours in the row under the text; the rest wait there as shadows. She looks where she likes.
+ *  - Pictures of how things work can be played: part after part, and then the whole thing moves.
+ * On the daily walk an arrow appears after a few discoveries; she leaves when she has seen enough.
  */
 import type { KeyHit } from "../input";
-import { BaseGame, el, center, shuffle } from "./common";
-import { content, pack, voice, type TopicId, type WhyKey } from "../content";
+import { BaseGame, center, el, picture, sleep } from "./common";
+import { content, pack, voice, type PageId, type TopicId } from "../content";
 import { DRAWINGS, partIcon } from "../topics";
-import { say, speaks, sfx, stopVoice } from "../audio";
-import * as fx from "../fx";
-import { firstTimes } from "../hand";
+import { say, sfx, speaks, stopVoice } from "../audio";
+import { firstTimes, hideHand, showHand } from "../hand";
 import { progress, save } from "../store";
-import { levelUp, pickNext, review } from "../learn";
-import { wordEl } from "./read";
+import { scene } from "../art";
+import * as fx from "../fx";
 
-type Kind = "why" | "label" | "ask" | "fix" | "chain";
+interface Entry {
+  id: string;
+  name: string;
+  text: string;
+  clips: string[];
+  whys: { q: string; a: string; ask: string[]; clips: string[] }[];
+  chain: string[];
+}
 
-export class KnowGame extends BaseGame {
+abstract class Encyclopedia extends BaseGame {
   kbdMode = null;
-  private head!: HTMLElement;
-  private svg!: SVGSVGElement;
-  private kind: Kind = "fix";
-  private i = 0; // which chain, puzzle or question
-  private want: string[] = [];
-  private prompt: string[] = [];
-  private key_ = "";
-  private n = 0;
-  private misses = 0;
-  private busy = true;
-  private focus = -1;
-  private last = "";
+  protected scene = el("div", "enc-scene");
+  protected card = el("div", "paper enc-card");
+  protected index = el("div", "enc-index");
+  protected entries: Entry[] = [];
+  protected cur: Entry | null = null;
+  private found = new Set<string>();
+  private next = el("button", "m-btn paper enc-next", "▶");
   private idle = 0;
-  private tray!: HTMLElement;
+  protected abstract book: PageId | TopicId;
 
-  constructor(private topic: TopicId) {
-    super();
-  }
+  protected abstract build(): void;
+  /** Bring one thing forward; null = the whole picture again. */
+  protected abstract focus(id: string | null): void;
+  protected abstract at(id: string): Element | null;
+  protected abstract icon(id: string): Element;
+
+  protected seenKey = (id: string) => `pt:${this.book}:${id}`;
 
   protected begin() {
-    const wrap = el("div", `know know-${this.topic}`);
-    this.head = el("div", "paper know-head");
-    const box = el("div", "know-pic");
-    const d = DRAWINGS[this.topic];
-    box.innerHTML = `<svg viewBox="${d.box}" xmlns="http://www.w3.org/2000/svg">${d.svg}</svg>`;
-    this.svg = box.querySelector("svg")!;
-    this.svg.addEventListener("pointerdown", (e) => {
+    const wrap = el("div", `enc enc-${this.book}`);
+    const side = el("div", "enc-side");
+    this.build();
+    for (const e of this.entries) {
+      const b = el("button", "enc-dot");
+      b.dataset.id = e.id;
+      b.dataset.say = voice.thing(this.book, e.id);
+      b.classList.toggle("known", !!progress.seen[this.seenKey(e.id)]);
+      b.append(this.icon(e.id));
+      b.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        this.open(e.id);
+      });
+      this.index.append(b);
+    }
+    this.next.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      const p = (e.target as Element).closest<SVGGElement>("[data-part]");
-      if (p) void this.tap(p.dataset.part!);
+      this.leave();
     });
-    this.tray = el("div", "know-tray");
-    wrap.append(this.head, box, this.tray);
+    this.card.append(el("b", "enc-title", pack(this.ctx.lang).titles[this.book]));
+    side.append(this.card, this.index);
+    wrap.append(this.scene, side);
     this.ctx.stage.append(wrap);
-    const again = el("button", "paper lesson-btn");
-    again.append(el("i"));
-    again.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      if (!this.go && !this.busy) void this.lesson();
-    });
-    wrap.append(again);
-    this.later(() => (firstTimes(`lesson:${this.topic}`, 1) ? void this.lesson() : this.next()), 300);
+    this.arm(firstTimes(`enc:${this.book}`) ? 1200 : 9000);
   }
 
   stop() {
@@ -71,294 +77,284 @@ export class KnowGame extends BaseGame {
     super.stop();
   }
 
-  private get T() {
-    return pack(this.ctx.lang).topics[this.topic];
-  }
-  private parts(id: string) {
-    return this.svg.querySelectorAll<SVGGElement>(`[data-part="${id}"]`);
-  }
-
-  private go: (() => void) | null = null;
-
-  /** Part after part in the order in which things happen; then the whole thing runs. She turns the pages. */
-  private async lesson() {
-    const { lang } = this.ctx;
-    const t = this.topic;
-    const C = content.topics[t];
-    this.busy = true;
-    clearTimeout(this.idle);
-    this.svg.querySelectorAll(".num").forEach((x) => x.remove());
-    this.svg.querySelectorAll(".hint, .tapped, .focus, .about, .built").forEach((x) => x.classList.remove("hint", "tapped", "focus", "about", "built"));
-    this.svg.classList.remove("run");
-    this.svg.classList.toggle("assemble", C.assemble);
-    this.head.classList.remove("right");
-    const on = el("button", "paper m-btn ok lesson-next", "▶");
-    this.tray.replaceChildren(on);
-    const page = async (text: (string | Node)[], clips: string[]) => {
-      const line = el("div", "read-line");
-      line.append(...text);
-      this.head.replaceChildren(line);
-      const said = speaks() ? say(lang, clips) : Promise.resolve(true); // the text is on the page already
-      await new Promise<void>((r) => {
-        this.go = r;
-        on.onpointerdown = (e) => (e.preventDefault(), r());
-        void said.then(() => this.later(r, speaks() ? 1200 : 9000));
-      });
-      this.go = null;
-      stopVoice();
-      sfx.pop();
-    };
-    const chain = C.chains[0];
-    for (const [i, id] of chain.entries()) {
-      this.parts(id).forEach((p) => p.classList.add("built", "about"));
-      if (!C.assemble) this.number(id, i + 1);
-      progress.seen[`pt:${t}:${id}`] = (progress.seen[`pt:${t}:${id}`] ?? 0) + 1;
-      const p = this.T.parts[id];
-      await page([el("b", "", `${p.name}. `), p.does], [voice.part(t, id)]);
-      if (!this.alive) return;
-      this.parts(id).forEach((x) => x.classList.remove("about"));
-    }
-    this.svg.classList.remove("assemble");
-    this.svg.classList.add("run");
-    await page([this.T.chains[0].end], [voice.chainEnd(t, 0)]);
-    if (!this.alive) return;
-    save();
-    this.next();
-  }
-
-  private next() {
-    const lv = progress.levels[`${this.topic}:${this.ctx.lang}`] ?? 0;
-    const plan: Kind[] = lv < 10 ? ["fix", "why", "chain", "ask", "why", "label"] : ["why", "fix", "chain", "why", "fix", "ask"];
-    this.kind = plan[this.n % plan.length];
-    this.n++;
-    this.misses = 0;
-    this.head.classList.remove("right");
-    this.svg.classList.remove("run", "assemble");
-    this.svg.querySelectorAll(".built").forEach((x) => x.classList.remove("built"));
-    this.tray.replaceChildren();
-    this.svg.querySelectorAll(".hint, .tapped, .focus, .num, .about").forEach((x) => (x.classList.contains("num") ? x.remove() : x.classList.remove("hint", "tapped", "focus", "about")));
-    const { lang } = this.ctx;
-    const t = this.topic;
-    const all = content.topics[t].parts;
-    const score = (id: string) => progress.seen[`kn:${t}:${id}`] ?? 0;
-    if (this.kind === "chain") {
-      const C = content.topics[t].chains;
-      const i = (this.i = pickNext([...C.keys()], (k) => `${lang}:ch:${t}:${k}`, (k) => progress.seen[`ch:${t}:${k}`] ?? 0));
-      this.want = [...C[i]];
-      this.prompt = [voice.chainAsk(t, i)];
-      this.head.replaceChildren(el("div", "read-line", this.T.chains[i].ask));
-      this.key_ = `ch:${t}:${i}`;
-      if (content.topics[t].assemble && i === 0) this.cards();
-    } else if (this.kind === "why") {
-      const W = content.topics[t].why;
-      const i = (this.i = pickNext([...W.keys()], (k) => `${lang}:why:${t}:${k}`, (k) => progress.seen[`why:${t}:${k}`] ?? 0));
-      this.want = [W[i]];
-      this.head.replaceChildren(el("div", "read-line", this.T.why[i].q));
-      this.key_ = `why:${t}:${i}`;
-      const order = this.reasons();
-      this.prompt = [voice.why(t, i), ...order.map((k) => voice.whyOption(t, i, k))];
-      this.parts(W[i]).forEach((p) => p.classList.add("about"));
-    } else if (this.kind === "fix") {
-      const F = content.topics[t].fix;
-      const i = pickNext([...F.keys()], (k) => `${lang}:fix:${t}:${k}`, (k) => progress.seen[`fix:${t}:${k}`] ?? 0);
-      this.want = [F[i]];
-      this.prompt = [voice.fix(t, i)];
-      this.head.replaceChildren(el("div", "read-line", this.T.fix[i]));
-      this.key_ = `fix:${t}:${i}`;
-    } else {
-      const id = (this.last = pickNext(all, (x) => `${lang}:kn:${t}:${x}`, score, this.last));
-      this.want = [id];
-      this.key_ = `kn:${t}:${id}`;
-      const p = this.T.parts[id];
-      this.prompt = this.kind === "ask" ? [voice.partAsk(t, id)] : [voice.game("partHere")];
-      this.head.replaceChildren(this.kind === "ask" ? el("div", "read-line", p.ask) : wordEl({ syl: [p.label] }));
-    }
-    this.busy = false;
-    say(lang, this.prompt, this.kind === "why" ? { gap: 350 } : undefined);
-    this.arm();
-  }
-
-  /** Three possible reasons to read or to listen to. */
-  private reasons(): WhyKey[] {
-    const order = shuffle<WhyKey>(["a", "b", "c"]);
-    order.forEach((k, n) => {
-      const b = el("button", "paper why-card");
-      b.dataset.k = k;
-      b.append(el("span", "badge", String(n + 1)), el("span", "", this.T.why[this.i][k]));
-      b.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        void this.reason(k, b);
-      });
-      this.tray.append(b);
-    });
-    return order;
-  }
-
-  private async reason(k: WhyKey, card: HTMLElement) {
-    if (this.busy || card.classList.contains("used")) return;
-    this.arm();
-    const { lang } = this.ctx;
-    const [t, i] = [this.topic, this.i];
-    if (k !== "a") {
-      this.misses++;
-      this.ctx.miss();
-      sfx.boop();
-      this.ctx.mascot("think");
-      card.classList.add("used");
-      return void say(lang, [voice.whyHint(t, i)]);
-    }
-    this.busy = true;
-    clearTimeout(this.idle);
-    card.classList.add("right");
-    this.tray.querySelectorAll(".why-card:not(.right)").forEach((x) => x.classList.add("used"));
-    const [x, y] = center(card);
-    fx.ring(x, y);
-    this.head.replaceChildren(el("div", "read-line", this.T.why[i].because));
-    this.score();
-    await say(lang, [voice.because(t, i)]);
-    if (!(await this.wait(700))) return;
-    await this.ctx.reward(x, y, partIcon(t, this.want[0]));
-    if (this.alive) this.next();
-  }
-
-  /** Solved: joy, memory and level. */
-  private score() {
-    stopVoice();
-    sfx.chime();
-    this.ctx.mascot("happy");
-    this.head.classList.add("right");
-    const right = this.misses === 0;
-    if (right) progress.seen[this.key_] = (progress.seen[this.key_] ?? 0) + 1;
-    review(`${this.ctx.lang}:${this.key_}`, right);
-    levelUp(this.topic, this.ctx.lang, right);
-    save();
-  }
-
-  /** Building from cards: the picture starts empty, every right card adds its part. */
-  private cards() {
-    this.svg.classList.add("assemble");
-    shuffle(content.topics[this.topic].chains[0]).forEach((id, i) => {
-      const b = el("button", "paper step-card");
-      b.dataset.step = id;
-      b.append(wordEl({ syl: [this.T.parts[id].label] }), el("span", "badge", String(i + 1)));
-      b.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        void this.tap(id);
-      });
-      this.tray.append(b);
-    });
-  }
-
-  private arm() {
+  /** The hand shows something that has not been opened yet. It is an invitation, not an order. */
+  private arm(ms = 16000) {
     clearTimeout(this.idle);
     this.idle = window.setTimeout(() => {
-      if (!this.alive || this.busy) return;
-      say(this.ctx.lang, this.prompt);
+      if (!this.alive) return;
+      const e = this.entries.find((x) => !this.found.has(x.id) && x !== this.cur);
+      if (e && !this.cur) void showHand([this.at(e.id)]);
       this.arm();
-    }, 15000);
+    }, ms);
   }
 
-  private flash(id: string, cls: string) {
-    this.parts(id).forEach((p) => {
-      p.classList.remove(cls);
-      void p.getBoundingClientRect();
-      p.classList.add(cls);
-    });
-  }
-
-  private async tap(id: string) {
-    if (this.busy) return;
+  protected open(id: string, quiet = false) {
+    const e = this.entries.find((x) => x.id === id);
+    if (!e) return;
+    hideHand();
     this.arm();
-    const { lang } = this.ctx;
-    const t = this.topic;
-    if (this.kind === "why") {
-      // looking around while thinking is welcome
-      this.flash(id, "tapped");
-      this.later(() => this.parts(id).forEach((p) => p.classList.remove("tapped")), 1600);
-      return void say(lang, [voice.part(t, id)]);
+    this.cur = e;
+    this.focus(id);
+    this.index.querySelectorAll<HTMLElement>(".enc-dot").forEach((d) => {
+      d.classList.toggle("on", d.dataset.id === id);
+      if (d.dataset.id === id) d.classList.add("known");
+    });
+    const L = this.ctx.lang;
+    const pic = el("div", "enc-pic");
+    pic.append(this.icon(id));
+    const name = el("b", "enc-name", e.name);
+    name.dataset.say = voice.thing(this.book, id);
+    this.card.replaceChildren(pic, name, el("p", "enc-text", e.text));
+    if (e.chain.length) this.card.append(this.chain(e));
+    for (const w of e.whys) {
+      const b = el("button", "enc-why");
+      b.append(el("i", "", "?"), el("span", "", w.q));
+      b.addEventListener("pointerdown", (ev) => {
+        ev.preventDefault();
+        this.arm();
+        if (b.classList.toggle("open")) {
+          sfx.pop();
+          b.append(el("em", "", w.a));
+          void say(L, [...(speaks() ? w.ask : []), ...w.clips].filter(() => speaks()));
+          b.scrollIntoView({ block: "nearest" });
+        } else b.querySelector("em")?.remove();
+      });
+      this.card.append(b);
     }
-    const building = this.svg.classList.contains("assemble");
-    const card = this.tray.querySelector<HTMLElement>(`[data-step="${id}"]`);
-    if (building && (!card || card.classList.contains("used"))) return void say(lang, [voice.part(t, id)]);
-    if (id !== this.want[0]) {
-      this.misses++;
-      this.ctx.miss();
-      sfx.boop();
-      this.flash(id, "tapped");
-      this.later(() => this.parts(id).forEach((p) => p.classList.remove("tapped")), 1600);
-      this.ctx.mascot("think");
-      if (building) {
-        // not "wrong" but "too early": say why
-        card!.classList.remove("shake");
-        void card!.offsetWidth;
-        card!.classList.add("shake");
-        if (this.misses >= 3) this.tray.querySelector(`[data-step="${this.want[0]}"]`)?.classList.add("glow");
-        return void say(lang, [voice.tooEarly(t, id)]);
-      }
-      if (this.misses >= 2) this.flash(this.want[0], "hint");
-      void say(lang, [voice.part(t, id)]);
-      return;
-    }
-    this.parts(id).forEach((p) => p.classList.remove("hint"));
-    progress.seen[`pt:${t}:${id}`] = (progress.seen[`pt:${t}:${id}`] ?? 0) + 1;
-    if (building) {
-      this.parts(id).forEach((p) => p.classList.add("built"));
-      card!.classList.add("used");
-      card!.classList.remove("glow");
-    }
-    this.flash(id, "found");
-    this.later(() => this.parts(id).forEach((p) => p.classList.remove("found")), 1800);
-    const [x, y] = center(this.parts(id)[0]);
-    fx.ring(x, y);
-    if (this.kind === "chain") {
-      this.want.shift();
-      const n = content.topics[t].chains[this.i].length - this.want.length;
-      if (!building) this.number(id, n);
-      sfx.note(n);
-      if (this.want.length) {
-        void say(lang, [voice.part(t, id)]);
-        return;
-      }
-    }
-    this.busy = true;
-    clearTimeout(this.idle);
-    this.score();
-    if (this.kind === "chain") {
-      this.svg.classList.remove("assemble");
-      this.tray.replaceChildren();
-      this.svg.classList.add("run");
-      this.head.replaceChildren(el("div", "read-line", this.T.chains[this.i].end));
-      await say(lang, [voice.chainEnd(t, this.i)]);
-      if (!(await this.wait(1500))) return;
-    } else {
-      await say(lang, [voice.part(t, id)]);
-      if (!(await this.wait(450))) return;
-    }
-    await this.ctx.reward(x, y, partIcon(t, id));
-    if (this.alive) this.next();
+    this.card.scrollTop = 0;
+    if (!quiet) sfx.note(this.entries.indexOf(e));
+    void say(L, speaks() ? e.clips : [voice.thing(this.book, id)]);
+    this.discover(e);
   }
 
-  /** A numbered bead on a part of the chain. */
-  private number(id: string, n: number) {
-    const b = (this.parts(id)[0] as SVGGraphicsElement).getBBox();
-    const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    g.setAttribute("class", "num");
-    g.innerHTML = `<circle cx="${b.x + b.width / 2}" cy="${b.y + b.height / 2}" r="17"/><text x="${b.x + b.width / 2}" y="${b.y + b.height / 2 + 8}">${n}</text>`;
-    this.svg.append(g);
+  /** Pictures one after another; each can be touched and says its name. */
+  private chain(e: Entry) {
+    const row = el("div", "enc-chain");
+    e.chain.forEach((cp, i) => {
+      const s = el("span", "enc-link");
+      s.style.animationDelay = `${0.5 + i * 0.7}s`;
+      if (i) s.append(el("i", "", "→"));
+      const p = picture(cp);
+      const w = pack(this.ctx.lang).read.find((x) => x.emoji === cp);
+      if (w) p.dataset.say = voice.word(w.w);
+      s.append(p);
+      row.append(s);
+    });
+    return row;
+  }
+
+  private discover(e: Entry) {
+    if (this.found.has(e.id)) return;
+    this.found.add(e.id);
+    progress.seen[this.seenKey(e.id)] = (progress.seen[this.seenKey(e.id)] ?? 0) + 1;
+    save();
+    this.ctx.mascot("happy");
+    const [x, y] = center(this.at(e.id) ?? this.card);
+    fx.ring(x, y);
+    // the last find of a stop waits for the arrow: nobody is taken away from the middle of a page
+    if (this.ctx.rounds && this.found.size >= this.ctx.rounds) return void this.scene.append(this.next);
+    void this.ctx.reward(x, y, this.icon(e.id));
+  }
+  private leave() {
+    if (!this.next.isConnected) return;
+    const [x, y] = center(this.next);
+    this.next.remove();
+    stopVoice();
+    void this.ctx.reward(x, y, this.icon(this.cur?.id ?? this.entries[0].id));
+  }
+
+  protected close() {
+    this.cur = null;
+    this.focus(null);
+    this.index.querySelectorAll(".on").forEach((d) => d.classList.remove("on"));
   }
 
   key(hit: KeyHit) {
-    if (this.go) return /^(Enter|NumpadEnter|Space|ArrowRight)$/.test(hit.code) ? this.go() : undefined;
-    if (this.busy) return;
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(hit.code);
-    const step = n && (this.tray.children[Number(n[1]) - 1] as HTMLElement | undefined);
-    if (step) return void step.dispatchEvent(new PointerEvent("pointerdown", { cancelable: true }));
-    const ids = content.topics[this.topic].parts;
+    if (n) return this.open(this.entries[Number(n[1]) - 1]?.id);
     if (hit.code.startsWith("Arrow")) {
-      this.focus = (this.focus + (/Right|Down/.test(hit.code) ? 1 : -1) + ids.length) % ids.length;
-      this.svg.querySelectorAll(".focus").forEach((x) => x.classList.remove("focus"));
-      this.parts(ids[this.focus]).forEach((p) => p.classList.add("focus"));
+      const i = this.cur ? this.entries.indexOf(this.cur) + (/Right|Down/.test(hit.code) ? 1 : -1) : 0;
+      return this.open(this.entries[(i + this.entries.length) % this.entries.length].id);
+    }
+    if (!/^(Enter|NumpadEnter|Space)$/.test(hit.code)) return;
+    if (this.next.isConnected) return this.leave();
+    this.card.querySelector(".enc-why")?.dispatchEvent(new PointerEvent("pointerdown", { cancelable: true }));
+  }
+}
+
+/** A place with its inhabitants. Where it matters there is a moon: at night some sleep and others wake up. */
+export class PlaceGame extends Encyclopedia {
+  constructor(protected book: PageId) {
+    super();
+  }
+
+  protected build() {
+    const P = content.pages[this.book];
+    const T = pack(this.ctx.lang).pages[this.book];
+    const ground = el("div", `enc-ground bg-${P.bg}`);
+    if (!["deep", "savanna"].includes(P.bg)) ground.style.backgroundImage = `url(${scene(P.bg)})`;
+    if (P.bg === "savanna") ground.style.backgroundImage = `url(${scene("yard")})`;
+    this.scene.append(ground);
+    for (const t of P.things) {
+      const w = T[t.id];
+      this.entries.push({ id: t.id, name: w.name, text: w.fact, clips: [voice.thing(this.book, t.id)], whys: [{ q: w.q, a: w.a, ask: [], clips: [] }], chain: t.chain });
+      const b = el("button", "enc-thing");
+      b.dataset.id = t.id;
+      b.dataset.say = voice.thing(this.book, t.id);
+      b.style.cssText = `left:${t.x}%;top:${t.y}%;--w:${t.w};z-index:${t.y}`;
+      b.append(picture(t.id));
+      if (P.night.length && !P.still.includes(t.id)) b.classList.add(P.night.includes(t.id) ? "owl" : "lark");
+      b.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        this.open(t.id);
+      });
+      this.scene.append(b);
+    }
+    if (!P.night.length) return;
+    const moon = el("button", "paper enc-moon");
+    moon.append(picture("1f319"));
+    moon.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
       sfx.pop();
-    } else if (/^(Enter|NumpadEnter|Space)$/.test(hit.code) && this.focus >= 0) void this.tap(ids[this.focus]);
+      const night = this.scene.classList.toggle("night");
+      moon.replaceChildren(picture(night ? "1f31e" : "1f319"));
+    });
+    this.scene.append(moon);
+  }
+  protected at(id: string) {
+    return this.scene.querySelector(`[data-id="${id}"]`);
+  }
+  protected icon(id: string) {
+    return picture(id);
+  }
+  protected focus(id: string | null) {
+    this.scene.querySelectorAll<HTMLElement>(".enc-thing").forEach((t) => t.classList.toggle("on", t.dataset.id === id));
+  }
+}
+
+/** A big picture of how something works. A touched part comes nearer; the arrow plays the whole story. */
+export class KnowGame extends Encyclopedia {
+  private svg!: SVGSVGElement;
+  private full: number[] = [];
+  private view: number[] = [];
+  private raf = 0;
+  private tour = 0;
+  private go: (() => void) | null = null;
+  private play = el("button", "paper enc-play", "▶");
+  private icons = new Map<string, Element>();
+
+  constructor(protected book: TopicId) {
+    super();
+  }
+
+  protected build() {
+    const T = pack(this.ctx.lang).topics[this.book];
+    const C = content.topics[this.book];
+    const d = DRAWINGS[this.book];
+    const box = el("div", `know know-pic know-${this.book}`);
+    box.innerHTML = `<svg viewBox="${d.box}" xmlns="http://www.w3.org/2000/svg">${d.svg}</svg>`;
+    this.svg = box.querySelector("svg")!;
+    this.full = this.view = d.box.split(" ").map(Number);
+    this.scene.classList.add("drawn");
+    this.scene.append(box, this.play);
+    // in the order in which things happen, then the rest
+    const order = [...new Set([...C.chains[0], ...C.parts])].filter((id) => C.parts.includes(id));
+    for (const id of order) {
+      const p = T.parts[id];
+      this.entries.push({
+        id, name: p.name, text: p.does, clips: [voice.part(this.book, id)], chain: [],
+        whys: C.why.flatMap((x, i) => (x === id ? [{ q: T.why[i].q, a: T.why[i].because, ask: [voice.why(this.book, i)], clips: [voice.because(this.book, i)] }] : [])),
+      });
+    }
+    this.svg.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      const p = (e.target as Element).closest<SVGGElement>("[data-part]");
+      this.endTour();
+      if (p && p.dataset.part !== this.cur?.id && this.entries.some((x) => x.id === p.dataset.part)) this.open(p.dataset.part!);
+      else this.close();
+    });
+    this.svg.querySelectorAll<SVGGElement>("[data-part]").forEach((p) => (p.dataset.say = voice.thing(this.book, p.dataset.part!)));
+    this.play.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (this.go) return this.go();
+      void this.story();
+    });
+  }
+  stop() {
+    cancelAnimationFrame(this.raf);
+    this.go?.();
+    super.stop();
+  }
+  private parts(id: string) {
+    return [...this.svg.querySelectorAll<SVGGElement>(`[data-part="${id}"]`)];
+  }
+  protected at(id: string) {
+    return this.parts(id)[0] ?? null;
+  }
+  protected icon(id: string) {
+    if (!this.icons.has(id)) this.icons.set(id, partIcon(this.book, id));
+    return this.icons.get(id)!.cloneNode(true) as Element;
+  }
+
+  protected focus(id: string | null) {
+    this.svg.querySelectorAll(".about").forEach((x) => x.classList.remove("about"));
+    this.svg.classList.toggle("near", !!id);
+    if (!id) return this.zoom(this.full);
+    const list = this.parts(id);
+    list.forEach((p) => p.classList.add("about"));
+    const [X, Y, W, H] = this.full;
+    // a wheel is one wheel, not the whole length of the car
+    const b = (list.length > 2 ? list.slice(0, 1) : list).map((p) => p.getBBox());
+    const x1 = Math.min(...b.map((r) => r.x)), y1 = Math.min(...b.map((r) => r.y));
+    const x2 = Math.max(...b.map((r) => r.x + r.width)), y2 = Math.max(...b.map((r) => r.y + r.height));
+    const k = Math.min(1, Math.max(0.46, ((x2 - x1) * 1.5) / W, ((y2 - y1) * 1.5) / H));
+    const [w, h] = [W * k, H * k];
+    this.zoom([Math.max(X, Math.min(X + W - w, (x1 + x2) / 2 - w / 2)), Math.max(Y, Math.min(Y + H - h, (y1 + y2) / 2 - h / 2)), w, h]);
+  }
+  private zoom(to: number[]) {
+    cancelAnimationFrame(this.raf);
+    const from = this.view.slice();
+    const t0 = performance.now();
+    const step = (t: number) => {
+      const p = Math.min(1, (t - t0) / 700);
+      const e = p < 0.5 ? 2 * p * p : 1 - (2 - 2 * p) ** 2 / 2;
+      this.view = from.map((v, i) => v + (to[i] - v) * e);
+      this.svg.setAttribute("viewBox", this.view.join(" "));
+      if (p < 1) this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  }
+
+  private endTour() {
+    this.tour++;
+    this.go?.();
+    this.go = null;
+    this.svg.classList.remove("run", "assemble");
+    this.play.textContent = "▶";
+  }
+
+  /** Part after part in the order in which things happen; then the whole thing runs. She turns the pages herself, or they turn slowly. */
+  private async story() {
+    this.endTour();
+    const me = this.tour;
+    const C = content.topics[this.book];
+    const T = pack(this.ctx.lang).topics[this.book];
+    const turn = (ms: number) => Promise.race([sleep(ms), new Promise<void>((r) => (this.go = r))]).then(() => (this.go = null));
+    this.svg.querySelectorAll(".built").forEach((x) => x.classList.remove("built"));
+    this.svg.classList.toggle("assemble", C.assemble);
+    this.play.textContent = "▶▶";
+    for (const id of C.chains[0]) {
+      this.parts(id).forEach((p) => p.classList.add("built"));
+      this.open(id, true);
+      await turn(speaks() ? 7000 : 6000);
+      if (!this.alive || me !== this.tour) return;
+    }
+    this.close();
+    this.svg.classList.remove("assemble");
+    this.svg.classList.add("run");
+    this.card.replaceChildren(el("p", "enc-text", T.chains[0].end));
+    this.play.textContent = "▶";
+    sfx.chime();
+    if (speaks()) void say(this.ctx.lang, [voice.chainEnd(this.book, 0)]);
   }
 }

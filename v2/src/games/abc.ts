@@ -8,7 +8,7 @@ import type { KeyHit } from "../input";
 import { BaseGame, el, letterPic, picture, center, shuffle, letterEl, somePraise } from "./common";
 import { type Unit, pack, voice, letterKind } from "../content";
 import { normalizeCode } from "../keyboard";
-import { say, sfx, stopVoice } from "../audio";
+import { nameIt, say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save, findKey } from "../store";
 import { pickNext, review } from "../learn";
@@ -29,6 +29,7 @@ export class AbcGame extends BaseGame {
   private left = 0;
   private typed = 0;
   private idle = 0;
+  private waits = 0;
   private after: string[] = []; // the word taken apart, once it is solved
 
   protected begin() {
@@ -55,7 +56,8 @@ export class AbcGame extends BaseGame {
     // the letters in teaching order, a window that moves on as they are learned
     const all = this.units().filter((u) => u.emoji);
     const seen = (u: Unit) => progress.seen[`abc:${lang}:${u.id}`] ?? 0;
-    const open = Math.max(6, all.filter((u) => seen(u) > 0).length + 4);
+    // two letters to begin with; one more when the earlier ones have been met three times each
+    const open = Math.min(all.length, 2 + all.filter((u) => seen(u) >= 3).length);
     const u = (this.u = this.last = pickNext(all.slice(0, open), (x) => `${lang}:abc:${x.id}`, seen, this.last));
     this.misses = 0;
     const low = u.label.toLowerCase();
@@ -72,7 +74,7 @@ export class AbcGame extends BaseGame {
     const { lang } = this.ctx;
     const u = this.u;
     const s: Step = this.steps[0];
-    this.here = 0;
+    this.here = this.waits = 0;
     this.typed = 0;
     this.busy = false;
     this.ctx.kbd?.target(null);
@@ -114,6 +116,8 @@ export class AbcGame extends BaseGame {
       tiles.forEach((p, i) => {
         const b = el("button", "paper abc-tile", p);
         b.append(el("span", "badge", String(i + 1)));
+        const x = pack(lang).units.find((q) => q.label.toUpperCase() === p);
+        if (x) b.dataset.say = voice.letter(x);
         b.addEventListener("pointerdown", (e) => (e.preventDefault(), this.tile(b, p === L)));
         row.append(b);
       });
@@ -128,7 +132,7 @@ export class AbcGame extends BaseGame {
     clearTimeout(this.idle);
     this.idle = window.setTimeout(() => {
       if (!this.alive || this.busy) return;
-      if (this.steps[0] === "key") this.ctx.kbd?.target(this.u.keys[this.typed], true);
+      if (this.steps[0] === "key" || this.waits++) this.hint();
       say(this.ctx.lang, this.prompt, { gap: 200 });
       this.arm();
     }, 12000);
@@ -140,16 +144,16 @@ export class AbcGame extends BaseGame {
     list.forEach((o, i) => {
       const b = el("button", "paper abc-card");
       b.dataset.ok = o.ok ? "1" : "";
+      b.dataset.say = o.clip;
       b.append(o.node, el("span", "badge", String(i + 1)));
       b.addEventListener("pointerdown", (e) => {
         e.preventDefault();
-        if (this.busy || b.classList.contains("used")) return;
+        if (this.busy) return;
         if (o.ok) {
           b.classList.add("right");
           return void this.good(b, s === "syl" ? this.after : [o.clip]);
         }
-        b.classList.add("used");
-        this.bad([o.clip]);
+        this.bad();
       });
       row.append(b);
     });
@@ -158,28 +162,22 @@ export class AbcGame extends BaseGame {
 
   private tile(b: HTMLElement, ok: boolean) {
     if (this.busy || b.classList.contains("right")) return;
-    this.arm();
-    if (!ok) {
-      b.classList.remove("shake");
-      void b.offsetWidth;
-      b.classList.add("shake");
-      const x = pack(this.ctx.lang).units.find((q) => q.label.toUpperCase() === b.firstChild!.textContent);
-      return this.bad(x ? [voice.letter(x)] : []);
-    }
+    if (!ok) return this.bad();
     b.classList.add("right");
     sfx.note(this.left + 2);
     if (--this.left === 0) void this.good(b, []);
   }
 
-  /** What was chosen is said aloud: a wrong card is also a letter. */
-  private bad(clips: string[]) {
+  /** Nothing happens. The answer lights up when she has waited for long, or has tried them all. */
+  private bad() {
     this.misses++;
     this.here++;
     this.ctx.miss();
-    this.ctx.mascot("think");
-    sfx.boop();
-    if (clips.length) say(this.ctx.lang, clips);
-    if (this.here >= 2) this.task.querySelector('[data-ok="1"]')?.classList.add("glow");
+    if (this.here >= 4) this.hint();
+  }
+  private hint() {
+    if (this.steps[0] === "key") this.ctx.kbd?.target(this.u.keys[this.typed], true);
+    this.task.querySelector('[data-ok="1"]')?.classList.add("glow");
   }
 
   private async good(at: Element, clips: string[]) {
@@ -225,7 +223,8 @@ export class AbcGame extends BaseGame {
     if (/^(Quote|Backquote|Shift|Control|Alt|Meta|CapsLock|Tab|Digit|Numpad|Arrow|Space|Enter)/.test(hit.code) && !(this.ctx.lang === "ru" && /^(Quote|Backquote)/.test(hit.code))) return;
     this.ctx.kbd?.press(code, "soft");
     const x = pack(this.ctx.lang).units.find((q) => q.keys.length === 1 && q.keys[0] === code);
-    this.bad(x ? [voice.letter(x)] : []);
-    if (this.here >= 2) this.ctx.kbd?.target(this.u.keys[this.typed], true);
+    // a key says what it is, right or wrong
+    if (x) void nameIt(this.ctx.lang, [voice.letter(x)]);
+    this.bad();
   }
 }

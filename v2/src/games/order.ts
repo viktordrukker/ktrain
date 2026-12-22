@@ -80,7 +80,18 @@ export abstract class SlotsGame extends BaseGame {
     }
   }
 
+  private idle = 0;
+  private hint() {
+    this.cards.find((x) => x.k === this.at)?.el.classList.add("glow");
+  }
+  stop() {
+    clearTimeout(this.idle);
+    super.stop();
+  }
   private mark() {
+    // she looks for a long time: the next picture shows itself
+    clearTimeout(this.idle);
+    this.idle = window.setTimeout(() => this.alive && !this.busy && this.hint(), 14000);
     this.slots.forEach((s, i) => s.classList.toggle("now", i === this.at));
   }
 
@@ -91,13 +102,7 @@ export abstract class SlotsGame extends BaseGame {
     if (c.k !== this.at) {
       this.misses++;
       this.ctx.miss();
-      this.ctx.mascot("think");
-      sfx.boop();
-      c.el.classList.remove("shake");
-      void c.el.offsetWidth;
-      c.el.classList.add("shake");
-      if (this.misses === 1) say(this.ctx.lang, [voice.game("taleNo")]);
-      if (this.misses >= 2) this.cards.find((x) => x.k === this.at)?.el.classList.add("glow");
+      if (this.misses % 4 === 0) this.hint();
       return;
     }
     // it flies into its place

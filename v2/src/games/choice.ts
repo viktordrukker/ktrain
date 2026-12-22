@@ -1,6 +1,6 @@
 /**
  * Base for "choose one of a few cards". Answer by tapping a card or pressing 1-4 (or arrows + Enter).
- * A miss costs nothing: the card shakes, after the second one the answer lights up.
+ * A wrong card does nothing at all. Resting on a card says its name; if she waits long, the task is repeated, then the answer lights up.
  */
 import type { KeyHit } from "../input";
 import type { KbdMode } from "../keyboard";
@@ -9,7 +9,7 @@ import { type ColorItem, type ShapeItem, content, voice } from "../content";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save } from "../store";
-import { levelUpKey, review } from "../learn";
+import { level, levelUpKey, review } from "../learn";
 
 export interface Round {
   id: string; // progress key
@@ -20,8 +20,8 @@ export interface Round {
   praise?: boolean; // false: the "after" line already says enough
   header?: HTMLElement;
   rows?: boolean; // wide cards for written words
-  wrong?: (i: number) => string[]; // what she has chosen instead: "this says NA"
-  tip?: string[]; // said after the first miss: where to look
+  names?: (i: number) => string[]; // what a card says when the mouse or a finger rests on it
+  tip?: string[]; // where to look, if she waits
   token?: Element; // for the row on top; by default the right card
 }
 
@@ -56,11 +56,12 @@ export abstract class ChoiceGame extends BaseGame {
   private grid!: HTMLElement;
   protected misses = 0;
   private idleTimer = 0;
+  private waits = 0;
   protected abstract levelKey: string;
   protected abstract make(level: number): Round;
 
   protected get level() {
-    return progress.levels[this.levelKey] ?? 0;
+    return level(this.levelKey);
   }
 
   protected begin() {
@@ -79,7 +80,7 @@ export abstract class ChoiceGame extends BaseGame {
 
   private next() {
     this.busy = false;
-    this.misses = 0;
+    this.misses = this.waits = 0;
     this.focusIdx = -1;
     const r = this.make(this.level);
     this.round = r;
@@ -91,6 +92,8 @@ export abstract class ChoiceGame extends BaseGame {
     r.options.forEach((o, i) => {
       const card = el("button", "choice-card pop-in");
       card.style.animationDelay = `${i * 90}ms`;
+      const names = r.names?.(i) ?? [];
+      if (names.length) card.dataset.say = names.join(" ");
       card.append(o, el("span", "badge", String(i + 1)));
       card.addEventListener("pointerdown", (e) => {
         e.preventDefault();
@@ -106,7 +109,10 @@ export abstract class ChoiceGame extends BaseGame {
     clearTimeout(this.idleTimer);
     this.idleTimer = window.setTimeout(() => {
       if (!this.alive || this.busy || !this.round) return;
-      say(this.ctx.lang, this.round.prompt);
+      // she looks for a long time: once more what to do, then where to look, then the answer itself
+      this.waits++;
+      if (this.waits > 2) this.cards()[this.round.correct]?.classList.add("glow");
+      say(this.ctx.lang, this.waits === 2 && this.round.tip ? this.round.tip : this.round.prompt);
       this.armIdle();
     }, 10000);
   }
@@ -135,31 +141,17 @@ export abstract class ChoiceGame extends BaseGame {
     sfx.note(this.focusIdx + 3);
   }
 
-  /** A miss, whatever way the answer was given. */
+  /** A miss, whatever way the answer was given: only remembered, never shown. */
   protected missed() {
     this.misses++;
-    sfx.boop();
     this.ctx.miss();
-    this.ctx.mascot("think");
   }
 
   private async answer(i: number) {
     const r = this.round;
     if (!r || this.busy) return;
-    this.armIdle();
     const card = this.cards()[i];
-    if (i !== r.correct) {
-      this.missed();
-      card.classList.remove("shake");
-      void card.offsetWidth;
-      card.classList.add("shake");
-      if (this.misses >= 2) this.cards()[r.correct].classList.add("glow");
-      const told = r.wrong?.(i) ?? [];
-      if (told.length) say(this.ctx.lang, told);
-      else if (this.misses === 1) say(this.ctx.lang, r.tip ?? r.prompt);
-      else if (this.misses % 2 === 1) say(this.ctx.lang, r.prompt);
-      return;
-    }
+    if (i !== r.correct) return this.missed();
     card.classList.add("right");
     this.cards().forEach((c, j) => j !== i && c.classList.add("fade"));
     await this.solved(card, [...r.after, ...somePraise(this.ctx.lang)]);
@@ -217,7 +209,7 @@ export class LogicGame extends ChoiceGame {
     const opts = shuffle([0, 1, 2]);
     return {
       id: `next:${pat.join("")}`, prompt: [voice.game("next")], header,
-      options: opts.map((k) => shapeEl(items[k][0].id, items[k][1].hex)), correct: opts.indexOf(want), after: [voice.shapeName(items[want][0])], tip: [voice.game("tipNext")],
+      options: opts.map((k) => shapeEl(items[k][0].id, items[k][1].hex)), names: (i) => [voice.shapeName(items[opts[i]][0]), voice.colorName(items[opts[i]][1])], correct: opts.indexOf(want), after: [voice.shapeName(items[want][0])], tip: [voice.game("tipNext")],
     };
   }
 
@@ -249,7 +241,7 @@ export class LogicGame extends ChoiceGame {
     const wrong: (typeof t)[] = [];
     for (const o of shuffle(all).sort((a, b) => Number(b.s === t.s || b.c === t.c) - Number(a.s === t.s || a.c === t.c))) if (wrong.length < 3 && !wrong.some((w) => same(w, o))) wrong.push(o);
     const opts = shuffle([t, ...wrong]);
-    return { id: `table${n}`, prompt: [voice.game("missing")], header, options: opts.map((o) => shapeEl(o.s.id, o.c.hex)), correct: opts.indexOf(t), after: [voice.shapeName(t.s), voice.colorName(t.c)], tip: [voice.game("tipTable")] };
+    return { id: `table${n}`, prompt: [voice.game("missing")], header, options: opts.map((o) => shapeEl(o.s.id, o.c.hex)), names: (i) => [voice.shapeName(opts[i].s), voice.colorName(opts[i].c)], correct: opts.indexOf(t), after: [voice.shapeName(t.s), voice.colorName(t.c)], tip: [voice.game("tipTable")] };
   }
 
   /** A is heavier than B, B is heavier than C: nobody has weighed A against C. */
@@ -273,7 +265,7 @@ export class LogicGame extends ChoiceGame {
     const want = max ? 0 : n - 1;
     const opts = shuffle(things.map((_, i) => i));
     return {
-      id: `weigh${n}`, prompt: [voice.game(max ? "weighMax" : "weighMin")], header, options: opts.map((i) => shapeEl(things[i].s.id, things[i].c.hex)), correct: opts.indexOf(want),
+      id: `weigh${n}`, prompt: [voice.game(max ? "weighMax" : "weighMin")], header, options: opts.map((i) => shapeEl(things[i].s.id, things[i].c.hex)), names: (i) => [voice.shapeName(things[opts[i]].s), voice.colorName(things[opts[i]].c)], correct: opts.indexOf(want),
       after: [voice.shapeName(things[want].s)], tip: [voice.game("weighTip")],
     };
   }
@@ -285,6 +277,6 @@ export class LogicGame extends ChoiceGame {
     const C = shuffle(content.colors.filter((c) => c.id !== "white"));
     const items = byShape ? [0, 1, 2, 3].map((i) => ({ s: i ? S[0] : S[1], c: C[i] })) : [0, 1, 2, 3].map((i) => ({ s: S[i], c: i ? C[0] : C[1] }));
     const opts = shuffle([0, 1, 2, 3]);
-    return { id: byShape ? "odd:shape" : "odd:colour", prompt: [voice.game("odd")], options: opts.map((i) => shapeEl(items[i].s.id, items[i].c.hex)), correct: opts.indexOf(0), after: [byShape ? voice.shapeName(items[0].s) : voice.colorName(items[0].c)], tip: [voice.game("oddTip")] };
+    return { id: byShape ? "odd:shape" : "odd:colour", prompt: [voice.game("odd")], options: opts.map((i) => shapeEl(items[i].s.id, items[i].c.hex)), names: (i) => [voice.shapeName(items[opts[i]].s), voice.colorName(items[opts[i]].c)], correct: opts.indexOf(0), after: [byShape ? voice.shapeName(items[0].s) : voice.colorName(items[0].c)], tip: [voice.game("oddTip")] };
   }
 }

@@ -4,9 +4,10 @@
  */
 import { el, picture, shuffle } from "./games/common";
 import { type Lang, LANGS, pack, voice, img } from "./content";
-import { CHAPTERS, chapterNo, met } from "./path";
+import { CHAPTERS, chapterNo, KNOWS, goTo, isOpen, learned, met, skill } from "./path";
+import { LESSON_COUNT, PER_LESSON, finished, known, met as metNumbers } from "./course";
 import { type GameId, type Place, settings, progress, save, resetProgress, findKey } from "./store";
-import { STAGES, accuracy, box, minutesOn, moreTime, setStage, stage, timeLeft, today, walk } from "./learn";
+import { STAGES, accuracy, box, minutesOn, moreTime, setStage, stage, timeLeft, today, walk, lessonOf, levelKey } from "./learn";
 import { applyVolume, clip, forgetClip, say } from "./audio";
 import { listRecordings, putRecording, deleteRecording } from "./recordings";
 
@@ -20,18 +21,24 @@ const PLACE_NAMES: [Place | "auto", string][] = [["auto", "Мир героя"], 
 
 const GAME_NAMES: Record<GameId, string> = {
   read: "Читать", type: "Печатать", math: "Считать", car: "Устройство машины", space: "Космос", body: "Тело человека", comic: "Отношения и безопасность", house: "Как строят дом", money: "Деньги", clock: "Время на часах",
-  count: "Видеть количество", digit: "Знать цифры", order: "Понимать, что сначала, что потом",
+  count: "Сколько здесь?", digit: "Цифры: вид и имя", order: "Понимать, что сначала, что потом",
   keys: "Знать клавиатуру", abc: "Буквы и звуки (букварь)", mul: "Умножать", eqn: "Находить неизвестное", phys: "Опыты и физика", sudoku: "Судоку: два правила сразу", tale: "Рассказывать по порядку",
-  trace: "Писать буквы", robot: "Планировать шаги (робот)", blueprint: "Строить по схеме", logic: "Находить правило", memory: "Память и чтение слов",
+  farm: "Ферма", forest: "Лес", sea: "Море", food: "Откуда еда", africa: "Жаркие страны",
+  trace: "Писать буквы", robot: "Планировать шаги (робот)", blueprint: "Строить по схеме", logic: "Находить правило", memory: "Найди пару",
 };
 /** The same skill away from the screen: learning sticks when it is met in real life. */
 const AT_HOME: Partial<Record<GameId, string>> = {
-  read: "Читайте вывески и этикетки: одно слово она, одно вы. Не подсказывайте сразу, дайте прочитать слог.",
+  farm: "Спросите за завтраком: «Откуда молоко? А яйцо?» Пусть расскажет вам цепочку сначала.",
+  forest: "На прогулке ищите, кто здесь живёт: перо, шишка, норка. Кто спит днём, а кто ночью?",
+  sea: "Бросайте в ванну разные вещи: что плавает, а что тонет?",
+  food: "Посадите семечко в стакан с землёй и поливайте вместе.",
+  africa: "Найдите эти страны на глобусе. Кто из зверей живёт рядом с нами, а кто далеко?",
+  read: "Читайте вывески и этикетки: одно слово ребёнок, одно вы. Не подсказывайте сразу, дайте прочитать слог.",
   count: "Накрывайте на стол: «Нас четверо, сколько нужно ложек?» Пусть раздаёт по одной, не считая вслух.",
   digit: "Ищите цифры вокруг: лифт, номер дома, ценник. Рисуйте их пальцем на спине и угадывайте.",
   order: "Готовьте вместе и спрашивайте: «Что сначала? А что будет потом?»",
   keys: "Дайте старую клавиатуру без компьютера: пусть «печатает» письма и называет буквы.",
-  abc: "Ищите её букву на вывесках. Хлопайте слоги: ма-ши-на, три хлопка.",
+  abc: "Ищите сегодняшнюю букву на вывесках. Хлопайте слоги: ма-ши-на, три хлопка.",
   mul: "Раскладывайте ложки: у четырёх человек по две. Яйца в лотке: два ряда по пять.",
   eqn: "Спрячьте в кулаке несколько орехов: «Было восемь, видно пять. Сколько в кулаке?»",
   phys: "Качели, мостик из линейки, миска с водой: сначала «как думаешь?», потом проверяем.",
@@ -43,9 +50,9 @@ const AT_HOME: Partial<Record<GameId, string>> = {
   space: "Вечером найдите Луну и яркую «звезду», которая не мерцает: это планета. Слепите планеты по порядку.",
   body: "Послушайте сердце до и после бега. Посчитайте удары за десять секунд.",
   house: "По дороге мимо стройки спросите: «Что уже построили? Что будет дальше?»",
-  money: "Дайте ей заплатить в магазине самой и посчитать сдачу. Заведите прозрачную копилку на одну мечту.",
+  money: "Дайте заплатить в магазине и посчитать сдачу. Заведите прозрачную копилку на одну мечту.",
   clock: "Повесьте дома часы со стрелками: «Когда короткая будет на шести, ужинаем».",
-  comic: "Обсудите историю: «А ты бы как сделала?» Выучите ваш телефон и что делать, если потерялась.",
+  comic: "Обсудите историю: «А ты бы как поступил?» Выучите ваш телефон и что делать, если потерялся.",
   trace: "Пишите пальцем на песке или запотевшем стекле, подписывайте рисунки.",
   robot: "Командуйте друг другом: «два шага вперёд, направо». Кто первым найдёт ошибку в команде?",
   blueprint: "Конструктор по инструкции, потом та же модель по памяти.",
@@ -191,51 +198,92 @@ function openPanel(hooks: ParentHooks) {
   layoutTip.textContent = tipFor();
   p.append(layoutTip);
 
-  // the way to school
-  p.append(el("h3", "", "Путь к школе"), el("p", "tip", "Семь глав, в каждой пять умений. Игра сама решает, что и когда давать. Глава закрывается, когда умения есть, или через две прогулки: то, что пока не вышло, вернётся само."));
+  // seasons and activities: what is open
+  p.append(el("h3", "", "Сезоны и игры"), el("p", "tip", "Ребёнок видит только открытое. Каждый сезон можно открыть или закрыть целиком, каждую игру отдельно. Нажмите на игру, чтобы открыть или закрыть её."));
+  p.append(toggle("Открывать следующий сезон самостоятельно, когда этот усвоен", settings.auto, (v) => {
+    settings.auto = v;
+    save();
+  }));
   const way = el("div", "way");
   p.append(way);
+  let shownSeason = chapterNo();
   const renderWay = () => {
     const { lang } = settings;
-    const all = CHAPTERS.flatMap((c) => c.goals);
-    way.replaceChildren(el("p", "way-sum", `Готово ${all.filter((g) => met(g, lang)).length} умений из ${all.length}. Сейчас глава ${chapterNo() + 1}: «${CHAPTERS[chapterNo()].title}».`));
-    CHAPTERS.forEach((c, i) => {
+    const c = progress.course;
+    const solid = known();
+    const now = metNumbers().filter((n) => !solid.includes(n));
+    way.replaceChildren(
+      el("p", "way-sum", `Сейчас сезон ${chapterNo() + 1}: «${CHAPTERS[chapterNo()].title}».` + (learned(lang) ? " Он усвоен, можно открывать следующий." : "")),
+      el("p", "tip", `Числа: ${finished() ? "все уроки пройдены" : `урок ${c.lesson + 1} из ${LESSON_COUNT}, задача ${c.at + 1} из ${PER_LESSON}`}. Решено задач: ${c.total}. Помнит на другой день: ${solid.join(", ") || "пока рано судить"}.${now.length ? ` Учит: ${now.join(", ")}.` : ""}`),
+    );
+    CHAPTERS.forEach((ch, i) => {
       const d = el("details", "way-ch");
-      d.open = i === chapterNo();
-      d.append(el("summary", "", `${i + 1}. ${c.title}: ${c.goals.filter((g) => met(g, lang)).length} из ${c.goals.length}`));
-      for (const g of c.goals) d.append(el("p", met(g, lang) ? "way-ok" : "", g.text));
+      d.open = i === shownSeason;
+      d.addEventListener("toggle", () => d.open && (shownSeason = i));
+      const open = ch.games.filter(isOpen).length;
+      d.append(el("summary", "", `${i + 1}. ${ch.title}${i === chapterNo() ? " · занимаемся" : !ch.games.length ? "" : open === ch.games.length ? " · открыт" : open ? ` · открыто ${open} из ${ch.games.length}` : " · закрыт"}`));
+      const row = el("div", "way-games");
+      for (const g of ch.games) {
+        const b = el("button", "seg-btn" + (isOpen(g) ? " on" : ""), GAME_NAMES[g]);
+        b.dataset.g = g;
+        b.setAttribute("aria-pressed", String(isOpen(g)));
+        b.onclick = () => {
+          settings.open[g] = !isOpen(g);
+          changed = true;
+          save();
+          renderWay();
+        };
+        row.append(b);
+      }
+      const act = el("div", "way-act");
+      const btn = (cls: string, text: string, fn: () => void) => {
+        const b = el("button", `btn small ${cls}`, text);
+        b.onclick = () => {
+          fn();
+          changed = true;
+          save();
+          renderWay();
+        };
+        act.append(b);
+      };
+      if (ch.games.length) {
+        btn("open-all", "Открыть все игры сезона", () => ch.games.forEach((g) => (settings.open[g] = true)));
+        btn("ghost close-all", "Закрыть все", () => ch.games.forEach((g) => (settings.open[g] = false)));
+      }
+      if (i !== chapterNo()) btn("go", "Заниматься этим сезоном", () => {
+        goTo(i);
+        ch.games.forEach((g) => delete settings.open[g]);
+        shownSeason = i;
+      });
+      d.append(row, act);
+      for (const g of ch.goals) d.append(el("p", met(g, lang) ? "way-ok" : "", `${g.text}: ${Math.min(skill(g.g, lang), g.lv)} из ${g.lv}`));
       way.append(d);
     });
-    way.append(el("p", "tip", "К школе важны ещё сон, прогулки, рисование и рассказы вслух. Под каждым навыком ниже есть, что сделать вместе без экрана."));
+    way.append(el("p", "tip", "«Заниматься этим сезоном» меняет ежедневную прогулку: в ней будут игры этого сезона и повторение прошлых. К школе важны ещё сон, прогулки, рисование и рассказы вслух."));
   };
   renderWay();
 
   // where to start
-  p.append(el("h3", "", "Что она уже умеет"), el("p", "tip", "Выберите, с чего начать. Дальше сложность подстраивается сама: несколько верных ответов подряд, и задания быстро становятся труднее."));
+  p.append(el("h3", "", "С чего начать"), el("p", "tip", "Навыки растут ровно: один шаг это урок из нескольких задач. Семь из десяти верно с первого раза, и открывается следующий. Ошибка в игре никак не показывается. Если ребёнок что-то уже умеет, выберите начало сами."));
   const levels = el("div", "levels");
   p.append(levels);
   const renderLevels = () => {
     const lang = settings.lang;
     levels.replaceChildren();
-    const letters = !!progress.levels[`letters:${lang}`];
     const add = (name: string, opts: [string, string][], cur: string, pick: (v: string) => void) => {
       const r = el("div", "level-row");
       r.append(el("b", "", name), seg(opts, cur, pick));
       levels.append(r);
     };
-    const now = (g: GameId) => String(STAGES[g]!.filter(([m]) => (progress.levels[`${g}:${lang}`] ?? 0) >= m).at(-1)?.[0] ?? 0);
-    add("Чтение", [["letters", "учит буквы"], ...STAGES.read!.map(([m, t]) => [String(m), t] as [string, string])], letters ? "letters" : now("read"), (v) => {
-      progress.levels[`letters:${lang}`] = v === "letters" ? 1 : 0;
-      setStage("read", lang, v === "letters" ? 0 : Number(v));
-      const day = progress.days[lang];
-      if (day && !day.done) day.steps[1] = v === "letters" ? "abc" : "read";
-      changed = true;
+    const now = (g: GameId) => String(STAGES[g]!.filter(([m]) => (progress.levels[levelKey(g, lang)] ?? 0) >= m).at(-1)?.[0] ?? 0);
+    const N: [string, string][] = [["0", "с единицы"], ["5", "с пяти"], ["9", "с семи"], [String(LESSON_COUNT), "знает все"]];
+    add("Числа 1–9", N, N.filter(([m]) => progress.course.lesson >= Number(m)).at(-1)![0], (v) => {
+      Object.assign(progress.course, { lesson: Number(v), at: 0, ok: 0 });
+      save();
+      renderWay();
     });
-    add("Счёт", STAGES.math!.map(([m, t]) => [String(m), t]), now("math"), (v) => setStage("math", lang, Number(v)));
-    add("Клавиатура", STAGES.keys!.map(([m, t]) => [String(m), t]), now("keys"), (v) => setStage("keys", lang, Number(v)));
-    add("Умножение", STAGES.mul!.map(([m, t]) => [String(m), t]), now("mul"), (v) => setStage("mul", lang, Number(v)));
-    add("Уравнения", STAGES.eqn!.map(([m, t]) => [String(m), t]), now("eqn"), (v) => setStage("eqn", lang, Number(v)));
-    add("Набор", STAGES.type!.map(([m, t]) => [String(m), t]), now("type"), (v) => setStage("type", lang, Number(v)));
+    for (const [g, name] of [["keys", "Клавиатура"], ["math", "Сложение"], ["read", "Чтение"], ["type", "Набор"], ["mul", "Умножение"], ["eqn", "Уравнения"], ["money", "Деньги"], ["clock", "Часы"]] as [GameId, string][])
+      if (isOpen(g)) add(name, STAGES[g]!.map(([m, t]) => [String(m), t]), now(g), (v) => setStage(g, lang, Number(v)));
   };
   renderLevels();
   const nm = el("label", "toggle name-row");
@@ -244,7 +292,7 @@ function openPanel(hooks: ParentHooks) {
   ni.maxLength = 14;
   ni.value = settings.name;
   ni.oninput = () => (settings.name = ni.value.trim());
-  nm.append(el("span", "", "Имя ребёнка, чтобы она его печатала"), ni);
+  nm.append(el("span", "", "Имя ребёнка, чтобы печатать его на клавиатуре"), ni);
   p.append(nm);
 
   // time
@@ -281,13 +329,16 @@ function openPanel(hooks: ParentHooks) {
 
   // options
   p.append(el("h3", "", "Звук и буквы"));
+  const voiceRow = el("div", "level-row");
+  voiceRow.append(el("b", "", "Голос"), seg([["names", "только названия"], ["all", "все фразы (черновик)"], ["off", "без голоса"]], !settings.voice ? "off" : settings.speech ? "all" : "names", (v) => {
+    settings.voice = v !== "off";
+    settings.speech = v === "all";
+    applyVolume();
+    changed = true;
+  }));
+  p.append(voiceRow, el("p", "tip", "Цифра, буква, слог или предмет называет себя на языке игры, когда на него наводят мышь или кладут палец."));
   const opts = el("div", "opts");
   opts.append(
-    toggle("Голос (черновик: интонация и ударения ещё хромают)", settings.speech, (v) => {
-      settings.speech = v;
-      settings.voice = true;
-      applyVolume();
-    }),
     toggle("Тихая музыка", settings.tune, (v) => {
       settings.tune = v;
     }),
@@ -329,18 +380,20 @@ function openPanel(hooks: ParentHooks) {
     }
     prog.append(grid, el("p", "tip", "Буквы на клавиатуре: зелёные помнит через неделю и дольше, жёлтые учит. Слова, примеры и факты тоже возвращаются через 1, 3, 7, 14 и 30 дней."));
     const table = el("div", "skills");
-    for (const g of Object.keys(AT_HOME) as GameId[]) {
+    for (const g of (Object.keys(AT_HOME) as GameId[]).filter(isOpen)) {
+      const page = KNOWS.includes(g);
       const a = accuracy(g, lang);
       const traced = progress.log.filter((x) => x.g === "trace" && x.l === lang).reduce((n, x) => n + x.ok, 0);
-      const [cls, txt] = g === "trace" ? ["none", `обвела: ${traced}`] : a === null ? ["none", "мало данных"] : a >= 0.85 ? ["good", "уверенно"] : a >= 0.6 ? ["mid", "учится"] : ["low", "пока трудно"];
+      const [cls, txt] = page ? ["none", "книга"] : g === "trace" ? ["none", `обведено: ${traced}`] : a === null ? ["none", "мало данных"] : a >= 0.85 ? ["good", "уверенно"] : a >= 0.6 ? ["mid", "учится"] : ["low", "пока трудно"];
       const row = el("div", "skill");
       const text = el("div");
       const st = stage(g, lang);
-      text.append(el("b", "", GAME_NAMES[g] + (st ? `: ${st}` : "")), el("span", "", AT_HOME[g]));
+      const w = progress.work[levelKey(g, lang)];
+      text.append(el("b", "", GAME_NAMES[g] + (st ? `: ${st}` : "") + (st && w?.n ? `, ${w.n} из ${lessonOf(g)} задач шага` : "")), el("span", "", AT_HOME[g]));
       row.append(el("i", cls, txt), text);
       table.append(row);
     }
-    prog.append(table, el("p", "tip", "Если занятие даётся трудно, игра сама возвращается на шаг назад. Лучше всего навыки закрепляются вне экрана: под каждым есть, что сделать вместе."));
+    prog.append(table, el("p", "tip", "Лучше всего навыки закрепляются вне экрана: под каждым есть, что сделать вместе."));
   };
   renderProgress();
 

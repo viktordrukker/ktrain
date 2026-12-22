@@ -83,6 +83,7 @@ export class MathGame extends AnswerGame {
     for (let i = 0; i <= max; i++) {
       const m = el("button", "mark" + (i === a ? " from" : ""), String(i));
       m.style.left = `${(i / max) * 100}%`;
+      m.dataset.say = voice.num(i);
       m.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         go(i);
@@ -148,6 +149,7 @@ export class MathGame extends AnswerGame {
     const weight = (n: number, cls = "") => {
       const w = el("button", `weight ${cls}`, String(n));
       w.style.setProperty("--s", String(0.75 + n * 0.035));
+      w.dataset.say = sayNum(n).join(" ");
       return w;
     };
     const beam = el("div", "bar");
@@ -180,7 +182,7 @@ export class MathGame extends AnswerGame {
       if (sum() === total) this.later(() => !this.busy && sum() === total && void this.solved(), 500);
     };
     const add = (n: number) => {
-      if (added.length >= 5) return void sfx.boop();
+      if (added.length >= 5) return;
       added.push(n);
       sfx.pop();
       this.arm();
@@ -235,7 +237,7 @@ export class MathGame extends AnswerGame {
       this.arm();
     };
     const add = (ten: boolean) => {
-      if (ten ? t >= 9 : o >= 12) return void sfx.boop();
+      if (ten ? t >= 9 : o >= 12) return;
       if (ten) t++;
       else o++;
       sfx.pop();
@@ -307,6 +309,7 @@ export class MathGame extends AnswerGame {
         else this.wrong();
       });
       c.append(el("span", "badge", i ? "→" : "←"));
+      c.dataset.say = sayNum(n).join(" ");
       return c;
     });
     this.play.append(...cards);

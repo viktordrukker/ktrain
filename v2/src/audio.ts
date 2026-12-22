@@ -73,10 +73,10 @@ function fetchBytes(lang: Lang, name: string, priority: RequestPriority = "high"
 
 /** Download every clip of a language in the background, so no answer waits for the network. */
 export async function prefetchVoice(lang: Lang) {
-  if (!speaks()) return void dispatchEvent(new Event("voice-ready"));
+  if (!settings.voice) return void dispatchEvent(new Event("voice-ready"));
   let names: string[] = [];
   try {
-    names = Object.keys(await (await fetch(`./assets/voice/${lang}/index.json`)).json());
+    names = Object.keys(await (await fetch(`./assets/voice/${lang}/index.json`)).json()).filter((n) => speaks() || isName(n));
   } catch {
     return;
   }
@@ -124,8 +124,7 @@ export function forgetClip(lang: Lang, name: string) {
 }
 
 export function preload(lang: Lang, names: string[]) {
-  if (!speaks()) return;
-  for (const n of names) clip(lang, n);
+  for (const n of names) if (settings.voice && (speaks() || isName(n))) clip(lang, n);
 }
 
 let voiceToken = 0;
@@ -168,7 +167,19 @@ export async function say(lang: Lang, names: string[], opts: { gap?: number } = 
   }
 }
 
-/** Is there a voice at all? Listening tasks are left out without it. */
+/** Names of things: a number, a letter, a syllable, a word, a colour, an hour. They are said even while whole phrases are only written. */
+export const isName = (clip: string) => /^(n|l|lw|sl|rw|c|s|ck|ch|pn)_/.test(clip);
+
+let naming = false;
+/** A finger or a mouse rests on something: it says what it is. It never talks over the game itself. */
+export async function nameIt(lang: Lang, names: string[]) {
+  if (!settings.voice || (speaking && !naming)) return;
+  naming = true;
+  await say(lang, names);
+  if (!speaking) naming = false;
+}
+
+/** Does the voice read whole phrases? */
 export const speaks = () => settings.speech && settings.voice;
 
 /** Without the voice the phrase is written in a bubble. The game goes on when it has been read, or at once after a tap. */
@@ -194,7 +205,13 @@ async function showInstead(lang: Lang, names: string[], token: number): Promise<
 
 async function sayInner(lang: Lang, names: string[], opts: { gap?: number }): Promise<boolean> {
   const token = voiceToken;
-  if (!speaks()) return showInstead(lang, names, token);
+  if (!speaks()) {
+    const rest = names;
+    names = settings.voice ? names.filter(isName) : [];
+    if (!names.length) return showInstead(lang, rest, token);
+    const text = rest.map((n) => captionFor(lang, n)).filter(Boolean).join(" ");
+    if (text) dispatchEvent(new CustomEvent("caption", { detail: text }));
+  }
   const c = audio();
   if (c.state !== "running") c.resume().catch(() => {});
   for (const name of names) {
@@ -365,7 +382,7 @@ export function setMusic(on: boolean) {
 // C major pentatonic: every combination sounds pleasant
 const PENTA = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3, 587.3, 659.3, 784.0, 880.0, 1046.5, 1174.7, 1318.5];
 
-/** Quiet wooden sounds. Every sound means something: heard you / not that one / right / finished. */
+/** Quiet wooden sounds. Every sound means something: heard you / right / finished; a wrong answer has no sound. */
 export const sfx = {
   /** kalimba-like note; i picks a pentatonic step */
   note(i: number) {
@@ -378,11 +395,6 @@ export const sfx = {
   pop() {
     const t = audio().currentTime;
     tone(330, "sine", t, 0.07, 0.2, 260);
-  },
-  /** "not that one": low and soft, never a buzzer */
-  boop() {
-    const t = audio().currentTime;
-    tone(220, "sine", t, 0.2, 0.22, 185);
   },
   /** right */
   chime() {

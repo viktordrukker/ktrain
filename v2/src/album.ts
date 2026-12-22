@@ -4,13 +4,14 @@
  */
 import type { GameId } from "./store";
 import { progress, settings } from "./store";
-import { content, pack, voice, letterKind, type TopicId } from "./content";
+import { content, pack, voice, letterKind, type PageId, type TopicId } from "./content";
 import { box } from "./learn";
 import { el, picture } from "./games/common";
 import { wordEl } from "./games/read";
 import { partIcon } from "./topics";
 import { draw } from "./games/comic";
 import { mulKey } from "./games/mul";
+import { isOpen } from "./path";
 import { sayNum } from "./games/answer";
 import { say, sfx } from "./audio";
 
@@ -46,6 +47,10 @@ function pages(): Page[] {
     })),
     ...L.topics[t].why.map((w, i) => ({ known: met(`${lang}:why:${t}:${i}`), firm: box(`${lang}:why:${t}:${i}`) >= 3, view: [el("span", "album-q", w.q)], clips: [voice.why(t, i), voice.because(t, i)], wide: true })),
   ];
+  const place = (p: PageId) => (): Item[] => content.pages[p].things.map((t) => ({
+    known: (progress.seen[`pt:${p}:${t.id}`] ?? 0) > 0, firm: (progress.seen[`pt:${p}:${t.id}`] ?? 0) >= 3,
+    view: [picture(t.id), el("span", "", L.pages[p][t.id].name)], clips: [voice.thing(p, t.id)],
+  }));
   // the times table as a map: a square is filled when its product has been solved
   const table = (): Item[] =>
     Array.from({ length: 81 }, (_, i) => {
@@ -58,7 +63,9 @@ function pages(): Page[] {
       known: (progress.seen[`cm:${c.id}`] ?? 0) + (progress.seen[`tale:${c.id}`] ?? 0) > 0, view: [draw(c.frames[0].s, c.frames[0].bg)], wide: true,
       clips: [...c.frames.map((_, k) => voice.frame(i, k)), ...c.options.flatMap((o, k) => (o.good ? [voice.option(i, k), voice.outcome(i, k)] : []))],
     }));
-  return [["read", words], ["abc", letters], ["house", topic("house")], ["car", topic("car")], ["space", topic("space")], ["body", topic("body")], ["mul", table], ["comic", stories]];
+  const all: Page[] = [["farm", place("farm")], ["forest", place("forest")], ["sea", place("sea")], ["food", place("food")], ["africa", place("africa")], ["read", words], ["abc", letters], ["house", topic("house")], ["car", topic("car")], ["space", topic("space")], ["body", topic("body")], ["mul", table], ["comic", stories]];
+  const open = all.filter(([g]) => isOpen(g));
+  return open.length ? open : all.slice(0, 1);
 }
 
 let last = 0;

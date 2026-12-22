@@ -200,7 +200,7 @@ export class BlueprintGame extends BaseGame {
       c.classList.remove("nope");
       void c.offsetWidth;
       c.classList.add("nope");
-      return void sfx.boop();
+      return;
     }
     this.built[i] = this.built[i] === this.color ? EMPTY : this.color;
     this.paintCell(c, this.built[i]);
@@ -219,7 +219,6 @@ export class BlueprintGame extends BaseGame {
     // the right number of bricks but something differs: show where, gently
     this.tries++;
     this.ctx.miss();
-    this.ctx.mascot("think");
     say(this.ctx.lang, [voice.game("bpAlmost")]);
     this.cells().forEach((c, i) => {
       if (this.built[i] === this.target[i]) return;
