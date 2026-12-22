@@ -3,6 +3,7 @@
  *  fix   – something happened: which part?               why   – a question about the reason, three possible answers
  *  ask   – a riddle about what a part does               label – read the name, find it
  *  chain – follow the power, the water, the air in order, or build step by step from cards; then the picture comes to life
+ * The first visit is a lesson: the picture explains itself part by part, and only then come the questions.
  * Nothing is asked by name alone: she knows what a wheel is. A wrong tap is a small lesson: the voice tells what was tapped,
  * and a wrong reason gets something to think about, not "no".
  */
@@ -10,8 +11,9 @@ import type { KeyHit } from "../input";
 import { BaseGame, el, center, shuffle } from "./common";
 import { content, pack, voice, type TopicId, type WhyKey } from "../content";
 import { DRAWINGS, partIcon } from "../topics";
-import { say, sfx, stopVoice } from "../audio";
+import { say, speaks, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
+import { firstTimes } from "../hand";
 import { progress, save } from "../store";
 import { levelUp, pickNext, review } from "../learn";
 import { wordEl } from "./read";
@@ -54,7 +56,14 @@ export class KnowGame extends BaseGame {
     this.tray = el("div", "know-tray");
     wrap.append(this.head, box, this.tray);
     this.ctx.stage.append(wrap);
-    this.later(() => this.next(), 300);
+    const again = el("button", "paper lesson-btn");
+    again.append(el("i"));
+    again.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      if (!this.go && !this.busy) void this.lesson();
+    });
+    wrap.append(again);
+    this.later(() => (firstTimes(`lesson:${this.topic}`, 1) ? void this.lesson() : this.next()), 300);
   }
 
   stop() {
@@ -67,6 +76,54 @@ export class KnowGame extends BaseGame {
   }
   private parts(id: string) {
     return this.svg.querySelectorAll<SVGGElement>(`[data-part="${id}"]`);
+  }
+
+  private go: (() => void) | null = null;
+
+  /** Part after part in the order in which things happen; then the whole thing runs. She turns the pages. */
+  private async lesson() {
+    const { lang } = this.ctx;
+    const t = this.topic;
+    const C = content.topics[t];
+    this.busy = true;
+    clearTimeout(this.idle);
+    this.svg.querySelectorAll(".num").forEach((x) => x.remove());
+    this.svg.querySelectorAll(".hint, .tapped, .focus, .about, .built").forEach((x) => x.classList.remove("hint", "tapped", "focus", "about", "built"));
+    this.svg.classList.remove("run");
+    this.svg.classList.toggle("assemble", C.assemble);
+    this.head.classList.remove("right");
+    const on = el("button", "paper m-btn ok lesson-next", "▶");
+    this.tray.replaceChildren(on);
+    const page = async (text: (string | Node)[], clips: string[]) => {
+      const line = el("div", "read-line");
+      line.append(...text);
+      this.head.replaceChildren(line);
+      const said = speaks() ? say(lang, clips) : Promise.resolve(true); // the text is on the page already
+      await new Promise<void>((r) => {
+        this.go = r;
+        on.onpointerdown = (e) => (e.preventDefault(), r());
+        void said.then(() => this.later(r, speaks() ? 1200 : 9000));
+      });
+      this.go = null;
+      stopVoice();
+      sfx.pop();
+    };
+    const chain = C.chains[0];
+    for (const [i, id] of chain.entries()) {
+      this.parts(id).forEach((p) => p.classList.add("built", "about"));
+      if (!C.assemble) this.number(id, i + 1);
+      progress.seen[`pt:${t}:${id}`] = (progress.seen[`pt:${t}:${id}`] ?? 0) + 1;
+      const p = this.T.parts[id];
+      await page([el("b", "", `${p.name}. `), p.does], [voice.part(t, id)]);
+      if (!this.alive) return;
+      this.parts(id).forEach((x) => x.classList.remove("about"));
+    }
+    this.svg.classList.remove("assemble");
+    this.svg.classList.add("run");
+    await page([this.T.chains[0].end], [voice.chainEnd(t, 0)]);
+    if (!this.alive) return;
+    save();
+    this.next();
   }
 
   private next() {
@@ -291,6 +348,7 @@ export class KnowGame extends BaseGame {
   }
 
   key(hit: KeyHit) {
+    if (this.go) return /^(Enter|NumpadEnter|Space|ArrowRight)$/.test(hit.code) ? this.go() : undefined;
     if (this.busy) return;
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(hit.code);
     const step = n && (this.tray.children[Number(n[1]) - 1] as HTMLElement | undefined);

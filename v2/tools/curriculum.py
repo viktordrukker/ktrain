@@ -166,7 +166,7 @@ SAY = {
   "walkStart":"Пойдём! Нажми на первый камешек.","walkNext":"Идём дальше.","found":"Находка для твоей долины!","valley":"Это твоя долина. Поставь находки, куда захочешь.","tooMany":"Это многовато. Попробуй меньше.","tooFew":"Этого мало. Попробуй больше.","tipNext":"Назови узор вслух по порядку. Что повторяется?","tipTable":"Посмотри на строчку, а потом на столбик. Чего в них ещё не было?","evening":"Солнышко садится. Пора отдохнуть. До завтра!","slow":"Потихоньку. Одним пальчиком.",
   "trace":"Обведи букву. Начни с жёлтой точки.","again":"А как ещё можно?",
   "readFind":"Найди, где это написано.","readPic":"Прочитай слово и найди картинку.","readWord":"Найди, где это написано правильно.","readSent":"Прочитай и выбери картинку.","readDo":"Прочитай и сделай.",
-  "typeCopy":"Набери это слово.","typeEar":"Напиши сама, на слух.","typePhrase":"Набери строчку. Между словами нажимай пробел.","typeName":"Набери своё имя.",
+  "typeCopy":"Набери это слово.","typeEar":"Напиши сама, что нарисовано.","typePhrase":"Набери строчку. Между словами нажимай пробел.","typeName":"Набери своё имя.",
   "line":"Проведи машину по числам. Где она остановится?","ten":"Сколько не хватает до десяти?","scale":"Сделай так, чтобы весы были ровно.","build":"Собери это число. Столбик это десять, кубик это один.","which":"Какое это число?","seq":"Какое число дальше?","cmp":"Какое число больше?","solve":"Сколько получится?","plus":"плюс","minus":"минус","equals":"равно",
   "pay":"Заплати ровно столько, сколько стоит.","coins":"Сколько здесь денег?","enough":"Хватит ли денег на это?","change":"Сколько сдачи тебе дадут?","both":"Сколько стоят обе вещи вместе?","clockRead":"Который час?","clockSet":"Поставь стрелки на это время.","clockHelp":"Короткая стрелка показывает часы, а длинная минуты.",
   "partHere":"Прочитай, что написано, и найди это на картинке.","carChain":"Как едет машина? Покажи по порядку, откуда берётся сила и как она доходит до колёс. Начни с бензина.","carGo":"Бензин сгорает в моторе. Мотор через коробку крутит вал, а вал крутит колёса. Поехали!"},
@@ -176,7 +176,7 @@ SAY = {
   "walkStart":"Let's go! Tap the first stone.","walkNext":"Let's go on.","found":"A find for your valley!","valley":"This is your valley. Put your finds wherever you like.","tooMany":"That is too many. Try a smaller number.","tooFew":"That is not enough. Try a bigger number.","tipNext":"Say the pattern out loud. What repeats?","tipTable":"Look along the row, then down the column. What is not there yet?","evening":"The sun is setting. Time to rest. See you tomorrow!","slow":"Slowly. With one finger.",
   "trace":"Trace the letter. Start at the yellow dot.","again":"What else could he do?",
   "readFind":"Find where it is written.","readPic":"Read the word and find the picture.","readWord":"Find the right spelling.","readSent":"Read and choose the picture.","readDo":"Read and do it.",
-  "typeCopy":"Type this word.","typeEar":"Now write what you hear.","typePhrase":"Type the line. Press space between the words.","typeName":"Type your name.",
+  "typeCopy":"Type this word.","typeEar":"Write what is in the picture.","typePhrase":"Type the line. Press space between the words.","typeName":"Type your name.",
   "line":"Drive the car along the numbers. Where will it stop?","ten":"How many more to make ten?","scale":"Make the scales level.","build":"Build this number. A stick is ten, a cube is one.","which":"What number is this?","seq":"What number comes next?","cmp":"Which number is bigger?","solve":"What do we get?","plus":"plus","minus":"minus","equals":"equals",
   "pay":"Pay exactly what it costs.","coins":"How much money is here?","enough":"Is there enough money for this?","change":"How much change will you get?","both":"How much are both things together?","clockRead":"What time is it?","clockSet":"Set the hands to this time.","clockHelp":"The short hand shows the hours, and the long one the minutes.",
   "partHere":"Read the label and find it in the picture.","carChain":"How does a car move? Show in order where the power comes from and how it gets to the wheels. Start with the fuel.","carGo":"Fuel burns in the engine. The engine turns the shaft through the gearbox, and the shaft turns the wheels. Off we go!"},
@@ -186,7 +186,7 @@ SAY = {
   "walkStart":"Ketdik! Birinchi toshni bos.","walkNext":"Yana yuramiz.","found":"Voding uchun topildiq!","valley":"Bu sening voding. Topilgan narsalarni xohlagan joyingga qoʻy.","tooMany":"Bu koʻp. Kichikroq son ayt.","tooFew":"Bu kam. Kattaroq son ayt.","tipNext":"Naqshni ovoz chiqarib ayt. Nima takrorlanyapti?","tipTable":"Avval qatorga, keyin ustunga qara. Ularda hali nima yoʻq?","evening":"Quyosh botyapti. Dam olish vaqti. Ertagacha!","slow":"Sekin. Bitta barmoq bilan.",
   "trace":"Harfni chiz. Sariq nuqtadan boshla.","again":"Yana nima qilsa boʻladi?",
   "readFind":"Qayerda yozilganini top.","readPic":"Soʻzni oʻqi va rasmini top.","readWord":"Toʻgʻri yozilganini top.","readSent":"Oʻqi va rasmni tanla.","readDo":"Oʻqi va bajar.",
-  "typeCopy":"Bu soʻzni yoz.","typeEar":"Eshitib, oʻzing yoz.","typePhrase":"Qatorni yoz. Soʻzlar orasida probelni bos.","typeName":"Ismingni yoz.",
+  "typeCopy":"Bu soʻzni yoz.","typeEar":"Rasmda nima bor? Oʻzing yoz.","typePhrase":"Qatorni yoz. Soʻzlar orasida probelni bos.","typeName":"Ismingni yoz.",
   "line":"Mashinani sonlar boʻylab hayda. U qayerda toʻxtaydi?","ten":"Oʻngacha nechta yetmaydi?","scale":"Tarozini tenglashtir.","build":"Bu sonni yigʻ. Ustun bu oʻn, kubik bu bir.","which":"Bu qaysi son?","seq":"Keyingi son qaysi?","cmp":"Qaysi son katta?","solve":"Nechta boʻladi?","plus":"plyus","minus":"minus","equals":"teng",
   "pay":"Qancha tursa, shuncha toʻla.","coins":"Bu yerda qancha pul bor?","enough":"Bunga pul yetadimi?","change":"Senga qancha qaytim berishadi?","both":"Ikkalasi birga qancha turadi?","clockRead":"Soat necha boʻldi?","clockSet":"Millarni shu vaqtga qoʻy.","clockHelp":"Kalta mil soatni, uzun mil daqiqani koʻrsatadi.",
   "partHere":"Yozuvni oʻqi va uni rasmdan top.","carChain":"Mashina qanday yuradi? Kuch qayerdan kelib, gʻildirakka qanday yetishini tartib bilan koʻrsat. Benzindan boshla.","carGo":"Benzin motorda yonadi. Motor quti orqali valni, val esa gʻildiraklarni aylantiradi. Ketdik!"},
@@ -346,11 +346,57 @@ _MORE = {
 _TITLES = {"ru": {"tale": "Расскажи историю", "keys": "Клавиатура", "abc": "Букварь", "mul": "Таблица умножения", "eqn": "Уравнения", "phys": "Опыты", "sudoku": "Судоку"}, "en": {"tale": "Tell the story", "keys": "Keyboard", "abc": "The alphabet book", "mul": "Times table", "eqn": "Equations", "phys": "Experiments", "sudoku": "Sudoku"}, "uz": {"tale": "Hikoya aytib ber", "keys": "Klaviatura", "abc": "Alifbe", "mul": "Koʻpaytirish jadvali", "eqn": "Tenglamalar", "phys": "Tajribalar", "sudoku": "Sudoku"}}
 for _l in _MORE:
     SAY[_l].update(_MORE[_l]); TITLES[_l].update(_TITLES[_l]); TITLES[_l].pop("find", None)
+_START = {
+ "ru": {
+  "countSame": "Найди, где столько же.",
+  "countGive": "Каждому по одному. Положи столько же и нажми на галочку.",
+  "countMore": "Где больше?",
+  "digitMeet": "Обведи цифру.",
+  "digitPick": "Какой цифрой это записать?",
+  "digitFind": "Где столько?",
+  "digitKey": "Нажми эту цифру на клавиатуре.",
+  "digitHole": "Какой цифры не хватает?",
+  "digitFlip": "Какая цифра написана правильно?",
+  "order": "Что было сначала? Поставь картинки по порядку.",
+  "taleWatch": "Посмотри историю. Потом разложишь её сама.",
+  "lesson": "Сначала посмотрим, как это работает."
+ },
+ "en": {
+  "countSame": "Find the same number.",
+  "countGive": "One for each. Put as many and press the tick.",
+  "countMore": "Where are there more?",
+  "digitMeet": "Trace the number.",
+  "digitPick": "Which number is it?",
+  "digitFind": "Where are there so many?",
+  "digitKey": "Press this number on the keyboard.",
+  "digitHole": "Which number is missing?",
+  "digitFlip": "Which number is written the right way?",
+  "order": "What came first? Put the pictures in order.",
+  "taleWatch": "Watch the story. Then you will put it together.",
+  "lesson": "First let us see how it works."
+ },
+ "uz": {
+  "countSame": "Xuddi shuncha qayerda? Top.",
+  "countGive": "Har biriga bittadan. Shuncha qoʻy va belgini bos.",
+  "countMore": "Qayerda koʻp?",
+  "digitMeet": "Raqamni chiz.",
+  "digitPick": "Bu qaysi raqam?",
+  "digitFind": "Shuncha qayerda?",
+  "digitKey": "Bu raqamni klaviaturada bos.",
+  "digitHole": "Qaysi raqam yetishmayapti?",
+  "digitFlip": "Qaysi raqam toʻgʻri yozilgan?",
+  "order": "Avval nima boʻldi? Rasmlarni tartib bilan qoʻy.",
+  "taleWatch": "Hikoyani koʻr. Keyin oʻzing terasan.",
+  "lesson": "Avval bu qanday ishlashini koʻramiz."
+ }
+}
+_START_T = {"ru": {"count": "Сколько?", "digit": "Цифры", "order": "Что сначала?"}, "en": {"count": "How many?", "digit": "Numbers", "order": "What comes first?"}, "uz": {"count": "Nechta?", "digit": "Raqamlar", "order": "Avval nima?"}}
+for _l in _START: SAY[_l].update(_START[_l]); TITLES[_l].update(_START_T[_l])
 # words on buttons, not spoken
 UI = {
- "ru": {"hello": "ПРИВЕТ", "sink": "Утонет", "float": "Поплывёт"},
- "en": {"hello": "HELLO", "sink": "It sinks", "float": "It floats"},
- "uz": {"hello": "SALOM", "sink": "Choʻkadi", "float": "Suzadi"},
+ "ru": {"skill": "Умею", "know": "Узнаю", "hello": "ПРИВЕТ", "sink": "Утонет", "float": "Поплывёт"},
+ "en": {"skill": "I can", "know": "I find out", "hello": "HELLO", "sink": "It sinks", "float": "It floats"},
+ "uz": {"skill": "Qila olaman", "know": "Bilib olaman", "hello": "SALOM", "sink": "Choʻkadi", "float": "Suzadi"},
 }
 # our own heroes: name and first words. No character of any film or series is copied.
 WORLDS = {

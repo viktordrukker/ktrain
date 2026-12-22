@@ -1,122 +1,77 @@
-/** "Tell the story": four mixed pictures are put in order, then the story is told: first hers, aloud, then the voice's. */
+/** "Tell the story": first she watches it in order, then puts the mixed pictures back, then tells it herself. */
 import type { KeyHit } from "../input";
-import { BaseGame, el, shuffle, center, pickLearning } from "./common";
-import { content, voice } from "../content";
+import { el, pickLearning } from "./common";
+import { content, pack, voice } from "../content";
 import { draw } from "./comic";
-import { say, sfx, stopVoice } from "../audio";
-import * as fx from "../fx";
-import { progress, save } from "../store";
+import { say } from "../audio";
+import { SlotsGame, type Story } from "./order";
+import { progress } from "../store";
 
-export class TaleGame extends BaseGame {
-  kbdMode = null;
-  private row!: HTMLElement;
+export class TaleGame extends SlotsGame {
+  protected game = "tale" as const;
   private i = 0;
   private last?: number;
-  private at = 0;
-  private busy = true;
-  private misses = 0;
-  private cards: { k: number; el: HTMLElement }[] = [];
+  private go: (() => void) | null = null;
 
-  protected begin() {
-    this.row = el("div", "tale");
-    this.ctx.stage.append(this.row);
-    this.later(() => this.next(), 250);
+  private get good() {
+    return content.comics[this.i].options.findIndex((o) => o.good);
+  }
+  private text(k: number) {
+    const t = pack(this.ctx.lang).comics[this.i];
+    return k < 3 ? t.frames[k] : t.options[this.good].then;
   }
 
-  private next() {
-    this.i = this.last = pickLearning([...content.comics.keys()], (k) => progress.seen[`tale:${content.comics[k].id}`] ?? 0, this.last);
+  protected make(): Story {
+    // stories she already knows from "Stories" come first
+    const known = [...content.comics.keys()].filter((k) => progress.seen[`cm:${content.comics[k].id}`]);
+    const pool = known.length ? known : [...content.comics.keys()];
+    this.i = this.last = pickLearning(pool, (k) => progress.seen[`tale:${content.comics[k].id}`] ?? 0, this.last);
     const c = content.comics[this.i];
-    const good = c.options.findIndex((o) => o.good);
-    const pics = [...c.frames.map((f) => draw(f.s, f.bg)), draw(c.options[good].s, c.frames[2].bg)];
-    let order = shuffle([0, 1, 2, 3]);
-    while (order.every((k, n) => k === n)) order = shuffle(order);
-    this.at = this.misses = 0;
-    this.row.classList.remove("ready");
-    this.cards = order.map((k, n) => {
-      const b = el("button", "paper tale-card");
-      b.dataset.k = String(k);
-      b.append(pics[k], el("span", "badge", String(n + 1)), el("b", "tale-no"));
-      b.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        this.tap(n);
-      });
-      return { k, el: b };
-    });
-    this.row.replaceChildren(...this.cards.map((x) => x.el));
-    this.busy = false;
-    say(this.ctx.lang, [voice.game("tale")]);
+    return { id: c.id, cards: [...c.frames.map((f) => draw(f.s, f.bg)), draw(c.options[this.good].s, c.frames[2].bg)] };
   }
 
   private clip(k: number) {
-    const good = content.comics[this.i].options.findIndex((o) => o.good);
-    return k < 3 ? [voice.frame(this.i, k)] : [voice.option(this.i, good), voice.outcome(this.i, good)];
+    return k < 3 ? [voice.frame(this.i, k)] : [voice.option(this.i, this.good), voice.outcome(this.i, this.good)];
   }
 
-  private tap(n: number) {
-    const c = this.cards[n];
-    if (this.busy || !c || c.el.classList.contains("on")) return;
-    if (c.k !== this.at) {
-      this.misses++;
-      this.ctx.miss();
-      this.ctx.mascot("think");
-      sfx.boop();
-      c.el.classList.remove("shake");
-      void c.el.offsetWidth;
-      c.el.classList.add("shake");
-      say(this.ctx.lang, [voice.game("taleNo")]);
-      if (this.misses >= 3) this.cards.find((x) => x.k === this.at)?.el.classList.add("glow");
-      return;
-    }
-    c.el.classList.add("on");
-    c.el.classList.remove("glow");
-    c.el.querySelector(".tale-no")!.textContent = String(this.at + 1);
-    c.el.style.order = String(this.at - 10);
-    sfx.note(this.at + 2);
-    this.at++;
-    if (this.at === 4) void this.told();
+  /** The whole story once, picture by picture, with the words under it. */
+  protected async intro() {
+    const film = el("div", "paper flipbook tale-film");
+    this.wrap.append(film);
+    this.wrap.classList.add("film");
+    say(this.ctx.lang, [voice.game("taleWatch")]);
+    await this.wait(600);
+    await this.walk(async (k) => {
+      film.replaceChildren(this.story.cards[k].cloneNode(true), el("div", "caption", this.text(k)), el("b", "film-no", String(k + 1)));
+      await say(this.ctx.lang, this.clip(k), { gap: 150 });
+      await this.wait(300);
+    });
+    film.remove();
+    this.wrap.classList.remove("film");
   }
 
-  /** The pictures stand in order. Her own story comes first; a tap or a key starts the voice's. */
-  private async told() {
-    this.busy = true;
-    stopVoice();
-    sfx.chime();
-    this.ctx.mascot("happy");
-    this.row.classList.add("ready");
-    const { lang } = this.ctx;
+  /** Her own story comes first; a tap or a key goes on. */
+  protected async told() {
     const mine = el("button", "paper tale-talk");
     mine.append(el("span", "tale-mouth"), el("span", "tale-next", "▶"));
-    this.row.append(mine);
-    await say(lang, [voice.game("taleTell")]);
+    this.wrap.append(mine);
+    await say(this.ctx.lang, [voice.game("taleTell")]);
     if (!this.alive) return;
     await new Promise<void>((r) => {
       this.go = r;
       mine.addEventListener("pointerdown", (e) => (e.preventDefault(), r()));
-      this.later(r, 45000);
+      this.later(r, 60000);
     });
     this.go = null;
     mine.remove();
-    for (let k = 0; k < 4 && this.alive; k++) {
-      this.cards.forEach((x) => x.el.classList.toggle("say", x.k === k));
-      await say(lang, this.clip(k), { gap: 200 });
-      if (!(await this.wait(250))) return;
-    }
-    if (!this.alive) return;
-    const id = `tale:${content.comics[this.i].id}`;
-    progress.seen[id] = (progress.seen[id] ?? 0) + 1;
-    save();
-    const [x, y] = center(this.row);
-    fx.leaves(x, y);
-    const c = content.comics[this.i];
-    await this.ctx.reward(x, y, draw([c.options.find((o) => o.good)!.icon]));
-    if (this.alive) this.next();
   }
-  private go: (() => void) | null = null;
+
+  protected token() {
+    return draw([content.comics[this.i].options[this.good].icon]);
+  }
 
   key(hit: KeyHit) {
     if (this.go && /^(Enter|NumpadEnter|Space)$/.test(hit.code)) return this.go();
-    const m = /^(?:Digit|Numpad)([1-4])$/.exec(hit.code);
-    if (m) this.tap(Number(m[1]) - 1);
+    super.key(hit);
   }
 }
-

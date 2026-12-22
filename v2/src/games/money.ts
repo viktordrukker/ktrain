@@ -7,6 +7,7 @@
 import { el, picture, pick } from "./common";
 import { content, pack, voice } from "../content";
 import { sfx } from "../audio";
+import { firstTimes, showHand } from "../hand";
 import { AnswerGame, int, sayNum } from "./answer";
 
 type Kind = "pay" | "coins" | "enough" | "both" | "change";
@@ -106,6 +107,7 @@ export class MoneyGame extends AnswerGame {
       else if (/Enter|Space/.test(code)) ok();
       return true;
     };
+    if (firstTimes("money:pay")) this.later(() => void showHand([tray.children[1], plate, tray.lastElementChild]), 900);
     this.onWrong = () => {
       show = true;
       draw();

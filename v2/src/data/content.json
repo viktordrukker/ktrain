@@ -741,7 +741,7 @@
     "readSent": "Прочитай и выбери картинку.",
     "readDo": "Прочитай и сделай.",
     "typeCopy": "Набери это слово.",
-    "typeEar": "Напиши сама, на слух.",
+    "typeEar": "Напиши сама, что нарисовано.",
     "typePhrase": "Набери строчку. Между словами нажимай пробел.",
     "typeName": "Набери своё имя.",
     "line": "Проведи машину по числам. Где она остановится?",
@@ -808,7 +808,19 @@
     "weighTip": "Посмотри, что есть на обоих весах.",
     "oddTip": "Чем похожи три из них?",
     "newWorld": "Ты открыла новый мир!",
-    "chooseWorld": "С кем пойдём сегодня?"
+    "chooseWorld": "С кем пойдём сегодня?",
+    "countSame": "Найди, где столько же.",
+    "countGive": "Каждому по одному. Положи столько же и нажми на галочку.",
+    "countMore": "Где больше?",
+    "digitMeet": "Обведи цифру.",
+    "digitPick": "Какой цифрой это записать?",
+    "digitFind": "Где столько?",
+    "digitKey": "Нажми эту цифру на клавиатуре.",
+    "digitHole": "Какой цифры не хватает?",
+    "digitFlip": "Какая цифра написана правильно?",
+    "order": "Что было сначала? Поставь картинки по порядку.",
+    "taleWatch": "Посмотри историю. Потом разложишь её сама.",
+    "lesson": "Сначала посмотрим, как это работает."
    },
    "titles": {
     "read": "Читаем",
@@ -835,7 +847,10 @@
     "mul": "Таблица умножения",
     "eqn": "Уравнения",
     "phys": "Опыты",
-    "sudoku": "Судоку"
+    "sudoku": "Судоку",
+    "count": "Сколько?",
+    "digit": "Цифры",
+    "order": "Что сначала?"
    },
    "missions": [
     "Найди дома три круглых предмета.",
@@ -984,6 +999,8 @@
     ]
    },
    "ui": {
+    "skill": "Умею",
+    "know": "Узнаю",
     "hello": "ПРИВЕТ",
     "sink": "Утонет",
     "float": "Поплывёт"
@@ -3040,7 +3057,7 @@
     "readSent": "Read and choose the picture.",
     "readDo": "Read and do it.",
     "typeCopy": "Type this word.",
-    "typeEar": "Now write what you hear.",
+    "typeEar": "Write what is in the picture.",
     "typePhrase": "Type the line. Press space between the words.",
     "typeName": "Type your name.",
     "line": "Drive the car along the numbers. Where will it stop?",
@@ -3107,7 +3124,19 @@
     "weighTip": "Look for the thing that is on both scales.",
     "oddTip": "How are three of them alike?",
     "newWorld": "You have opened a new world!",
-    "chooseWorld": "Who shall we go with today?"
+    "chooseWorld": "Who shall we go with today?",
+    "countSame": "Find the same number.",
+    "countGive": "One for each. Put as many and press the tick.",
+    "countMore": "Where are there more?",
+    "digitMeet": "Trace the number.",
+    "digitPick": "Which number is it?",
+    "digitFind": "Where are there so many?",
+    "digitKey": "Press this number on the keyboard.",
+    "digitHole": "Which number is missing?",
+    "digitFlip": "Which number is written the right way?",
+    "order": "What came first? Put the pictures in order.",
+    "taleWatch": "Watch the story. Then you will put it together.",
+    "lesson": "First let us see how it works."
    },
    "titles": {
     "read": "Reading",
@@ -3134,7 +3163,10 @@
     "mul": "Times table",
     "eqn": "Equations",
     "phys": "Experiments",
-    "sudoku": "Sudoku"
+    "sudoku": "Sudoku",
+    "count": "How many?",
+    "digit": "Numbers",
+    "order": "What comes first?"
    },
    "missions": [
     "Find three round things at home.",
@@ -3283,6 +3315,8 @@
     ]
    },
    "ui": {
+    "skill": "I can",
+    "know": "I find out",
     "hello": "HELLO",
     "sink": "It sinks",
     "float": "It floats"
@@ -5242,7 +5276,7 @@
     "readSent": "Oʻqi va rasmni tanla.",
     "readDo": "Oʻqi va bajar.",
     "typeCopy": "Bu soʻzni yoz.",
-    "typeEar": "Eshitib, oʻzing yoz.",
+    "typeEar": "Rasmda nima bor? Oʻzing yoz.",
     "typePhrase": "Qatorni yoz. Soʻzlar orasida probelni bos.",
     "typeName": "Ismingni yoz.",
     "line": "Mashinani sonlar boʻylab hayda. U qayerda toʻxtaydi?",
@@ -5309,7 +5343,19 @@
     "weighTip": "Ikkala tarozida ham bor narsaga qara.",
     "oddTip": "Uchtasi nimasi bilan oʻxshash?",
     "newWorld": "Sen yangi dunyoni ochding!",
-    "chooseWorld": "Bugun kim bilan boramiz?"
+    "chooseWorld": "Bugun kim bilan boramiz?",
+    "countSame": "Xuddi shuncha qayerda? Top.",
+    "countGive": "Har biriga bittadan. Shuncha qoʻy va belgini bos.",
+    "countMore": "Qayerda koʻp?",
+    "digitMeet": "Raqamni chiz.",
+    "digitPick": "Bu qaysi raqam?",
+    "digitFind": "Shuncha qayerda?",
+    "digitKey": "Bu raqamni klaviaturada bos.",
+    "digitHole": "Qaysi raqam yetishmayapti?",
+    "digitFlip": "Qaysi raqam toʻgʻri yozilgan?",
+    "order": "Avval nima boʻldi? Rasmlarni tartib bilan qoʻy.",
+    "taleWatch": "Hikoyani koʻr. Keyin oʻzing terasan.",
+    "lesson": "Avval bu qanday ishlashini koʻramiz."
    },
    "titles": {
     "read": "Oʻqiymiz",
@@ -5336,7 +5382,10 @@
     "mul": "Koʻpaytirish jadvali",
     "eqn": "Tenglamalar",
     "phys": "Tajribalar",
-    "sudoku": "Sudoku"
+    "sudoku": "Sudoku",
+    "count": "Nechta?",
+    "digit": "Raqamlar",
+    "order": "Avval nima?"
    },
    "missions": [
     "Uydan uchta dumaloq narsa top.",
@@ -5485,6 +5534,8 @@
     ]
    },
    "ui": {
+    "skill": "Qila olaman",
+    "know": "Bilib olaman",
     "hello": "SALOM",
     "sink": "Choʻkadi",
     "float": "Suzadi"

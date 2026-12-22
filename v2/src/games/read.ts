@@ -11,7 +11,7 @@ import type { KbdMode } from "../keyboard";
 import { ChoiceGame, type Round } from "./choice";
 import { el, picture, shuffle, pick, somePraise } from "./common";
 import { content, pack, voice, letterKind, codeFor, digitForCode, type ReadWord, type Scene } from "../content";
-import { say, sfx } from "../audio";
+import { say, speaks, sfx } from "../audio";
 import { progress } from "../store";
 import { pickNext } from "../learn";
 
@@ -89,14 +89,15 @@ export class ReadGame extends ChoiceGame {
     this.ctx.kbd?.el.classList.add("off");
     const kinds =
       level < 6 ? ["find"] : level < 14 ? ["pic", "pic", "find"] : level < 26 ? ["pic", "word", "word"] : level < 40 ? ["sent", "sent", "word", "pic"] : ["sent", "sent", "do", "do", "word"];
-    const k = pick(kinds);
+    // finding what was said needs a voice; without it she reads short words from the start
+    const k = pick(speaks() ? kinds : kinds.map((x) => (x === "find" ? "pic" : x)));
     return k === "find" ? this.find(level) : k === "pic" ? this.pic(level) : k === "word" ? this.word(level) : k === "sent" ? this.sent() : this.doIt();
   }
 
   private words(level: number): ReadWord[] {
     const all = pack(this.ctx.lang).read;
     const en = this.ctx.lang === "en";
-    const max = level < 14 ? (en ? 4 : 5) : level < 22 ? (en ? 6 : 7) : 99;
+    const max = level < 6 ? 3 : level < 14 ? (en ? 4 : 5) : level < 22 ? (en ? 6 : 7) : 99;
     const min = level < 22 ? 2 : 5;
     return all.filter((w) => w.w.length <= max && w.w.length >= min);
   }

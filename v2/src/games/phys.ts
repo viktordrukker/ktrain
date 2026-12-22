@@ -8,6 +8,7 @@ import type { KeyHit } from "../input";
 import { BaseGame, el, picture, center, pick, shuffle } from "./common";
 import { pack, voice, img } from "../content";
 import { say, sfx, stopVoice } from "../audio";
+import { firstTimes, showHand } from "../hand";
 import * as fx from "../fx";
 import { progress, save } from "../store";
 import { levelUp } from "../learn";
@@ -32,6 +33,9 @@ export class PhysGame extends BaseGame {
   private bag: Kind[] = [];
   private own: (code: string) => void = () => {};
   private lastThing = "";
+  /** The first time an experiment is shown: the hand does it, the reason is told, then it is her turn. */
+  private demo = false;
+  private auto: { at: () => Element | null | undefined; run: () => void } | null = null;
 
   private get level() {
     return progress.levels[`phys:${this.ctx.lang}`] ?? 0;
@@ -59,10 +63,24 @@ export class PhysGame extends BaseGame {
     this.lab.replaceChildren();
     this.ctl.replaceChildren();
     this.own = () => {};
+    this.auto = null;
     this.busy = false;
     this[this.kind]();
+    this.demo = firstTimes(`lesson:phys:${this.kind}`, 1);
+    if (this.demo) return void this.show();
     say(this.ctx.lang, this.prompt);
     this.arm();
+  }
+
+  private async show() {
+    clearTimeout(this.idle);
+    this.lab.classList.add("lesson");
+    say(this.ctx.lang, [voice.game("lesson")]);
+    if (!(await this.wait(1700))) return;
+    const a = this.auto as { at: () => Element | null | undefined; run: () => void } | null;
+    if (!a) return;
+    await showHand([a.at()]);
+    if (this.alive) a.run();
   }
 
   private arm() {
@@ -93,6 +111,13 @@ export class PhysGame extends BaseGame {
     this.ctx.mascot("happy");
     const [x, y] = center(this.lab);
     fx.ring(x, y);
+    if (this.demo) {
+      await say(this.ctx.lang, [voice.game(because as "physLeverB")]);
+      if (!(await this.wait(1200))) return;
+      this.demo = false;
+      this.bag.push(this.kind); // the same again, now by herself
+      return this.next();
+    }
     progress.seen[`phys:${this.kind}`] = (progress.seen[`phys:${this.kind}`] ?? 0) + 1;
     levelUp("phys", this.ctx.lang, this.misses === 0);
     save();
@@ -115,8 +140,9 @@ export class PhysGame extends BaseGame {
       b.append(node, el("span", "badge", String(i + 1)));
       b.addEventListener("pointerdown", (e) => {
         e.preventDefault();
-        if (!this.busy && !b.classList.contains("used")) go();
+        if (!this.busy && !this.demo && !b.classList.contains("used")) go();
       });
+      if (ok) this.auto = { at: () => b, run: go };
       this.ctl.append(b);
       return b;
     });
@@ -162,8 +188,9 @@ export class PhysGame extends BaseGame {
     s.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       const p = (e.target as Element).closest<SVGGElement>(".peg");
-      if (p) put(Number(p.dataset.k));
+      if (p && !this.demo) put(Number(p.dataset.k));
     });
+    this.auto = { at: () => s.querySelector(`.peg[data-k="${at}"] .spot`), run: () => put(at) };
     this.own = (code) => {
       const n = /^(?:Digit|Numpad)([1-5])$/.exec(code);
       if (n) put(Number(n[1]));
@@ -389,8 +416,21 @@ export class PhysGame extends BaseGame {
     s.addEventListener("pointerdown", (e) => {
       e.preventDefault();
       const m = (e.target as Element).closest<SVGGElement>(".mirror");
-      if (m) flip(Number(m.dataset.i));
+      if (m && !this.demo) flip(Number(m.dataset.i));
     });
+    const wrong = () => state.findIndex((m) => m.now !== m.slash);
+    this.auto = {
+      at: () => s.querySelector(`.mirror[data-i="${wrong()}"]`),
+      run: () => {
+        const go = () => {
+          const w = wrong();
+          if (w < 0 || this.busy) return;
+          flip(w);
+          this.later(go, 900);
+        };
+        go();
+      },
+    };
     this.own = (code) => {
       const n = /^(?:Digit|Numpad)([1-9])$/.exec(code);
       if (n) flip(Number(n[1]) - 1);
@@ -403,6 +443,6 @@ export class PhysGame extends BaseGame {
   }
 
   key(hit: KeyHit) {
-    if (!this.busy) this.own(hit.code);
+    if (!this.busy && !this.demo) this.own(hit.code);
   }
 }

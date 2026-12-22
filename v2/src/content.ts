@@ -38,6 +38,7 @@ export interface LangPack {
   words: Word[];
   phrases: { praise: string[] } & Record<string, unknown>;
   missions: string[];
+  game: Record<string, string>;
   cons: string; // consonants and vowels for the first syllables ("" in English)
   vows: string;
   read: ReadWord[]; // every word that has a picture, short ones first
@@ -46,7 +47,7 @@ export interface LangPack {
   typePhrases: string[];
   topics: Record<TopicId, { parts: Record<string, { name: string; label: string; does: string; ask: string }>; chains: { ask: string; end: string }[]; why: Record<WhyKey | "q" | "hint" | "because", string>[]; early: Record<string, string>; fix: string[] }>;
   clock: { hour: string[]; half: string[]; later: string[]; yes: [string, string] };
-  ui: { hello: string; sink: string; float: string };
+  ui: { hello: string; skill: string; know: string; sink: string; float: string };
   worlds: Record<string, { name: string; hello: string }>;
   comics: { frames: string[]; options: { do: string; then: string }[] }[];
 }
@@ -99,6 +100,7 @@ export type GamePhrase =
   | "walkStart" | "walkNext" | "found" | "valley" | "tooMany" | "tooFew" | "tipNext" | "tipTable" | "evening" | "slow" | "trace" | "again"
   | "readFind" | "readPic" | "readWord" | "readSent" | "readDo" | "typeCopy" | "typeEar" | "typePhrase" | "typeName"
   | "line" | "ten" | "scale" | "build" | "which" | "seq" | "cmp" | "solve" | "plus" | "minus" | "equals" | "partHere"
+  | "countSame" | "countGive" | "countMore" | "digitMeet" | "digitPick" | "digitFind" | "digitKey" | "digitHole" | "digitFlip" | "order" | "taleWatch" | "lesson"
   | "tale" | "taleNo" | "taleTell" | "abcSyl" | "startName" | "startWord" | "keysNew" | "keysRow" | "keysEar" | "keysPic" | "keysWord" | "abcKey" | "abcStart" | "abcAll" | "abcSmall" | "times" | "mulArray" | "mulRect" | "mulSkip" | "eqnBag" | "eqnTwins" | "eqnShapes" | "eqnX" | "physLever" | "physLeverB" | "physGears" | "physGearsB" | "physCircuit" | "physCircuitB" | "physCircuitNo" | "physFloat" | "physFloatB" | "physSinkB" | "physShipB" | "physMirror" | "physMirrorB" | "sudoku" | "sudokuNo" | "weighMax" | "weighMin" | "odd" | "weighTip" | "oddTip" | "newWorld" | "chooseWorld"
   | "pay" | "coins" | "enough" | "change" | "both" | "clockRead" | "clockSet" | "clockHelp";
 

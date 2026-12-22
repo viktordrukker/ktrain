@@ -20,9 +20,9 @@ export interface Chapter {
 }
 
 export const CHAPTERS: Chapter[] = [
-  { id: "sky", title: "Буквы под пальцами", goals: [
-    { g: "keys", lv: 6, text: "нажимает буквы среднего ряда двумя руками" }, { g: "abc", lv: 8, text: "знает 8 букв: звук, знак и клавишу" }, { g: "math", lv: 10, text: "складывает и вычитает до 10" },
-    { g: "phys", lv: 2, text: "предполагает и проверяет опытом" }, { g: "tale", lv: 1, text: "раскладывает историю по порядку" } ] },
+  { id: "sky", title: "Сколько? Цифры и первые клавиши", goals: [
+    { g: "count", lv: 10, text: "видит, где столько же, больше и меньше, до 10" }, { g: "digit", lv: 12, text: "узнаёт и пишет все цифры, знает, сколько это" }, { g: "keys", lv: 6, text: "нажимает буквы среднего ряда двумя руками" },
+    { g: "abc", lv: 6, text: "знает 6 букв: звук, знак и клавишу" }, { g: "order", lv: 3, text: "видит, что сначала, а что потом" } ] },
   { id: "snow", title: "Слоги и десяток", goals: [
     { g: "keys", lv: 14, text: "находит большинство букв на клавиатуре" }, { g: "read", lv: 8, text: "читает слоги и первые слова" }, { g: "math", lv: 14, text: "знает состав числа 10" },
     { g: "clock", lv: 5, text: "узнаёт целые часы" }, { g: "sudoku", lv: 1, text: "держит в уме два правила сразу" } ] },
@@ -46,7 +46,7 @@ export const CHAPTERS: Chapter[] = [
 export const ENOUGH = 12;
 
 /** When an activity joins the daily walk: chapter numbers from 0. In the book everything is open from the start. */
-export const FROM: Partial<Record<GameId, number>> = { type: 1, sudoku: 1, blueprint: 1, clock: 1, memory: 1, car: 1, eqn: 2, money: 2, space: 2, body: 2, mul: 3 };
+export const FROM: Partial<Record<GameId, number>> = { type: 1, sudoku: 1, blueprint: 1, clock: 1, memory: 1, tale: 2, car: 1, eqn: 2, money: 2, space: 2, body: 2, mul: 3 };
 
 const ANY = new Set<GameId>(["robot", "blueprint", "memory", "sudoku"]);
 
@@ -56,6 +56,7 @@ export function skill(g: GameId, lang: Lang): number {
   if (g === "abc") return count(`abc:${lang}:`);
   if (g === "comic") return count("cm:");
   if (g === "tale") return count("tale:");
+  if (g === "order") return count("order:");
   // a starting level is a guess, not a result: it counts only after she has played
   if (!Object.keys(progress.last).some((k) => k.endsWith(`:${g}`))) return 0;
   return progress.levels[ANY.has(g) ? g : `${g}:${lang}`] ?? 0;

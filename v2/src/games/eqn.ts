@@ -6,6 +6,7 @@
 import { el, pick, shuffle } from "./common";
 import { content, voice } from "../content";
 import { sfx } from "../audio";
+import { firstTimes, showHand } from "../hand";
 import { shapeEl } from "./choice";
 import { AnswerGame, int, sayNum } from "./answer";
 
@@ -94,6 +95,7 @@ export class EqnGame extends AnswerGame {
       take();
       return true;
     };
+    if (a && firstTimes("eqn:minus")) this.later(() => void showHand([minus]), 900);
     this.help = () => {
       while (left) left--, right--;
       split = true;

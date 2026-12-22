@@ -7,6 +7,7 @@
 import { el, pick } from "./common";
 import { voice } from "../content";
 import { sfx } from "../audio";
+import { firstTimes, showHand } from "../hand";
 import { progress } from "../store";
 import { AnswerGame, int, sayNum } from "./answer";
 
@@ -125,6 +126,7 @@ export class MulGame extends AnswerGame {
     };
     this.help = () => cells.forEach((x, i) => x.classList.toggle("way", Math.floor(i / N) < a && i % N < b));
     this.token = () => el("span", "tok", `${a}×${b}`);
+    if (firstTimes("mul:rect")) this.later(() => void showHand([cells[0], cells[N * 2 + 3], ctl.firstElementChild]), 900);
   }
 
   private skip(b: number) {

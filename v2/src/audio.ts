@@ -1,6 +1,7 @@
 import type { Lang } from "./content";
 import { settings } from "./store";
 import { getRecording } from "./recordings";
+import { captionFor, isRead } from "./captions";
 
 let ctx: AudioContext | null = null;
 let sfxGain: GainNode;
@@ -71,6 +72,7 @@ function fetchBytes(lang: Lang, name: string, priority: RequestPriority = "high"
 
 /** Download every clip of a language in the background, so no answer waits for the network. */
 export async function prefetchVoice(lang: Lang) {
+  if (!speaks()) return void dispatchEvent(new Event("voice-ready"));
   let names: string[] = [];
   try {
     names = Object.keys(await (await fetch(`./assets/voice/${lang}/index.json`)).json());
@@ -121,6 +123,7 @@ export function forgetClip(lang: Lang, name: string) {
 }
 
 export function preload(lang: Lang, names: string[]) {
+  if (!speaks()) return;
   for (const n of names) clip(lang, n);
 }
 
@@ -164,8 +167,32 @@ export async function say(lang: Lang, names: string[], opts: { gap?: number } = 
   }
 }
 
+/** Is there a voice at all? Listening tasks are left out without it. */
+export const speaks = () => settings.speech && settings.voice;
+
+/** Without the voice the phrase is written in a bubble. The game goes on when it has been read, or at once after a tap. */
+async function showInstead(lang: Lang, names: string[], token: number): Promise<boolean> {
+  const text = names.map((n) => captionFor(lang, n)).filter(Boolean).join(" ");
+  dispatchEvent(new CustomEvent("caption", { detail: text }));
+  const long = names.some(isRead);
+  // an instruction does not hold the game up; an explanation does
+  const ms = long ? 4200 : text ? 900 : 160;
+  await new Promise<void>((resolve) => {
+    const end = () => {
+      clearTimeout(t);
+      removeEventListener("pointerup", end);
+      removeEventListener("keydown", end, true);
+      resolve();
+    };
+    const t = setTimeout(end, ms);
+    if (long) setTimeout(() => (addEventListener("pointerup", end), addEventListener("keydown", end, true)), 500);
+  });
+  return token === voiceToken;
+}
+
 async function sayInner(lang: Lang, names: string[], opts: { gap?: number }): Promise<boolean> {
   const token = voiceToken;
+  if (!speaks()) return showInstead(lang, names, token);
   const c = audio();
   if (c.state !== "running") c.resume().catch(() => {});
   for (const name of names) {
@@ -216,53 +243,67 @@ function tone(freq: number, type: OscillatorType, t: number, dur: number, peak =
 }
 
 // ---------------------------------------------------------------- quiet background music
-// A slow random walk over a pentatonic scale with soft chords; ducks while the voice speaks.
+// Four soft chords, sixty beats a minute, a sparse melody made of their own notes, and rests. Quieter while the voice speaks.
+// A stand-in until the recorded themes come.
 
 let musicGain: GainNode | null = null;
 let musicTimer = 0;
-let musicStep = 4;
+const CHORDS = [[130.8, 196, 246.9, 329.6], [110, 164.8, 196, 261.6], [87.3, 174.6, 220, 329.6], [98, 146.8, 220, 293.7]];
+const LEVEL = 0.2;
+
+function soft(freq: number, t: number, attack: number, dur: number, peak: number) {
+  const c = audio();
+  const g = c.createGain();
+  env(g, t, attack, peak, dur);
+  g.connect(musicGain!);
+  for (const [k, a] of [[1, 1], [2, 0.18], [3, 0.05]]) {
+    const o = c.createOscillator();
+    const h = c.createGain();
+    o.frequency.value = freq * k;
+    h.gain.value = a;
+    o.connect(h).connect(g);
+    o.start(t);
+    o.stop(t + attack + dur + 0.1);
+  }
+}
 
 export function setMusic(on: boolean) {
   const c = audio();
   if (!musicGain) {
     musicGain = c.createGain();
     musicGain.gain.value = 0;
-    musicGain.connect(sfxGain);
+    const low = c.createBiquadFilter();
+    low.type = "lowpass";
+    low.frequency.value = 1400;
+    // a little room around the notes
+    const echo = c.createDelay(1);
+    echo.delayTime.value = 0.42;
+    const back = c.createGain();
+    back.gain.value = 0.28;
+    musicGain.connect(low).connect(sfxGain);
+    low.connect(echo).connect(back).connect(echo);
+    back.connect(sfxGain);
   }
   clearInterval(musicTimer);
   if (!on) {
     musicGain.gain.setTargetAtTime(0, c.currentTime, 0.3);
     return;
   }
-  musicGain.gain.setTargetAtTime(0.16, c.currentTime, 0.5);
+  musicGain.gain.setTargetAtTime(LEVEL, c.currentTime, 1.5);
   let beat = 0;
-  musicTimer = window.setInterval(() => {
-    if (!musicGain || c.state !== "running") return;
-    const t = c.currentTime;
-    musicGain.gain.setTargetAtTime(speaking ? 0.05 : 0.16, t, 0.15);
-    musicStep = Math.max(0, Math.min(9, musicStep + Math.floor(Math.random() * 5) - 2));
-    const f = PENTA[musicStep];
-    const o = c.createOscillator();
-    const g = c.createGain();
-    o.type = "sine";
-    o.frequency.value = f;
-    env(g, t, 0.02, 0.5, 0.9);
-    o.connect(g).connect(musicGain);
-    o.start(t);
-    o.stop(t + 1);
-    if (beat++ % 8 === 0) {
-      for (const k of [0, 2, 4]) {
-        const ob = c.createOscillator();
-        const gb = c.createGain();
-        ob.type = "triangle";
-        ob.frequency.value = PENTA[k] / 2;
-        env(gb, t, 0.3, 0.18, 3.2);
-        ob.connect(gb).connect(musicGain);
-        ob.start(t);
-        ob.stop(t + 3.6);
-      }
-    }
-  }, 480);
+  const step = () => {
+    if (!musicGain || c.state !== "running" || document.hidden) return;
+    const t = c.currentTime + 0.05;
+    musicGain.gain.setTargetAtTime(speaking && speaks() ? LEVEL * 0.3 : LEVEL, t, 0.3);
+    const bar = Math.floor(beat / 8);
+    const chord = CHORDS[bar % 4];
+    if (beat % 8 === 0) chord.forEach((f, i) => soft(f, t + i * 0.09, 0.5, 6.5, 0.13));
+    // every fourth line is a rest
+    else if (bar % 4 !== 3 && [2, 3, 5, 6].includes(beat % 8) && Math.random() < 0.6) soft(chord[1 + Math.floor(Math.random() * 3)] * 2, t, 0.03, 2.2, 0.16);
+    beat++;
+  };
+  step();
+  musicTimer = window.setInterval(step, 1000);
 }
 
 // C major pentatonic: every combination sounds pleasant

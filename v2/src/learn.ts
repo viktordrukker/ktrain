@@ -29,10 +29,12 @@ const WALK: GameId[][] = [
   ["math", "eqn", "mul"],
   ["phys", "house", "car", "space", "body"],
   ["logic", "robot", "sudoku", "clock", "money", "blueprint", "trace", "memory"],
-  ["tale", "comic"],
+  ["order", "comic", "tale"],
 ];
+/** The first chapter has its own order: how many, the digits, the keyboard, then the alphabet and counting. */
+const FIRST: GameId[][] = [["count"], ["digit"], ["keys"], ["abc"], ["math"], ["order", "phys"]];
 
-export const ROUNDS: Record<GameId, number> = { keys: 5, abc: 3, read: 6, type: 4, math: 7, mul: 6, eqn: 5, phys: 5, car: 5, space: 5, body: 5, house: 5, money: 5, clock: 5, comic: 1, tale: 1, sudoku: 1, trace: 3, robot: 2, blueprint: 2, logic: 4, memory: 1 };
+export const ROUNDS: Record<GameId, number> = { count: 6, digit: 6, order: 2, keys: 5, abc: 3, read: 6, type: 4, math: 7, mul: 6, eqn: 5, phys: 5, car: 5, space: 5, body: 5, house: 5, money: 5, clock: 5, comic: 1, tale: 1, sudoku: 1, trace: 3, robot: 2, blueprint: 2, logic: 4, memory: 1 };
 
 export function walk(lang: Lang) {
   let day = progress.days[lang];
@@ -40,10 +42,13 @@ export function walk(lang: Lang) {
     // what the chapter still needs comes sooner, otherwise the activity practised longest ago
     const goals = CHAPTERS[chapterNo()].goals;
     const when = (g: GameId) => (progress.last[`${lang}:${g}`] ?? -1) - (goals.some((x) => x.g === g && !met(x, lang)) ? 1.5 : 0);
-    const steps = WALK.map((area) => area.filter((g) => (FROM[g] ?? 0) <= chapterNo()).reduce((a, b) => (when(b) < when(a) ? b : a)));
+    const first = chapterNo() === 0;
+    const steps = (first ? FIRST : WALK).map((area) => area.filter((g) => (FROM[g] ?? 0) <= chapterNo()).reduce((a, b) => (when(b) < when(a) ? b : a)));
     day = { date: today(), done: 0, planted: false, steps };
+    // no sums before the digits are known
+    if (first && !goals.filter((x) => x.g === "digit").every((x) => met(x, lang))) steps[4] = steps[5] === "order" ? "phys" : "order";
     // letters first while they are still being learned
-    if (progress.levels[`letters:${lang}`]) day.steps.splice(0, 2, "keys", "abc");
+    if (!first && progress.levels[`letters:${lang}`]) day.steps.splice(0, 2, "keys", "abc");
     progress.days[lang] = day;
     save();
   }
@@ -52,12 +57,12 @@ export function walk(lang: Lang) {
 
 // ------------------------------------------------------------------ level
 
-const VERSION = 5;
+const VERSION = 6;
 /** Start: reads syllables, adds within ten, plans the robot's way. From here the probe finds her own level in the first sitting. */
-const START: [string, number][] = [["read", 4], ["type", 4], ["math", 8], ["logic", 10], ["keys", 0], ["mul", 0], ["eqn", 0], ["phys", 0], ["car", 0], ["space", 0], ["body", 0], ["house", 0], ["money", 4], ["clock", 3]];
+const START: [string, number][] = [["read", 4], ["type", 4], ["math", 8], ["logic", 10], ["keys", 0], ["count", 0], ["digit", 0], ["mul", 0], ["eqn", 0], ["phys", 0], ["car", 0], ["space", 0], ["body", 0], ["house", 0], ["money", 4], ["clock", 3]];
 const START_ANY: [string, number][] = [["robot", 3], ["blueprint", 3], ["memory", 3], ["sudoku", 0]];
 /** Where the hardest tasks of an activity begin, plus a little: higher numbers would only delay a step back. */
-const TOP: Partial<Record<string, number>> = { read: 46, type: 50, math: 42, logic: 30, money: 30, clock: 24, keys: 36, mul: 40, eqn: 24, sudoku: 6 };
+const TOP: Partial<Record<string, number>> = { read: 46, type: 50, math: 42, logic: 30, money: 30, clock: 24, count: 16, digit: 20, keys: 36, mul: 40, eqn: 24, sudoku: 6 };
 
 export function ensureLevels(lang: Lang) {
   if (progress.v < VERSION) {

@@ -4,6 +4,7 @@ import { BaseGame, el, shuffle, center, praiseClip } from "./common";
 import { content, voice } from "../content";
 import { shapeEl } from "./choice";
 import { say, sfx, stopVoice } from "../audio";
+import { firstTimes, showHand } from "../hand";
 import * as fx from "../fx";
 import { progress, save } from "../store";
 import { levelUp } from "../learn";
@@ -61,6 +62,7 @@ export class SudokuGame extends BaseGame {
     this.draw();
     if (!this.told) say(this.ctx.lang, [voice.game("sudoku")]);
     this.told = true;
+    if (firstTimes("sudoku")) this.later(() => void showHand([this.pal.children[0], this.board.children[this.cur]]), 900);
   }
 
   private clash(b: number[], i: number, v: number) {

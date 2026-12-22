@@ -4,14 +4,15 @@ export type Place = "valley" | "forest" | "sea" | "snow";
 export const PLACES: Place[] = ["valley", "forest", "sea", "snow"];
 
 export type GameId =
-  | "keys" | "abc" | "read" | "type" | "math" | "mul" | "eqn" | "phys" | "car" | "space" | "body" | "house" | "money" | "clock" | "comic" | "tale" | "sudoku" | "trace" | "robot" | "blueprint" | "logic" | "memory";
+  | "count" | "digit" | "order" | "keys" | "abc" | "read" | "type" | "math" | "mul" | "eqn" | "phys" | "car" | "space" | "body" | "house" | "money" | "clock" | "comic" | "tale" | "sudoku" | "trace" | "robot" | "blueprint" | "logic" | "memory";
 
 export interface Settings {
   lang: Lang;
   sfx: number; // 0..1
   voice: boolean;
+  speech: boolean; // the generated voice; off until its stress and intonation are good
   lowercase: boolean; // also show small letters next to capitals
-  music: boolean;
+  tune: boolean; // quiet music
   place: Place | "auto"; // auto: another place every day
   limit: number; // minutes of play a day, 0 = no limit
   name: string; // the child's name, for typing it
@@ -44,15 +45,16 @@ export interface Progress {
   walks: number; // finished walks
   chapter: number; // of the way to school (path.ts)
   steps: number; // stops finished in this chapter
+  shown: Record<string, number>; // how many times the hand or a lesson has shown something
   world: string; // the hero she goes with today
 }
 
 const SKEY = "ktrain2.settings";
 const PKEY = "ktrain2.progress";
 
-const defaults: Settings = { lang: "ru", sfx: 0.5, voice: true, lowercase: false, music: false, place: "auto", limit: 20, name: "" };
+const defaults: Settings = { lang: "ru", sfx: 0.5, voice: true, speech: false, lowercase: false, tune: true, place: "auto", limit: 20, name: "" };
 const emptyProgress = (): Progress => ({
-  v: 0, finds: {}, seen: {}, levels: {}, probe: {}, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [], valley: [], bag: [], walks: 0, chapter: 0, steps: 0, world: "sky",
+  v: 0, finds: {}, seen: {}, levels: {}, probe: {}, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [], valley: [], bag: [], walks: 0, chapter: 0, steps: 0, shown: {}, world: "sky",
 });
 
 function load<T>(key: string, fallback: T): T {

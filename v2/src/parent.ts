@@ -20,12 +20,16 @@ const PLACE_NAMES: [Place | "auto", string][] = [["auto", "Мир героя"], 
 
 const GAME_NAMES: Record<GameId, string> = {
   read: "Читать", type: "Печатать", math: "Считать", car: "Устройство машины", space: "Космос", body: "Тело человека", comic: "Отношения и безопасность", house: "Как строят дом", money: "Деньги", clock: "Время на часах",
+  count: "Видеть количество", digit: "Знать цифры", order: "Понимать, что сначала, что потом",
   keys: "Знать клавиатуру", abc: "Буквы и звуки (букварь)", mul: "Умножать", eqn: "Находить неизвестное", phys: "Опыты и физика", sudoku: "Судоку: два правила сразу", tale: "Рассказывать по порядку",
   trace: "Писать буквы", robot: "Планировать шаги (робот)", blueprint: "Строить по схеме", logic: "Находить правило", memory: "Память и чтение слов",
 };
 /** The same skill away from the screen: learning sticks when it is met in real life. */
 const AT_HOME: Partial<Record<GameId, string>> = {
   read: "Читайте вывески и этикетки: одно слово она, одно вы. Не подсказывайте сразу, дайте прочитать слог.",
+  count: "Накрывайте на стол: «Нас четверо, сколько нужно ложек?» Пусть раздаёт по одной, не считая вслух.",
+  digit: "Ищите цифры вокруг: лифт, номер дома, ценник. Рисуйте их пальцем на спине и угадывайте.",
+  order: "Готовьте вместе и спрашивайте: «Что сначала? А что будет потом?»",
   keys: "Дайте старую клавиатуру без компьютера: пусть «печатает» письма и называет буквы.",
   abc: "Ищите её букву на вывесках. Хлопайте слоги: ма-ши-на, три хлопка.",
   mul: "Раскладывайте ложки: у четырёх человек по две. Яйца в лотке: два ряда по пять.",
@@ -279,12 +283,13 @@ function openPanel(hooks: ParentHooks) {
   p.append(el("h3", "", "Звук и буквы"));
   const opts = el("div", "opts");
   opts.append(
-    toggle("Голос", settings.voice, (v) => {
-      settings.voice = v;
+    toggle("Голос (черновик: интонация и ударения ещё хромают)", settings.speech, (v) => {
+      settings.speech = v;
+      settings.voice = true;
       applyVolume();
     }),
-    toggle("Тихая музыка", settings.music, (v) => {
-      settings.music = v;
+    toggle("Тихая музыка", settings.tune, (v) => {
+      settings.tune = v;
     }),
     toggle("Показывать и маленькие буквы (Аа)", settings.lowercase, (v) => {
       settings.lowercase = v;

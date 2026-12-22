@@ -68,15 +68,6 @@ body[data-screen="evening"] .gear svg { fill: #f3e7cf; }
 .fox { position: fixed; left: 1.4vw; bottom: 1.4vh; width: min(17vh, 13vw); z-index: 2; pointer-events: none; }
 body:not([data-screen="game"]) .fox, body.wide .fox { display: none; }
 
-/* ---- start: her name on the keys ---- */
-.start { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; }
-.start-line { align-self: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4vmin; max-width: 92vw; margin-top: 4vh; z-index: 2; }
-.start-key { width: min(17vh, 13vw); height: min(17vh, 13vw); display: grid; place-items: center; font-size: min(11vh, 8.4vw); line-height: 1; font-weight: 700; background: rgba(252, 250, 242, 0.9); border: 0.35vh solid var(--line); border-radius: 22%; box-shadow: 0 1.1vh 0 rgba(60, 62, 58, 0.24); transition: background 0.4s, transform 0.2s, box-shadow 0.2s; }
-.start-key.now { background: var(--paper); border-color: var(--honey); border-width: 0.7vh; }
-.start-key.on { background: var(--honey); color: var(--paper); transform: translateY(0.7vh); box-shadow: 0 0.4vh 0 rgba(60, 62, 58, 0.24); }
-.start-kbd { width: 100%; padding: 2vh 1vw 3vh; background: linear-gradient(rgba(250, 249, 240, 0), rgba(250, 249, 240, 0.72) 30%); z-index: 2; }
-.start-hero { position: absolute; left: 3vw; bottom: 30vh; height: 58vh; width: auto; z-index: 1; }
-.start:has(.start-hero) .start-line { justify-self: end; margin-right: 5vw; max-width: 58vw; }
 .play-btn { position: fixed; right: 2vw; bottom: 2.4vh; width: 9vmin; aspect-ratio: 1; display: grid; place-items: center; z-index: 3; }
 .play-fox { width: 100%; }
 .play-tri { width: 100%; height: 100%; display: grid; place-items: center; }
@@ -98,7 +89,7 @@ body:is([data-world="snow"], [data-world="sound"], [data-world="spark"], [data-w
 .hero-in { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--paper); }
 .hero-face { width: 130%; margin: 6% 0 0 -15%; }
 .hero-round { width: 100%; }
-.fox.tall { width: auto; height: 30vh; max-width: 21vw; object-fit: contain; object-position: left bottom; }
+.fox.tall { width: auto; height: 29vh; max-width: 21vw; object-fit: contain; object-position: left bottom; }
 .stop-fox.tall { width: auto; max-width: none; height: 19vmin; left: 50%; transform: translateX(-50%); bottom: 70%; }
 .worlds { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 3vh; padding: 10vh 0 3vh; }
 .worlds-row { display: flex; gap: 1.6vw; padding: 1vh 3vw; overflow-x: auto; touch-action: pan-x; }
@@ -152,7 +143,8 @@ body[data-world="steppe"] { --slab: #ebe2c8; --slab-edge: #95935f; }
 .nudge { animation: sway 0.9s; }
 
 /* ---- the book of activities ---- */
-.book { height: 100%; display: grid; grid-template-columns: repeat(8, min(18.5vh, 11.4vw)); gap: 2vh; place-content: center; padding-top: 8vh; }
+.book { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; padding-top: 8vh; }
+.book > .shelf-title { width: calc(9 * min(15.6vh, 9.6vw) + 13.6vh); }
 .card { aspect-ratio: 1.12; display: grid; place-items: center; }
 .card .icon-letter { font-size: 13vh; }
 .card .icon-word { font-size: min(5.6vh, 3.8vw); }
@@ -399,6 +391,98 @@ body[data-world="steppe"] { --slab: #ebe2c8; --slab-edge: #95935f; }
 .dots i.x { background: none; border: 0.4vh dashed var(--vow); }
 .two { display: flex; align-items: center; gap: 4vh; font-size: 7vh; padding: 1.4vh 2vh; background: var(--paper); border-radius: var(--rough); }
 .tip-step { font-size: 8vh; line-height: 1.2; padding: 0 4vh; color: var(--vow); }
+
+/* a phrase without a voice, and the hand that shows */
+.bubble { position: fixed; left: 1.4vw; bottom: 33vh; z-index: 45; max-width: 21vw; padding: 1.4vh 2vh; background: var(--paper); border: 0.3vh solid var(--line); border-radius: 2.4vh; font-size: 2.5vh; line-height: 1.3; opacity: 0; transform: translateY(1vh); transition: opacity 0.35s, transform 0.35s; pointer-events: none; box-shadow: 0 0.6vh 0 rgba(84, 62, 58, 0.14); }
+.bubble::after { content: ""; position: absolute; left: 5vh; bottom: -1.5vh; width: 2.4vh; height: 2.4vh; background: var(--paper); border: 0.3vh solid var(--line); border-top: 0; border-left: 0; transform: rotate(45deg); }
+.bubble.show { opacity: 1; transform: none; }
+body.wide .bubble { bottom: 3vh; }
+body.wide .bubble::after { display: none; }
+body[data-screen="home"] .bubble { bottom: auto; top: 22vh; }
+body[data-screen="home"] .bubble::after { bottom: auto; top: -1.5vh; transform: rotate(225deg); }
+.show-hand { position: fixed; left: 0; top: 0; width: 9vmin; z-index: 90; opacity: 0; pointer-events: none; transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.3s; filter: drop-shadow(0 0.8vh 0.5vh rgba(40, 40, 50, 0.3)); }
+.show-hand.in { opacity: 1; }
+
+/* how many? */
+.count-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; padding: 9vh 3vw 2vh; }
+.count-row { display: flex; align-items: center; justify-content: center; gap: 3vw; }
+.count-card { position: relative; width: min(34vh, 26vw); aspect-ratio: 1; transition: opacity 0.4s, background 0.4s; }
+.count-card.target { background: #f6ebcb; border-color: var(--honey); }
+.count-card.wide { width: min(76vh, 60vw); aspect-ratio: 2.3; }
+.count-card.wide .thing { width: 15% !important; }
+.count-card.wide .group { inset: 5% 2%; }
+.c-more .count-card { width: min(48vh, 38vw); }
+.count-card.used { opacity: 0.35; }
+.count-card.right { background: #e8efd6; border-color: var(--leaf); }
+.count-card.glow { border: 0.8vh solid var(--honey); }
+.group { position: absolute; inset: 4%; }
+.group .thing { position: absolute; aspect-ratio: 1; object-fit: contain; transform: translate(-50%, -50%); transition: transform 0.25s, filter 0.25s; }
+.group .thing.met { transform: translate(-50%, -50%) scale(1.16); filter: drop-shadow(0 0 0.6vh #7fae5f) drop-shadow(0 0 0.6vh #7fae5f); }
+.group .thing.alone { filter: drop-shadow(0 0 0.7vh #c8624c) drop-shadow(0 0 0.7vh #c8624c); }
+.give-ctl { display: flex; flex-direction: column; gap: 2vh; }
+.give-src { width: 15vh; height: 15vh; display: grid; place-items: center; }
+.give-src img { width: 76%; height: 76%; object-fit: contain; }
+.slot > .group { position: relative; inset: auto; width: calc(var(--size) * 0.86); height: calc(var(--size) * 0.86); max-width: none; max-height: none; }
+
+/* the digits */
+.digit-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; padding: 9vh 3vw 1vh; }
+.digit-wrap.d-meet, .digit-wrap.d-key { flex-direction: row; gap: 6vw; }
+.digit-wrap .trace-card { height: min(74vh, 100%); }
+.digit-group { position: relative; width: min(56vh, 40vw); aspect-ratio: 1.9; }
+.digit-big { width: 27vh; height: 27vh; display: grid; place-items: center; font-size: 22vh; line-height: 1; font-weight: 700; color: var(--con); }
+.digit-row { display: flex; gap: 3vw; }
+.digit-card { position: relative; width: 23vh; height: 23vh; display: grid; place-items: center; font-size: 18vh; line-height: 1; font-weight: 700; color: var(--con); transition: opacity 0.4s, background 0.4s; }
+.digit-row.groups .digit-card { width: min(46vh, 27vw); height: auto; aspect-ratio: 1.8; }
+.digit-card.used { opacity: 0.35; }
+.digit-card.right, .digit-big.right { background: #e8efd6; border-color: var(--leaf); }
+.digit-card.glow { border: 0.8vh solid var(--honey); }
+.flipped { display: inline-block; transform: scaleX(-1); }
+.digit-line { display: flex; gap: 4vh; align-items: center; padding: 1vh 5vh; font-size: 14vh; line-height: 1.1; font-weight: 700; color: var(--con); }
+
+/* what comes first? */
+.order-wrap { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh; padding: 9vh 2vw 13vh; }
+.order-slots, .order-cards { display: flex; justify-content: center; gap: 2vw; }
+.order-slot, .order-card { position: relative; width: min(21.5vw, 42vh); aspect-ratio: 1.5; }
+.order-slot { display: grid; place-items: center; font-size: 9vh; font-weight: 700; color: rgba(84, 62, 58, 0.35); background: rgba(252, 250, 242, 0.6); border: 0.45vh dashed rgba(84, 62, 58, 0.35); border-radius: 2.4vh; }
+.order-slot.now { border-color: var(--honey); color: var(--honey); }
+.order-slot.on { border: 0.35vh solid var(--leaf); background: var(--paper); padding: 0.8vh; }
+.order-slot.say { border-color: var(--honey); border-width: 0.8vh; }
+.order-slot > b { position: absolute; left: 1.2vh; top: 1vh; width: 5vh; height: 5vh; display: grid; place-items: center; border-radius: 50%; background: var(--leaf); color: var(--paper); font-size: 3.4vh; line-height: 1; }
+.order-slot .seq-pic, .order-slot .strip-pic, .order-card .seq-pic, .order-card .strip-pic { width: 100%; height: 100%; aspect-ratio: auto; }
+.seq-pic svg { width: 100%; height: 100%; display: block; }
+.order-card { padding: 0.8vh; }
+.order-card.gone { visibility: hidden; }
+.order-card.glow { border: 0.8vh solid var(--honey); }
+.flipbook { position: absolute; left: 50%; bottom: 4vh; transform: translateX(-50%); width: min(66vh, 60vw); padding: 1.2vh; z-index: 2; }
+.flipbook .seq-pic, .flipbook .strip-pic { width: 100%; aspect-ratio: 1.45; }
+.tale-film { width: min(84vh, 74vw); bottom: auto; top: 11vh; }
+.tale-film .caption { min-height: 11vh; }
+.film .order-cards, .order-wrap:has(.tale-film) .order-slots { visibility: hidden; }
+.film-no { position: absolute; left: 2.4vh; top: 2vh; width: 6vh; height: 6vh; display: grid; place-items: center; border-radius: 50%; background: var(--leaf); color: var(--paper); font-size: 4vh; line-height: 1; }
+.order-wrap .tale-talk { position: absolute; bottom: 8vh; margin: 0; }
+.slot > .seq-pic { width: calc(var(--size) * 0.9); max-width: none; }
+
+/* lessons */
+.lesson-btn { position: absolute; right: 2vw; top: 11vh; width: 8vh; height: 8vh; display: grid; place-items: center; }
+.lesson-btn i { width: 60%; height: 44%; border: 0.45vh solid var(--con); border-radius: 0.8vh; background: linear-gradient(var(--con), var(--con)) center / 0.4vh 100% no-repeat; }
+.know { position: relative; }
+.lesson-next { min-width: 14vh; }
+.know-head b { color: var(--vow); }
+.phys-lab.lesson { border-color: var(--honey); }
+
+/* two shelves of the book */
+.shelf-title { font-size: 3.2vh; font-weight: 700; line-height: 1.1; padding-left: 0.6vw; }
+.shelf { display: grid; grid-template-columns: repeat(9, min(15.6vh, 9.6vw)); gap: 1.7vh; margin-bottom: 1.6vh; }
+.icon-dice { width: 56%; aspect-ratio: 1; display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 6%; padding: 6%; border: 0.3vmin solid var(--line); border-radius: 22%; }
+.icon-dice i { border-radius: 50%; background: var(--vow); }
+.icon-dice i:nth-child(1) { grid-area: 1 / 1; } .icon-dice i:nth-child(2) { grid-area: 1 / 3; } .icon-dice i:nth-child(3) { grid-area: 2 / 2; } .icon-dice i:nth-child(4) { grid-area: 3 / 1; } .icon-dice i:nth-child(5) { grid-area: 3 / 3; }
+.icon-word.digits { color: var(--con); }
+.shelf .icon-word { font-size: min(4.1vh, 2.5vw); }
+.shelf .icon-word.sign, .shelf .icon-word.caret, .shelf .icon-word.digits { font-size: min(5vh, 3.1vw); }
+.shelf .icon-word.big { font-size: min(6.4vh, 4vw); }
+.card-trace img { transform: rotate(38deg); }
+.icon-order { width: 56%; height: 52%; display: flex; align-items: flex-end; gap: 8%; }
+.icon-order i { flex: 1; background: var(--leaf); border-radius: 0.6vmin 0.6vmin 0 0; }
 
 /* keyboard lessons: the left half and the right half have their own edge */
 .hands .key { border-bottom: 0.7vh solid #9db8c6; }
@@ -812,7 +896,33 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
   .kbd-digits .key { height: calc(var(--key) * 1.7); }
   .stop { width: calc(17vmin * var(--d, 1)); }
   .fox { width: 17vw; bottom: auto; top: 9.5vh; }
-  .book { grid-template-columns: repeat(4, min(21.5vw, 13vh)); gap: 1.6vh 2.4vw; }
+  .book { justify-content: flex-start; overflow-y: auto; padding: 10vh 0 3vh; }
+  .book > .shelf-title { width: 92vw; }
+  .shelf { grid-template-columns: repeat(5, 16.6vw); gap: 2vw; }
+  .shelf .icon-word { font-size: 4.2vw; }
+  .shelf .icon-word.sign, .shelf .icon-word.caret, .shelf .icon-word.digits { font-size: 5.4vw; }
+  .shelf .icon-word.big { font-size: 7vw; }
+  .bubble { left: 27vw; bottom: auto; top: 9.5vh; max-width: 70vw; font-size: 2vh; padding: 1vh 1.6vh; }
+  .bubble::after { display: none; }
+  body.wide .bubble { left: 4vw; top: auto; bottom: 2vh; max-width: 92vw; }
+  .count-card { width: 28vw; }
+  .count-card.wide { width: 84vw; }
+  .c-more .count-card { width: 43vw; }
+  .c-give { flex-direction: column; }
+  .give-ctl { flex-direction: row; }
+  .digit-wrap.d-meet, .digit-wrap.d-key { flex-direction: column; gap: 3vh; }
+  .digit-wrap .trace-card { height: auto; width: min(66vw, 44vh); }
+  .digit-group { width: 62vw; }
+  .digit-row.groups { flex-direction: column; gap: 2vh; }
+  .digit-row.groups .digit-card { width: 62vw; aspect-ratio: 2.4; }
+  .digit-card { width: 26vw; height: 26vw; font-size: 20vw; }
+  .digit-line { font-size: 13vw; gap: 5vw; }
+  .lesson-btn { top: auto; bottom: 2vh; right: 3vw; }
+  .order-slots, .order-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4vw; }
+  .order-slot, .order-card { width: 44vw; }
+  .order-wrap { gap: 3vh; }
+  .flipbook { width: 82vw; bottom: 8vh; }
+  .tale-film { width: 92vw; bottom: auto; top: 44vh; }
   .clock-ctl { flex-direction: row; }
   .money { gap: 2.4vh 6vw; }
   .goods img { width: 24vw; }
@@ -856,9 +966,6 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
   .eq.text { flex-direction: column; }
   .eq.text .read-line { max-width: 84vw; font-size: 5.4vw; }
   .know { padding-top: 9vh; }
-  .start-key { width: min(20vw, 13vh); height: min(20vw, 13vh); font-size: min(13vw, 9vh); }
-  .start-hero { left: 50%; transform: translateX(-50%); bottom: auto; top: 8vh; height: 42vh; }
-  .start:has(.start-hero) .start-line { justify-self: center; align-self: end; margin: 0 0 4vh; max-width: 94vw; }
   .play-btn { bottom: auto; right: auto; left: 2vw; top: 2vh; width: 14vmin; }
   .hero-btn { width: 19vmin; }
   .fox.tall { height: 13vh; max-width: 26vw; }

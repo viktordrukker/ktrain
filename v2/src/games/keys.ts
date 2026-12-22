@@ -9,15 +9,15 @@ import type { KeyHit } from "../input";
 import { BaseGame, el, letterPic, picture, center, pick, shuffle, letterEl, somePraise } from "./common";
 import { type Unit, pack, voice, codeFor, letterKind, type ReadWord } from "../content";
 import { normalizeCode } from "../keyboard";
-import { say, sfx, stopVoice } from "../audio";
+import { say, speaks, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
-import { progress, save, findKey } from "../store";
+import { progress, save, settings, findKey } from "../store";
 import { levelUp, review } from "../learn";
 
 const PAIRS = [["KeyF", "KeyJ"], ["KeyD", "KeyK"], ["KeyS", "KeyL"], ["KeyA", "Semicolon"], ["KeyG", "KeyH"], ["KeyR", "KeyU"], ["KeyE", "KeyI"], ["KeyT", "KeyY"], ["KeyW", "KeyO"], ["KeyQ", "KeyP"],
   ["KeyV", "KeyM"], ["KeyB", "KeyN"], ["KeyC", "Comma"], ["KeyX", "Period"], ["KeyZ", "Quote"], ["BracketLeft", "BracketRight"], ["Backquote"]];
 
-type Kind = "new" | "row" | "ear" | "pic" | "word";
+type Kind = "name" | "new" | "row" | "ear" | "pic" | "word";
 interface Cell {
   u: Unit | null;
   ch: string;
@@ -81,6 +81,11 @@ export class KeysGame extends BaseGame {
     const plan: Kind[] = fresh.length && !this.shown.has(open) ? ["new"] : ["row", "ear", "pic", "word", "row", "word"];
     let k = plan[this.n % plan.length];
     if (k === "word" && !words.length) k = "row";
+    if (k === "ear" && !speaks()) k = "pic";
+    // every keyboard lesson starts with her own name
+    const name = settings.name.trim().toUpperCase();
+    const mine = [...name].map((c) => codeFor(this.ctx.lang, c)).filter((c): c is string => !!c && this.byCode.has(c));
+    if (this.n === 0 && name && mine.length === name.length) k = "name";
     if (k === "new") this.shown.add(open);
     this.kind = k;
     this.n++;
@@ -90,7 +95,8 @@ export class KeysGame extends BaseGame {
     this.line.replaceChildren();
     this.line.classList.remove("right");
     let list: string[];
-    if (k === "new") list = [...newest, ...newest, ...newest].slice(0, 6);
+    if (k === "name") list = mine;
+    else if (k === "new") list = [...newest, ...newest, ...newest].slice(0, 6);
     else if (k === "row") {
       // more of the new ones, never three in a row
       list = [];
@@ -115,7 +121,7 @@ export class KeysGame extends BaseGame {
       this.line.append(e);
       return { u, ch, code, el: e };
     });
-    this.prompt = [voice.game(({ new: "keysNew", row: "keysRow", ear: "keysEar", pic: "keysPic", word: "keysWord" } as const)[k])];
+    this.prompt = [voice.game(({ name: "typeName", new: "keysNew", row: "keysRow", ear: "keysEar", pic: "keysPic", word: "keysWord" } as const)[k])];
     this.ctx.kbd?.clearDone();
     for (const c of this.byCode.keys()) this.ctx.kbd?.markDone(c, this.known(c));
     this.busy = false;
@@ -145,7 +151,7 @@ export class KeysGame extends BaseGame {
       if (u?.emoji) this.card.append(letterPic(u.emoji, "pic keys-pic"));
       if (first || this.kind === "new") ask.push(voice.letter(u!));
     }
-    const strong = this.kind === "new" || ((this.kind === "row" || this.kind === "word") && !this.known(c.code) && (progress.finds[findKey(this.ctx.lang, u?.id ?? "")] ?? 0) < 1);
+    const strong = this.kind === "new" || ((this.kind === "row" || this.kind === "word" || this.kind === "name") && !this.known(c.code) && (progress.finds[findKey(this.ctx.lang, u?.id ?? "")] ?? 0) < 1);
     this.ctx.kbd?.target(strong ? c.code : null, strong);
     if (ask.length) say(this.ctx.lang, ask, { gap: 150 });
     this.arm();
