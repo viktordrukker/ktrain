@@ -2446,5 +2446,707 @@
 "semitones": -1.5,
 "lost": 0.0,
 "dur": 3.19
+},
+"cd_car_5": {
+"cer": 0.0,
+"heard": "The car roars and smells of smoke.  What shall we check?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.7,
+"lost": 0.0,
+"dur": 3.48
+},
+"cd_car_6": {
+"cer": 0.0,
+"heard": "The car pulls to one side. Something is flat.  What shall we check?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.4,
+"lost": 0.0,
+"dur": 4.2
+},
+"cd_car_7": {
+"cer": 0.0,
+"heard": "the lights are bright the starter turns but the engine will not start the fuel needle is at zero what shall we check",
+"heard2": null,
+"takes": 1,
+"semitones": -1.1,
+"lost": 0.0,
+"dur": 6.56
+},
+"cd_car_8": {
+"cer": 0.0,
+"heard": "The engine runs, the gearbox turns, but the back wheels stand still.  What broke between them?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 5.6
+},
+"cd_car_9": {
+"cer": 0.0,
+"heard": "The wheels are fine, the brakes work, but the car does not turn.  What shall we check?",
+"heard2": null,
+"takes": 1,
+"semitones": -3.4,
+"lost": 0.0,
+"dur": 4.74
+},
+"ca_space_sun": {
+"cer": 0.0,
+"heard": "Sun. It is a star, a huge hot ball. It lights and warms all the planets.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 5.3
+},
+"cq_space_sun": {
+"cer": 0.0,
+"heard": "it is not a planet but a star it gives light and warmth",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 3.85
+},
+"ca_space_mercury": {
+"cer": 0.0,
+"heard": "Mercury, the smallest planet closest to the Sun.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.4,
+"lost": 0.0,
+"dur": 3.53
+},
+"cq_space_mercury": {
+"cer": 0.0,
+"heard": "Which planet is closest to the sun?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.6,
+"lost": 0.0,
+"dur": 1.86
+},
+"ca_space_venus": {
+"cer": 0.0,
+"heard": "Venus, the hottest planet wrapped in thick clouds.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 3.89
+},
+"cq_space_venus": {
+"cer": 0.0,
+"heard": "Which planet is the hottest and covered in clouds?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 2.42
+},
+"ca_space_earth": {
+"cer": 0.0,
+"heard": "Earth, our home.  It has water, air, and life.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.2,
+"lost": 0.0,
+"dur": 4.66
+},
+"cq_space_earth": {
+"cer": 0.0,
+"heard": "Which planet do we live on?",
+"heard2": null,
+"takes": 1,
+"semitones": -3.2,
+"lost": 0.0,
+"dur": 1.52
+},
+"ca_space_moon": {
+"cer": 0.0,
+"heard": "Moon. It goes around the earth. People have been there.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.9,
+"lost": 0.0,
+"dur": 3.44
+},
+"cq_space_moon": {
+"cer": 0.0,
+"heard": "What goes around the earth?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.3,
+"lost": 0.0,
+"dur": 1.4
+},
+"ca_space_mars": {
+"cer": 0.0,
+"heard": "Mars. The red planet. Robots drive on it.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.0,
+"lost": 0.0,
+"dur": 3.27
+},
+"cq_space_mars": {
+"cer": 0.0,
+"heard": "Which red planet do robots drive on?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.9,
+"lost": 0.0,
+"dur": 2.24
+},
+"ca_space_jupiter": {
+"cer": 0.0,
+"heard": "jupiter the biggest planet it has a storm bigger than the earth",
+"heard2": null,
+"takes": 1,
+"semitones": -2.4,
+"lost": 0.0,
+"dur": 4.5
+},
+"cq_space_jupiter": {
+"cer": 0.0,
+"heard": "Which planet is the biggest?",
+"heard2": null,
+"takes": 1,
+"semitones": 5.0,
+"lost": 0.0,
+"dur": 1.6
+},
+"ca_space_saturn": {
+"cer": 0.0,
+"heard": "Saturn. It has rings of ice and stones.",
+"heard2": null,
+"takes": 2,
+"semitones": -2.5,
+"lost": 0.0,
+"dur": 3.03
+},
+"cq_space_saturn": {
+"cer": 0.0,
+"heard": "Which planet has big rings?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.2,
+"lost": 0.0,
+"dur": 1.52
+},
+"ca_space_uranus": {
+"cer": 0.0,
+"heard": "Uranus, a cold blue planet.  It spins lying on its side.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 4.4
+},
+"cq_space_uranus": {
+"cer": 0.0,
+"heard": "Which blue planet spins on its side?",
+"heard2": null,
+"takes": 1,
+"semitones": 4.2,
+"lost": 0.0,
+"dur": 1.94
+},
+"ca_space_neptune": {
+"cer": 0.0,
+"heard": "Neptune, the farthest planet, the strongest winds blow there.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 4.34
+},
+"cq_space_neptune": {
+"cer": 0.0,
+"heard": "Which planet is the farthest from the sun?",
+"heard2": null,
+"takes": 1,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 2.25
+},
+"cc_space": {
+"cer": 0.0,
+"heard": "Show the planets in order, from the closest to the sun to the farthest.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.1,
+"lost": 0.0,
+"dur": 3.7
+},
+"ce_space": {
+"cer": 0.0,
+"heard": "Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune, all the planets fly around the Sun.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.4,
+"lost": 0.0,
+"dur": 6.12
+},
+"cc_space_1": {
+"cer": 0.0,
+"heard": "Jupiter, Saturn, the Earth and the Moon, show them from the biggest to the smallest.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 5.24
+},
+"ce_space_1": {
+"cer": 0.0,
+"heard": "Jupiter is the biggest then Saturn then the earth and the moon is the smallest",
+"heard2": null,
+"takes": 1,
+"semitones": 1.7,
+"lost": 0.0,
+"dur": 4.71
+},
+"wq_space_0": {
+"cer": 0.0,
+"heard": "Why are there day and night?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 1.68
+},
+"wh_space_0": {
+"cer": 0.0,
+"heard": "Turn a ball next to a lamp.  Is all of it bright?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 3.3
+},
+"wb_space_0": {
+"cer": 0.0,
+"heard": "the earth spins like a top the side that sees the sun has day and the other side has night",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 5.95
+},
+"wao_space_0": {
+"cer": 0.0,
+"heard": "The earth spins.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 1.05
+},
+"wbo_space_0": {
+"cer": 0.0,
+"heard": "The sun switches off.",
+"heard2": null,
+"takes": 1,
+"semitones": 2.4,
+"lost": 0.0,
+"dur": 1.28
+},
+"wco_space_0": {
+"cer": 0.0,
+"heard": "Clouds cover the sun.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 1.55
+},
+"wq_space_1": {
+"cer": 0.0,
+"heard": "The moon does not burn, so why does it shine?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 2.65
+},
+"wh_space_1": {
+"cer": 0.0,
+"heard": "Shine a torch on a white ball in the dark.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.4,
+"lost": 0.0,
+"dur": 2.49
+},
+"wb_space_1": {
+"cer": 0.0,
+"heard": "The moon is like a white ball, the sun shines on it, and we see that light.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 4.68
+},
+"wao_space_1": {
+"cer": 0.0,
+"heard": "The sun lights it.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 1.13
+},
+"wbo_space_1": {
+"cer": 0.0,
+"heard": "There are lamps on it.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 1.2
+},
+"wco_space_1": {
+"cer": 0.0,
+"heard": "It is very hot.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.6,
+"lost": 0.0,
+"dur": 1.13
+},
+"wq_space_2": {
+"cer": 0.0,
+"heard": "Stars are as big as the sun. Why do they look like dots?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 3.4
+},
+"wh_space_2": {
+"cer": 0.0,
+"heard": "A plane is high in the sky, is it really tiny?",
+"heard2": null,
+"takes": 1,
+"semitones": -3.4,
+"lost": 0.0,
+"dur": 3.52
+},
+"wb_space_2": {
+"cer": 0.0,
+"heard": "Stars are huge, but so far away that we only see a dot.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.3,
+"lost": 0.0,
+"dur": 3.59
+},
+"wao_space_2": {
+"cer": 0.0,
+"heard": "They are very far away.",
+"heard2": null,
+"takes": 1,
+"semitones": 2.8,
+"lost": 0.0,
+"dur": 1.41
+},
+"wbo_space_2": {
+"cer": 0.0,
+"heard": "They have not grown yet.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.0,
+"lost": 0.0,
+"dur": 1.52
+},
+"wco_space_2": {
+"cer": 0.0,
+"heard": "They are cold.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.8,
+"lost": 0.0,
+"dur": 0.96
+},
+"wq_space_3": {
+"cer": 0.0,
+"heard": "Why does an astronaut jump higher on the moon than at home?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 3.43
+},
+"wh_space_3": {
+"cer": 0.0,
+"heard": "The earth pulls us down, and the moon is much smaller.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.5,
+"lost": 0.0,
+"dur": 3.45
+},
+"wb_space_3": {
+"cer": 0.0,
+"heard": "The moon is small and pulls weakly, so a jump is high and slow.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.0,
+"lost": 0.0,
+"dur": 4.43
+},
+"wao_space_3": {
+"cer": 0.0,
+"heard": "The moon pulls less than the earth.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.7,
+"lost": 0.0,
+"dur": 1.76
+},
+"wbo_space_3": {
+"cer": 0.0,
+"heard": "There are springs in the boots.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 1.52
+},
+"wco_space_3": {
+"cer": 0.0,
+"heard": "The wind lifts him.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 1.27
+},
+"wq_space_4": {
+"cer": 0.0,
+"heard": "Why is it so cold on Neptune?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.8,
+"lost": 0.0,
+"dur": 1.77
+},
+"wh_space_4": {
+"cer": 0.0,
+"heard": "Where is it warmer, near a fire or far from it?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 2.96
+},
+"wb_space_4": {
+"cer": 0.0,
+"heard": "very little light and warmth reach neptune it is so far from the sun",
+"heard2": null,
+"takes": 1,
+"semitones": -2.8,
+"lost": 0.0,
+"dur": 4.1
+},
+"wao_space_4": {
+"cer": 0.0,
+"heard": "It is the farthest from the sun.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.3,
+"lost": 0.0,
+"dur": 1.82
+},
+"wbo_space_4": {
+"cer": 0.0,
+"heard": "It is always winter there.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.9,
+"lost": 0.0,
+"dur": 1.71
+},
+"wco_space_4": {
+"cer": 0.0,
+"heard": "It is the smallest.",
+"heard2": null,
+"takes": 1,
+"semitones": 2.2,
+"lost": 0.0,
+"dur": 1.39
+},
+"cd_space_0": {
+"cer": 0.0,
+"heard": "the rocket flies there for three days people left footprints in the dust where are we going",
+"heard2": null,
+"takes": 1,
+"semitones": -3.2,
+"lost": 0.0,
+"dur": 6.51
+},
+"cd_space_1": {
+"cer": 0.0,
+"heard": "We cannot fly there, the rocket would melt.  Where?",
+"heard2": null,
+"takes": 1,
+"semitones": -4.1,
+"lost": 0.0,
+"dur": 3.2
+},
+"cd_space_2": {
+"cer": 0.0,
+"heard": "We sent a rover to look for water in the red sand.  To which planet?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.8,
+"lost": 0.0,
+"dur": 3.8
+},
+"cd_space_3": {
+"cer": 0.0,
+"heard": "The astronaut misses home, trees, and the sea.  Where will the ship return?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 4.56
+},
+"cd_space_4": {
+"cer": 0.0,
+"heard": "The ship flies past rings of ice.  Near which planet?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.8,
+"lost": 0.0,
+"dur": 2.92
+},
+"cd_space_5": {
+"cer": 0.0,
+"heard": "Mercury is closer to the sun, but it is even hotter here.  The clouds keep the heat in.  Where are we?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 7.22
+},
+"cd_space_6": {
+"cer": 0.0,
+"heard": "A storm has been blowing here for hundreds of years, and the whole Earth would fit into it.  Which planet is it?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 6.64
+},
+"ca_body_brain": {
+"cer": 0.0,
+"heard": "brain it thinks remembers and gives orders to the whole body",
+"heard2": null,
+"takes": 1,
+"semitones": -2.5,
+"lost": 0.0,
+"dur": 4.64
+},
+"cq_body_brain": {
+"cer": 0.0,
+"heard": "What do we think with?",
+"heard2": null,
+"takes": 1,
+"semitones": 4.6,
+"lost": 0.0,
+"dur": 1.28
+},
+"ca_body_heart": {
+"cer": 0.0,
+"heard": "Heart. It beats and pumps blood around the body.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.1,
+"lost": 0.0,
+"dur": 3.12
+},
+"cq_body_heart": {
+"cer": 0.0,
+"heard": "What beats and pumps blood?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.3,
+"lost": 0.0,
+"dur": 1.89
+},
+"ca_body_lungs": {
+"cer": 0.0,
+"heard": "Lungs. We breathe with them. They take oxygen from the air.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.6,
+"lost": 0.0,
+"dur": 4.16
+},
+"cq_body_lungs": {
+"cer": 0.0,
+"heard": "What do we breathe with?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.3,
+"lost": 0.0,
+"dur": 1.52
+},
+"ca_body_mouth": {
+"cer": 0.0,
+"heard": "Mouth, teeth chew food to make it easy to swallow.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.9,
+"lost": 0.0,
+"dur": 3.63
+},
+"cq_body_mouth": {
+"cer": 0.0,
+"heard": "Where do teeth chew food?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.3,
+"lost": 0.0,
+"dur": 1.29
+},
+"ca_body_gullet": {
+"cer": 0.0,
+"heard": "Food pipe. Food goes down this pipe to the stomach.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.9,
+"lost": 0.0,
+"dur": 3.74
+},
+"cq_body_gullet": {
+"cer": 0.036,
+"heard": "Which pipe does foot go down?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 1.94
+},
+"ca_body_stomach": {
+"cer": 0.023,
+"heard": "Stomach. It mixes food and turns it into mosh.",
+"heard2": null,
+"takes": 3,
+"semitones": -3.2,
+"lost": 0.0,
+"dur": 3.28
+},
+"cq_body_stomach": {
+"cer": 0.0,
+"heard": "What turns food into mush?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.2,
+"lost": 0.0,
+"dur": 1.48
 }
 }
