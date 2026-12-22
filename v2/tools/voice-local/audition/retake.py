@@ -5,6 +5,7 @@ import argparse, math, os, shutil, subprocess, sys, zlib
 import stage_b as s
 
 SAY = {"sl_42b-41b": ["Ыл.", "Ыыл.", "Ыл!", "Ы-л."], "sl_42b-421": ["Ыс.", "Ыыс.", "Ыс!", "Ы-с."],
+       "lw_42b": ["Ы! рысь!", "Ыы! рысь!", "Ы… рысь!", "Ы. Рысь."],
        "rw_41a-41e-410-41b-410": ["Коала.", "Коа́ла.", "Ко-ала.", "Коала!"]}
 
 def worker(a):
@@ -21,7 +22,7 @@ def worker(a):
     failed = {(f["lang"], f["clip"]): f for f in s.read_json(final / "failed.json", [])}
     for name in a.clips:
         text, variants = want[name], SAY.get(name, [want[name]])
-        by_formant = name.startswith("sl_42b")
+        by_formant = name.startswith("sl_42b") or name == "lw_42b"
         best = None
         for n in range(a.takes):
             said = variants[n % len(variants)]
@@ -32,11 +33,12 @@ def worker(a):
             if not mp3.exists() or not m["dur"]: continue
             heard = common.measure(asis=True, wav=str(mp3), lang="ru", text=text, alts=alts.get(("ru", name), []))
             st = 12 * math.log2(m["f0"] / ref_f0) if m["f0"] and m["dur"] > 0.8 else 0.0
-            f2 = float(subprocess.run([python_meas, str(s.HERE / "formants.py"), str(mp3)], capture_output=True,
+            f2 = float(subprocess.run([python_meas, str(s.HERE / "formants.py"), str(mp3), *(["--first-word"] if name == "lw_42b" else [])], capture_output=True,
                                       text=True, check=True).stdout.split()[-1]) if by_formant else 0.0
             if by_formant:  # the final consonant must still be there; then the darkest vowel wins
                 tail = heard["heard"].lower().strip(" .!?…")
-                ok = tail.endswith(text.rstrip(".").lower()[-1]) and 0.25 < m["dur"] < 1.4 and f2 > 0
+                if name == "lw_42b": ok = "рысь" in tail and m["dur"] < 2.5 and f2 > 0
+                else: ok = tail.endswith(text.rstrip(".").lower()[-1]) and 0.25 < m["dur"] < 1.4 and f2 > 0
                 score = (not ok, max(f2, 2300), heard["cer"])
             else:
                 score = (heard["cer"] > s.OK_CER["ru"], abs(st) > s.MAX_SEMITONES, heard["cer"], abs(st))

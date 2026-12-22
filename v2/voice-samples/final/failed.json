@@ -246,9 +246,9 @@
 "lang": "ru",
 "clip": "lw_42b",
 "text": "Ы! рысь!",
-"heard": "И рысь.",
+"heard": "И.  Рысь.",
 "cer": 0.167,
-"semitones": -0.8,
+"semitones": 0.6,
 "reason": "words"
 }
 ]

@@ -16,7 +16,7 @@ A short clip can fail only because the recogniser is unsure of one syllable: lis
 | Type | Clip | Text | Heard | Error | Semitones | Why |
 |---|---|---|---|---|---|---|
 | other phrases | co_8_0 | Купить мороженое. | Купит мороженое. | 6% | -1.3 | words |
-| other phrases | lw_42b | Ы! рысь! | И рысь. | 17% | -0.8 | words |
+| other phrases | lw_42b | Ы! рысь! | И.  Рысь. | 17% | +0.5 | words |
 | other phrases | t_eqn | Уравнения | Уравнение. | 11% | +0.0 | words |
 | single letters | l_426 | Цэ | Сэ. | 50% | +0.0 | words |
 | single letters | l_42b | Ы | И | 100% | +0.0 | words |
