@@ -70,7 +70,7 @@ body:not([data-screen="game"]) .fox, body.wide .fox { display: none; }
 /* ---- start: her name on the keys ---- */
 .start { position: absolute; inset: 0; display: grid; grid-template-rows: 1fr auto; justify-items: center; }
 .start-line { align-self: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4vmin; max-width: 92vw; margin-top: 4vh; z-index: 2; }
-.start-key { width: min(17vh, 13vw); height: min(17vh, 13vw); display: grid; place-items: center; font-size: min(11vh, 8.4vw); line-height: 1; font-weight: 700; background: rgba(252, 250, 242, 0.78); border: 0.35vh solid var(--line); border-radius: 22%; box-shadow: 0 1.1vh 0 rgba(60, 62, 58, 0.24); transition: background 0.4s, transform 0.2s, box-shadow 0.2s; }
+.start-key { width: min(17vh, 13vw); height: min(17vh, 13vw); display: grid; place-items: center; font-size: min(11vh, 8.4vw); line-height: 1; font-weight: 700; background: rgba(252, 250, 242, 0.9); border: 0.35vh solid var(--line); border-radius: 22%; box-shadow: 0 1.1vh 0 rgba(60, 62, 58, 0.24); transition: background 0.4s, transform 0.2s, box-shadow 0.2s; }
 .start-key.now { background: var(--paper); border-color: var(--honey); border-width: 0.7vh; }
 .start-key.on { background: var(--honey); color: var(--paper); transform: translateY(0.7vh); box-shadow: 0 0.4vh 0 rgba(60, 62, 58, 0.24); }
 .start-kbd { width: 100%; padding: 2vh 1vw 3vh; background: linear-gradient(rgba(250, 249, 240, 0), rgba(250, 249, 240, 0.72) 30%); z-index: 2; }
@@ -91,9 +91,15 @@ body[data-world="spark"] { --honey: #c98a2c; --leaf: #6b8f6a; --con: #4b6672; }
 body[data-world="cubs"] { --honey: #d57a3f; --leaf: #5f8f4e; --con: #3f6b55; }
 body[data-world="swift"] { --honey: #d9a441; --leaf: #5673a8; --con: #34508c; }
 body[data-world="steppe"] { --honey: #c97b2e; --leaf: #7d9a45; --con: #39738a; }
+body[data-world="sky"] .walk > svg path { stroke: rgba(150, 112, 72, 0.5); }
+body:is([data-world="snow"], [data-world="sound"], [data-world="spark"], [data-world="swift"]):is([data-screen="start"], [data-screen="home"], [data-screen="worlds"]) .gear { opacity: 0.6; }
+body:is([data-world="snow"], [data-world="sound"], [data-world="spark"], [data-world="swift"]):is([data-screen="start"], [data-screen="home"], [data-screen="worlds"]) .gear svg { fill: #f3e7cf; }
 .hero-btn { position: fixed; left: 2vw; top: 2.4vh; width: 15vmin; aspect-ratio: 1; padding: 0.9vmin; border-radius: 50%; background: conic-gradient(var(--honey) calc(var(--p) * 360deg), rgba(252, 250, 242, 0.7) 0); }
 .hero-in { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; background: var(--paper); }
 .hero-face { width: 130%; margin: 6% 0 0 -15%; }
+.hero-round { width: 100%; }
+.fox.tall { width: auto; height: 30vh; max-width: 21vw; object-fit: contain; object-position: left bottom; }
+.stop-fox.tall { width: auto; max-width: none; height: 19vmin; left: 50%; transform: translateX(-50%); bottom: 70%; }
 .worlds { height: 100%; display: flex; flex-direction: column; justify-content: center; gap: 3vh; padding: 10vh 0 3vh; }
 .worlds-row { display: flex; gap: 1.6vw; padding: 1vh 3vw; overflow-x: auto; touch-action: pan-x; }
 .world-card { position: relative; flex: 1 0 min(24vh, 38vw); height: 52vh; max-width: 30vh; margin: 0 auto; background: center / cover; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; touch-action: pan-x; }
@@ -843,8 +849,10 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
   .start:has(.start-hero) .start-line { justify-self: center; align-self: end; margin: 0 0 4vh; max-width: 94vw; }
   .play-btn { bottom: auto; right: auto; left: 2vw; top: 2vh; width: 14vmin; }
   .hero-btn { width: 19vmin; }
+  .fox.tall { height: 13vh; max-width: 26vw; }
   .worlds-row { flex-wrap: wrap; justify-content: center; overflow-y: auto; touch-action: pan-y; gap: 2vw; }
-  .world-card { flex: 0 0 22.5vw; height: 26vh; margin: 0; }
+  .world-card { flex: 0 0 21vw; height: 25vh; margin: 0; }
+  .world-name { font-size: 3.2vw; }
   .worlds-goals { gap: 1vw; padding: 1vh 2vw; }
   .goal { width: 16vw; }
   .keys-card { min-height: 0; gap: 4vw; }

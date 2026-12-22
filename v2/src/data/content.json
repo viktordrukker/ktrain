@@ -9532,8 +9532,24 @@
   }
  ],
  "art": {
-  "heroes": [],
-  "worlds": [],
+  "heroes": [
+   "cubs",
+   "sky",
+   "snow",
+   "sound",
+   "spark",
+   "steppe",
+   "swift"
+  ],
+  "worlds": [
+   "cubs",
+   "sky",
+   "snow",
+   "sound",
+   "spark",
+   "steppe",
+   "swift"
+  ],
   "primer": []
  }
 }

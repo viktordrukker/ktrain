@@ -80,6 +80,7 @@ function foxImg(m: FoxMood, cls: string) {
 function heroImg(m: FoxMood, cls: string) {
   const i = foxImg(m, cls);
   i.src = heroPic(m);
+  if (isPainted()) i.classList.add("tall");
   return i;
 }
 
@@ -816,6 +817,7 @@ export class App {
 
   private fox(m: FoxMood) {
     this.foxEl.src = heroPic(m);
+    this.foxEl.classList.toggle("tall", isPainted());
   }
 
   /** The fox reacts and then sits still again. */

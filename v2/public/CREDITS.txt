@@ -1,4 +1,5 @@
 Landscapes, the fox and the robot: painted by this project (v2/tools/art-paint).
+Heroes and their worlds: original designs, painted with FLUX.2 [klein] 4B by Black Forest Labs (Apache License 2.0); see v2/tools/art-credits.md.
 Other pictures: Noto Emoji by Google (https://github.com/googlefonts/noto-emoji), Apache License 2.0; modified (repainted).
 Voice: generated with Microsoft Edge neural text-to-speech (ru-RU-SvetlanaNeural, en-US-AnaNeural, uz-UZ-MadinaNeural).
 Font: Andika by SIL International, SIL Open Font License 1.1.

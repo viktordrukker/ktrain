@@ -36,7 +36,7 @@ export function heroBadge(lang: Lang) {
   const b = el("button", "hero-btn");
   b.style.setProperty("--p", String(share(lang)));
   const inner = el("span", "hero-in");
-  inner.append(pic(heroPic("calm"), "hero-face"));
+  inner.append(isPainted() ? pic(`./assets/heroes/${world()}-face.webp`, "hero-round") : pic(heroPic("calm"), "hero-face"));
   b.append(inner);
   return b;
 }
