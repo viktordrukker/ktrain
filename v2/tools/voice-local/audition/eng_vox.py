@@ -4,6 +4,7 @@ import json, sys
 from pathlib import Path
 import numpy as np, soundfile as sf, torch
 from huggingface_hub import snapshot_download
+if not hasattr(torch.jit, "script"): torch.jit.script = lambda f: f  # gone in new torch; VoxCPM only uses it for speed
 from voxcpm.core import VoxCPM
 from voxcpm.model.voxcpm2 import LoRAConfig
 import common
@@ -29,7 +30,8 @@ def gen(text, ref, seed):
     return np.asarray(wav, dtype=np.float32), SR
 
 for name in sys.argv[1:]:
-    ref = REFS / f"vox-{name}.wav"
+    like = name.startswith("qwen-")  # Uzbek in the voice designed for Qwen3, so one woman speaks all languages
+    ref = REFS / (f"{name[5:]}.wav" if like else f"vox-{name}.wav")
     if not ref.exists():
         m.set_lora_enabled(False); REFS.mkdir(exist_ok=True)
         takes = []
@@ -48,6 +50,10 @@ for name in sys.argv[1:]:
         if uz: text = text.replace("ʻ", "‘").replace("ʼ", "’")
         return gen(f"({STYLE[job['emotion']]}){text}", str(ref), seed)
 
-    common.run(f"voxcpm2-{name}", "VoxCPM2 (Uzbek: Anadil LoRA)", name, "Apache-2.0 (Uzbek LoRA: MIT)",
-               "Designed voice, cloned for every clip with an emotion hint. One voice for ru, en and uz.",
-               ("ru", "en", "uz"), synth)
+    if like:
+        common.run(f"voxcpm2-uz-{name[5:]}", "VoxCPM2 + Anadil LoRA, cloning the Qwen3 voice", name[5:],
+                   "Apache-2.0 (Uzbek LoRA: MIT)", f"Uzbek companion of qwen3-{name[5:]}: same reference voice.", ("uz",), synth)
+    else:
+        common.run(f"voxcpm2-{name}", "VoxCPM2 (Uzbek: Anadil LoRA)", name, "Apache-2.0 (Uzbek LoRA: MIT)",
+                   "Designed voice, cloned for every clip with an emotion hint. One voice for ru, en and uz.",
+                   ("ru", "en", "uz"), synth)

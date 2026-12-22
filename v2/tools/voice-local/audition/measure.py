@@ -13,7 +13,13 @@ for lang, L in content["languages"].items():
     d.update({30 + i * 10: w for i, w in enumerate(L["tens"])})
 model = WhisperModel("mobiuslabsgmbh/faster-whisper-large-v3-turbo", device="cpu", compute_type="int8", cpu_threads=4)
 
+# whisper often writes Uzbek speech in Cyrillic or Azeri/Turkish letters: compare sounds, not alphabets
+UZ = str.maketrans({**dict(zip("абвгдежзийклмнопрстуфхэыәқғҳўңөүі", ["a","b","v","g","d","e","j","z","i","y","k","l","m","n","o","p","r","s","t","u","f","x","e","i","a","q","g","h","o","ng","o","u","i"])),
+                    "ё": "yo", "ц": "s", "ч": "ch", "ш": "sh", "щ": "sh", "ъ": "", "ь": "", "ю": "yu", "я": "ya",
+                    "ə": "a", "ş": "sh", "š": "sh", "ç": "ch", "ğ": "g", "ı": "i", "é": "e", "á": "a", "ü": "u", "ö": "o"})
+
 def norm(s, lang):
+    if lang == "uz": s = s.lower().translate(UZ)
     s = re.sub(r"\d+", lambda m: NUM[lang].get(int(m[0]), m[0]), s).lower().replace("ё", "е")
     s = re.sub("[ʻʼ‘’'`]", "", s)
     return " ".join(re.sub(r"[^\w]+", " ", s).split())

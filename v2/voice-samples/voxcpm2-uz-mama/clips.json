@@ -1,0 +1,67 @@
+[
+ {
+  "lang": "uz",
+  "name": "hello",
+  "text": "Salom! Seni koʻrganimdan xursandman.",
+  "cer": 0.121,
+  "f0_sd": 2.58,
+  "f0": 192.5,
+  "heard": "Salom, seni kurganimdan khursanman.",
+  "takes": 1,
+  "carrier": false,
+  "gen_s": 13.4,
+  "audio_s": 2.9
+ },
+ {
+  "lang": "uz",
+  "name": "st_0_0",
+  "text": "Mushuk mashina ustida.",
+  "cer": 0.095,
+  "f0_sd": 1.64,
+  "f0": 188.6,
+  "heard": "Mošuk mašina ustuda.",
+  "takes": 1,
+  "carrier": false,
+  "gen_s": 8.8,
+  "audio_s": 1.4
+ },
+ {
+  "lang": "uz",
+  "name": "sm_1",
+  "text": "Mashinada toʻrtta gʻildirak bor. Bittasini yechib olishdi. Nechta qoldi?",
+  "cer": 0.134,
+  "f0_sd": 2.02,
+  "f0": 167.6,
+  "heard": "Maşına da turtta gildirek bor.  Bittasını yeçip alıştı.  Neşte koldi.",
+  "takes": 1,
+  "carrier": false,
+  "gen_s": 21.9,
+  "audio_s": 5.6
+ },
+ {
+  "lang": "uz",
+  "name": "ca_car_engine",
+  "text": "Motor. Uning ichida benzin yonadi va porshenlarni itaradi. Porshenlar valni aylantiradi.",
+  "cer": 0.071,
+  "f0_sd": 3.09,
+  "f0": 164.7,
+  "heard": "Motor, unengişçi da benzin yonadı va porşenlar ni itaradı. Porşenlar valni aylantiradı.",
+  "takes": 1,
+  "carrier": false,
+  "gen_s": 28.2,
+  "audio_s": 7.0
+ },
+ {
+  "lang": "uz",
+  "name": "cr_2_0",
+  "text": "Onasi xoʻrsinib, uni quchoqladi. Siniqlarni birga yigʻishdi. Rost gapdan yengil boʻldi.",
+  "cer": 0.2,
+  "f0_sd": 2.26,
+  "f0": 161.9,
+  "heard": "Анаси хор сынып, оны күчоқлады.  Сынықларыны бүргай екішті,  Ростгаптан еңгіл болды.",
+  "takes": 1,
+  "carrier": false,
+  "gen_s": 27.4,
+  "audio_s": 7.0
+ }
+]

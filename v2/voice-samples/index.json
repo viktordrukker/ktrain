@@ -1,5 +1,176 @@
 [
  {
+  "id": "voxcpm2-skazka",
+  "engine": "VoxCPM2 (Uzbek: Anadil LoRA)",
+  "voice": "skazka",
+  "licence": "Apache-2.0 (Uzbek LoRA: MIT)",
+  "notes": "Designed voice, cloned for every clip with an emotion hint. One voice for ru, en and uz.",
+  "rtf": 4.1,
+  "clips": [
+   {
+    "lang": "ru",
+    "name": "hello",
+    "text": "Привет! Я рада тебя видеть.",
+    "cer": 0.0,
+    "f0_sd": 3.69
+   },
+   {
+    "lang": "ru",
+    "name": "g_readPic",
+    "text": "Прочитай слово и найди картинку.",
+    "cer": 0.0,
+    "f0_sd": 2.57
+   },
+   {
+    "lang": "ru",
+    "name": "g_line",
+    "text": "Проведи машину по числам. Где она остановится?",
+    "cer": 0.0,
+    "f0_sd": 2.46
+   },
+   {
+    "lang": "ru",
+    "name": "n_7",
+    "text": "Семь",
+    "cer": 0.0,
+    "f0_sd": 0.73
+   },
+   {
+    "lang": "ru",
+    "name": "rw_41c-410-428-418-41d-410",
+    "text": "Машина.",
+    "cer": 0.0,
+    "f0_sd": 1.95
+   },
+   {
+    "lang": "ru",
+    "name": "sl_41c-410",
+    "text": "Ма.",
+    "cer": 0.0,
+    "f0_sd": 4.51
+   },
+   {
+    "lang": "ru",
+    "name": "st_0_0",
+    "text": "Кошка сидит на машине.",
+    "cer": 0.0,
+    "f0_sd": 2.91
+   },
+   {
+    "lang": "ru",
+    "name": "sm_1",
+    "text": "У машины четыре колеса. Одно сняли для ремонта. Сколько осталось?",
+    "cer": 0.016,
+    "f0_sd": 3.76
+   },
+   {
+    "lang": "ru",
+    "name": "ca_car_engine",
+    "text": "Мотор. В нём сгорает бензин и толкает поршни. Поршни крутят вал.",
+    "cer": 0.0,
+    "f0_sd": 1.48
+   },
+   {
+    "lang": "ru",
+    "name": "cm_3_1",
+    "text": "Подходит незнакомый взрослый: «Пойдём, у меня в машине щенок».",
+    "cer": 0.0,
+    "f0_sd": 1.03
+   },
+   {
+    "lang": "ru",
+    "name": "cr_2_0",
+    "text": "Мама вздохнула и обняла его. Осколки убрали вместе. От правды стало легче.",
+    "cer": 0.0,
+    "f0_sd": 1.15
+   },
+   {
+    "lang": "ru",
+    "name": "p_2",
+    "text": "Ты внимательно смотрела.",
+    "cer": 0.0,
+    "f0_sd": 1.46
+   },
+   {
+    "lang": "ru",
+    "name": "g_evening",
+    "text": "Солнышко садится. Пора отдохнуть. До завтра!",
+    "cer": 0.0,
+    "f0_sd": 5.22
+   },
+   {
+    "lang": "en",
+    "name": "hello",
+    "text": "Hello! I am glad to see you.",
+    "cer": 0.0,
+    "f0_sd": 5.13
+   },
+   {
+    "lang": "en",
+    "name": "st_0_0",
+    "text": "The cat is on the car.",
+    "cer": 0.0,
+    "f0_sd": 2.0
+   },
+   {
+    "lang": "en",
+    "name": "sm_1",
+    "text": "A car has four wheels. One was taken off for repair. How many are left?",
+    "cer": 0.0,
+    "f0_sd": 2.13
+   },
+   {
+    "lang": "en",
+    "name": "ca_car_engine",
+    "text": "Engine. Fuel burns inside and pushes the pistons. The pistons turn a shaft.",
+    "cer": 0.0,
+    "f0_sd": 2.72
+   },
+   {
+    "lang": "en",
+    "name": "cr_2_0",
+    "text": "Mum sighed and hugged him. They cleaned up together. The truth made it easier.",
+    "cer": 0.013,
+    "f0_sd": 1.83
+   },
+   {
+    "lang": "uz",
+    "name": "hello",
+    "text": "Salom! Seni koʻrganimdan xursandman.",
+    "cer": 0.182,
+    "f0_sd": 2.22
+   },
+   {
+    "lang": "uz",
+    "name": "st_0_0",
+    "text": "Mushuk mashina ustida.",
+    "cer": 0.095,
+    "f0_sd": 2.27
+   },
+   {
+    "lang": "uz",
+    "name": "sm_1",
+    "text": "Mashinada toʻrtta gʻildirak bor. Bittasini yechib olishdi. Nechta qoldi?",
+    "cer": 0.134,
+    "f0_sd": 2.1
+   },
+   {
+    "lang": "uz",
+    "name": "ca_car_engine",
+    "text": "Motor. Uning ichida benzin yonadi va porshenlarni itaradi. Porshenlar valni aylantiradi.",
+    "cer": 0.071,
+    "f0_sd": 2.24
+   },
+   {
+    "lang": "uz",
+    "name": "cr_2_0",
+    "text": "Onasi xoʻrsinib, uni quchoqladi. Siniqlarni birga yigʻishdi. Rost gapdan yengil boʻldi.",
+    "cer": 0.1,
+    "f0_sd": 4.12
+   }
+  ]
+ },
+ {
   "id": "qwen3-mama",
   "engine": "Qwen3-TTS 1.7B (VoiceDesign + Base clone)",
   "voice": "mama",
@@ -268,6 +439,267 @@
     "text": "Mum sighed and hugged him. They cleaned up together. The truth made it easier.",
     "cer": 0.013,
     "f0_sd": 3.99
+   }
+  ]
+ },
+ {
+  "id": "voxcpm2-mama",
+  "engine": "VoxCPM2 (Uzbek: Anadil LoRA)",
+  "voice": "mama",
+  "licence": "Apache-2.0 (Uzbek LoRA: MIT)",
+  "notes": "Designed voice, cloned for every clip with an emotion hint. One voice for ru, en and uz.",
+  "rtf": 4.0,
+  "clips": [
+   {
+    "lang": "ru",
+    "name": "hello",
+    "text": "Привет! Я рада тебя видеть.",
+    "cer": 0.0,
+    "f0_sd": 3.27
+   },
+   {
+    "lang": "ru",
+    "name": "g_readPic",
+    "text": "Прочитай слово и найди картинку.",
+    "cer": 0.0,
+    "f0_sd": 2.95
+   },
+   {
+    "lang": "ru",
+    "name": "g_line",
+    "text": "Проведи машину по числам. Где она остановится?",
+    "cer": 0.0,
+    "f0_sd": 2.78
+   },
+   {
+    "lang": "ru",
+    "name": "n_7",
+    "text": "Семь",
+    "cer": 0.0,
+    "f0_sd": 1.05
+   },
+   {
+    "lang": "ru",
+    "name": "rw_41c-410-428-418-41d-410",
+    "text": "Машина.",
+    "cer": 0.0,
+    "f0_sd": 1.72
+   },
+   {
+    "lang": "ru",
+    "name": "sl_41c-410",
+    "text": "Ма.",
+    "cer": 0.0,
+    "f0_sd": 1.12
+   },
+   {
+    "lang": "ru",
+    "name": "st_0_0",
+    "text": "Кошка сидит на машине.",
+    "cer": 0.0,
+    "f0_sd": 1.06
+   },
+   {
+    "lang": "ru",
+    "name": "sm_1",
+    "text": "У машины четыре колеса. Одно сняли для ремонта. Сколько осталось?",
+    "cer": 0.0,
+    "f0_sd": 2.68
+   },
+   {
+    "lang": "ru",
+    "name": "ca_car_engine",
+    "text": "Мотор. В нём сгорает бензин и толкает поршни. Поршни крутят вал.",
+    "cer": 0.0,
+    "f0_sd": 1.8
+   },
+   {
+    "lang": "ru",
+    "name": "cm_3_1",
+    "text": "Подходит незнакомый взрослый: «Пойдём, у меня в машине щенок».",
+    "cer": 0.0,
+    "f0_sd": 1.87
+   },
+   {
+    "lang": "ru",
+    "name": "cr_2_0",
+    "text": "Мама вздохнула и обняла его. Осколки убрали вместе. От правды стало легче.",
+    "cer": 0.0,
+    "f0_sd": 1.51
+   },
+   {
+    "lang": "ru",
+    "name": "p_2",
+    "text": "Ты внимательно смотрела.",
+    "cer": 0.0,
+    "f0_sd": 1.69
+   },
+   {
+    "lang": "ru",
+    "name": "g_evening",
+    "text": "Солнышко садится. Пора отдохнуть. До завтра!",
+    "cer": 0.0,
+    "f0_sd": 1.01
+   },
+   {
+    "lang": "en",
+    "name": "hello",
+    "text": "Hello! I am glad to see you.",
+    "cer": 0.0,
+    "f0_sd": 1.18
+   },
+   {
+    "lang": "en",
+    "name": "st_0_0",
+    "text": "The cat is on the car.",
+    "cer": 0.0,
+    "f0_sd": 2.8
+   },
+   {
+    "lang": "en",
+    "name": "sm_1",
+    "text": "A car has four wheels. One was taken off for repair. How many are left?",
+    "cer": 0.0,
+    "f0_sd": 1.69
+   },
+   {
+    "lang": "en",
+    "name": "ca_car_engine",
+    "text": "Engine. Fuel burns inside and pushes the pistons. The pistons turn a shaft.",
+    "cer": 0.0,
+    "f0_sd": 4.41
+   },
+   {
+    "lang": "en",
+    "name": "cr_2_0",
+    "text": "Mum sighed and hugged him. They cleaned up together. The truth made it easier.",
+    "cer": 0.013,
+    "f0_sd": 1.47
+   },
+   {
+    "lang": "uz",
+    "name": "hello",
+    "text": "Salom! Seni koʻrganimdan xursandman.",
+    "cer": 0.182,
+    "f0_sd": 1.87
+   },
+   {
+    "lang": "uz",
+    "name": "st_0_0",
+    "text": "Mushuk mashina ustida.",
+    "cer": 0.095,
+    "f0_sd": 2.37
+   },
+   {
+    "lang": "uz",
+    "name": "sm_1",
+    "text": "Mashinada toʻrtta gʻildirak bor. Bittasini yechib olishdi. Nechta qoldi?",
+    "cer": 0.194,
+    "f0_sd": 2.06
+   },
+   {
+    "lang": "uz",
+    "name": "ca_car_engine",
+    "text": "Motor. Uning ichida benzin yonadi va porshenlarni itaradi. Porshenlar valni aylantiradi.",
+    "cer": 0.141,
+    "f0_sd": 1.84
+   },
+   {
+    "lang": "uz",
+    "name": "cr_2_0",
+    "text": "Onasi xoʻrsinib, uni quchoqladi. Siniqlarni birga yigʻishdi. Rost gapdan yengil boʻldi.",
+    "cer": 0.15,
+    "f0_sd": 1.35
+   }
+  ]
+ },
+ {
+  "id": "voxcpm2-uz-mama",
+  "engine": "VoxCPM2 + Anadil LoRA, cloning the Qwen3 voice",
+  "voice": "mama",
+  "licence": "Apache-2.0 (Uzbek LoRA: MIT)",
+  "notes": "Uzbek companion of qwen3-mama: same reference voice.",
+  "rtf": 4.2,
+  "clips": [
+   {
+    "lang": "uz",
+    "name": "hello",
+    "text": "Salom! Seni koʻrganimdan xursandman.",
+    "cer": 0.121,
+    "f0_sd": 2.58
+   },
+   {
+    "lang": "uz",
+    "name": "st_0_0",
+    "text": "Mushuk mashina ustida.",
+    "cer": 0.095,
+    "f0_sd": 1.64
+   },
+   {
+    "lang": "uz",
+    "name": "sm_1",
+    "text": "Mashinada toʻrtta gʻildirak bor. Bittasini yechib olishdi. Nechta qoldi?",
+    "cer": 0.134,
+    "f0_sd": 2.02
+   },
+   {
+    "lang": "uz",
+    "name": "ca_car_engine",
+    "text": "Motor. Uning ichida benzin yonadi va porshenlarni itaradi. Porshenlar valni aylantiradi.",
+    "cer": 0.071,
+    "f0_sd": 3.09
+   },
+   {
+    "lang": "uz",
+    "name": "cr_2_0",
+    "text": "Onasi xoʻrsinib, uni quchoqladi. Siniqlarni birga yigʻishdi. Rost gapdan yengil boʻldi.",
+    "cer": 0.2,
+    "f0_sd": 2.26
+   }
+  ]
+ },
+ {
+  "id": "voxcpm2-uz-skazka",
+  "engine": "VoxCPM2 + Anadil LoRA, cloning the Qwen3 voice",
+  "voice": "skazka",
+  "licence": "Apache-2.0 (Uzbek LoRA: MIT)",
+  "notes": "Uzbek companion of qwen3-skazka: same reference voice.",
+  "rtf": 3.8,
+  "clips": [
+   {
+    "lang": "uz",
+    "name": "hello",
+    "text": "Salom! Seni koʻrganimdan xursandman.",
+    "cer": 0.182,
+    "f0_sd": 3.44
+   },
+   {
+    "lang": "uz",
+    "name": "st_0_0",
+    "text": "Mushuk mashina ustida.",
+    "cer": 0.095,
+    "f0_sd": 3.72
+   },
+   {
+    "lang": "uz",
+    "name": "sm_1",
+    "text": "Mashinada toʻrtta gʻildirak bor. Bittasini yechib olishdi. Nechta qoldi?",
+    "cer": 0.119,
+    "f0_sd": 3.53
+   },
+   {
+    "lang": "uz",
+    "name": "ca_car_engine",
+    "text": "Motor. Uning ichida benzin yonadi va porshenlarni itaradi. Porshenlar valni aylantiradi.",
+    "cer": 0.094,
+    "f0_sd": 5.57
+   },
+   {
+    "lang": "uz",
+    "name": "cr_2_0",
+    "text": "Onasi xoʻrsinib, uni quchoqladi. Siniqlarni birga yigʻishdi. Rost gapdan yengil boʻldi.",
+    "cer": 0.1,
+    "f0_sd": 2.64
    }
   ]
  }
