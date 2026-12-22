@@ -5848,5 +5848,815 @@
 "semitones": 3.0,
 "lost": 0.0,
 "dur": 1.04
+},
+"g_clockSet": {
+"cer": 0.0,
+"heard": "set the hands to this time",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 1.5
+},
+"g_clockHelp": {
+"cer": 0.017,
+"heard": "The shorthand shows the hours and the long one the minutes.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 3.19
+},
+"g_partHere": {
+"cer": 0.0,
+"heard": "Read the label and find it in the picture.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.7,
+"lost": 0.0,
+"dur": 2.09
+},
+"g_tale": {
+"cer": 0.0,
+"heard": "The pictures are mixed up.  Tap them in order.  What came first and what came next?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 5.33
+},
+"g_taleNo": {
+"cer": 0.0,
+"heard": "What happened before that?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.1,
+"lost": 0.0,
+"dur": 1.52
+},
+"g_taleTell": {
+"cer": 0.0,
+"heard": "Now tell the story aloud.  When you finish, press the arrow and I will tell mine.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 4.2
+},
+"g_abcSyl": {
+"cer": 0.0,
+"heard": "How many syllables are in this word?  Clap and count.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 3.12
+},
+"g_startName": {
+"cer": 0.0,
+"heard": "Hello!  Type your name and we will begin.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.0,
+"lost": 0.0,
+"dur": 2.73
+},
+"g_startWord": {
+"cer": 0.0,
+"heard": "Hello. Type this word and we will begin.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.9,
+"lost": 0.0,
+"dur": 2.94
+},
+"g_keysNew": {
+"cer": 0.0,
+"heard": "Two new keys. The left hand presses one, the right hand the other.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 4.42
+},
+"g_keysRow": {
+"cer": 0.0,
+"heard": "Type the line in order, take your time.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.1,
+"lost": 0.0,
+"dur": 1.91
+},
+"g_keysEar": {
+"cer": 0.0,
+"heard": "Listen to the letter and find it.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.9,
+"lost": 0.0,
+"dur": 1.76
+},
+"g_keysPic": {
+"cer": 0.0,
+"heard": "What is in the picture?  Press its first letter.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.9,
+"lost": 0.0,
+"dur": 2.42
+},
+"g_keysWord": {
+"cer": 0.0,
+"heard": "Type this word.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.1,
+"lost": 0.0,
+"dur": 0.88
+},
+"g_abcKey": {
+"cer": 0.0,
+"heard": "Find this letter on the keyboard.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 1.97
+},
+"g_abcStart": {
+"cer": 0.0,
+"heard": "What begins with this letter?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 1.52
+},
+"g_abcAll": {
+"cer": 0.0,
+"heard": "Find all these letters in the word.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.1,
+"lost": 0.0,
+"dur": 1.68
+},
+"g_abcSmall": {
+"cer": 0.0,
+"heard": "Find the same small letter.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 1.86
+},
+"g_times": {
+"cer": 0.0,
+"heard": "Times.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.57
+},
+"g_mulArray": {
+"cer": 0.0,
+"heard": "All the rows are the same.  How many altogether?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.2,
+"lost": 0.0,
+"dur": 2.9
+},
+"g_mulRect": {
+"cer": 0.0,
+"heard": "Paint this many rows with this many squares in each.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.3,
+"lost": 0.0,
+"dur": 3.22
+},
+"g_mulSkip": {
+"cer": 0.0,
+"heard": "We count in equal steps.  What comes next?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.4,
+"lost": 0.0,
+"dur": 2.99
+},
+"g_eqnBag": {
+"cer": 0.0,
+"heard": "How many cubes are in the bag? Take the same from both sides to find out.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.5,
+"lost": 0.0,
+"dur": 4.53
+},
+"g_eqnTwins": {
+"cer": 0.0,
+"heard": "The bags are the same. How many cubes are in each?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 3.1
+},
+"g_eqnShapes": {
+"cer": 0.0,
+"heard": "Every shape hides a number, find the first one, then the second.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 4.58
+},
+"g_eqnX": {
+"cer": 0.0,
+"heard": "What number is hiding behind the x?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 2.05
+},
+"g_physLever": {
+"cer": 0.0,
+"heard": "Put the weight so that the seesaw is level.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.1,
+"lost": 0.0,
+"dur": 2.09
+},
+"g_physLeverB": {
+"cer": 0.013,
+"heard": "A lightweight far from the middle pushes as hard as a heavy one close to it.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.1,
+"lost": 0.0,
+"dur": 4.01
+},
+"g_physGears": {
+"cer": 0.0,
+"heard": "the first gear turns along the arrow which way will the last one turn",
+"heard2": null,
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 4.48
+},
+"g_physGearsB": {
+"cer": 0.0,
+"heard": "Gears next to each other always turn in opposite directions.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.2,
+"lost": 0.0,
+"dur": 3.43
+},
+"g_physCircuit": {
+"cer": 0.0,
+"heard": "The lamp is off, the circuit is broken.  What can join it?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.3,
+"lost": 0.0,
+"dur": 3.95
+},
+"g_physCircuitB": {
+"cer": 0.0,
+"heard": "Metal lets electricity through and the lamp came on.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.3,
+"lost": 0.0,
+"dur": 3.12
+},
+"g_physCircuitNo": {
+"cer": 0.0,
+"heard": "electricity does not go through this. What is a wire made of?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 3.6
+},
+"g_physFloat": {
+"cer": 0.0,
+"heard": "Will it sink or float?  Think first, then we will check.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.5,
+"lost": 0.0,
+"dur": 3.76
+},
+"g_physFloatB": {
+"cer": 0.0,
+"heard": "This thing is lighter than the same amount of water, so it floats.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 4.12
+},
+"g_physSinkB": {
+"cer": 0.0,
+"heard": "This thing is heavier than the same amount of water, so it sinks.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.8,
+"lost": 0.0,
+"dur": 4.16
+},
+"g_physShipB": {
+"cer": 0.0,
+"heard": "A ship is heavy, but there is a lot of air inside, so it floats.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 4.31
+},
+"g_physMirror": {
+"cer": 0.019,
+"heard": "Turn the mirror so that the beam reaches the lantern.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.6,
+"lost": 0.0,
+"dur": 2.68
+},
+"g_physMirrorB": {
+"cer": 0.0,
+"heard": "Light flies straight and bounces off a mirror like a ball off a wall.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 3.75
+},
+"g_sudoku": {
+"cer": 0.0,
+"heard": "In every row, every column and every square all the shapes are different.  Fill in the empty places.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.8,
+"lost": 0.0,
+"dur": 5.8
+},
+"g_sudokuNo": {
+"cer": 0.0,
+"heard": "This shape is here already.  Look where.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.2,
+"lost": 0.0,
+"dur": 2.8
+},
+"g_weighMax": {
+"cer": 0.0,
+"heard": "Which one is the heaviest?",
+"heard2": null,
+"takes": 1,
+"semitones": -3.2,
+"lost": 0.0,
+"dur": 1.19
+},
+"g_weighMin": {
+"cer": 0.0,
+"heard": "Which one is the lightest?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 1.49
+},
+"g_odd": {
+"cer": 0.0,
+"heard": "Which one does not belong?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 1.65
+},
+"g_weighTip": {
+"cer": 0.0,
+"heard": "Look for the thing that is on both scales.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.3,
+"lost": 0.0,
+"dur": 1.92
+},
+"g_oddTip": {
+"cer": 0.0,
+"heard": "How are three of them alike?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.9,
+"lost": 0.0,
+"dur": 1.57
+},
+"g_newWorld": {
+"cer": 0.0,
+"heard": "You have opened a new world.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 1.68
+},
+"g_chooseWorld": {
+"cer": 0.0,
+"heard": "Who shall we go with today?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.3,
+"lost": 0.0,
+"dur": 1.54
+},
+"t_read": {
+"cer": 0.0,
+"heard": "Reading.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.56
+},
+"t_type": {
+"cer": 0.0,
+"heard": "Typing.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.7
+},
+"t_math": {
+"cer": 0.0,
+"heard": "Counting.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.77
+},
+"t_car": {
+"cer": 0.0,
+"heard": "How a car works",
+"heard2": null,
+"takes": 1,
+"semitones": 2.9,
+"lost": 0.0,
+"dur": 1.28
+},
+"t_space": {
+"cer": 0.0,
+"heard": "Space.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.58
+},
+"t_house": {
+"cer": 0.0,
+"heard": "Building a house",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 0.95
+},
+"t_money": {
+"cer": 0.0,
+"heard": "Money.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.56
+},
+"t_clock": {
+"cer": 0.0,
+"heard": "The clock.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.64
+},
+"t_body": {
+"cer": 0.0,
+"heard": "How the body works",
+"heard2": null,
+"takes": 1,
+"semitones": 3.6,
+"lost": 0.0,
+"dur": 1.1
+},
+"t_comic": {
+"cer": 0.0,
+"heard": "Stories.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.69
+},
+"t_trace": {
+"cer": 0.0,
+"heard": "Writing letters.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 1.08
+},
+"t_robot": {
+"cer": 0.0,
+"heard": "Robot.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.56
+},
+"t_blueprint": {
+"cer": 0.0,
+"heard": "Build by the plan.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 1.24
+},
+"t_logic": {
+"cer": 0.0,
+"heard": "Think.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.53
+},
+"t_memory": {
+"cer": 0.0,
+"heard": "Word and picture.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.2,
+"lost": 0.0,
+"dur": 1.25
+},
+"t_garden": {
+"cer": 0.0,
+"heard": "My Valley",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 0.83
+},
+"t_album": {
+"cer": 0.0,
+"heard": "The Book of Discoveries",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 1.44
+},
+"t_all": {
+"cer": 0.0,
+"heard": "All Activities",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 0.95
+},
+"t_tale": {
+"cer": 0.0,
+"heard": "Tell the story.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 0.89
+},
+"t_keys": {
+"cer": 0.0,
+"heard": "Keyboard.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.72
+},
+"t_abc": {
+"cer": 0.0,
+"heard": "The Alphabet Book",
+"heard2": null,
+"takes": 1,
+"semitones": -3.4,
+"lost": 0.0,
+"dur": 1.06
+},
+"t_mul": {
+"cer": 0.0,
+"heard": "Times table.",
+"heard2": null,
+"takes": 1,
+"semitones": 3.6,
+"lost": 0.0,
+"dur": 0.95
+},
+"t_eqn": {
+"cer": 0.0,
+"heard": "Equations",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.77
+},
+"t_phys": {
+"cer": 0.0,
+"heard": "Experiments.",
+"heard2": null,
+"takes": 1,
+"semitones": 3.4,
+"lost": 0.0,
+"dur": 0.96
+},
+"t_sudoku": {
+"cer": 0.0,
+"heard": "Sudoku.",
+"heard2": null,
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.78
+},
+"wo_sky": {
+"cer": 0.0,
+"heard": "I am Aya, the keeper of a flying library.  Every letter lifts it higher.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 4.8
+},
+"wo_snow": {
+"cer": 0.0,
+"heard": "I am Runa. I carve lanterns out of ice. Every solved task lights a new one.",
+"heard2": null,
+"takes": 2,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 6.16
+},
+"wo_sound": {
+"cer": 0.0,
+"heard": "We are Mio, Dana and Sol.  When we play, the lights come on in the night city.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.9,
+"lost": 0.0,
+"dur": 4.97
+},
+"wo_spark": {
+"cer": 0.026,
+"heard": "We are bolt and pin. We leave inside a big clock and fix everything that turns.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.5,
+"lost": 0.0,
+"dur": 5.01
+},
+"wo_cubs": {
+"cer": 0.0,
+"heard": "We are three pathfinders. We have a map, a rope and a compass. Will you come along?",
+"heard2": null,
+"takes": 1,
+"semitones": -3.4,
+"lost": 0.0,
+"dur": 6.0
+},
+"wo_swift": {
+"cer": 0.0,
+"heard": "I am Vega. At night, I guard the roofs of the old town and count the stars.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 4.18
+},
+"wo_steppe": {
+"cer": 0.0,
+"heard": "We are Alp, Timur and Yara.  The strong one is the one who thinks and helps.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 5.03
+},
+"hello": {
+"cer": 0.0,
+"heard": "Hello, I am glad to see you.",
+"heard2": null,
+"takes": 1,
+"semitones": 4.9,
+"lost": 0.0,
+"dur": 1.93
+},
+"try": {
+"cer": 0.0,
+"heard": "Try once more.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.4,
+"lost": 0.0,
+"dur": 1.22
+},
+"ms_0": {
+"cer": 0.0,
+"heard": "Find three round things at home.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.5,
+"lost": 0.0,
+"dur": 2.05
+},
+"ms_1": {
+"cer": 0.0,
+"heard": "Help set the table and count the spoons.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.7,
+"lost": 0.0,
+"dur": 2.08
+},
+"ms_2": {
+"cer": 0.0,
+"heard": "Build a tower and count the blocks.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 2.2
+},
+"ms_3": {
+"cer": 0.0,
+"heard": "Tell mom or dad what you learned today.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 2.6
+},
+"ms_4": {
+"cer": 0.0,
+"heard": "Draw a house and a tree.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.2,
+"lost": 0.0,
+"dur": 1.6
+},
+"ms_5": {
+"cer": 0.0,
+"heard": "Jump 10 times and count out loud.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 2.32
+},
+"ms_6": {
+"cer": 0.0,
+"heard": "Find five different leaves or stones outside.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.4,
+"lost": 0.0,
+"dur": 2.9
+},
+"ms_7": {
+"cer": 0.0,
+"heard": "Think of words that start like your name.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.6,
+"lost": 0.0,
+"dur": 2.08
 }
 }
