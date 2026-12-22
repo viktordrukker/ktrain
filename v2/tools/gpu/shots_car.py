@@ -57,7 +57,7 @@ def solid(im, x, y, s, turn):
     return k.done()
 def road(): return part("car/parts/road").copy()
 def bg(): return paper((240, 238, 226)).copy()
-G = 640                                     # the road under the wheels
+G = 630                                     # the road under the wheels
 def c_look(t): x = 330 + 120 * t; s = .62; return camera(solid(road(), x, G, s, (x - 330) / (R * s)), 1.02)
 def ground(im): Ink(im).box(-20, 600, W + 20, 760, (196, 190, 176), 0).done(); return im
 def c_tank(t): return camera(inside(ground(bg()), 640, 600, 1.22, 0, 0, ("tank", "engine"), max(0, t - .6) * .16 if t > .6 else None), 1.02)

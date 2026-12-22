@@ -1,0 +1,54 @@
+{
+  "id": "car",
+  "title": {
+    "ru": "Как едет машина",
+    "en": "How a car moves",
+    "uz": "Mashina qanday yuradi"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "look",
+      "sec": 5,
+      "ru": "Машина едет. А что у неё внутри?",
+      "en": "The car is moving. But what is inside it?",
+      "uz": "Mashina yuryapti. Uning ichida nima bor?"
+    },
+    {
+      "id": "tank",
+      "sec": 5.5,
+      "ru": "Из бака бензин течёт в мотор.",
+      "en": "Fuel flows from the tank to the engine.",
+      "uz": "Benzin bakdan motorga oqadi."
+    },
+    {
+      "id": "engine",
+      "sec": 6,
+      "ru": "В моторе бензин сгорает и толкает поршни. Поршни крутят вал.",
+      "en": "In the engine the fuel burns and pushes the pistons. The pistons turn a shaft.",
+      "uz": "Motorda benzin yonadi va porshenlarni itaradi. Porshenlar valni aylantiradi."
+    },
+    {
+      "id": "gearbox",
+      "sec": 5.5,
+      "ru": "Коробка передач меняет силу и скорость.",
+      "en": "The gearbox changes power and speed.",
+      "uz": "Uzatmalar qutisi kuch va tezlikni oʻzgartiradi."
+    },
+    {
+      "id": "shaft",
+      "sec": 5.5,
+      "ru": "Длинный вал несёт вращение к задним колёсам.",
+      "en": "A long shaft carries the turning to the back wheels.",
+      "uz": "Uzun val aylanishni orqa gʻildiraklarga yetkazadi."
+    },
+    {
+      "id": "drive",
+      "sec": 6,
+      "ru": "Бак, мотор, коробка, вал, колёса. Поехали!",
+      "en": "Tank, engine, gearbox, shaft, wheels. Off we go!",
+      "uz": "Bak, motor, quti, val, gʻildiraklar. Ketdik!"
+    }
+  ]
+}
