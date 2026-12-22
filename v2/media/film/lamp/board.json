@@ -1,0 +1,54 @@
+{
+  "id": "lamp",
+  "title": {
+    "ru": "Почему лампа горит",
+    "en": "Why a lamp shines",
+    "uz": "Chiroq nega yonadi"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "apart",
+      "sec": 5,
+      "ru": "Есть батарейка и лампочка. А света нет.",
+      "en": "Here is a battery and a bulb. But there is no light.",
+      "uz": "Batareyka va lampochka bor. Yorugʻlik esa yoʻq."
+    },
+    {
+      "id": "one",
+      "sec": 5,
+      "ru": "Один провод. Всё ещё темно.",
+      "en": "One wire. It is still dark.",
+      "uz": "Bitta sim. Hali ham qorongʻi."
+    },
+    {
+      "id": "two",
+      "sec": 5,
+      "ru": "Второй провод, и получился круг. Свет!",
+      "en": "A second wire makes a loop. Light!",
+      "uz": "Ikkinchi sim bilan halqa hosil boʻldi. Yorugʻ!"
+    },
+    {
+      "id": "flow",
+      "sec": 6.5,
+      "ru": "Электричество бежит по кругу: через лампочку и обратно в батарейку.",
+      "en": "Electricity runs around: through the bulb and back to the battery.",
+      "uz": "Elektr halqa boʻylab yuguradi: lampochkadan oʻtib, batareykaga qaytadi."
+    },
+    {
+      "id": "thread",
+      "sec": 5.5,
+      "ru": "Тонкая ниточка внутри нагревается так сильно, что светится.",
+      "en": "The thin thread inside gets so hot that it glows.",
+      "uz": "Ichidagi ingichka tola shunchalik qiziydiki, nur sochadi."
+    },
+    {
+      "id": "switch",
+      "sec": 6.5,
+      "ru": "Выключатель разрывает круг, и лампа гаснет. Замкнул, и снова светло.",
+      "en": "A switch breaks the loop and the lamp goes out. Close it, and there is light again.",
+      "uz": "Kalit halqani uzadi va chiroq oʻchadi. Ulasang, yana yorugʻ."
+    }
+  ]
+}

@@ -36,7 +36,7 @@ def s_thread(t):
     im = dim(desk(), .35); im = im.convert("RGBA"); on = ease(t, .8, 2.8); bulb(im, 640, 560, 178, on); k = Ink(im); wire(k, [(560, 720), (562, 610)]); wire(k, [(720, 720), (718, 610)], 1, (66, 98, 124)); k.done(); return drift(im, t, z=(1.03, 1.10), b=(.5, .46))
 SW = (600, 650)
 def s_switch(t):
-    open_ = ease(t, 1.0, 1.5) * (1 - ease(t, 3.9, 4.4)); on = 1. if open_ < .04 else 0.; q = max(0, 1 - max(0, t - 1.02) / .25) if t < 2.5 else ease(t, 4.38, 4.6); im = scene(1, 1, q if on < 1 or t > 4 else 1., run=t if on else None); x, y = SW
+    open_ = ease(t, 1.0, 1.5) * (1 - ease(t, 3.6, 4.1)); on = 1. if open_ < .04 else 0.; q = max(0, 1 - max(0, t - 1.02) / .25) if t < 2.5 else ease(t, 4.02, 4.2); im = scene(1, 1, q if on < 1 or t > 3.5 else 1., run=t if on else None); x, y = SW
     k = Ink(im); k.box(x - 78, y - 14, x + 78, y + 26, (222, 210, 184), 8); a = -.62 * open_; k.line([(x - 46, y), (x - 46 + 96 * math.cos(a), y + 96 * math.sin(a))], (184, 124, 60), 9).circle(x - 46, y, 9, (150, 104, 60)).circle(x + 50, y, 9, (150, 104, 60)); k.done(); return camera(im, 1.04)
 SHOTS = {f"lamp/{k}": v for k, v in dict(apart=s_apart, one=s_one, two=s_two, flow=s_flow, thread=s_thread, switch=s_switch).items()}
 POSTER = {"lamp": "flow"}
