@@ -1,0 +1,902 @@
+{
+"l_41": {
+"cer": 0.0,
+"heard": "A",
+"heard2": "A.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.55
+},
+"lw_41": {
+"cer": 0.182,
+"heard": "Ah, astronaft.",
+"heard2": "-Astronavt?!",
+"takes": 1,
+"semitones": 3.6,
+"lost": 0.0,
+"dur": 1.76
+},
+"l_42": {
+"cer": 0.0,
+"heard": "B",
+"heard2": "B",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.58
+},
+"lw_42": {
+"cer": 0.222,
+"heard": "B. Bargut.",
+"heard2": "Bi – bargut.",
+"takes": 4,
+"semitones": 0.3,
+"lost": 0.0,
+"dur": 1.35
+},
+"l_44": {
+"cer": 0.0,
+"heard": "De...",
+"heard2": "D.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.67
+},
+"lw_44": {
+"cer": 0.333,
+"heard": "Tee, der räägst!",
+"heard2": "Te – darakst.",
+"takes": 4,
+"semitones": -1.1,
+"lost": 0.0,
+"dur": 1.55
+},
+"l_45": {
+"cer": 0.0,
+"heard": "E",
+"heard2": "I",
+"takes": 4,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.52
+},
+"lw_45": {
+"cer": 0.143,
+"heard": "Eh? Echki?",
+"heard2": "Eh, echki!",
+"takes": 3,
+"semitones": 3.3,
+"lost": 0.0,
+"dur": 1.14
+},
+"l_46": {
+"cer": 0.0,
+"heard": "F",
+"heard2": "F",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.67
+},
+"lw_46": {
+"cer": 0.0,
+"heard": "FEE FONAR",
+"heard2": "Fe fonar.",
+"takes": 2,
+"semitones": 1.9,
+"lost": 0.0,
+"dur": 1.02
+},
+"l_47": {
+"cer": 0.0,
+"heard": "G",
+"heard2": "g…",
+"takes": 1,
+"semitones": 2.0,
+"lost": 0.0,
+"dur": 0.81
+},
+"lw_47": {
+"cer": 0.111,
+"heard": "Гитара",
+"heard2": "G – gitara.",
+"takes": 3,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 1.22
+},
+"l_48": {
+"cer": 0.0,
+"heard": "He...",
+"heard2": "hi-hi-hi-hi-hi-hi-hi.",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.61
+},
+"lw_48": {
+"cer": 0.091,
+"heard": "Hi! Handalak!",
+"heard2": "Hendalak",
+"takes": 2,
+"semitones": 5.7,
+"lost": 0.0,
+"dur": 1.18
+},
+"l_49": {
+"cer": 1.0,
+"heard": "Ai.",
+"heard2": "Ay…",
+"takes": 6,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.57
+},
+"lw_49": {
+"cer": 0.167,
+"heard": "I, Ilan.",
+"heard2": "Ay, Ilon!",
+"takes": 2,
+"semitones": 2.6,
+"lost": 0.0,
+"dur": 1.16
+},
+"l_4a": {
+"cer": 0.0,
+"heard": "Jai.",
+"heard2": "J.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.47
+},
+"lw_4a": {
+"cer": 0.111,
+"heard": "G. Jirafa",
+"heard2": "J – jirafa.",
+"takes": 2,
+"semitones": -1.0,
+"lost": 0.0,
+"dur": 1.41
+},
+"l_4b": {
+"cer": 0.0,
+"heard": "Q.",
+"heard2": "K.",
+"takes": 3,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.55
+},
+"lw_4b": {
+"cer": 0.0,
+"heard": "ケーキーマ",
+"heard2": "Ke, kema!",
+"takes": 2,
+"semitones": 3.5,
+"lost": 0.0,
+"dur": 1.0
+},
+"l_4c": {
+"cer": 0.0,
+"heard": "le",
+"heard2": "La…",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.74
+},
+"lw_4c": {
+"cer": 0.0,
+"heard": "Le, Lola.",
+"heard2": "Le, Lola…",
+"takes": 3,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 1.33
+},
+"l_4d": {
+"cer": 0.0,
+"heard": "me.",
+"heard2": "Me.",
+"takes": 4,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.56
+},
+"lw_4d": {
+"cer": 0.111,
+"heard": "Me, mushika!",
+"heard2": "Me, musika!",
+"takes": 4,
+"semitones": 10.9,
+"lost": 0.0,
+"dur": 1.47
+},
+"l_4e": {
+"cer": 0.0,
+"heard": "Nih!",
+"heard2": "Ne?",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.59
+},
+"lw_4e": {
+"cer": 0.167,
+"heard": "Nuh, none!",
+"heard2": "Na, non!",
+"takes": 1,
+"semitones": 4.6,
+"lost": 0.0,
+"dur": 0.92
+},
+"l_4f": {
+"cer": 0.0,
+"heard": "Oh!",
+"heard2": "O’",
+"takes": 3,
+"semitones": 1.4,
+"lost": 0.0,
+"dur": 0.84
+},
+"lw_4f": {
+"cer": 0.0,
+"heard": "Oh, oi!",
+"heard2": "O, oy…",
+"takes": 1,
+"semitones": 3.5,
+"lost": 0.0,
+"dur": 1.13
+},
+"l_50": {
+"cer": 0.0,
+"heard": "P?",
+"heard2": "Tipi?",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.38
+},
+"lw_50": {
+"cer": 0.111,
+"heard": "P. Pojezd.",
+"heard2": "P-Poyezd.",
+"takes": 2,
+"semitones": 5.4,
+"lost": 0.0,
+"dur": 1.14
+},
+"l_51": {
+"cer": 0.0,
+"heard": "Q.",
+"heard2": "ki?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.57
+},
+"lw_51": {
+"cer": 0.571,
+"heard": "Kwe, kasar.",
+"heard2": "Ku-ku-ey, kasir.",
+"takes": 4,
+"semitones": 1.6,
+"lost": 0.0,
+"dur": 1.51
+},
+"l_52": {
+"cer": 0.0,
+"heard": "RÄH",
+"heard2": "Re…",
+"takes": 2,
+"semitones": 1.9,
+"lost": 0.0,
+"dur": 1.37
+},
+"lw_52": {
+"cer": 0.111,
+"heard": "Re, Rakita.",
+"heard2": "Ra – raketa.",
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 1.26
+},
+"l_53": {
+"cer": 0.0,
+"heard": "S",
+"heard2": "Si?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.5
+},
+"lw_53": {
+"cer": 0.143,
+"heard": "See, saw it?",
+"heard2": "Sey – soat.",
+"takes": 4,
+"semitones": 1.5,
+"lost": 0.0,
+"dur": 1.42
+},
+"l_54": {
+"cer": 0.0,
+"heard": "TÜH",
+"heard2": "T.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.59
+},
+"lw_54": {
+"cer": 0.0,
+"heard": "Te... Teleskop!",
+"heard2": "Teleskop.",
+"takes": 1,
+"semitones": -1.0,
+"lost": 0.0,
+"dur": 1.35
+},
+"l_55": {
+"cer": 0.0,
+"heard": "U",
+"heard2": "U…",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.4
+},
+"lw_55": {
+"cer": 0.0,
+"heard": "OOi?  OOi?",
+"heard2": "U, uy!",
+"takes": 1,
+"semitones": 4.7,
+"lost": 0.0,
+"dur": 1.68
+},
+"l_56": {
+"cer": 0.0,
+"heard": "V.",
+"heard2": "V.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.5
+},
+"lw_56": {
+"cer": 0.222,
+"heard": "V. Vulcan.",
+"heard2": "V – vulkon.",
+"takes": 4,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 1.13
+},
+"l_58": {
+"cer": 0.5,
+"heard": "Xie",
+"heard2": "She’",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.6
+},
+"lw_58": {
+"cer": 0.25,
+"heard": "Si, seras.",
+"heard2": "Se – soroz.",
+"takes": 4,
+"semitones": 4.0,
+"lost": 1.0,
+"dur": 1.12
+},
+"l_59": {
+"cer": 0.0,
+"heard": "Yeah.",
+"heard2": "ye…",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.56
+},
+"lw_59": {
+"cer": 0.111,
+"heard": "Ya, Yuldus.",
+"heard2": "Ya, yulduz!",
+"takes": 3,
+"semitones": 4.6,
+"lost": 0.0,
+"dur": 0.95
+},
+"l_5a": {
+"cer": 0.0,
+"heard": "z",
+"heard2": "Zi…",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.78
+},
+"lw_5a": {
+"cer": 0.125,
+"heard": "Zebra",
+"heard2": "Z! Zebra!",
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 1.6
+},
+"l_4f-2bb": {
+"cer": 0.0,
+"heard": "Oh.",
+"heard2": "O’",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.6
+},
+"lw_4f-2bb": {
+"cer": 0.143,
+"heard": "Oh, ordeak.",
+"heard2": "O’v, o’rdak!",
+"takes": 3,
+"semitones": 4.6,
+"lost": 0.0,
+"dur": 1.3
+},
+"l_47-2bb": {
+"cer": 0.0,
+"heard": "Yeh.",
+"heard2": "g’",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.52
+},
+"lw_47-2bb": {
+"cer": 0.167,
+"heard": "G. Göz.",
+"heard2": "Gegoz.",
+"takes": 4,
+"semitones": 2.6,
+"lost": 1.0,
+"dur": 1.31
+},
+"l_53-68": {
+"cer": 0.0,
+"heard": "Shiii",
+"heard2": "She…",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.59
+},
+"lw_53-68": {
+"cer": 0.375,
+"heard": "Shishir!",
+"heard2": "Shishir!",
+"takes": 4,
+"semitones": 2.1,
+"lost": 0.0,
+"dur": 1.11
+},
+"l_43-68": {
+"cer": 0.333,
+"heard": "Zhe?",
+"heard2": "— Cha?",
+"takes": 6,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.49
+},
+"lw_43-68": {
+"cer": 0.273,
+"heard": "Chā, chakmok.",
+"heard2": "Cha, cha, chaqmoq!",
+"takes": 4,
+"semitones": -2.4,
+"lost": 0.0,
+"dur": 1.29
+},
+"l_4e-67": {
+"cer": 0.333,
+"heard": "Inge.",
+"heard2": "Enggi engga",
+"takes": 6,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"lw_4e-67": {
+"cer": 0.1,
+"heard": "Nih, dingus.",
+"heard2": "Nee, dengiz?",
+"takes": 4,
+"semitones": 8.6,
+"lost": 0.0,
+"dur": 1.24
+},
+"n_0": {
+"cer": 0.0,
+"heard": "Null",
+"heard2": "Nol.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"n_1": {
+"cer": 0.0,
+"heard": "Bir.",
+"heard2": "ber.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.58
+},
+"n_2": {
+"cer": 0.0,
+"heard": "Iki.",
+"heard2": "Ikki",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.59
+},
+"n_3": {
+"cer": 0.0,
+"heard": "Utsi.",
+"heard2": "Uch…",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"n_4": {
+"cer": 0.0,
+"heard": "Tu ut.",
+"heard2": "To’rt.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.74
+},
+"n_5": {
+"cer": 0.0,
+"heard": "Beesh.",
+"heard2": "Besh.",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.73
+},
+"n_6": {
+"cer": 0.0,
+"heard": "Aulti",
+"heard2": "Olti?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.72
+},
+"n_7": {
+"cer": 0.2,
+"heard": "Yette.",
+"heard2": "Yetdi.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.9
+},
+"n_8": {
+"cer": 0.167,
+"heard": "Saquis.",
+"heard2": "sakiz",
+"takes": 1,
+"semitones": 2.5,
+"lost": 0.0,
+"dur": 0.97
+},
+"n_9": {
+"cer": 0.0,
+"heard": "Tokos",
+"heard2": "To’qqiz.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"n_10": {
+"cer": 0.0,
+"heard": "On.",
+"heard2": "On.",
+"takes": 4,
+"semitones": 0.0,
+"lost": 1.0,
+"dur": 0.55
+},
+"n_11": {
+"cer": 0.0,
+"heard": "Und Bier.",
+"heard2": "O’n bir",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.67
+},
+"n_12": {
+"cer": 0.0,
+"heard": "Und ikki?",
+"heard2": "O’n ikki.",
+"takes": 1,
+"semitones": -2.1,
+"lost": 0.0,
+"dur": 1.07
+},
+"n_13": {
+"cer": 0.0,
+"heard": "Un-U-C",
+"heard2": "O’n uch",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.71
+},
+"n_14": {
+"cer": 0.0,
+"heard": "On tort.",
+"heard2": "on to’rt.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.5,
+"dur": 0.78
+},
+"n_15": {
+"cer": 0.0,
+"heard": "On bèche.",
+"heard2": "O'n besh.",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.75
+},
+"n_16": {
+"cer": 0.143,
+"heard": "Unalti",
+"heard2": "O’nolti.",
+"takes": 3,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 1.02
+},
+"n_17": {
+"cer": 0.0,
+"heard": "17",
+"heard2": "O’n yetdi.",
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 0.97
+},
+"n_18": {
+"cer": 0.0,
+"heard": "Hunsakis",
+"heard2": "O’n sakkiz",
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 0.83
+},
+"n_19": {
+"cer": 0.0,
+"heard": "10 toqas",
+"heard2": "O’n to’qqiz.",
+"takes": 5,
+"semitones": 3.6,
+"lost": 0.0,
+"dur": 1.08
+},
+"n_20": {
+"cer": 0.0,
+"heard": "IGRMA",
+"heard2": "Yigirma.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.76
+},
+"n_30": {
+"cer": 0.0,
+"heard": "30",
+"heard2": "O’tiz.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"n_40": {
+"cer": 0.0,
+"heard": "40",
+"heard2": "Kirk.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.56
+},
+"n_50": {
+"cer": 0.2,
+"heard": "illik",
+"heard2": "Illik.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.58
+},
+"n_60": {
+"cer": 0.143,
+"heard": "Alt-Mesh.",
+"heard2": "Oltmesh.",
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 0.89
+},
+"n_70": {
+"cer": 0.0,
+"heard": "Yetmiş.",
+"heard2": "Yetmish?",
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 0.82
+},
+"n_80": {
+"cer": 0.0,
+"heard": "Saxon",
+"heard2": "Sakson",
+"takes": 1,
+"semitones": 1.2,
+"lost": 0.0,
+"dur": 0.83
+},
+"n_90": {
+"cer": 0.0,
+"heard": "90",
+"heard2": "To’qson",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.73
+},
+"n_100": {
+"cer": 0.0,
+"heard": "Yuz",
+"heard2": "Yuz.",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.6
+},
+"rw_4f-54": {
+"cer": 0.0,
+"heard": "Aht",
+"heard2": "Ot.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.75
+},
+"rw_49-54": {
+"cer": 0.0,
+"heard": "eat.",
+"heard2": "It.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.64
+},
+"rw_55-59": {
+"cer": 0.0,
+"heard": "Ui.",
+"heard2": "Uy!",
+"takes": 4,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.61
+},
+"rw_4f-59": {
+"cer": 0.0,
+"heard": "OI",
+"heard2": "Oy?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.59
+},
+"rw_4e-4f-4e": {
+"cer": 0.0,
+"heard": "None.",
+"heard2": "non.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.61
+},
+"rw_47-55-4c": {
+"cer": 0.0,
+"heard": "GUL",
+"heard2": "gul.",
+"takes": 6,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.54
+},
+"rw_53-55-54": {
+"cer": 0.0,
+"heard": "SUT",
+"heard2": "sut.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.61
+},
+"rw_46-49-4c": {
+"cer": 0.0,
+"heard": "Phil",
+"heard2": "Fil.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.58
+},
+"rw_4b-49-54": {
+"cer": 0.0,
+"heard": "Kit",
+"heard2": "Ket…",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.57
+},
+"rw_4e-4f-4b": {
+"cer": 0.0,
+"heard": "Knock.",
+"heard2": "Nok.",
+"takes": 4,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.71
+},
+"rw_53-48-45-52": {
+"cer": 0.0,
+"heard": "Share.",
+"heard2": "Sheʼr.",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.66
+},
+"rw_54-4f-52-54": {
+"cer": 0.0,
+"heard": "TORT?",
+"heard2": "To’rt?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"rw_54-4f-2bb-50": {
+"cer": 0.333,
+"heard": "Tool",
+"heard2": "To’",
+"takes": 5,
+"semitones": -4.0,
+"lost": 0.0,
+"dur": 0.88
+}
+}

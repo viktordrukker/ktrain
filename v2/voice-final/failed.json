@@ -128,5 +128,145 @@
 "cer": 0.052,
 "semitones": -0.6,
 "reason": "words"
+},
+{
+"lang": "uz",
+"clip": "lw_42",
+"text": "Be! burgut!",
+"heard": "B. Bargut.",
+"heard2": "Bi – bargut.",
+"cer": 0.222,
+"semitones": 0.3,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "lw_44",
+"text": "De! daraxt!",
+"heard": "Tee, der räägst!",
+"heard2": "Te – darakst.",
+"cer": 0.333,
+"semitones": -1.1,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "l_49",
+"text": "I",
+"heard": "Ai.",
+"heard2": "Ay…",
+"cer": 1.0,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "lw_4d",
+"text": "Me! musiqa!",
+"heard": "Me, mushika!",
+"heard2": "Me, musika!",
+"cer": 0.111,
+"semitones": 10.9,
+"reason": "pitch"
+},
+{
+"lang": "uz",
+"clip": "lw_51",
+"text": "Qe! qasr!",
+"heard": "Kwe, kasar.",
+"heard2": "Ku-ku-ey, kasir.",
+"cer": 0.571,
+"semitones": 1.6,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "lw_56",
+"text": "Ve! vulqon!",
+"heard": "V. Vulcan.",
+"heard2": "V – vulkon.",
+"cer": 0.222,
+"semitones": -1.9,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "l_58",
+"text": "Xe",
+"heard": "Xie",
+"heard2": "She’",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "lw_58",
+"text": "Xe! xoʻroz!",
+"heard": "Si, seras.",
+"heard2": "Se – soroz.",
+"cer": 0.25,
+"semitones": 4.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "lw_53-68",
+"text": "She! sher!",
+"heard": "Shishir!",
+"heard2": "Shishir!",
+"cer": 0.375,
+"semitones": 2.1,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "l_43-68",
+"text": "Che",
+"heard": "Zhe?",
+"heard2": "— Cha?",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "lw_43-68",
+"text": "Che! chaqmoq!",
+"heard": "Chā, chakmok.",
+"heard2": "Cha, cha, chaqmoq!",
+"cer": 0.273,
+"semitones": -2.4,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "l_4e-67",
+"text": "Nge",
+"heard": "Inge.",
+"heard2": "Enggi engga",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "lw_4e-67",
+"text": "Nge! dengiz!",
+"heard": "Nih, dingus.",
+"heard2": "Nee, dengiz?",
+"cer": 0.1,
+"semitones": 8.6,
+"reason": "pitch"
+},
+{
+"lang": "uz",
+"clip": "rw_54-4f-2bb-50",
+"text": "Toʻp.",
+"heard": "Tool",
+"heard2": "To’",
+"cer": 0.333,
+"semitones": -4.0,
+"reason": "words"
 }
 ]
