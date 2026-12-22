@@ -44,12 +44,25 @@ def faces(raw):
             jobs.append(dict(id=f"{k}-{m}", prompt=("" if prefix == "own" else FACES if prefix else FACE) + (words or {}).get(m, t), w=W, h=H, seed=SEED.get(f"{k}-{m}", 3), ref=[os.path.abspath(p)]))
     print(json.dumps(jobs, indent=1))
 
+EYES = [(543, 193, 34, 41), (629, 193, 40, 41), (246, 495, 49, 49), (361, 489, 47, 48)]  # robots: centre and radii of the lenses
+def smile_lids(base):
+    """Happy robots: a brass lower lid pushed up in a curve. Drawn by hand, the model could not do it."""
+    z = 4; h, w = base.shape[:2]; big = cv2.resize(base, (w * z, h * z), interpolation=cv2.INTER_CUBIC); yy, xx = np.mgrid[0:h * z, 0:w * z].astype(np.float32) / z; rng = np.random.default_rng(3)
+    grain = cv2.resize(rng.standard_normal((h, w)).astype(np.float32), (w * z, h * z)) * 7
+    for cx, cy, rx, ry in EYES:
+        u, v = (xx - cx) / rx, (yy - cy) / ry; inside = (u * u + v * v) < 0.80; edge = 0.16 + 0.42 * u * u
+        lid = inside & (v > edge); t = np.clip((v - edge) / 0.75, 0, 1)[..., None]
+        brass = np.array([214, 178, 104]) * (1 - t) + np.array([139, 103, 52]) * t + grain[..., None]
+        big = np.where(lid[..., None], brass, big); line = inside & (np.abs(v - edge) * ry < 1.5); big = np.where(line[..., None], np.array([62, 42, 28]), big)
+    return cv2.resize(big.astype(np.float32), (w, h), interpolation=cv2.INTER_AREA)
+
 def join(raw):
     os.makedirs(f"{raw}/mood", exist_ok=True)
     for k, (x, y, w, h, W, H, *_ ) in CROP.items():
         if not os.path.exists(f"{raw}/base/{k}.png"): continue
         base = np.array(Image.open(f"{raw}/base/{k}.png").convert("RGB")).astype(np.float32); Image.fromarray(base.astype(np.uint8)).save(f"{raw}/mood/{k}-calm.png")
         for m in MOOD:
+            if (k, m) == ("spark", "happy"): Image.fromarray(np.clip(smile_lids(base), 0, 255).astype(np.uint8)).save(f"{raw}/mood/{k}-{m}.png"); continue
             f = f"{raw}/face/{k}-{m}.png"
             if not os.path.exists(f): continue
             old = base[y:y + h, x:x + w]; new = np.array(Image.open(f).convert("RGB").resize((w, h), Image.LANCZOS)).astype(np.float32)
@@ -58,7 +71,8 @@ def join(raw):
             (dx, dy), _ = cv2.phaseCorrelate(g(old), g(new), cv2.createHanningWindow((w, h), cv2.CV_32F))
             if abs(dx) < 6 and abs(dy) < 6: new = cv2.warpAffine(new, np.float32([[1, 0, -dx], [0, 1, -dy]]), (w, h), borderMode=cv2.BORDER_REPLICATE)
             new += np.median((old - new).reshape(-1, 3), 0)
-            e = max(6, min(w, h) // 9); a = np.zeros((h, w), np.float32); a[e:-e, e:-e] = 1; a = cv2.GaussianBlur(a, (0, 0), e / 2.5)[..., None]
+            e = 10 if k == 'spark' else max(6, min(w, h) // 9)  # the eyes of the tall robot are near the edge
+            a = np.zeros((h, w), np.float32); a[e:-e, e:-e] = 1; a = cv2.GaussianBlur(a, (0, 0), e / 2.5)[..., None]
             out = base.copy(); out[y:y + h, x:x + w] = old * (1 - a) + new * a
             Image.fromarray(np.clip(out, 0, 255).astype(np.uint8)).save(f"{raw}/mood/{k}-{m}.png"); print(k, m, f"shift {dx:.1f} {dy:.1f}", file=sys.stderr)
 
