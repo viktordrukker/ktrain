@@ -508,5 +508,35 @@
 "cer": 1.0,
 "semitones": 0.0,
 "reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_45-4d",
+"text": "Em.",
+"heard": "M.",
+"heard2": "im.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "st_10_2",
+"text": "It sut ichyapti.",
+"heard": "It's zut ich abte.",
+"heard2": "Itsud ehyapti.",
+"cer": 0.267,
+"semitones": -0.2,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "tp_4",
+"text": "Issiq non.",
+"heard": "Isiknaan.",
+"heard2": "Isik non.",
+"cer": 0.222,
+"semitones": 2.0,
+"reason": "words"
 }
 ]

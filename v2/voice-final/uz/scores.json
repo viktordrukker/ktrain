@@ -2698,5 +2698,527 @@
 "semitones": 0.0,
 "lost": 0.0,
 "dur": 0.53
+},
+"sl_49-4d": {
+"cer": 0.0,
+"heard": "I'm...",
+"heard2": "Amm",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.49
+},
+"sl_49-53": {
+"cer": 0.0,
+"heard": "is",
+"heard2": "Iz.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.71
+},
+"sl_49-54": {
+"cer": 0.0,
+"heard": "It",
+"heard2": "It.",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.53
+},
+"sl_49-4c": {
+"cer": 0.0,
+"heard": "Il.",
+"heard2": "Il.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.48
+},
+"sl_49-4e": {
+"cer": 0.0,
+"heard": "in.",
+"heard2": "In.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.47
+},
+"sl_49-52": {
+"cer": 0.0,
+"heard": "R",
+"heard2": "ir.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.43
+},
+"sl_45-4d": {
+"cer": 0.5,
+"heard": "M.",
+"heard2": "im.",
+"takes": 4,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.58
+},
+"sl_45-53": {
+"cer": 0.0,
+"heard": "S.",
+"heard2": "Es.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.73
+},
+"sl_45-54": {
+"cer": 0.0,
+"heard": "It.",
+"heard2": "Et!",
+"takes": 3,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.75
+},
+"sl_45-4c": {
+"cer": 0.0,
+"heard": "Il",
+"heard2": "El.",
+"takes": 3,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.64
+},
+"sl_45-4e": {
+"cer": 0.0,
+"heard": "in.",
+"heard2": "En.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.78
+},
+"sl_45-52": {
+"cer": 0.0,
+"heard": "Er",
+"heard2": "A-r!",
+"takes": 3,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.72
+},
+"st_0_0": {
+"cer": 0.0,
+"heard": "Musuk masina ustida.",
+"heard2": "Mushuk mashina ustida.",
+"takes": 1,
+"semitones": 2.2,
+"lost": 0.0,
+"dur": 1.56
+},
+"st_0_1": {
+"cer": 0.048,
+"heard": "Muşok maşina ostuda.",
+"heard2": "Mushok mashina ostida.",
+"takes": 1,
+"semitones": -0.3,
+"lost": 0.0,
+"dur": 1.55
+},
+"st_0_2": {
+"cer": 0.0,
+"heard": "It mašina usteda.",
+"heard2": "It mashina ustida.",
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 1.68
+},
+"st_1_0": {
+"cer": 0.125,
+"heard": "Ikita Olmava bitanok.",
+"heard2": "Ikita olma va bittanoq.",
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 1.62
+},
+"st_1_1": {
+"cer": 0.167,
+"heard": "Bittaolmava iki tanok.",
+"heard2": "Bitta olma va ikki tan oq.",
+"takes": 1,
+"semitones": 2.0,
+"lost": 0.0,
+"dur": 1.42
+},
+"st_1_2": {
+"cer": 0.0,
+"heard": "Ikita olma va ikita nog?",
+"heard2": "Ikkita olma va ikkita nok.",
+"takes": 1,
+"semitones": 1.9,
+"lost": 0.0,
+"dur": 1.67
+},
+"st_2_0": {
+"cer": 0.0,
+"heard": "Kattaki twa kitchik balek.",
+"heard2": "Katta kit va kichik baliq.",
+"takes": 1,
+"semitones": 2.3,
+"lost": 0.0,
+"dur": 1.73
+},
+"st_2_1": {
+"cer": 0.12,
+"heard": "Kata Balak Vaki Chiket.",
+"heard2": "Katta baliq va kichiket.",
+"takes": 1,
+"semitones": 1.6,
+"lost": 0.0,
+"dur": 1.68
+},
+"st_2_2": {
+"cer": 0.167,
+"heard": "Katakitva kichkema.",
+"heard2": "Katta kit va kichkama.",
+"takes": 1,
+"semitones": 2.3,
+"lost": 0.0,
+"dur": 1.3
+},
+"st_3_0": {
+"cer": 0.095,
+"heard": "Boykuš darakst ustada.",
+"heard2": "Boyqush darakst ustida.",
+"takes": 2,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 1.76
+},
+"st_3_1": {
+"cer": 0.143,
+"heard": "Boykuš darax ostuda.",
+"heard2": "Boy qushda raqs ostida.",
+"takes": 1,
+"semitones": 1.6,
+"lost": 0.0,
+"dur": 1.63
+},
+"st_3_2": {
+"cer": 0.053,
+"heard": "TULKI DARAX STO STODA",
+"heard2": "To’lki daraxt ostida.",
+"takes": 1,
+"semitones": 1.6,
+"lost": 0.0,
+"dur": 1.44
+},
+"st_4_0": {
+"cer": 0.045,
+"heard": "Eqpoizda kete apte.",
+"heard2": "Ayq poyezdda ketyapti.",
+"takes": 1,
+"semitones": 2.1,
+"lost": 0.0,
+"dur": 1.4
+},
+"st_4_1": {
+"cer": 0.13,
+"heard": "Ay қыртабызда кетяпты.",
+"heard2": "Ay, qaftobusda ketyapti.",
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 1.71
+},
+"st_4_2": {
+"cer": 0.0,
+"heard": "Sherpo yezlekit yapte.",
+"heard2": "Sher poyezdda ketyapti.",
+"takes": 1,
+"semitones": -0.9,
+"lost": 0.0,
+"dur": 1.43
+},
+"st_5_0": {
+"cer": 0.023,
+"heard": "Yomgir yok yaptı vat pratikanda soya bonbor.",
+"heard2": "Yomgir yoqyapti va tipratikanda soyabon bor.",
+"takes": 4,
+"semitones": -1.2,
+"lost": 1.0,
+"dur": 2.73
+},
+"st_5_1": {
+"cer": 0.031,
+"heard": "Yomgir yok yapde, ama soyaban yok.",
+"heard2": "Yomgir yoqyapti, ammo soyabon yo’q.",
+"takes": 4,
+"semitones": 2.2,
+"lost": 0.67,
+"dur": 2.72
+},
+"st_5_2": {
+"cer": 0.071,
+"heard": "Kios çikken vəti pratikende soya bombar.",
+"heard2": "Kuyosh chikkan va tipratikanda soyabon bor.",
+"takes": 1,
+"semitones": 4.5,
+"lost": 0.0,
+"dur": 2.5
+},
+"st_6_0": {
+"cer": 0.0,
+"heard": "Uçta topva bitta yulduz.",
+"heard2": "Uchta to’p va bitta yulduz.",
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 1.66
+},
+"st_6_1": {
+"cer": 0.2,
+"heard": "Bitta tıfba uçta yolduz.",
+"heard2": "Bitta tuvba uchta yo’lduz.",
+"takes": 2,
+"semitones": -1.0,
+"lost": 0.0,
+"dur": 1.71
+},
+"st_6_2": {
+"cer": 0.0,
+"heard": "İkkita top va ikkita yolduz.",
+"heard2": "Ikkita top va ikkita yulduz.",
+"takes": 4,
+"semitones": -2.4,
+"lost": 1.0,
+"dur": 2.03
+},
+"st_7_0": {
+"cer": 0.038,
+"heard": "TULKI VALOS PEDDA KIT JAPTY.",
+"heard2": "To’lki velosipedda ketyapti.",
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 1.68
+},
+"st_7_1": {
+"cer": 0.077,
+"heard": "Guion velocipedda ki ti apte.",
+"heard2": "Go’yon velosipedda ketyapti.",
+"takes": 2,
+"semitones": 3.1,
+"lost": 0.0,
+"dur": 2.05
+},
+"st_7_2": {
+"cer": 0.042,
+"heard": "Tulki maşina da kit yaptı.",
+"heard2": "To’lki mashinada ketyapti.",
+"takes": 1,
+"semitones": 0.5,
+"lost": 0.0,
+"dur": 1.6
+},
+"st_8_0": {
+"cer": 0.111,
+"heard": "Ari Gulga uceaptă.",
+"heard2": "Ari gulga o’chapti.",
+"takes": 1,
+"semitones": 1.2,
+"lost": 0.0,
+"dur": 1.6
+},
+"st_8_1": {
+"cer": 0.136,
+"heard": "Kapalak Gulga ucapte.",
+"heard2": "Kapalak go’lga o’chapti.",
+"takes": 2,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 1.4
+},
+"st_8_2": {
+"cer": 0.143,
+"heard": "Ari Daraqska uchapte.",
+"heard2": "Ari daraksga o’chyapti.",
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 1.54
+},
+"st_9_0": {
+"cer": 0.034,
+"heard": "Kemaustida samoliot uçaptı.",
+"heard2": "Kema ustida samolyot uchapti.",
+"takes": 1,
+"semitones": 1.8,
+"lost": 0.0,
+"dur": 1.63
+},
+"st_9_1": {
+"cer": 0.0,
+"heard": "Kema Oste da kitsuz yaptı.",
+"heard2": "Kema ostida kit suzyapti.",
+"takes": 1,
+"semitones": 4.6,
+"lost": 0.0,
+"dur": 1.73
+},
+"st_9_2": {
+"cer": 0.071,
+"heard": "Kiet ustida samoliot uciapty.",
+"heard2": "Ket ustida samolyot uchayapti.",
+"takes": 1,
+"semitones": 2.1,
+"lost": 0.0,
+"dur": 1.87
+},
+"st_10_0": {
+"cer": 0.053,
+"heard": "Muşuk sut ihyaptı.",
+"heard2": "Mushuq sut ichyapti.",
+"takes": 1,
+"semitones": 0.5,
+"lost": 0.0,
+"dur": 1.36
+},
+"st_10_1": {
+"cer": 0.045,
+"heard": "Musuk pislok jepte.",
+"heard2": "Mushuk peshloq yeyapti.",
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 1.61
+},
+"st_10_2": {
+"cer": 0.267,
+"heard": "It's zut ich abte.",
+"heard2": "Itsud ehyapti.",
+"takes": 4,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 1.44
+},
+"st_11_0": {
+"cer": 0.0,
+"heard": "Keçesi oiva yulduz korinede.",
+"heard2": "Kechasi oy va yulduz ko’rinadi.",
+"takes": 3,
+"semitones": 2.2,
+"lost": 0.0,
+"dur": 2.01
+},
+"st_11_1": {
+"cer": 0.031,
+"heard": "Kunduzi kiash va bulut koru nadi.",
+"heard2": "Kunduzi kuyosh va bulut ko‘rinadi.",
+"takes": 1,
+"semitones": 2.4,
+"lost": 0.0,
+"dur": 1.93
+},
+"st_11_2": {
+"cer": 0.0,
+"heard": "Kicasa oiva bulut korenada.",
+"heard2": "Kechasi oy va bulut ko’rinadi.",
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 1.7
+},
+"tp_0": {
+"cer": 0.083,
+"heard": "Kizil Koptok",
+"heard2": "Kizil koptok.",
+"takes": 2,
+"semitones": 3.5,
+"lost": 0.0,
+"dur": 1.08
+},
+"tp_1": {
+"cer": 0.125,
+"heard": "Yanyui.",
+"heard2": "Yangi o’y",
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 0.91
+},
+"tp_2": {
+"cer": 0.0,
+"heard": "Tez Masina.",
+"heard2": "Tez mashina.",
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 1.1
+},
+"tp_3": {
+"cer": 0.167,
+"heard": "Aqar.",
+"heard2": "Oqqor.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"tp_4": {
+"cer": 0.222,
+"heard": "Isiknaan.",
+"heard2": "Isik non.",
+"takes": 4,
+"semitones": 2.0,
+"lost": 0.0,
+"dur": 1.01
+},
+"tp_5": {
+"cer": 0.0,
+"heard": "Menning Otam.",
+"heard2": "Mening otam…",
+"takes": 1,
+"semitones": 2.6,
+"lost": 0.0,
+"dur": 1.06
+},
+"tp_6": {
+"cer": 0.0,
+"heard": "meaning onam.",
+"heard2": "Mening onam.",
+"takes": 1,
+"semitones": -3.8,
+"lost": 0.0,
+"dur": 0.9
+},
+"tp_7": {
+"cer": 0.091,
+"heard": "Katamotor",
+"heard2": "Katta amotor.",
+"takes": 1,
+"semitones": -0.5,
+"lost": 0.0,
+"dur": 1.16
+},
+"tp_8": {
+"cer": 0.154,
+"heard": "Yashil Darakst.",
+"heard2": "Yashil darakst",
+"takes": 1,
+"semitones": 0.9,
+"lost": 0.0,
+"dur": 1.29
+},
+"tp_9": {
+"cer": 0.0,
+"heard": "Kiçik muşuk.",
+"heard2": "Kechik mushoq.",
+"takes": 1,
+"semitones": 4.5,
+"lost": 0.0,
+"dur": 0.95
 }
 }
