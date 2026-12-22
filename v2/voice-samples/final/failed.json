@@ -91,15 +91,6 @@
 },
 {
 "lang": "ru",
-"clip": "rw_41a-41e-410-41b-410",
-"text": "Коала.",
-"heard": "Кала.",
-"cer": 0.2,
-"semitones": 0.0,
-"reason": "words"
-},
-{
-"lang": "ru",
 "clip": "sl_414-415",
 "text": "Де.",
 "heard": "Где?",
@@ -262,20 +253,29 @@
 },
 {
 "lang": "ru",
-"clip": "co_8_0",
-"text": "Купить мороженое.",
-"heard": "Купит мороженое.",
-"cer": 0.062,
-"semitones": -1.3,
-"reason": "words"
-},
-{
-"lang": "ru",
 "clip": "t_eqn",
 "text": "Уравнения",
 "heard": "Уравнение.",
 "cer": 0.111,
 "semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "rw_41a-41e-410-41b-410",
+"text": "Коала.",
+"heard": "Кала.",
+"cer": 0.2,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "co_8_0",
+"text": "Купить мороженое.",
+"heard": "Купит мороженое.",
+"cer": 0.062,
+"semitones": -1.3,
 "reason": "words"
 }
 ]
