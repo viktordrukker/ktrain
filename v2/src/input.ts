@@ -6,6 +6,8 @@
  *  - forgets held keys when the window loses focus, so a lost keyup never leaves a key "stuck".
  */
 
+import { isIOS } from "./touch";
+
 export interface KeyHit {
   code: string;
   key: string;
@@ -101,11 +103,6 @@ export const browserGuard = {
     addEventListener("wheel", (e) => (e.ctrlKey || (this.playing && !(e.target as Element).closest?.(".album-sheet, .panel, .worlds-row"))) && e.preventDefault(), { passive: false });
     addEventListener("gesturestart", (e) => e.preventDefault());
     addEventListener("touchmove", (e) => this.playing && e.touches.length > 1 && e.preventDefault(), { passive: false });
-    // Trap the Back button / Alt+Left / mouse back button.
-    history.pushState({ trap: 1 }, "", location.href);
-    addEventListener("popstate", () => {
-      if (this.playing) history.pushState({ trap: 1 }, "", location.href);
-    });
     // Ctrl+W / closing the tab: ask the browser to confirm (only shown after interaction).
     addEventListener("beforeunload", (e) => {
       if (this.playing) {
@@ -123,6 +120,7 @@ type KbLock = { lock?: (keys?: string[]) => Promise<void>; unlock?: () => void }
 export const isFullscreen = () => !!document.fullscreenElement;
 
 export async function enterFullscreen(): Promise<boolean> {
+  if (isIOS) return false;
   try {
     if (!document.fullscreenElement) await document.documentElement.requestFullscreen({ navigationUI: "hide" });
   } catch {

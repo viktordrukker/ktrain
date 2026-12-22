@@ -1,7 +1,7 @@
 """Take finished pictures from the art branch into the game.
 Usage (from v2/): git archive origin/v2-art v2/art-gen | tar -x -C <dir>;  python tools/art-import.py <dir>/v2/art-gen
 A hero is taken only with all four moods, a place only in both formats. Then run content_src.py again: it notes who is here."""
-import json, os, sys
+import glob, json, os, sys
 import cv2, numpy as np
 from PIL import Image
 src = sys.argv[1]; pub = "public/assets"
@@ -30,11 +30,11 @@ for cp, name in [*PRIMER.items(), *((x, x) for x in OWN)]:
     if os.path.exists(f): put(f, f"{pub}/primer/{cp}.webp", (512, 512)); n += 1
     if cp == name and os.path.exists(f): put(f, f"{pub}/img/{cp}.webp", (448, 448))
 print("primer pictures:", n)
-# words: one subject on cream. The cream around it becomes transparent, so the picture can stand on a card and in a meadow.
-HOLES = {"1f6b2", "1fad6"}  # see through the wheels and the handle
+# words, valley pieces, things: one subject on cream. The cream around it becomes transparent, so the picture can stand on a card and in a meadow.
+HOLES = {"1f6b2", "1fad6", "1f6dd", "1fa91", "1f9fa", "1f511"}  # see through wheels, handles, a ladder, the ring of a key
 n = 0
-for f in sorted(os.listdir(f"{src}/words")) if os.path.isdir(f"{src}/words") else []:
-    cp = f[:-5]; rgb = np.array(Image.open(f"{src}/words/{f}").convert("RGB")); h, w = rgb.shape[:2]
+for path in sorted(glob.glob(f"{src}/words/*.webp") + glob.glob(f"{src}/valley/*.webp") + glob.glob(f"{src}/things/*.webp")):
+    cp = os.path.basename(path)[:-5]; rgb = np.array(Image.open(path).convert("RGB")); h, w = rgb.shape[:2]
     big = cv2.copyMakeBorder(rgb, 2, 2, 2, 2, cv2.BORDER_CONSTANT, value=[int(v) for v in np.median(np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]]), 0)])
     m = np.zeros((h + 6, w + 6), np.uint8); cv2.floodFill(big, m, (0, 0), 0, (7,) * 3, (7,) * 3, 4 | cv2.FLOODFILL_FIXED_RANGE | cv2.FLOODFILL_MASK_ONLY | (255 << 8)); out = m[3:-3, 3:-3]
     if cp in HOLES:
@@ -44,4 +44,4 @@ for f in sorted(os.listdir(f"{src}/words")) if os.path.isdir(f"{src}/words") els
     a = cv2.GaussianBlur(255 - cv2.dilate(out, np.ones((2, 2), np.uint8)), (3, 3), 0)
     im = Image.fromarray(np.dstack([rgb, a])); im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()); s_ = max(im.size); sq = Image.new("RGBA", (int(s_ * 1.04),) * 2, (0, 0, 0, 0)); sq.paste(im, ((sq.width - im.width) // 2, (sq.height - im.height) // 2)); sq.thumbnail((448, 448), Image.LANCZOS)
     sq.save(f"{pub}/img/{cp}.webp", "WEBP", quality=84, method=6); n += 1
-print("word pictures:", n)
+print("words, valley pieces, things:", n)

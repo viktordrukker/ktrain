@@ -507,6 +507,24 @@ with sync_playwright() as p:
             page.tap(".home-btn", force=True); page.wait_for_selector(".book")
         ctx.close()
 
+    # ------------------------------------------------------------ swipes and "back" on a tablet
+    ctx, page = new_page(browser, viewport={"width": 1180, "height": 820}, has_touch=True, is_mobile=True, settings={"limit": 0}); cdp = ctx.new_cdp_session(page)
+    def swipe(x1, y1, x2, y2):
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x1, "y": y1}]})
+        for k in range(1, 9): cdp.send("Input.dispatchTouchEvent", {"type": "touchMove", "touchPoints": [{"x": x1 + (x2 - x1) * k / 8, "y": y1 + (y2 - y1) * k / 8}]}); page.wait_for_timeout(15)
+        cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []}); page.wait_for_timeout(250)
+    mid = lambda sel, n=0: (lambda b: (b["x"] + b["width"] / 2, b["y"] + b["height"] / 2))(page.locator(sel).nth(n).bounding_box())
+    page.evaluate("(() => { Element.prototype.requestFullscreen = () => Promise.reject(new Error(1)); })()")  # headless full screen cannot scroll by touch
+    page.tap(".play-btn", force=True); page.wait_for_selector(".walk"); x, y = mid(".stop.now"); swipe(x, y, x + 300, y); check(page.query_selector(".walk") is not None, "swipe: sliding over a stone opens nothing")
+    page.tap(".book-btn", force=True); page.wait_for_selector(".book"); x, y = mid(".card-read"); swipe(x, y, x, y + 250); check(page.query_selector(".book") is not None, "swipe: sliding over the book opens nothing")
+    page.tap(".card-read", force=True); page.wait_for_selector(".choice-card"); page.wait_for_timeout(700); a_, b_ = mid(".choice-card", 0), mid(".choice-card", 1); swipe(*a_, *b_)
+    check(not page.query_selector(".choice-card.right, .choice-card.shake"), "swipe: sliding over the answers chooses nothing"); swipe(4, 400, 700, 410); check(page.query_selector(".game-read") is not None, "swipe: from the edge nothing is left")
+    page.tap(".choice-card", force=True); page.wait_for_timeout(250); check(page.query_selector(".choice-card.right, .choice-card.shake") is not None, "swipe: a tap still answers at once")
+    page.evaluate("history.back()"); check(until(page, "document.querySelector('.book')", 3000), "back: from an activity to the book"); page.wait_for_timeout(300); page.evaluate("history.back()"); check(until(page, "document.querySelector('.walk')", 3000), "back: from the book to the walk")
+    page.wait_for_timeout(300); page.evaluate("history.back()"); page.wait_for_timeout(600); check(page.query_selector(".walk") is not None, "back: on the walk it stays"); page.evaluate("document.exitFullscreen?.().catch(() => 0)"); page.wait_for_timeout(300)
+    check(page.query_selector(".comeback") is None, "tablet: leaving full screen asks nothing"); page.tap(".album-btn", force=True); page.wait_for_selector(".album-sheet"); page.wait_for_timeout(300)
+    swipe(600, 700, 600, 300); page.wait_for_timeout(500); check(page.evaluate("document.querySelector('.album-sheet').scrollTop") > 50, "swipe: the book of discoveries scrolls"); ctx.close()
+
     # ------------------------------------------------------------ offline
     ctx, page = new_page(browser, "en"); play(page)
     for _ in range(150):

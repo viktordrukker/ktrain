@@ -1,6 +1,7 @@
 import { type Lang, content, pack, voice, scriptOf } from "./content";
 import { type GameId, settings, progress, save } from "./store";
 import { KeyGuard, browserGuard, enterFullscreen, exitFullscreen, isFullscreen, type KeyHit } from "./input";
+import { initTouch, isIOS, isTouch } from "./touch";
 import { OnScreenKeyboard } from "./keyboard";
 import { unlockAudio, say, sfx, stopVoice, preload, prefetchVoice, applyVolume, voiceIdle, setMusic } from "./audio";
 import * as fx from "./fx";
@@ -200,11 +201,16 @@ function icon(g: GameId, lang: Lang): HTMLElement {
 /** In free play every eighth answer brings a piece for the valley, as a stop of the walk does. */
 const FREE_FIND = 8;
 
-/** Where the six stones and the gate of the valley stand, in % of the screen: across the meadow, or up the path on a phone. */
-const SPOTS = {
-  land: [[13, 80], [27, 69], [41, 77], [54, 66], [67, 74], [79, 63], [92, 57]],
-  port: [[24, 87], [55, 80], [27, 72], [60, 65], [30, 57], [64, 51], [30, 43]],
+/** Where the six stones and the gate stand, in % of the screen: always on the ground of the painted place, nearer ones lower and bigger. */
+type Spots = [number, number][];
+const LAND: Spots = [[10, 84], [24, 89], [38, 82], [51, 89], [64, 82], [77, 88], [90, 79]];
+const PORT: Spots = [[17, 89], [44, 93], [72, 90], [83, 80], [57, 77], [31, 79], [50, 69]];
+const SPOTS: Record<string, { land?: Spots; port?: Spots }> = {
+  sound: { land: [[17, 88], [28, 92], [40, 85], [51, 91], [62, 85], [73, 91], [83, 86]], port: [[17, 89], [44, 93], [72, 90], [78, 81], [55, 78], [32, 80], [50, 71]] },
+  spark: { land: [[10, 86], [24, 91], [38, 85], [51, 91], [64, 85], [77, 91], [90, 84]], port: [[17, 93], [43, 95], [69, 93], [84, 87], [61, 84], [37, 85], [15, 83]] },
 };
+/** Nearer is bigger. */
+const depth = (y: number) => 0.78 + ((y - 66) / 30) * 0.3;
 
 export class App {
   private root: HTMLElement;
@@ -236,6 +242,7 @@ export class App {
   constructor(root: HTMLElement) {
     this.root = root;
     browserGuard.init();
+    initTouch(() => this.back());
     this.build();
     this.guard.onKey = (h) => this.onKey(h);
     this.guard.onSmash = () => this.onSmash();
@@ -243,7 +250,14 @@ export class App {
     this.guard.passThrough = () => this.parentOpen;
     this.guard.active = true;
     document.addEventListener("fullscreenchange", () => this.onFullscreenChange());
-    addEventListener("resize", () => this.paintBg());
+    addEventListener("resize", () => {
+      this.paintBg();
+      if (this.screen === "home") this.show("home"); // the path is laid for this shape of screen
+    });
+    // on a tablet the full screen comes back with the next touch, without a question
+    addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "mouse" && browserGuard.playing && !this.exited && !this.parentOpen && !isFullscreen()) void enterFullscreen();
+    });
     addEventListener("world", () => {
       this.paintBg();
       this.fox("calm");
@@ -342,6 +356,14 @@ export class App {
     if (s === "game" && game) this.startGame(game);
   }
 
+  /** The browser's "back", by a button or a swipe: one step back inside the game. False = let it leave. */
+  private back(): boolean {
+    if (this.screen === "start" || this.exited) return false;
+    if (this.parentOpen || this.comeback || this.skipFind || this.screen === "home" || this.screen === "evening") return true;
+    this.show(this.screen === "game" && !this.session ? "games" : "home");
+    return true;
+  }
+
   private closeGame() {
     if (!this.game) return;
     this.game.stop();
@@ -401,18 +423,10 @@ export class App {
     const lang = settings.lang;
     const day = learn.walk(lang);
     const wrap = el("div", "walk");
-    const spots = innerHeight > innerWidth ? SPOTS.port : SPOTS.land;
-    const NS = "http://www.w3.org/2000/svg";
-    const svg = document.createElementNS(NS, "svg");
-    svg.setAttribute("viewBox", "0 0 100 100");
-    svg.setAttribute("preserveAspectRatio", "none");
-    const d = spots.map(([x, y], i) => {
-      if (!i) return `M${x} ${y}`;
-      const [px, py] = spots[i - 1];
-      return `C${(px + x) / 2} ${py} ${(px + x) / 2} ${y} ${x} ${y}`;
-    });
-    svg.innerHTML = `<path d="${d.join(" ")}"/>`;
-    wrap.append(svg);
+    const tall = innerHeight > innerWidth;
+    const own = SPOTS[world()]?.[tall ? "port" : "land"];
+    const spots = own ?? (tall ? PORT : LAND);
+    wrap.append(this.paving(spots));
     spots.forEach(([x, y], i) => {
       const gate = i === day.steps.length;
       const state = i < day.done ? "past" : i === day.done && !(gate && day.planted) ? "now" : "later";
@@ -421,6 +435,8 @@ export class App {
       b.dataset.i = String(i);
       b.style.left = `${x}%`;
       b.style.top = `${y}%`;
+      b.style.setProperty("--d", String(depth(y)));
+      b.append(el("div", "ground-slab"));
       const stone = el("div", "stone");
       stone.append(gate ? picture("1f3e1", "pic icon-pic") : icon(day.steps[i], lang));
       b.append(stone);
@@ -453,6 +469,39 @@ export class App {
     wrap.append(book, album, hero);
     this.screenEl.append(wrap);
     this.armIdle();
+  }
+
+  /** Flat stones laid along the way from stop to stop: small far away, broad near by, never two alike. */
+  private paving(spots: Spots): SVGSVGElement {
+    const NS = "http://www.w3.org/2000/svg";
+    const [W, H] = [innerWidth, innerHeight];
+    const u = Math.min(W, H) / 100;
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "paving");
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    let seed = 7;
+    const rnd = (a: number, b: number) => a + ((seed = (seed * 16807) % 2147483647) / 2147483647) * (b - a);
+    let out = "";
+    spots.slice(1).forEach(([x2, y2], k) => {
+      const [x1, y1] = spots[k];
+      // the plates stand on the ground a little below the middle of a stop
+      const P = [[x1, y1], [(x1 + x2) / 2, y1], [(x1 + x2) / 2, y2], [x2, y2]].map(([x, y]) => [(x / 100) * W, (y / 100) * H + 5.4 * u * depth(y)]);
+      const at = (t: number, q: number) => (1 - t) ** 3 * P[0][q] + 3 * (1 - t) ** 2 * t * P[1][q] + 3 * (1 - t) * t * t * P[2][q] + t ** 3 * P[3][q];
+      const len = Math.hypot(P[3][0] - P[0][0], P[3][1] - P[0][1]);
+      const n = Math.max(3, Math.round(len / (4.6 * u)));
+      for (let i = 1; i < n; i++) {
+        const [x, y] = [at(i / n, 0), at(i / n, 1)];
+        const s = depth((y / H) * 100) * u;
+        for (const side of i % 2 ? [-1, 1] : [0]) {
+          const [rx, ry] = [rnd(1.7, 2.3) * s, rnd(0.75, 1) * s];
+          const cx = x + rnd(-0.4, 0.4) * s;
+          const cy = y + side * 1.25 * s + rnd(-0.2, 0.2) * s;
+          out += `<ellipse class="edge" cx="${cx.toFixed(1)}" cy="${(cy + 0.42 * s).toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}"/><ellipse cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}"/>`;
+        }
+      }
+    });
+    svg.innerHTML = out;
+    return svg;
   }
 
   private openStop(i: number) {
@@ -709,7 +758,7 @@ export class App {
   private onKey(h: KeyHit) {
     unlockAudio();
     if (this.comeback) return void this.resume();
-    if (!this.exited && browserGuard.playing && !isFullscreen() && document.fullscreenEnabled) enterFullscreen();
+    if (!this.exited && browserGuard.playing && !isFullscreen() && document.fullscreenEnabled && !isIOS) enterFullscreen();
     this.checkLayout(h);
     if (this.screen === "start") return this.startScreen?.key(h);
     this.dispatch(h);
@@ -778,7 +827,7 @@ export class App {
       this.comeback = null;
       return;
     }
-    if (this.exited || this.parentOpen || !browserGuard.playing || this.screen === "start") return;
+    if (this.exited || this.parentOpen || !browserGuard.playing || this.screen === "start" || isTouch()) return;
     // fell out of fullscreen (Esc held, F11...): a big friendly button brings it back
     this.comeback = el("div", "overlay comeback");
     const b = el("button", "play-btn");
