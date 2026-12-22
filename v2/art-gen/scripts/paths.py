@@ -11,9 +11,12 @@ TOP = {"land": 632, "port": 1216}  # the part below this line is repainted
 MOVED = {
  "sky-land": {1: (10.4, 87), 2: (24.4, 90.6), 3: (38.1, 83.3), 4: (51.2, 90.8), 5: (64, 83.6), 6: (77.1, 89.5), 7: (89.8, 80.3)},
  "sky-port": {1: (17.2, 91.7), 2: (44.6, 94.6), 3: (71.9, 91.8), 4: (82.9, 82.8), 5: (57, 79.7), 6: (30.7, 80.9), 7: (49.4, 70.6)},
+ "steppe-land": {2: (24, 88.6), 3: (38.6, 82.4), 5: (64.1, 83)},
  "cubs-land": {2: (24, 88.6), 3: (38.6, 82.6), 5: (65, 82.4)},
 }  # real centres where the painter moved a stop: {"id": {number: (x, y)}}
-SEED = {"snow-port": 54, "spark-land": 52}
+CLOSE = {"swift-port"}  # only the path itself is taken over, no surroundings
+QUIET = {"spark-land": 0.62}  # less contrast and shine
+SEED = {"steppe-port": 52, "snow-port": 54, "spark-land": 52}
 KEEP = {"cubs-port": [(890, 1200, 1100, 1335)], "snow-land": [(600, 760, 830, 846), (600, 760, 690, 868)]}  # places where the painter added something of its own: the first picture stays
 ALL = [f"{k}-{o}" for k in ("sky", "snow", "sound", "spark", "cubs", "swift", "steppe") for o in ("land", "port")]
 # path colour, darker line, stop colour, stop edge, stream (None: no water), seams across the path
@@ -33,7 +36,7 @@ P = {
  "spark": "a winding walkway on the wooden floor, made of narrow boards that join seven flat round plates of clean softly shining old brass with small rivets on the rim and a smooth plain golden middle, no rust, no stains",
  "cubs": "a winding forest trail of bare pale earth through the moss with uneven edges of grass, moss, small roots and pebbles, and along it seven roundish trampled clearings of smooth bare earth; no plates, no discs, and a small clear shallow stream that the trail crosses on a few flat grey stones",
  "swift": "a narrow winding roofers' walkway of old weathered grey boards lying on the slate-blue roof tiles at the blue hour, and along it seven low roundish landings nailed together from the same weathered boards, lying close on the tiles, in the same dim blue evening light; no plates, no discs, nothing white",
- "steppe": "a winding field road of pale trodden earth through the young grass with two faint wheel ruts and uneven grassy edges, and along it seven roundish trampled clearings of smooth bare earth; no plates, no discs, and a small shallow clear river that the road crosses by a ford with a few flat stones",
+ "steppe": "a winding field road of pale trodden earth through the young grass with two faint wheel ruts and uneven grassy edges, and along it seven roundish trampled clearings of smooth bare earth; no plates, no discs, and a small shallow river of clear light-blue water, blue along its whole length from edge to edge, that the road crosses by a ford with a few flat stones",
 }
 def prompt(k, o="land"): return ("Finish this rough sketch as a hand-painted background from a 2D anime feature film, gouache and poster paint, soft natural colours, low contrast, gentle light: " + P[k] + (". The last part climbs as low wooden steps to a small round landing on two wooden posts in front of the wall" if k + o == "sparkport" else "") +
     ". Keep exactly the place, size and course of the path and of all seven round places from the sketch, keep the surroundings, colours and light as they are. The path lies flat on the ground and belongs to the place, with natural soft edges. The round places are empty and plain. No people, no animals, no writing.")
@@ -126,10 +129,11 @@ if __name__ == "__main__":
             if not os.path.exists(f"{src}/{i}.png"): continue
             k, o = i.split("-"); im = world(Image.open(f"{raw}/{i}.png"), i); _, m = draw(im, o, LOOK[k]); a = np.array(im).astype(np.float32); t = TOP[o]
             n = np.array(Image.open(f"{src}/{i}.png").convert("RGB")).astype(np.float32); n = n if o == "land" else n[:, 4:-4]; b = a[t:]; m = (np.array(m)[t:] > 100).astype(np.uint8)
-            near = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))).astype(np.float32); free = 1 - cv2.dilate(m, np.ones((25, 25), np.uint8)).astype(np.float32)
+            near = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (13, 13) if i in CLOSE else (61, 61))).astype(np.float32); free = 1 - cv2.dilate(m, np.ones((25, 25), np.uint8)).astype(np.float32)
             g = lambda v: cv2.GaussianBlur(v, (0, 0), 45); n += g((b - n) * free[..., None]) / np.maximum(g(free), 1e-3)[..., None]  # the painter's small shift of colour goes away
+            if i in QUIET: c = n[m > 0]; mid = c.mean(0); grey = n.mean(2, keepdims=True); n = np.where(cv2.GaussianBlur(m.astype(np.float32), (0, 0), 2)[..., None] > .3, mid + (n * .85 + grey * .15 - mid) * QUIET[i], n)
             for x0, y0, x1, y1 in KEEP.get(i, []): near[max(0, y0 - t):y1 - t, x0:x1] = 0
-            q = cv2.GaussianBlur(near, (0, 0), 13)[..., None] * np.clip(np.arange(len(b)) / 50, 0, 1)[:, None, None]; a[t:] = b * (1 - q) + np.clip(n, 0, 255) * q
+            q = cv2.GaussianBlur(near, (0, 0), 4 if i in CLOSE else 13)[..., None] * np.clip(np.arange(len(b)) / 50, 0, 1)[:, None, None]; a[t:] = b * (1 - q) + np.clip(n, 0, 255) * q
             save(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), f"{out}/{i}.webp", 249, 88)
         f = f"{out}/points.json"; d = json.load(open(f)) if os.path.exists(f) else {}
         for i in ids:
