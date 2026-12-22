@@ -50,7 +50,17 @@ def finish(wav, sr):
     peak = float(np.abs(wav).max())
     return wav * (0.89 / peak) if peak > 0.89 else wav
 
+def hear(q, path):
+    y, _ = librosa.load(path, sr=16000)
+    segs, _ = model.transcribe(y, language=q["lang"], beam_size=5, condition_on_previous_text=False)
+    heard = " ".join(s.text for s in segs).strip()
+    # "alts": other spellings of the same sound (a letter's name may be written as the bare letter)
+    return y, heard, min(cer(norm(t, q["lang"]), norm(heard, q["lang"])) for t in [q["text"], *q.get("alts", [])])
+
 def handle(q):
+    if q.get("asis"):  # judge a finished file exactly as it is, without trimming or encoding it again
+        _, heard, c = hear(q, q["wav"])
+        return {"cer": round(c, 3), "heard": heard}
     wav, sr = sf.read(q["wav"], dtype="float32")
     if wav.ndim > 1: wav = wav.mean(axis=1)
     if q.get("carrier"):
@@ -61,11 +71,7 @@ def handle(q):
     with tempfile.NamedTemporaryFile(suffix=".wav") as t:
         sf.write(t.name, wav, sr)
         subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", t.name, "-ac", "1", "-ar", "24000", "-b:a", "64k", q["mp3"]], check=True)
-    y, _ = librosa.load(q["mp3"], sr=16000)
-    segs, _ = model.transcribe(y, language=q["lang"], beam_size=5, condition_on_previous_text=False)
-    heard = " ".join(s.text for s in segs).strip()
-    # "alts": other spellings of the same sound (a letter's name may be written as the bare letter)
-    c = min(cer(norm(t, q["lang"]), norm(heard, q["lang"])) for t in [q["text"], *q.get("alts", [])])
+    y, heard, c = hear(q, q["mp3"])
     f0, voiced, _ = librosa.pyin(y, fmin=80, fmax=500, sr=16000, frame_length=1024)
     f0 = f0[voiced & ~np.isnan(f0)]
     med = float(np.median(f0)) if len(f0) else None

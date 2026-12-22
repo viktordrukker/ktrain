@@ -35,6 +35,8 @@ def main():
                 m = common.measure(wav=str(p), mp3=f"{tmp}/c.mp3", lang=lang, text=text, alts=alt)
                 with cache_file.open("a", encoding="utf-8") as c: c.write(json.dumps([key, m]) + "\n")
             if i % 50 == 0: print(f"checked {i}/{len(want)}", flush=True)
+            if m["cer"] > s.OK_CER[lang]:  # second opinion on the shipped file itself
+                m = {**m, **common.measure(asis=True, wav=str(p), lang=lang, text=text, alts=alt)}
             st = 12 * math.log2(m["f0"] / ref_f0) if m["f0"] and m["dur"] > 0.8 else 0.0
             kind = name.split("_")[0]
             by[KIND.get(kind, "other phrases")].append(m["cer"])
