@@ -236,4 +236,5 @@ import os
 _pub = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../public/assets")
 _has = lambda d, tail: sorted(w for w in cur.WORLDS if os.path.exists(f"{_pub}/{d}/{w}-{tail}.webp"))
 content["art"] = {"heroes": _has("heroes", "calm"), "worlds": _has("worlds", "land"), "primer": sorted(f[:-5] for f in os.listdir(f"{_pub}/primer")) if os.path.isdir(f"{_pub}/primer") else []}
+content["art"]["music"] = sorted(f[:-4] for f in os.listdir(f"{_pub}/music") if f.endswith(".mp3")) if os.path.isdir(f"{_pub}/music") else []
 json.dump(content, sys.stdout, ensure_ascii=False, indent=1)

@@ -3,7 +3,7 @@ import { type GameId, settings, progress, save } from "./store";
 import { KeyGuard, browserGuard, enterFullscreen, exitFullscreen, isFullscreen, type KeyHit } from "./input";
 import { initTouch, isIOS, isTouch } from "./touch";
 import { OnScreenKeyboard } from "./keyboard";
-import { unlockAudio, say, speaks, sfx, stopVoice, preload, prefetchVoice, applyVolume, voiceIdle, setMusic } from "./audio";
+import { unlockAudio, say, speaks, sfx, stopVoice, preload, prefetchVoice, applyVolume, voiceIdle, setMusic, setTheme } from "./audio";
 import * as fx from "./fx";
 import * as learn from "./learn";
 import { el, picture, letterEl, sleep, type Game, type Ctx, type Mood } from "./games/common";
@@ -381,6 +381,7 @@ export class App {
     document.body.classList.remove("wide");
     this.screenEl.replaceChildren();
     document.body.dataset.screen = s;
+    void setTheme(s === "game" ? "focus" : s === "garden" ? "valley" : s === "evening" ? "evening" : ["sound", "swift"].includes(world()) ? "night" : "path");
     this.paintBg();
     this.updateSteps();
     this.focus = -1;
@@ -650,7 +651,7 @@ export class App {
     this.tapped(b, () => say(settings.lang, [voice.game("evening")]));
     wrap.append(b);
     this.screenEl.append(wrap);
-    setMusic(false);
+    if (!content.art.music.includes("evening")) setMusic(false);
     say(settings.lang, [voice.game("evening"), this.mission()], { gap: 700 });
   }
 

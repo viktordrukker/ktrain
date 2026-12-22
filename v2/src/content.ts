@@ -83,7 +83,7 @@ interface Content {
   shop: [string, number][]; // picture, price
   comics: { id: string; frames: { bg: string; s: Scene }[]; options: { icon: Scene[number]; good: boolean; s: Scene }[] }[];
   ui: { home: string; point: string };
-  art: { heroes: string[]; worlds: string[]; primer: string[] };
+  art: { heroes: string[]; worlds: string[]; primer: string[]; music: string[] };
 }
 
 export const content = raw as unknown as Content;

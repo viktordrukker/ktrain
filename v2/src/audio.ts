@@ -2,6 +2,7 @@ import type { Lang } from "./content";
 import { settings } from "./store";
 import { getRecording } from "./recordings";
 import { captionFor, isRead } from "./captions";
+import { content } from "./content";
 
 let ctx: AudioContext | null = null;
 let sfxGain: GainNode;
@@ -268,8 +269,62 @@ function soft(freq: number, t: number, attack: number, dur: number, peak: number
   }
 }
 
+/** Recorded themes, one for each kind of screen. A theme that is missing gives way to the path's one. */
+export type Theme = "path" | "focus" | "valley" | "film" | "evening" | "night";
+const themes = new Map<Theme, Promise<AudioBuffer | null>>();
+let playing: { name: Theme; src: AudioBufferSourceNode; gain: GainNode } | null = null;
+let wantTheme: Theme = "path";
+let musicOn = false;
+const VOLUME: Record<Theme, number> = { path: 0.5, focus: 0.3, valley: 0.5, film: 0.5, evening: 0.4, night: 0.5 };
+
+const have = (t: Theme): Theme | null => (content.art.music.includes(t) ? t : content.art.music.includes("path") ? "path" : null);
+
+function loadTheme(t: Theme) {
+  let p = themes.get(t);
+  if (!p) {
+    p = fetch(`./assets/music/${t}.mp3`).then((r) => r.arrayBuffer()).then((b) => audio().decodeAudioData(b)).catch(() => null);
+    themes.set(t, p);
+  }
+  return p;
+}
+
+/** Another screen, another theme: the old one fades out while the new one comes in. The same theme just goes on. */
+export async function setTheme(t: Theme) {
+  wantTheme = t;
+  const name = have(t);
+  if (!musicOn || !name || playing?.name === name) return;
+  const buf = await loadTheme(name);
+  if (!buf || !musicOn || have(wantTheme) !== name || playing?.name === name) return;
+  const c = audio();
+  fadeOut();
+  const src = c.createBufferSource();
+  src.buffer = buf;
+  src.loop = true;
+  const gain = c.createGain();
+  gain.gain.setValueAtTime(0.0001, c.currentTime);
+  gain.gain.exponentialRampToValueAtTime(VOLUME[name], c.currentTime + 2.5);
+  src.connect(gain).connect(sfxGain);
+  src.start();
+  playing = { name, src, gain };
+}
+function fadeOut() {
+  if (!playing) return;
+  const { src, gain } = playing;
+  const t = audio().currentTime;
+  gain.gain.cancelScheduledValues(t);
+  gain.gain.setTargetAtTime(0, t, 0.5);
+  src.stop(t + 3);
+  playing = null;
+}
+
 export function setMusic(on: boolean) {
   const c = audio();
+  musicOn = on;
+  if (content.art.music.length) {
+    if (on) void setTheme(wantTheme);
+    else fadeOut();
+    return;
+  }
   if (!musicGain) {
     musicGain = c.createGain();
     musicGain.gain.value = 0;
