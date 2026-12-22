@@ -4,7 +4,6 @@
 "l_44": "uz-UZ-MadinaNeural|-4%|De",
 "lw_44": "uz-UZ-MadinaNeural|-4%|De! daraxt!",
 "l_45": "uz-UZ-MadinaNeural|-4%|E",
-"lw_45": "uz-UZ-MadinaNeural|-4%|E! echki!",
 "l_46": "uz-UZ-MadinaNeural|-4%|Fe",
 "l_47": "uz-UZ-MadinaNeural|-4%|Ge",
 "l_48": "uz-UZ-MadinaNeural|-4%|He",
@@ -13,7 +12,6 @@
 "l_4a": "uz-UZ-MadinaNeural|-4%|Je",
 "l_4b": "uz-UZ-MadinaNeural|-4%|Ke",
 "l_4c": "uz-UZ-MadinaNeural|-4%|Le",
-"lw_4c": "uz-UZ-MadinaNeural|-4%|Le! lola!",
 "l_4d": "uz-UZ-MadinaNeural|-4%|Me",
 "l_4e": "uz-UZ-MadinaNeural|-4%|Ne",
 "lw_4e": "uz-UZ-MadinaNeural|-4%|Ne! non!",
@@ -35,7 +33,6 @@
 "l_5a": "uz-UZ-MadinaNeural|-4%|Ze",
 "lw_5a": "uz-UZ-MadinaNeural|-4%|Ze! zebra!",
 "l_4f-2bb": "uz-UZ-MadinaNeural|-4%|Oʻ",
-"lw_4f-2bb": "uz-UZ-MadinaNeural|-4%|Oʻ! oʻrdak!",
 "l_47-2bb": "uz-UZ-MadinaNeural|-4%|Gʻe",
 "lw_47-2bb": "uz-UZ-MadinaNeural|-4%|Gʻe! gʻoz!",
 "l_53-68": "uz-UZ-MadinaNeural|-4%|She",
@@ -832,7 +829,6 @@
 "lw_49": "uz-UZ-MadinaNeural|-4%|I! ilon!",
 "lw_4b": "uz-UZ-MadinaNeural|-4%|Ke! kema!",
 "lw_4a": "uz-UZ-MadinaNeural|-4%|Je! jirafa!",
-"lw_4d": "uz-UZ-MadinaNeural|-4%|Me! musiqa!",
 "lw_4f": "uz-UZ-MadinaNeural|-4%|O! oy!",
 "lw_51": "uz-UZ-MadinaNeural|-4%|Qe! qasr!",
 "lw_53": "uz-UZ-MadinaNeural|-4%|Se! soat!",
@@ -897,5 +893,9 @@
 "g_abcSyl": "uz-UZ-MadinaNeural|-4%|Bu soʻzda nechta boʻgʻin bor? Qarsak chalib sana.",
 "g_physFloatB": "uz-UZ-MadinaNeural|-4%|Bu narsa shuncha suvdan yengil. Shuning uchun suzadi.",
 "t_tale": "uz-UZ-MadinaNeural|-4%|Hikoya aytib ber",
-"g_physSinkB": "uz-UZ-MadinaNeural|-4%|Bu narsa shuncha suvdan ogʻir. Shuning uchun choʻkadi."
+"g_physSinkB": "uz-UZ-MadinaNeural|-4%|Bu narsa shuncha suvdan ogʻir. Shuning uchun choʻkadi.",
+"lw_45": "uz-UZ-MadinaNeural|-4%|E! ekskavator!",
+"lw_4f-2bb": "uz-UZ-MadinaNeural|-4%|Oʻ! oʻrmon!",
+"lw_4d": "uz-UZ-MadinaNeural|-4%|Me! mayoq!",
+"lw_4c": "uz-UZ-MadinaNeural|-4%|Le! lampa!"
 }

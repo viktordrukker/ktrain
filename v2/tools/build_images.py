@@ -21,6 +21,7 @@ cps |= set(content.get("extraImages", []))
 cps |= set(content["ui"].values())
 BASE = "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/3D/png/512/emoji_u{}.png"
 missing = []
+cps = {c for c in cps if c[0].isdigit()}  # names such as "igloo" are our own pictures (art-import.py)
 for cp in sorted(cps):
     dst = os.path.join(out, cp + ".webp")
     if os.path.exists(dst): continue
@@ -36,7 +37,7 @@ for cp in sorted(cps):
     im.thumbnail((448, 448), Image.LANCZOS)
     im.save(dst, "WEBP", quality=82, method=6)
 for f in os.listdir(out):  # drop pictures no longer used
-    if f.endswith(".webp") and f[:-5] not in cps: os.remove(os.path.join(out, f))
+    if f.endswith(".webp") and f[0].isdigit() and f[:-5] not in cps: os.remove(os.path.join(out, f))
 print("missing:", missing)
 files = sorted(f for f in os.listdir(out) if f.endswith(".webp"))
 per = 30

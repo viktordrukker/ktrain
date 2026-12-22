@@ -25,36 +25,36 @@ def lat(c): return "Key" + c.upper()
 ru_units = [
  # label, spoken name, word, picture. Words worth knowing, not a nursery: volcano, telescope, anchor
  ("А","а","астронавт","1f9d1-200d-1f680"),("Б","бэ","барабан","1f941"),("В","вэ","вулкан","1f30b"),("Г","гэ","гитара","1f3b8"),
- ("Д","дэ","дракон","1f409"),("Е","е","енот","1f99d"),("Ё","ё","ёлка","1f384"),("Ж","жэ","жираф","1f992"),
- ("З","зэ","замок","1f3f0"),("И","и","инопланетянин","1f47d"),("Й","и краткое","йо-йо","1fa80"),("К","ка","корабль","1f6a2"),
- ("Л","эль","луна","1f319"),("М","эм","молния","26a1"),("Н","эн","ноты","1f3b6"),("О","о","орёл","1f985"),
+ ("Д","дэ","дракон","1f409"),("Е","е","енот","1f99d"),("Ё","ё","ёлка","1f384"),("Ж","жэ","журавль","crane-bird"),
+ ("З","зэ","замок","1f3f0"),("И","и","иглу","igloo"),("Й","и краткое","йогурт","yogurt"),("К","ка","корабль","1f6a2"),
+ ("Л","эль","луна","1f319"),("М","эм","маяк","lighthouse"),("Н","эн","ноты","1f3b6"),("О","о","орёл","1f985"),
  ("П","пэ","поезд","1f682"),("Р","эр","ракета","1f680"),("С","эс","самолёт","2708"),("Т","тэ","телескоп","1f52d"),
  ("У","у","улитка","1f40c"),("Ф","эф","фонарь","1f3ee"),("Х","ха","хлеб","1f35e"),("Ц","цэ","цветок","1f337"),
- ("Ч","чэ","часы","23f0"),("Ш","ша","шар","1f388"),("Щ","ща","щит","1f6e1"),("Ъ","твёрдый знак",None,None),
- ("Ы","ы","сыр","1f9c0"),("Ь","мягкий знак","конь","1f434"),("Э","э","эскимо","1f366"),("Ю","ю","салют","1f386"),
+ ("Ч","чэ","часы","23f0"),("Ш","ша","шар","1f388"),("Щ","ща","щит","1f6e1"),("Ъ","твёрдый знак","подъезд","staircase-entrance"),
+ ("Ы","ы","рысь","lynx"),("Ь","мягкий знак","конь","1f434"),("Э","э","экскаватор","excavator"),("Ю","ю","юла","spinning-top"),
  ("Я","я","якорь","2693"),
 ]
 en_units = [
  ("A","ay","astronaut","1f9d1-200d-1f680"),("B","bee","boat","26f5"),("C","see","castle","1f3f0"),("D","dee","dragon","1f409"),
  ("E","ee","eagle","1f985"),("F","ef","fox","1f98a"),("G","jee","guitar","1f3b8"),("H","aitch","horse","1f434"),
- ("I","eye","ice cream","1f366"),("J","jay","jellyfish","1fabc"),("K","kay","kite","1fa81"),("L","el","lantern","1f3ee"),
- ("M","em","moon","1f319"),("N","en","notes","1f3b6"),("O","oh","owl","1f989"),("P","pee","piano","1f3b9"),
+ ("I","eye","igloo","igloo"),("J","jay","jellyfish","1fabc"),("K","kay","kite","1fa81"),("L","el","lighthouse","lighthouse"),
+ ("M","em","moon","1f319"),("N","en","night","night"),("O","oh","owl","1f989"),("P","pee","piano","1f3b9"),
  ("Q","cue","queen","1f478"),("R","ar","rocket","1f680"),("S","ess","ship","1f6a2"),("T","tee","telescope","1f52d"),
  ("U","you","umbrella","2602"),("V","vee","volcano","1f30b"),("W","double you","whale","1f433"),("X","ex","box","1f4e6"),
- ("Y","why","yo-yo","1fa80"),("Z","zee","zebra","1f993"),
+ ("Y","why","yacht","yacht"),("Z","zee","zebra","1f993"),
 ]
 # Uzbek Latin (2019 alphabet). Oʻ/Gʻ are typed with O/G (the ʻ key is optional for a 4-year-old).
 # Sh/Ch/Ng are two keys pressed one after another.
 uz_units = [
  ("A","a","astronavt","1f9d1-200d-1f680",["KeyA"]),("B","be","burgut","1f985",["KeyB"]),("D","de","daraxt","1f333",["KeyD"]),
- ("E","e","echki","1f410",["KeyE"]),("F","fe","fonar","1f3ee",["KeyF"]),("G","ge","gitara","1f3b8",["KeyG"]),
+ ("E","e","ekskavator","excavator",["KeyE"]),("F","fe","fonar","1f3ee",["KeyF"]),("G","ge","gitara","1f3b8",["KeyG"]),
  ("H","he","handalak","1f348",["KeyH"]),("I","i","ilon","1f40d",["KeyI"]),("J","je","jirafa","1f992",["KeyJ"]),
- ("K","ke","kema","1f6a2",["KeyK"]),("L","le","lola","1f337",["KeyL"]),("M","me","musiqa","1f3b6",["KeyM"]),
+ ("K","ke","kema","1f6a2",["KeyK"]),("L","le","lampa","lamp",["KeyL"]),("M","me","mayoq","lighthouse",["KeyM"]),
  ("N","ne","non","1fad3",["KeyN"]),("O","o","oy","1f319",["KeyO"]),("P","pe","poyezd","1f682",["KeyP"]),
  ("Q","qe","qasr","1f3f0",["KeyQ"]),("R","re","raketa","1f680",["KeyR"]),("S","se","soat","23f0",["KeyS"]),
  ("T","te","teleskop","1f52d",["KeyT"]),("U","u","uy","1f3e0",["KeyU"]),("V","ve","vulqon","1f30b",["KeyV"]),
  ("X","xe","xoʻroz","1f413",["KeyX"]),("Y","ye","yulduz","2b50",["KeyY"]),("Z","ze","zebra","1f993",["KeyZ"]),
- ("Oʻ","oʻ","oʻrdak","1f986",["KeyO"]),("Gʻ","gʻe","gʻoz","1fabf",["KeyG"]),
+ ("Oʻ","oʻ","oʻrmon","forest",["KeyO"]),("Gʻ","gʻe","gʻoz","1fabf",["KeyG"]),
  ("Sh","she","sher","1f981",["KeyS","KeyH"]),("Ch","che","chaqmoq","26a1",["KeyC","KeyH"]),
  ("Ng","nge","dengiz","1f30a",["KeyN","KeyG"]),
 ]

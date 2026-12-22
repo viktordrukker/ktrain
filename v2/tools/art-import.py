@@ -2,6 +2,7 @@
 Usage (from v2/): git archive origin/v2-art v2/art-gen | tar -x -C <dir>;  python tools/art-import.py <dir>/v2/art-gen
 A hero is taken only with all four moods, a place only in both formats. Then run content_src.py again: it notes who is here."""
 import json, os, sys
+import cv2, numpy as np
 from PIL import Image
 src = sys.argv[1]; pub = "public/assets"
 MOODS = ("calm", "happy", "think", "cheer")
@@ -22,8 +23,25 @@ for w in ("sky", "snow", "sound", "spark", "cubs", "swift", "steppe"):
     if all(map(os.path.exists, h)): [put(f, f"{pub}/heroes/{os.path.basename(f)}", (900, 900)) for f in h]; face(w); print("hero", w)
     b = [f"{src}/worlds/{w}-{x}.webp" for x in ("land", "port")]
     if all(map(os.path.exists, b)): [put(f, f"{pub}/worlds/{os.path.basename(f)}", (1920, 1920), 80) for f in b]; print("place", w)
+OWN = ["crane-bird", "igloo", "yogurt", "lighthouse", "staircase-entrance", "lynx", "excavator", "spinning-top", "night", "yacht", "lamp", "forest"]  # words without an emoji picture
 n = 0
-for cp, name in PRIMER.items():
+for cp, name in [*PRIMER.items(), *((x, x) for x in OWN)]:
     f = f"{src}/primer/{name}.webp"
     if os.path.exists(f): put(f, f"{pub}/primer/{cp}.webp", (512, 512)); n += 1
+    if cp == name and os.path.exists(f): put(f, f"{pub}/img/{cp}.webp", (448, 448))
 print("primer pictures:", n)
+# words: one subject on cream. The cream around it becomes transparent, so the picture can stand on a card and in a meadow.
+HOLES = {"1f6b2", "1fad6"}  # see through the wheels and the handle
+n = 0
+for f in sorted(os.listdir(f"{src}/words")) if os.path.isdir(f"{src}/words") else []:
+    cp = f[:-5]; rgb = np.array(Image.open(f"{src}/words/{f}").convert("RGB")); h, w = rgb.shape[:2]
+    big = cv2.copyMakeBorder(rgb, 2, 2, 2, 2, cv2.BORDER_CONSTANT, value=[int(v) for v in np.median(np.concatenate([rgb[0], rgb[-1], rgb[:, 0], rgb[:, -1]]), 0)])
+    m = np.zeros((h + 6, w + 6), np.uint8); cv2.floodFill(big, m, (0, 0), 0, (7,) * 3, (7,) * 3, 4 | cv2.FLOODFILL_FIXED_RANGE | cv2.FLOODFILL_MASK_ONLY | (255 << 8)); out = m[3:-3, 3:-3]
+    if cp in HOLES:
+        near = (np.abs(rgb.astype(int) - np.array(big[0, 0], int)).max(2) <= 6).astype(np.uint8); k, lab, st, _ = cv2.connectedComponentsWithStats(near, connectivity=4)
+        for j in range(1, k):
+            if st[j, 4] > 60: out[lab == j] = 255
+    a = cv2.GaussianBlur(255 - cv2.dilate(out, np.ones((2, 2), np.uint8)), (3, 3), 0)
+    im = Image.fromarray(np.dstack([rgb, a])); im = im.crop(im.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()); s_ = max(im.size); sq = Image.new("RGBA", (int(s_ * 1.04),) * 2, (0, 0, 0, 0)); sq.paste(im, ((sq.width - im.width) // 2, (sq.height - im.height) // 2)); sq.thumbnail((448, 448), Image.LANCZOS)
+    sq.save(f"{pub}/img/{cp}.webp", "WEBP", quality=84, method=6); n += 1
+print("word pictures:", n)

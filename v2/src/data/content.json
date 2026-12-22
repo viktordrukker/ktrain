@@ -127,8 +127,8 @@
       "Semicolon"
      ],
      "name": "жэ",
-     "word": "жираф",
-     "emoji": "1f992"
+     "word": "журавль",
+     "emoji": "crane-bird"
     },
     {
      "id": "З",
@@ -147,8 +147,8 @@
       "KeyB"
      ],
      "name": "и",
-     "word": "инопланетянин",
-     "emoji": "1f47d"
+     "word": "иглу",
+     "emoji": "igloo"
     },
     {
      "id": "Й",
@@ -157,8 +157,8 @@
       "KeyQ"
      ],
      "name": "и краткое",
-     "word": "йо-йо",
-     "emoji": "1fa80"
+     "word": "йогурт",
+     "emoji": "yogurt"
     },
     {
      "id": "К",
@@ -187,8 +187,8 @@
       "KeyV"
      ],
      "name": "эм",
-     "word": "молния",
-     "emoji": "26a1"
+     "word": "маяк",
+     "emoji": "lighthouse"
     },
     {
      "id": "Н",
@@ -327,8 +327,8 @@
       "BracketRight"
      ],
      "name": "твёрдый знак",
-     "word": null,
-     "emoji": null
+     "word": "подъезд",
+     "emoji": "staircase-entrance"
     },
     {
      "id": "Ы",
@@ -337,8 +337,8 @@
       "KeyS"
      ],
      "name": "ы",
-     "word": "сыр",
-     "emoji": "1f9c0"
+     "word": "рысь",
+     "emoji": "lynx"
     },
     {
      "id": "Ь",
@@ -357,8 +357,8 @@
       "Quote"
      ],
      "name": "э",
-     "word": "эскимо",
-     "emoji": "1f366"
+     "word": "экскаватор",
+     "emoji": "excavator"
     },
     {
      "id": "Ю",
@@ -367,8 +367,8 @@
       "Period"
      ],
      "name": "ю",
-     "word": "салют",
-     "emoji": "1f386"
+     "word": "юла",
+     "emoji": "spinning-top"
     },
     {
      "id": "Я",
@@ -2514,8 +2514,8 @@
       "KeyI"
      ],
      "name": "eye",
-     "word": "ice cream",
-     "emoji": "1f366"
+     "word": "igloo",
+     "emoji": "igloo"
     },
     {
      "id": "J",
@@ -2544,8 +2544,8 @@
       "KeyL"
      ],
      "name": "el",
-     "word": "lantern",
-     "emoji": "1f3ee"
+     "word": "lighthouse",
+     "emoji": "lighthouse"
     },
     {
      "id": "M",
@@ -2564,8 +2564,8 @@
       "KeyN"
      ],
      "name": "en",
-     "word": "notes",
-     "emoji": "1f3b6"
+     "word": "night",
+     "emoji": "night"
     },
     {
      "id": "O",
@@ -2674,8 +2674,8 @@
       "KeyY"
      ],
      "name": "why",
-     "word": "yo-yo",
-     "emoji": "1fa80"
+     "word": "yacht",
+     "emoji": "yacht"
     },
     {
      "id": "Z",
@@ -4654,8 +4654,8 @@
       "KeyE"
      ],
      "name": "e",
-     "word": "echki",
-     "emoji": "1f410"
+     "word": "ekskavator",
+     "emoji": "excavator"
     },
     {
      "id": "F",
@@ -4724,8 +4724,8 @@
       "KeyL"
      ],
      "name": "le",
-     "word": "lola",
-     "emoji": "1f337"
+     "word": "lampa",
+     "emoji": "lamp"
     },
     {
      "id": "M",
@@ -4734,8 +4734,8 @@
       "KeyM"
      ],
      "name": "me",
-     "word": "musiqa",
-     "emoji": "1f3b6"
+     "word": "mayoq",
+     "emoji": "lighthouse"
     },
     {
      "id": "N",
@@ -4864,8 +4864,8 @@
       "KeyO"
      ],
      "name": "oʻ",
-     "word": "oʻrdak",
-     "emoji": "1f986"
+     "word": "oʻrmon",
+     "emoji": "forest"
     },
     {
      "id": "Gʻ",
@@ -9550,6 +9550,64 @@
    "steppe",
    "swift"
   ],
-  "primer": []
+  "primer": [
+   "1f30a",
+   "1f30b",
+   "1f319",
+   "1f337",
+   "1f35e",
+   "1f384",
+   "1f388",
+   "1f3b6",
+   "1f3b8",
+   "1f3b9",
+   "1f3e0",
+   "1f3ee",
+   "1f3f0",
+   "1f409",
+   "1f40c",
+   "1f40d",
+   "1f413",
+   "1f433",
+   "1f434",
+   "1f478",
+   "1f4e6",
+   "1f52d",
+   "1f680",
+   "1f682",
+   "1f6a2",
+   "1f6e1",
+   "1f941",
+   "1f981",
+   "1f985",
+   "1f989",
+   "1f98a",
+   "1f992",
+   "1f993",
+   "1f99d",
+   "1f9d1-200d-1f680",
+   "1fa81",
+   "1fabc",
+   "1fabf",
+   "23f0",
+   "2602",
+   "2693",
+   "26a1",
+   "26f5",
+   "2708",
+   "2b50",
+   "crane-bird",
+   "excavator",
+   "forest",
+   "igloo",
+   "lamp",
+   "lighthouse",
+   "lynx",
+   "night",
+   "spinning-top",
+   "staircase-entrance",
+   "yacht",
+   "yogurt"
+  ]
  }
 }
