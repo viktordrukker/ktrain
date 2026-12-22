@@ -666,7 +666,7 @@ export class App {
 
   private startGame(id: GameId) {
     this.gameId = id;
-    document.body.classList.toggle("wide", ["car", "space", "body", "house", "comic", "phys", "tale", "order"].includes(id));
+    document.body.classList.toggle("wide", ["car", "space", "body", "house", "comic", "phys", "tale", "order", "memory"].includes(id));
     this.tally = { ok: 0, miss: 0 };
     this.fox("calm");
     const g = GAMES[id]();

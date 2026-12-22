@@ -328,7 +328,7 @@ def solve_trace(page):
     draw_ink(page)
     return until(page, "!document.querySelector('.trace-card .dot')", 1500)
 def solve_memory(page):
-    until(page, "document.querySelectorAll('.mem-card').length > 0"); page.wait_for_timeout(400)
+    until(page, "document.querySelectorAll('.mem-card').length > 0 && !document.querySelector('.mem-card.matched')"); page.wait_for_timeout(400)
     faces = page.evaluate("[...document.querySelectorAll('.mem-front')].map(f => f.querySelector('img') ? f.querySelector('img').getAttribute('src').match(/([0-9a-f]+)\\.webp/)[1] : f.textContent)")
     by = {}
     for i, f in enumerate(faces):

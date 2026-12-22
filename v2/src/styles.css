@@ -918,11 +918,11 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
   .digit-card { width: 26vw; height: 26vw; font-size: 20vw; }
   .digit-line { font-size: 13vw; gap: 5vw; }
   .lesson-btn { top: auto; bottom: 2vh; right: 3vw; }
-  .order-slots, .order-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4vw; }
-  .order-slot, .order-card { width: 44vw; }
+  .order-slots, .order-cards { display: grid; grid-template-columns: auto auto; gap: 2.4vw; }
+  .order-slot, .order-card { width: min(44vw, 25vh); }
   .order-wrap { gap: 3vh; }
   .flipbook { width: 82vw; bottom: 8vh; }
-  .tale-film { width: 92vw; bottom: auto; top: 44vh; }
+  .tale-film { width: min(92vw, 62vh); bottom: auto; top: 16vh; }
   .clock-ctl { flex-direction: row; }
   .money { gap: 2.4vh 6vw; }
   .goods img { width: 24vw; }

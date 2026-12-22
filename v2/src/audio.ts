@@ -176,7 +176,8 @@ async function showInstead(lang: Lang, names: string[], token: number): Promise<
   dispatchEvent(new CustomEvent("caption", { detail: text }));
   const long = names.some(isRead);
   // an instruction does not hold the game up; an explanation does
-  const ms = long ? 4200 : text ? 900 : 160;
+  // where a word of praise was, there is time to look at what has been done
+  const ms = long ? 4200 : text ? 900 : names.some((n) => n.startsWith("p_")) ? 1300 : 160;
   await new Promise<void>((resolve) => {
     const end = () => {
       clearTimeout(t);
