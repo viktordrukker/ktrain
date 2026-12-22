@@ -7,13 +7,12 @@
  *  story – a small problem told aloud
  * After two misses, or when she taps the sum, a picture shows how to work it out.
  */
-import type { KeyHit } from "../input";
-import { BaseGame, el, picture, pick, center, somePraise } from "./common";
-import { content, digitForCode, voice } from "../content";
-import { say, sfx, stopVoice } from "../audio";
-import * as fx from "../fx";
-import { progress, save } from "../store";
-import { levelUp, pickNext } from "../learn";
+import { el, picture, pick } from "./common";
+import { content, voice } from "../content";
+import { say, sfx } from "../audio";
+import { progress } from "../store";
+import { pickNext } from "../learn";
+import { AnswerGame, blocks, int, sayNum } from "./answer";
 
 type Kind = "line" | "ten" | "scale" | "build" | "which" | "seq" | "cmp" | "eq" | "story";
 const KINDS: [number, Kind[]][] = [
@@ -22,101 +21,19 @@ const KINDS: [number, Kind[]][] = [
   [34, ["eq", "eq", "line", "build", "which", "seq", "scale", "story", "cmp"]],
   [1e9, ["eq", "eq", "eq", "build", "which", "seq", "scale", "story", "cmp"]],
 ];
-const int = (a: number, b: number) => a + Math.floor(Math.random() * (b - a + 1));
-
-/** Clips that say a number: 34 = "thirty" + "four". */
-export const sayNum = (n: number): string[] => (n <= 20 || n % 10 === 0 ? [voice.num(n)] : [voice.num(n - (n % 10)), voice.num(n % 10)]);
-
-export class MathGame extends BaseGame {
-  kbdMode = "digits" as const;
-  private eq!: HTMLElement;
-  private play!: HTMLElement;
-  private kind: Kind = "line";
+export class MathGame extends AnswerGame {
+  protected game = "math" as const;
   private lastKind?: Kind;
-  private answer = 0;
-  private typed = "";
-  private busy = true;
-  private misses = 0;
-  private after: string[] = [];
-  private prompt: string[] = [];
-  private idle = 0;
-  private help: () => void = () => {};
-  /** keys a kind handles itself; true = taken */
-  private own: (code: string, digit: number | null) => boolean = () => false;
-  private onTyped: (n: number) => void = () => {};
 
-  private get level() {
-    return progress.levels[`math:${this.ctx.lang}`] ?? 0;
-  }
-
-  protected begin() {
-    const wrap = el("div", "math");
-    this.eq = el("div", "paper eq");
-    this.play = el("div", "math-play");
-    wrap.append(this.eq, this.play);
-    // tap the sum to see it as dots or sticks; an answer after help does not count as solved alone
-    this.eq.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      if (this.busy) return;
-      this.misses = Math.max(1, this.misses);
-      sfx.pop();
-      this.help();
-    });
-    this.ctx.stage.append(wrap);
-    this.later(() => this.next(), 200);
-  }
-
-  stop() {
-    clearTimeout(this.idle);
-    super.stop();
-  }
-
-  private next() {
+  protected make() {
     const kinds = KINDS.find(([max]) => this.level < max)![1].filter((k) => k !== this.lastKind);
-    this.kind = this.lastKind = pick(kinds);
-    this.typed = "";
-    this.misses = 0;
-    this.help = () => {};
-    this.own = () => false;
-    this.onTyped = () => {};
-    this.after = [];
-    this.play.replaceChildren();
-    this.play.className = `math-play m-${this.kind}`;
-    this.eq.className = "paper eq";
+    const kind = (this.lastKind = pick(kinds));
+    this.play.classList.add(`m-${kind}`);
     const make: Record<Kind, () => void> = {
       line: () => this.line(), ten: () => this.ten(), scale: () => this.scale(), build: () => this.build(), which: () => this.which(),
       seq: () => this.seq(), cmp: () => this.cmp(), eq: () => this.written(), story: () => this.story(),
     };
-    make[this.kind]();
-    this.busy = false;
-    say(this.ctx.lang, this.prompt, { gap: 60 });
-    this.arm();
-  }
-
-  private arm() {
-    clearTimeout(this.idle);
-    this.idle = window.setTimeout(() => {
-      if (!this.alive || this.busy) return;
-      say(this.ctx.lang, this.prompt, { gap: 60 });
-      this.arm();
-    }, 16000);
-  }
-
-  /** The written sum. "?" is the place for the answer. */
-  private write(...parts: (string | number)[]) {
-    this.eq.replaceChildren(...parts.map((p) => (p === "?" ? el("span", "box now", "") : el("span", typeof p === "number" ? "num-t" : "sign-t", String(p)))));
-  }
-  private setBox(s: string) {
-    const b = this.eq.querySelector(".box");
-    if (b) b.textContent = s;
-  }
-  private button(label: string, cls: string, fn: () => void) {
-    const b = el("button", `paper m-btn ${cls}`, label);
-    b.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      if (!this.busy) fn();
-    });
-    return b;
+    make[kind]();
   }
 
   // ------------------------------------------------------------------ kinds
@@ -298,25 +215,6 @@ export class MathGame extends BaseGame {
     draw();
   }
 
-  /** Sticks of ten and single cubes. */
-  private blocks(t: number, o: number, tap?: (ten: boolean) => void) {
-    const d = el("div", "blocks");
-    for (let i = 0; i < t; i++) {
-      const s = el("button", "stick");
-      for (let k = 0; k < 10; k++) s.append(el("i"));
-      if (tap) s.addEventListener("pointerdown", (e) => (e.preventDefault(), tap(true)));
-      d.append(s);
-    }
-    const ones = el("div", "ones");
-    for (let i = 0; i < o; i++) {
-      const c = el("button", "cube");
-      if (tap) c.addEventListener("pointerdown", (e) => (e.preventDefault(), tap(false)));
-      ones.append(c);
-    }
-    d.append(ones);
-    return d;
-  }
-
   private build() {
     const n = this.level < 34 ? int(11, 40) : int(21, 99);
     let t = 0;
@@ -327,7 +225,7 @@ export class MathGame extends BaseGame {
     this.after = sayNum(n);
     const box = el("div", "paper tens-box");
     const draw = () => {
-      box.replaceChildren(this.blocks(t, o, (ten) => {
+      box.replaceChildren(blocks(t, o, (ten) => {
         if (this.busy) return;
         if (ten) t--;
         else o--;
@@ -345,9 +243,9 @@ export class MathGame extends BaseGame {
     };
     const ctl = el("div", "m-ctl");
     const b10 = this.button("", "add10", () => add(true));
-    b10.append(this.blocks(1, 0), el("b", "", "10"));
+    b10.append(blocks(1, 0), el("b", "", "10"));
     const b1 = this.button("", "add1", () => add(false));
-    b1.append(this.blocks(0, 1), el("b", "", "1"));
+    b1.append(blocks(0, 1), el("b", "", "1"));
     ctl.append(b10, b1, this.button("✓", "ok", () => this.check(t * 10 + o)));
     this.play.append(box, ctl);
     draw();
@@ -376,7 +274,7 @@ export class MathGame extends BaseGame {
     this.prompt = [voice.game("which")];
     this.after = sayNum(n);
     const box = el("div", "paper tens-box");
-    box.append(this.blocks(Math.floor(n / 10), n % 10));
+    box.append(blocks(Math.floor(n / 10), n % 10));
     this.play.append(box);
     this.help = () => this.write(Math.floor(n / 10) * 10, "+", n % 10, "=", "?");
   }
@@ -419,7 +317,7 @@ export class MathGame extends BaseGame {
     };
     this.help = () => cards.forEach((c, i) => {
       const n = [a, b][i];
-      if (!c.querySelector(".blocks")) c.append(this.blocks(Math.floor(n / 10), n % 10));
+      if (!c.querySelector(".blocks")) c.append(blocks(Math.floor(n / 10), n % 10));
     });
   }
 
@@ -433,7 +331,7 @@ export class MathGame extends BaseGame {
     this.help = () => {
       if (a > 20 || r > 20) {
         const w = el("div", "two");
-        w.append(this.blocks(Math.floor(a / 10), a % 10), el("span", "sign-t", op), this.blocks(Math.floor(b / 10), b % 10));
+        w.append(blocks(Math.floor(a / 10), a % 10), el("span", "sign-t", op), blocks(Math.floor(b / 10), b % 10));
         return this.play.replaceChildren(w);
       }
       // rows of five dots: first the whole, then what is added or taken away
@@ -469,72 +367,5 @@ export class MathGame extends BaseGame {
     this.help = () => void say(this.ctx.lang, this.prompt);
   }
 
-  // ------------------------------------------------------------------ answers
 
-  key(hit: KeyHit) {
-    if (this.busy) return;
-    const d = digitForCode(hit.code);
-    this.arm();
-    if (this.own(hit.code, d)) return;
-    if (/Backspace|Delete/.test(hit.code)) {
-      this.typed = this.typed.slice(0, -1);
-      return this.setBox(this.typed);
-    }
-    if (d === null) return;
-    this.ctx.kbd?.press(hit.code, "good");
-    sfx.pop();
-    this.typed += String(d);
-    this.setBox(this.typed);
-    this.onTyped(Number(this.typed));
-    if (this.typed.length >= String(this.answer).length) {
-      const n = Number(this.typed);
-      this.busy = true;
-      // a moment to look at what was typed
-      this.later(() => {
-        this.busy = false;
-        this.typed = "";
-        this.check(n);
-      }, 350);
-    }
-  }
-
-  private check(n: number) {
-    if (n === this.answer) void this.solved();
-    else this.wrong();
-  }
-
-  private wrong() {
-    this.misses++;
-    this.ctx.miss();
-    sfx.boop();
-    this.ctx.mascot("think");
-    this.eq.classList.remove("shake");
-    void this.eq.offsetWidth;
-    this.eq.classList.add("shake");
-    this.setBox("");
-    if (this.misses === 1) say(this.ctx.lang, [voice.tryAgain]);
-    else {
-      this.help();
-      say(this.ctx.lang, this.prompt, { gap: 60 });
-    }
-  }
-
-  private async solved(at: Element = this.eq) {
-    this.busy = true;
-    clearTimeout(this.idle);
-    stopVoice();
-    this.setBox(String(this.answer));
-    this.eq.classList.add("right");
-    at.classList.add("right");
-    sfx.chime();
-    const [x, y] = center(at.classList.contains("hide") ? this.play : at);
-    fx.leaves(x, y);
-    this.ctx.mascot("happy");
-    levelUp("math", this.ctx.lang, this.misses === 0);
-    save();
-    await say(this.ctx.lang, [...this.after, ...somePraise(this.ctx.lang, 0.25)], { gap: 40 });
-    if (!(await this.wait(400))) return;
-    await this.ctx.reward(x, y);
-    if (this.alive) this.next();
-  }
 }

@@ -9,6 +9,8 @@ import { el, picture, letterEl, sleep, shuffle, type Game, type Ctx, type Mood }
 import { ReadGame, wordEl } from "./games/read";
 import { TypeGame } from "./games/type";
 import { MathGame } from "./games/math";
+import { MoneyGame } from "./games/money";
+import { ClockGame } from "./games/clock";
 import { KnowGame } from "./games/know";
 import { ComicGame } from "./games/comic";
 import { FindGame } from "./games/find";
@@ -35,6 +37,9 @@ const GAMES: Record<GameId, () => Game> = {
   car: () => new KnowGame("car"),
   space: () => new KnowGame("space"),
   body: () => new KnowGame("body"),
+  house: () => new KnowGame("house"),
+  money: () => new MoneyGame(),
+  clock: () => new ClockGame(),
   comic: () => new ComicGame(),
   find: () => new FindGame(),
   trace: () => new TraceGame(),
@@ -44,7 +49,7 @@ const GAMES: Record<GameId, () => Game> = {
   memory: () => new MemoryGame(),
 };
 /** Order in the book: letters and numbers, how things work, thinking. */
-const BOOK: GameId[] = ["read", "type", "math", "trace", "find", "car", "space", "body", "comic", "robot", "blueprint", "logic", "memory"];
+const BOOK: GameId[] = ["read", "type", "math", "money", "clock", "trace", "house", "car", "space", "body", "comic", "find", "robot", "blueprint", "logic", "memory"];
 
 function foxImg(m: FoxMood, cls: string) {
   const i = el("img", `pic ${cls}`);
@@ -84,6 +89,18 @@ function icon(g: GameId, lang: Lang): HTMLElement {
     case "body": {
       const d = el("div", "icon-planet");
       d.innerHTML = '<svg viewBox="0 0 100 90"><path d="M50 84 C8 54 6 18 30 12 C42 10 48 20 50 28 C52 20 58 10 70 12 C94 18 92 54 50 84 Z" fill="#c0463a"/><path d="M16 46 H36 L43 32 L53 62 L60 46 H84" fill="none" stroke="#fcfaf2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+      return d;
+    }
+    case "house":
+      return picture("1f3e0", "pic icon-pic");
+    case "money": {
+      const t = el("div", "icon-coins");
+      t.append(el("span", "coin c5", "5"), el("span", "coin c1", "1"));
+      return t;
+    }
+    case "clock": {
+      const d = el("div", "icon-planet");
+      d.innerHTML = '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="#fffdf6" stroke="#a07a58" stroke-width="9"/><path d="M50 52 V24" stroke="#3b6b88" stroke-width="6" stroke-linecap="round"/><path d="M50 52 L68 62" stroke="#b4533f" stroke-width="8" stroke-linecap="round"/><circle cx="50" cy="52" r="5" fill="#5a4642"/></svg>';
       return d;
     }
     case "comic": {
@@ -459,7 +476,7 @@ export class App {
 
   private startGame(id: GameId) {
     this.gameId = id;
-    document.body.classList.toggle("wide", ["car", "space", "body", "comic"].includes(id));
+    document.body.classList.toggle("wide", ["car", "space", "body", "house", "comic"].includes(id));
     this.tally = { ok: 0, miss: 0 };
     this.fox("calm");
     const g = GAMES[id]();

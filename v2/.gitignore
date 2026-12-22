@@ -4,3 +4,4 @@ voice-local-out/
 .venv-voice/
 .venv-cb/
 art-src/
+public/voice-test/

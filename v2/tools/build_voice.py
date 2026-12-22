@@ -41,7 +41,11 @@ def clips(lang, L):
             c[f"cw_{t}_{k}"] = fill(G["where"], X=p["name"] if t == "space" else p["name"].lower()) + " " + p["does"]
             c[f"cq_{t}_{k}"] = p["ask"]
         c[f"cc_{t}"] = T["ask"]; c[f"ce_{t}"] = T["end"]
+        for k, x in T["early"].items(): c[f"cn_{t}_{k}"] = x
         for i, f in enumerate(T["fix"]): c[f"cd_{t}_{i}"] = f
+    for i, x in enumerate(L["clock"]["hour"]): c[f"ck_{i + 1}"] = x
+    for i, x in enumerate(L["clock"]["half"]): c[f"ch_{i + 1}"] = x
+    for i, x in enumerate(L["clock"]["later"]): c[f"cl_{i + 1}"] = x
     for n, C in enumerate(L["comics"]):
         for i, f in enumerate(C["frames"]): c[f"cm_{n}_{i}"] = f
         for i, o in enumerate(C["options"]): c[f"co_{n}_{i}"] = o["do"].rstrip(".!?") + ("?" if o["do"].endswith("?") else "!" if o["do"].endswith("!") else "."); c[f"cr_{n}_{i}"] = o["then"]

@@ -752,6 +752,14 @@
     "plus": "плюс",
     "minus": "минус",
     "equals": "равно",
+    "pay": "Заплати ровно столько, сколько стоит.",
+    "coins": "Сколько здесь денег?",
+    "enough": "Хватит ли денег на это?",
+    "change": "Сколько сдачи тебе дадут?",
+    "both": "Сколько стоят обе вещи вместе?",
+    "clockRead": "Который час?",
+    "clockSet": "Поставь стрелки на это время.",
+    "clockHelp": "Короткая стрелка показывает часы, а длинная минуты.",
     "partHere": "Прочитай, что написано, и найди это на картинке."
    },
    "titles": {
@@ -760,6 +768,9 @@
     "math": "Считаем",
     "car": "Как устроена машина",
     "space": "Космос",
+    "house": "Строим дом",
+    "money": "Деньги",
+    "clock": "Часы",
     "body": "Как устроено тело",
     "comic": "Истории",
     "find": "Буквы на клавиатуре",
@@ -878,6 +889,45 @@
      "Ночью видно луну и тучу"
     ]
    ],
+   "clock": {
+    "hour": [
+     "Час.",
+     "Два часа.",
+     "Три часа.",
+     "Четыре часа.",
+     "Пять часов.",
+     "Шесть часов.",
+     "Семь часов.",
+     "Восемь часов.",
+     "Девять часов.",
+     "Десять часов.",
+     "Одиннадцать часов.",
+     "Двенадцать часов."
+    ],
+    "half": [
+     "Половина второго.",
+     "Половина третьего.",
+     "Половина четвёртого.",
+     "Половина пятого.",
+     "Половина шестого.",
+     "Половина седьмого.",
+     "Половина восьмого.",
+     "Половина девятого.",
+     "Половина десятого.",
+     "Половина одиннадцатого.",
+     "Половина двенадцатого.",
+     "Половина первого."
+    ],
+    "later": [
+     "Который час будет через час?",
+     "Который час будет через два часа?",
+     "Который час будет через три часа?"
+    ],
+    "yes": [
+     "Хватит",
+     "Не хватит"
+    ]
+   },
    "doIt": {
     "digit": "Нажми цифру {N}",
     "letter": "Нажми букву {L}",
@@ -977,6 +1027,7 @@
      },
      "ask": "Как едет машина? Покажи по порядку, откуда берётся сила и как она доходит до колёс. Начни с бензина.",
      "end": "Бензин сгорает в моторе. Мотор через коробку крутит вал, а вал крутит колёса. Поехали!",
+     "early": {},
      "fix": [
       "Фары не горят, и мотор молчит. Что проверим?",
       "Мотор сильно нагрелся, идёт пар. Что проверим?",
@@ -1052,6 +1103,7 @@
      },
      "ask": "Покажи планеты по порядку, от самой близкой к Солнцу до самой далёкой.",
      "end": "Меркурий, Венера, Земля, Марс, Юпитер, Сатурн, Уран, Нептун. Все планеты летят вокруг Солнца.",
+     "early": {},
      "fix": [
       "Ракета летит туда три дня. Там люди оставили следы на пыли. Куда летим?",
       "Туда лететь нельзя: ракета расплавится. Куда?",
@@ -1119,12 +1171,99 @@
      },
      "ask": "Ты съела яблоко. Покажи по порядку, какой путь оно пройдёт.",
      "end": "Изо рта по пищеводу в желудок, потом в кишечник. А силы из еды разносит кровь.",
+     "early": {},
      "fix": [
       "Ты быстро побежала, и в груди застучало чаще. Что там работает?",
       "Ты надула шарик. Откуда взялся воздух?",
       "На руку наложили гипс, чтобы она срослась. Что сломалось?",
       "На велосипеде мы надеваем шлем. Что он бережёт?",
       "Ты сгибаешь руку, и она становится твёрдой. Что там напряглось?"
+     ]
+    },
+    "house": {
+     "parts": {
+      "digger": {
+       "name": "Экскаватор",
+       "label": "ЭКСКАВАТОР",
+       "does": "Он роет землю большим ковшом.",
+       "ask": "Кто роет яму для дома?"
+      },
+      "crane": {
+       "name": "Кран",
+       "label": "КРАН",
+       "does": "Он поднимает тяжёлые плиты и кирпичи на высоту.",
+       "ask": "Что поднимает тяжёлое наверх?"
+      },
+      "pit": {
+       "name": "Котлован",
+       "label": "КОТЛОВАН",
+       "does": "Это яма под домом. В ней делают фундамент.",
+       "ask": "С какой ямы начинают строить дом?"
+      },
+      "base": {
+       "name": "Фундамент",
+       "label": "ФУНДАМЕНТ",
+       "does": "Он из бетона и стали. На нём стоит весь дом.",
+       "ask": "На чём стоит весь дом?"
+      },
+      "wall": {
+       "name": "Стена",
+       "label": "СТЕНА",
+       "does": "Кирпичи кладут со сдвигом и скрепляют раствором, поэтому стена крепкая.",
+       "ask": "Что складывают из кирпичей?"
+      },
+      "slab": {
+       "name": "Плита",
+       "label": "ПЛИТА",
+       "does": "Она сразу и потолок первого этажа, и пол второго.",
+       "ask": "Что сразу и пол, и потолок?"
+      },
+      "roof": {
+       "name": "Крыша",
+       "label": "КРЫША",
+       "does": "Она наклонная, чтобы дождь и снег скатывались.",
+       "ask": "По чему скатываются дождь и снег?"
+      },
+      "window": {
+       "name": "Окно",
+       "label": "ОКНО",
+       "does": "Оно пропускает свет, а двойное стекло держит тепло.",
+       "ask": "Что пропускает свет и держит тепло?"
+      },
+      "stairs": {
+       "name": "Лестница",
+       "label": "ЛЕСТНИЦА",
+       "does": "По ней поднимаются на второй этаж.",
+       "ask": "По чему поднимаются на второй этаж?"
+      },
+      "pipe": {
+       "name": "Труба",
+       "label": "ТРУБА",
+       "does": "По ней течёт вода на кухню и в ванную.",
+       "ask": "По чему течёт вода?"
+      },
+      "wire": {
+       "name": "Провод",
+       "label": "ПРОВОД",
+       "does": "По нему электричество идёт к лампам.",
+       "ask": "По чему электричество идёт к лампам?"
+      }
+     },
+     "ask": "Построй дом. Что делают сначала, а что потом?",
+     "end": "Яма, фундамент, стены, плита, крыша, окна. Дом готов, и в окнах зажёгся свет!",
+     "early": {
+      "base": "Фундамент заливают в яму. Её ещё нет.",
+      "wall": "Стены пока не на что поставить. Что должно быть под ними?",
+      "slab": "Плита лежит на стенах. Стен ещё нет.",
+      "roof": "Крыше пока не на чем держаться. Чего не хватает?",
+      "window": "Окна ставят, когда есть стены и крыша, чтобы дождь ничего не испортил."
+     },
+     "fix": [
+      "На кухне нет воды, а у соседей есть. Что проверим?",
+      "Лампы не горят. Что проверит электрик?",
+      "После дождя на потолке мокрое пятно. Что чинить?",
+      "В комнате холодно и дует. Через что уходит тепло?",
+      "По стене пошла трещина: дом немного просел. Что под ним слабое?"
      ]
     }
    },
@@ -1294,6 +1433,27 @@
       {
        "do": "Больше никогда не бегать",
        "then": "Кто перестал пробовать, тот не научится. Отдохни и попробуй снова."
+      }
+     ]
+    },
+    {
+     "frames": [
+      "У лисёнка пять монет.",
+      "Он мечтает о велосипеде. Тот стоит много, а у него мало.",
+      "А рядом мороженое, как раз за пять монет."
+     ],
+     "options": [
+      {
+       "do": "Купить мороженое",
+       "then": "Вкусно! Но монет больше нет, и велосипед придётся ждать дольше. Так тоже можно, если ты сам так решил. А что ещё можно?"
+      },
+      {
+       "do": "Откладывать понемногу",
+       "then": "Каждую неделю он клал монеты в банку. И однажды их хватило на велосипед!"
+      },
+      {
+       "do": "Взять монеты у волчонка без спроса",
+       "then": "Это чужие деньги. Волчонок копил их сам. Можно попросить, но не взять тайком."
       }
      ]
     }
@@ -2568,6 +2728,14 @@
     "plus": "plus",
     "minus": "minus",
     "equals": "equals",
+    "pay": "Pay exactly what it costs.",
+    "coins": "How much money is here?",
+    "enough": "Is there enough money for this?",
+    "change": "How much change will you get?",
+    "both": "How much are both things together?",
+    "clockRead": "What time is it?",
+    "clockSet": "Set the hands to this time.",
+    "clockHelp": "The short hand shows the hours, and the long one the minutes.",
     "partHere": "Read the label and find it in the picture."
    },
    "titles": {
@@ -2576,6 +2744,9 @@
     "math": "Counting",
     "car": "How a car works",
     "space": "Space",
+    "house": "Building a house",
+    "money": "Money",
+    "clock": "The clock",
     "body": "How the body works",
     "comic": "Stories",
     "find": "Letters on the keyboard",
@@ -2694,6 +2865,45 @@
      "At night we see the moon and a cloud"
     ]
    ],
+   "clock": {
+    "hour": [
+     "One o'clock.",
+     "Two o'clock.",
+     "Three o'clock.",
+     "Four o'clock.",
+     "Five o'clock.",
+     "Six o'clock.",
+     "Seven o'clock.",
+     "Eight o'clock.",
+     "Nine o'clock.",
+     "Ten o'clock.",
+     "Eleven o'clock.",
+     "Twelve o'clock."
+    ],
+    "half": [
+     "Half past one.",
+     "Half past two.",
+     "Half past three.",
+     "Half past four.",
+     "Half past five.",
+     "Half past six.",
+     "Half past seven.",
+     "Half past eight.",
+     "Half past nine.",
+     "Half past ten.",
+     "Half past eleven.",
+     "Half past twelve."
+    ],
+    "later": [
+     "What time will it be in one hour?",
+     "What time will it be in two hours?",
+     "What time will it be in three hours?"
+    ],
+    "yes": [
+     "Enough",
+     "Not enough"
+    ]
+   },
    "doIt": {
     "digit": "Press the number {N}",
     "letter": "Press the letter {L}",
@@ -2793,6 +3003,7 @@
      },
      "ask": "How does a car move? Show in order where the power comes from and how it gets to the wheels. Start with the fuel.",
      "end": "Fuel burns in the engine. The engine turns the shaft through the gearbox, and the shaft turns the wheels. Off we go!",
+     "early": {},
      "fix": [
       "The lights are off and the engine is silent. What shall we check?",
       "The engine is very hot and there is steam. What shall we check?",
@@ -2868,6 +3079,7 @@
      },
      "ask": "Show the planets in order, from the closest to the Sun to the farthest.",
      "end": "Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune. All the planets fly around the Sun.",
+     "early": {},
      "fix": [
       "The rocket flies there for three days. People left footprints in the dust. Where are we going?",
       "We cannot fly there: the rocket would melt. Where?",
@@ -2935,12 +3147,99 @@
      },
      "ask": "You ate an apple. Show the way it goes, step by step.",
      "end": "From the mouth down the food pipe to the stomach, then to the intestine. Blood carries the energy around.",
+     "early": {},
      "fix": [
       "You ran fast and something in your chest beats faster. What is it?",
       "You blew up a balloon. Where did the air come from?",
       "The arm is in a cast so that it can heal. What was broken?",
       "We wear a helmet on a bicycle. What does it protect?",
       "You bend your arm and it gets hard. What has tightened?"
+     ]
+    },
+    "house": {
+     "parts": {
+      "digger": {
+       "name": "Digger",
+       "label": "DIGGER",
+       "does": "It digs the ground with a big bucket.",
+       "ask": "What digs the hole for a house?"
+      },
+      "crane": {
+       "name": "Crane",
+       "label": "CRANE",
+       "does": "It lifts heavy slabs and bricks high up.",
+       "ask": "What lifts heavy things up?"
+      },
+      "pit": {
+       "name": "Pit",
+       "label": "PIT",
+       "does": "It is the hole under the house. The foundation goes in it.",
+       "ask": "Which hole does a house start with?"
+      },
+      "base": {
+       "name": "Foundation",
+       "label": "FOUNDATION",
+       "does": "It is made of concrete and steel. The whole house stands on it.",
+       "ask": "What does the whole house stand on?"
+      },
+      "wall": {
+       "name": "Wall",
+       "label": "WALL",
+       "does": "Bricks are laid with a shift and joined with mortar, so the wall is strong.",
+       "ask": "What is made of bricks?"
+      },
+      "slab": {
+       "name": "Slab",
+       "label": "SLAB",
+       "does": "It is the ceiling of the first floor and the floor of the second.",
+       "ask": "What is a floor and a ceiling at once?"
+      },
+      "roof": {
+       "name": "Roof",
+       "label": "ROOF",
+       "does": "It is sloped so that rain and snow slide off.",
+       "ask": "What do rain and snow slide off?"
+      },
+      "window": {
+       "name": "Window",
+       "label": "WINDOW",
+       "does": "It lets the light in, and double glass keeps the warmth.",
+       "ask": "What lets light in and keeps warmth?"
+      },
+      "stairs": {
+       "name": "Stairs",
+       "label": "STAIRS",
+       "does": "We climb them to the second floor.",
+       "ask": "What do we climb to the second floor?"
+      },
+      "pipe": {
+       "name": "Pipe",
+       "label": "PIPE",
+       "does": "Water runs through it to the kitchen and the bathroom.",
+       "ask": "What does water run through?"
+      },
+      "wire": {
+       "name": "Wire",
+       "label": "WIRE",
+       "does": "Electricity goes along it to the lamps.",
+       "ask": "What brings electricity to the lamps?"
+      }
+     },
+     "ask": "Build a house. What comes first and what comes next?",
+     "end": "Pit, foundation, walls, slab, roof, windows. The house is ready and the lights are on!",
+     "early": {
+      "base": "The foundation is poured into the pit. There is no pit yet.",
+      "wall": "There is nothing to put the walls on. What should be under them?",
+      "slab": "The slab lies on the walls. There are no walls yet.",
+      "roof": "The roof has nothing to rest on. What is missing?",
+      "window": "Windows go in when there are walls and a roof, so that rain spoils nothing."
+     },
+     "fix": [
+      "There is no water in the kitchen, but the neighbours have it. What shall we check?",
+      "The lamps are off. What will the electrician check?",
+      "After the rain there is a wet spot on the ceiling. What needs repair?",
+      "The room is cold and draughty. Where does the warmth escape?",
+      "There is a crack in the wall: the house has sunk a little. What is weak under it?"
      ]
     }
    },
@@ -3110,6 +3409,27 @@
       {
        "do": "Never race again",
        "then": "If you stop trying, you do not learn. Rest and try again."
+      }
+     ]
+    },
+    {
+     "frames": [
+      "The little fox has five coins.",
+      "He dreams of a bicycle. It costs a lot and he has little.",
+      "And here is an ice cream, just for five coins."
+     ],
+     "options": [
+      {
+       "do": "Buy the ice cream",
+       "then": "Tasty! But the coins are gone and the bicycle will take longer. That is fine if it is your own choice. What else could he do?"
+      },
+      {
+       "do": "Save a little at a time",
+       "then": "Every week he put coins in a jar. One day there were enough for the bicycle!"
+      },
+      {
+       "do": "Take the wolf cub's coins without asking",
+       "then": "That is someone else's money. The wolf cub saved it himself. You can ask, but not take it secretly."
       }
      ]
     }
@@ -4287,6 +4607,14 @@
     "plus": "plyus",
     "minus": "minus",
     "equals": "teng",
+    "pay": "Qancha tursa, shuncha toʻla.",
+    "coins": "Bu yerda qancha pul bor?",
+    "enough": "Bunga pul yetadimi?",
+    "change": "Senga qancha qaytim berishadi?",
+    "both": "Ikkalasi birga qancha turadi?",
+    "clockRead": "Soat necha boʻldi?",
+    "clockSet": "Millarni shu vaqtga qoʻy.",
+    "clockHelp": "Kalta mil soatni, uzun mil daqiqani koʻrsatadi.",
     "partHere": "Yozuvni oʻqi va uni rasmdan top."
    },
    "titles": {
@@ -4295,6 +4623,9 @@
     "math": "Sanaymiz",
     "car": "Mashina qanday tuzilgan",
     "space": "Koinot",
+    "house": "Uy quramiz",
+    "money": "Pul",
+    "clock": "Soat",
     "body": "Tana qanday tuzilgan",
     "comic": "Hikoyalar",
     "find": "Klaviaturadagi harflar",
@@ -4413,6 +4744,45 @@
      "Kechasi oy va bulut koʻrinadi"
     ]
    ],
+   "clock": {
+    "hour": [
+     "Soat bir.",
+     "Soat ikki.",
+     "Soat uch.",
+     "Soat toʻrt.",
+     "Soat besh.",
+     "Soat olti.",
+     "Soat yetti.",
+     "Soat sakkiz.",
+     "Soat toʻqqiz.",
+     "Soat oʻn.",
+     "Soat oʻn bir.",
+     "Soat oʻn ikki."
+    ],
+    "half": [
+     "Bir yarim.",
+     "Ikki yarim.",
+     "Uch yarim.",
+     "Toʻrt yarim.",
+     "Besh yarim.",
+     "Olti yarim.",
+     "Yetti yarim.",
+     "Sakkiz yarim.",
+     "Toʻqqiz yarim.",
+     "Oʻn yarim.",
+     "Oʻn bir yarim.",
+     "Oʻn ikki yarim."
+    ],
+    "later": [
+     "Bir soatdan keyin soat necha boʻladi?",
+     "Ikki soatdan keyin soat necha boʻladi?",
+     "Uch soatdan keyin soat necha boʻladi?"
+    ],
+    "yes": [
+     "Yetadi",
+     "Yetmaydi"
+    ]
+   },
    "doIt": {
     "digit": "{N} raqamini bos",
     "letter": "{L} harfini bos",
@@ -4510,6 +4880,7 @@
      },
      "ask": "Mashina qanday yuradi? Kuch qayerdan kelib, gʻildirakka qanday yetishini tartib bilan koʻrsat. Benzindan boshla.",
      "end": "Benzin motorda yonadi. Motor quti orqali valni, val esa gʻildiraklarni aylantiradi. Ketdik!",
+     "early": {},
      "fix": [
       "Faralar yonmayapti, motor ham jim. Nimani tekshiramiz?",
       "Motor juda qizib ketdi, bugʻ chiqyapti. Nimani tekshiramiz?",
@@ -4585,6 +4956,7 @@
      },
      "ask": "Sayyoralarni tartib bilan koʻrsat, Quyoshga eng yaqinidan eng uzogʻigacha.",
      "end": "Merkuriy, Venera, Yer, Mars, Yupiter, Saturn, Uran, Neptun. Hamma sayyoralar Quyosh atrofida uchadi.",
+     "early": {},
      "fix": [
       "Raketa u yerga uch kun uchadi. Odamlar changda iz qoldirishgan. Qayerga uchyapmiz?",
       "U yerga uchib boʻlmaydi: raketa erib ketadi. Qayerga?",
@@ -4652,12 +5024,99 @@
      },
      "ask": "Sen olma yeding. U qanday yoʻldan oʻtishini tartib bilan koʻrsat.",
      "end": "Ogʻizdan qiziloʻngach orqali oshqozonga, keyin ichakka. Ovqatdagi kuchni esa qon tashiydi.",
+     "early": {},
      "fix": [
       "Sen tez yugurding va koʻkragingda nimadir tezroq urdi. Bu nima?",
       "Sen shar puflading. Havo qayerdan keldi?",
       "Qoʻl bitib ketishi uchun gips qoʻyishdi. Nima sindi?",
       "Velosipedda shlem kiyamiz. U nimani asraydi?",
       "Qoʻlingni bukkaningda u qattiq boʻladi. Nima taranglashdi?"
+     ]
+    },
+    "house": {
+     "parts": {
+      "digger": {
+       "name": "Ekskavator",
+       "label": "EKSKAVATOR",
+       "does": "U katta choʻmichi bilan yer qaziydi.",
+       "ask": "Uy uchun chuqurni nima qaziydi?"
+      },
+      "crane": {
+       "name": "Kran",
+       "label": "KRAN",
+       "does": "U ogʻir plitalar va gʻishtlarni balandga koʻtaradi.",
+       "ask": "Ogʻir narsalarni nima koʻtaradi?"
+      },
+      "pit": {
+       "name": "Chuqur",
+       "label": "CHUQUR",
+       "does": "Bu uy ostidagi chuqur. Unda poydevor quriladi.",
+       "ask": "Uy qurish qanday joydan boshlanadi?"
+      },
+      "base": {
+       "name": "Poydevor",
+       "label": "POYDEVOR",
+       "does": "U beton va temirdan. Butun uy uning ustida turadi.",
+       "ask": "Butun uy nimaning ustida turadi?"
+      },
+      "wall": {
+       "name": "Devor",
+       "label": "DEVOR",
+       "does": "Gʻishtlarni surib terib, qorishma bilan yopishtirishadi, shuning uchun devor mustahkam.",
+       "ask": "Gʻishtlardan nima quriladi?"
+      },
+      "slab": {
+       "name": "Plita",
+       "label": "PLITA",
+       "does": "U birinchi qavatning shifti va ikkinchi qavatning poli.",
+       "ask": "Nima ham pol, ham shift boʻladi?"
+      },
+      "roof": {
+       "name": "Tom",
+       "label": "TOM",
+       "does": "U qiya, yomgʻir va qor sirgʻalib tushadi.",
+       "ask": "Yomgʻir va qor nimadan sirgʻalib tushadi?"
+      },
+      "window": {
+       "name": "Deraza",
+       "label": "DERAZA",
+       "does": "U yorugʻlik kiritadi, qoʻsh oyna esa issiqni saqlaydi.",
+       "ask": "Nima yorugʻlik kiritadi va issiqni saqlaydi?"
+      },
+      "stairs": {
+       "name": "Zina",
+       "label": "ZINA",
+       "does": "Undan ikkinchi qavatga chiqishadi.",
+       "ask": "Ikkinchi qavatga nima orqali chiqamiz?"
+      },
+      "pipe": {
+       "name": "Quvur",
+       "label": "QUVUR",
+       "does": "Undan oshxona va hammomga suv oqadi.",
+       "ask": "Suv nimadan oqadi?"
+      },
+      "wire": {
+       "name": "Sim",
+       "label": "SIM",
+       "does": "U orqali chiroqlarga elektr boradi.",
+       "ask": "Chiroqlarga elektr nima orqali boradi?"
+      }
+     },
+     "ask": "Uy qur. Avval nima qilinadi, keyin nima?",
+     "end": "Chuqur, poydevor, devor, plita, tom, derazalar. Uy tayyor, derazalarda chiroq yondi!",
+     "early": {
+      "base": "Poydevor chuqurga quyiladi. Chuqur hali yoʻq.",
+      "wall": "Devorni qoʻyish uchun joy yoʻq. Uning tagida nima boʻlishi kerak?",
+      "slab": "Plita devorlarga tayanadi. Devor hali yoʻq.",
+      "roof": "Tom tayanadigan narsa yoʻq. Nima yetishmayapti?",
+      "window": "Deraza devor va tom boʻlganda qoʻyiladi, yomgʻir hech narsani buzmasin."
+     },
+     "fix": [
+      "Oshxonada suv yoʻq, qoʻshnilarda esa bor. Nimani tekshiramiz?",
+      "Chiroqlar yonmayapti. Elektrik nimani tekshiradi?",
+      "Yomgʻirdan keyin shiftda hoʻl dogʻ bor. Nimani tuzatamiz?",
+      "Xona sovuq, shamol kiryapti. Issiqlik qayerdan chiqib ketyapti?",
+      "Devor yorildi: uy biroz choʻkdi. Uning tagida nima boʻsh?"
      ]
     }
    },
@@ -4827,6 +5286,27 @@
       {
        "do": "Endi hech qachon yugurmaslik",
        "then": "Urinishni toʻxtatgan oʻrganmaydi. Dam ol va yana urinib koʻr."
+      }
+     ]
+    },
+    {
+     "frames": [
+      "Tulkichaning beshta tangasi bor.",
+      "U velosiped orzu qiladi. U qimmat, puli esa kam.",
+      "Yonida esa muzqaymoq, roppa-rosa besh tanga."
+     ],
+     "options": [
+      {
+       "do": "Muzqaymoq olish",
+       "then": "Mazali! Lekin tanga qolmadi, velosipedni uzoqroq kutish kerak. Oʻzing shunday qaror qilsang, boʻladi. Yana nima qilsa boʻladi?"
+      },
+      {
+       "do": "Oz-ozdan yigʻish",
+       "then": "U har hafta tangalarni idishga soldi. Bir kuni velosipedga yetdi!"
+      },
+      {
+       "do": "Boʻrichaning tangasini soʻramay olish",
+       "then": "Bu birovning puli. Boʻricha uni oʻzi yigʻgan. Soʻrasa boʻladi, yashirincha olib boʻlmaydi."
       }
      ]
     }
@@ -5930,6 +6410,7 @@
   }
  ],
  "extraImages": [
+  "1fa99",
   "1f33f",
   "1f331",
   "1f916",
@@ -5959,6 +6440,72 @@
   "1fabb",
   "1f347",
   "1f33f"
+ ],
+ "shop": [
+  [
+   "1f34e",
+   2
+  ],
+  [
+   "1f34c",
+   3
+  ],
+  [
+   "1f950",
+   4
+  ],
+  [
+   "1f9c3",
+   4
+  ],
+  [
+   "1f366",
+   5
+  ],
+  [
+   "26bd",
+   7
+  ],
+  [
+   "1f388",
+   3
+  ],
+  [
+   "1f4d6",
+   9
+  ],
+  [
+   "1f697",
+   10
+  ],
+  [
+   "1f9f8",
+   12
+  ],
+  [
+   "1fa81",
+   8
+  ],
+  [
+   "1f370",
+   6
+  ],
+  [
+   "1f35e",
+   3
+  ],
+  [
+   "1f9c0",
+   6
+  ],
+  [
+   "1f353",
+   5
+  ],
+  [
+   "2602",
+   11
+  ]
  ],
  "scenes": [
   [
@@ -6657,6 +7204,7 @@
     "shaft",
     "wheel"
    ],
+   "assemble": false,
    "fix": [
     "battery",
     "radiator",
@@ -6690,6 +7238,7 @@
     "uranus",
     "neptune"
    ],
+   "assemble": false,
    "fix": [
     "moon",
     "sun",
@@ -6716,12 +7265,44 @@
     "stomach",
     "gut"
    ],
+   "assemble": false,
    "fix": [
     "heart",
     "lungs",
     "bone",
     "brain",
     "muscle"
+   ]
+  },
+  "house": {
+   "parts": [
+    "digger",
+    "crane",
+    "pit",
+    "base",
+    "wall",
+    "slab",
+    "roof",
+    "window",
+    "stairs",
+    "pipe",
+    "wire"
+   ],
+   "chain": [
+    "pit",
+    "base",
+    "wall",
+    "slab",
+    "roof",
+    "window"
+   ],
+   "assemble": true,
+   "fix": [
+    "pipe",
+    "wire",
+    "roof",
+    "window",
+    "base"
    ]
   }
  },
@@ -7701,6 +8282,145 @@
        50,
        62,
        40
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "id": "save",
+   "frames": [
+    {
+     "bg": "room",
+     "s": [
+      [
+       "fox-happy",
+       36,
+       62,
+       38
+      ],
+      [
+       "1fa99",
+       70,
+       78,
+       14
+      ],
+      [
+       "1fa99",
+       79,
+       80,
+       14
+      ],
+      [
+       "1fa99",
+       88,
+       78,
+       14
+      ]
+     ]
+    },
+    {
+     "bg": "shop",
+     "s": [
+      [
+       "fox-think",
+       30,
+       64,
+       36
+      ],
+      [
+       "1f6b2",
+       74,
+       66,
+       40
+      ]
+     ]
+    },
+    {
+     "bg": "shop",
+     "s": [
+      [
+       "fox-calm",
+       32,
+       64,
+       36
+      ],
+      [
+       "1f366",
+       72,
+       56,
+       26
+      ]
+     ]
+    }
+   ],
+   "options": [
+    {
+     "icon": [
+      "1f366",
+      50,
+      50,
+      66
+     ],
+     "good": false,
+     "s": [
+      [
+       "fox-happy",
+       36,
+       62,
+       38
+      ],
+      [
+       "1f366",
+       70,
+       60,
+       22
+      ]
+     ]
+    },
+    {
+     "icon": [
+      "1fa99",
+      50,
+      50,
+      60
+     ],
+     "good": true,
+     "s": [
+      [
+       "fox-cheer",
+       32,
+       62,
+       38
+      ],
+      [
+       "1f6b2",
+       74,
+       68,
+       40
+      ]
+     ]
+    },
+    {
+     "icon": [
+      "wolf-calm",
+      50,
+      56,
+      80
+     ],
+     "good": false,
+     "s": [
+      [
+       "wolf-sad",
+       68,
+       62,
+       38
+      ],
+      [
+       "fox-oops",
+       28,
+       62,
+       38
       ]
      ]
     }

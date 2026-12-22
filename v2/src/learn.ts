@@ -27,12 +27,12 @@ const WALK: GameId[][] = [
   ["read"],
   ["math"],
   ["type"],
-  ["car", "space", "body"], // how things work
-  ["robot", "blueprint", "logic", "trace", "memory"], // planning, space, patterns, writing
+  ["house", "car", "space", "body"], // how things work
+  ["clock", "money", "robot", "blueprint", "logic", "trace", "memory"], // time and money, planning, patterns, writing
   ["comic"], // other people, safety
 ];
 
-export const ROUNDS: Record<GameId, number> = { read: 6, math: 7, type: 4, car: 5, space: 5, body: 5, comic: 1, find: 6, trace: 3, robot: 2, blueprint: 2, logic: 4, memory: 1 };
+export const ROUNDS: Record<GameId, number> = { read: 6, math: 7, type: 4, car: 5, space: 5, body: 5, house: 5, money: 5, clock: 5, comic: 1, find: 6, trace: 3, robot: 2, blueprint: 2, logic: 4, memory: 1 };
 
 export function walk(lang: Lang) {
   let day = progress.days[lang];
@@ -51,7 +51,7 @@ export function walk(lang: Lang) {
 
 const VERSION = 3;
 /** Start: reads syllables, adds within ten, plans the robot's way. Parents can move every start in their panel. */
-const START: [string, number][] = [["read", 4], ["type", 2], ["math", 5], ["logic", 4], ["car", 0], ["space", 0], ["body", 0]];
+const START: [string, number][] = [["read", 4], ["type", 2], ["math", 5], ["logic", 4], ["car", 0], ["space", 0], ["body", 0], ["house", 0], ["money", 0], ["clock", 0]];
 const START_ANY: [string, number][] = [["robot", 2], ["blueprint", 2], ["memory", 0]];
 
 export function ensureLevels(lang: Lang) {
@@ -71,6 +71,8 @@ export const STAGES: Partial<Record<GameId, [number, string][]>> = {
   read: [[0, "слоги"], [6, "короткие слова"], [14, "слова и правописание"], [26, "предложения"], [40, "читает и выполняет"]],
   type: [[0, "короткие слова"], [8, "слова на слух"], [18, "строчки с пробелом"], [32, "предложения"]],
   math: [[0, "до 10"], [8, "примеры до 10, десяток"], [20, "до 20"], [34, "до 100"]],
+  money: [[0, "монеты до 10"], [10, "покупки до 20, сдача"]],
+  clock: [[0, "целые часы"], [8, "половина часа"], [18, "сколько будет потом"]],
 };
 export function stage(g: GameId, lang: Lang): string {
   const lv = progress.levels[levelKey(g, lang)] ?? 0;

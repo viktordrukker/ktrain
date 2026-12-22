@@ -168,6 +168,7 @@ SAY = {
   "readFind":"Найди, где это написано.","readPic":"Прочитай слово и найди картинку.","readWord":"Найди, где это написано правильно.","readSent":"Прочитай и выбери картинку.","readDo":"Прочитай и сделай.",
   "typeCopy":"Набери это слово.","typeEar":"Напиши сама, на слух.","typePhrase":"Набери строчку. Между словами нажимай пробел.","typeName":"Набери своё имя.",
   "line":"Проведи машину по числам. Где она остановится?","ten":"Сколько не хватает до десяти?","scale":"Сделай так, чтобы весы были ровно.","build":"Собери это число. Столбик это десять, кубик это один.","which":"Какое это число?","seq":"Какое число дальше?","cmp":"Какое число больше?","solve":"Сколько получится?","plus":"плюс","minus":"минус","equals":"равно",
+  "pay":"Заплати ровно столько, сколько стоит.","coins":"Сколько здесь денег?","enough":"Хватит ли денег на это?","change":"Сколько сдачи тебе дадут?","both":"Сколько стоят обе вещи вместе?","clockRead":"Который час?","clockSet":"Поставь стрелки на это время.","clockHelp":"Короткая стрелка показывает часы, а длинная минуты.",
   "partHere":"Прочитай, что написано, и найди это на картинке.","carChain":"Как едет машина? Покажи по порядку, откуда берётся сила и как она доходит до колёс. Начни с бензина.","carGo":"Бензин сгорает в моторе. Мотор через коробку крутит вал, а вал крутит колёса. Поехали!"},
  "en": {"where":"Where is the {X}?","firstLetter":"{W}! What letter does it start with?","next":"What comes next?","missing":"What is missing?","pairs":"Read the word and find its picture.",
   "robotGo":"Help the robot get to the star! Press the arrows.","robotPlan":"Make a program with the arrows, then press the green button!","robotBump":"The way is closed here.","robotStars":"Collect all the stars!","robotFix":"Almost! Fix the program.",
@@ -177,6 +178,7 @@ SAY = {
   "readFind":"Find where it is written.","readPic":"Read the word and find the picture.","readWord":"Find the right spelling.","readSent":"Read and choose the picture.","readDo":"Read and do it.",
   "typeCopy":"Type this word.","typeEar":"Now write what you hear.","typePhrase":"Type the line. Press space between the words.","typeName":"Type your name.",
   "line":"Drive the car along the numbers. Where will it stop?","ten":"How many more to make ten?","scale":"Make the scales level.","build":"Build this number. A stick is ten, a cube is one.","which":"What number is this?","seq":"What number comes next?","cmp":"Which number is bigger?","solve":"What do we get?","plus":"plus","minus":"minus","equals":"equals",
+  "pay":"Pay exactly what it costs.","coins":"How much money is here?","enough":"Is there enough money for this?","change":"How much change will you get?","both":"How much are both things together?","clockRead":"What time is it?","clockSet":"Set the hands to this time.","clockHelp":"The short hand shows the hours, and the long one the minutes.",
   "partHere":"Read the label and find it in the picture.","carChain":"How does a car move? Show in order where the power comes from and how it gets to the wheels. Start with the fuel.","carGo":"Fuel burns in the engine. The engine turns the shaft through the gearbox, and the shaft turns the wheels. Off we go!"},
  "uz": {"where":"{X} qayerda?","firstLetter":"{W}! Qaysi harf bilan boshlanadi?","next":"Keyingisi qaysi?","missing":"Bu yerda nima yetishmayapti?","pairs":"Soʻzni oʻqi va rasmini top.",
   "robotGo":"Robotga yulduzgacha yetishga yordam ber! Strelkalarni bos.","robotPlan":"Strelkalar bilan dastur tuz, keyin yashil tugmani bos!","robotBump":"Bu yerdan oʻtib boʻlmaydi.","robotStars":"Hamma yulduzlarni yigʻ!","robotFix":"Oz qoldi! Dasturni tuzat.",
@@ -186,10 +188,25 @@ SAY = {
   "readFind":"Qayerda yozilganini top.","readPic":"Soʻzni oʻqi va rasmini top.","readWord":"Toʻgʻri yozilganini top.","readSent":"Oʻqi va rasmni tanla.","readDo":"Oʻqi va bajar.",
   "typeCopy":"Bu soʻzni yoz.","typeEar":"Eshitib, oʻzing yoz.","typePhrase":"Qatorni yoz. Soʻzlar orasida probelni bos.","typeName":"Ismingni yoz.",
   "line":"Mashinani sonlar boʻylab hayda. U qayerda toʻxtaydi?","ten":"Oʻngacha nechta yetmaydi?","scale":"Tarozini tenglashtir.","build":"Bu sonni yigʻ. Ustun bu oʻn, kubik bu bir.","which":"Bu qaysi son?","seq":"Keyingi son qaysi?","cmp":"Qaysi son katta?","solve":"Nechta boʻladi?","plus":"plyus","minus":"minus","equals":"teng",
+  "pay":"Qancha tursa, shuncha toʻla.","coins":"Bu yerda qancha pul bor?","enough":"Bunga pul yetadimi?","change":"Senga qancha qaytim berishadi?","both":"Ikkalasi birga qancha turadi?","clockRead":"Soat necha boʻldi?","clockSet":"Millarni shu vaqtga qoʻy.","clockHelp":"Kalta mil soatni, uzun mil daqiqani koʻrsatadi.",
   "partHere":"Yozuvni oʻqi va uni rasmdan top.","carChain":"Mashina qanday yuradi? Kuch qayerdan kelib, gʻildirakka qanday yetishini tartib bilan koʻrsat. Benzindan boshla.","carGo":"Benzin motorda yonadi. Motor quti orqali valni, val esa gʻildiraklarni aylantiradi. Ketdik!"},
 }
 TITLES = {
- "ru": {"read":"Читаем","type":"Печатаем","math":"Считаем","car":"Как устроена машина","space":"Космос","body":"Как устроено тело","comic":"Истории","find":"Буквы на клавиатуре","trace":"Пишем буквы","robot":"Робот","blueprint":"Строим по схеме","logic":"Подумай","memory":"Слово и картинка","garden":"Мой сад","all":"Все занятия"},
- "en": {"read":"Reading","type":"Typing","math":"Counting","car":"How a car works","space":"Space","body":"How the body works","comic":"Stories","find":"Letters on the keyboard","trace":"Writing letters","robot":"Robot","blueprint":"Build by the plan","logic":"Think","memory":"Word and picture","garden":"My garden","all":"All activities"},
- "uz": {"read":"Oʻqiymiz","type":"Yozamiz","math":"Sanaymiz","car":"Mashina qanday tuzilgan","space":"Koinot","body":"Tana qanday tuzilgan","comic":"Hikoyalar","find":"Klaviaturadagi harflar","trace":"Harflarni yozamiz","robot":"Robot","blueprint":"Chizma boʻyicha qur","logic":"Oʻylab koʻr","memory":"Soʻz va rasm","garden":"Mening bogʻim","all":"Hamma mashgʻulotlar"},
+ "ru": {"read":"Читаем","type":"Печатаем","math":"Считаем","car":"Как устроена машина","space":"Космос","house":"Строим дом","money":"Деньги","clock":"Часы","body":"Как устроено тело","comic":"Истории","find":"Буквы на клавиатуре","trace":"Пишем буквы","robot":"Робот","blueprint":"Строим по схеме","logic":"Подумай","memory":"Слово и картинка","garden":"Мой сад","all":"Все занятия"},
+ "en": {"read":"Reading","type":"Typing","math":"Counting","car":"How a car works","space":"Space","house":"Building a house","money":"Money","clock":"The clock","body":"How the body works","comic":"Stories","find":"Letters on the keyboard","trace":"Writing letters","robot":"Robot","blueprint":"Build by the plan","logic":"Think","memory":"Word and picture","garden":"My garden","all":"All activities"},
+ "uz": {"read":"Oʻqiymiz","type":"Yozamiz","math":"Sanaymiz","car":"Mashina qanday tuzilgan","space":"Koinot","house":"Uy quramiz","money":"Pul","clock":"Soat","body":"Tana qanday tuzilgan","comic":"Hikoyalar","find":"Klaviaturadagi harflar","trace":"Harflarni yozamiz","robot":"Robot","blueprint":"Chizma boʻyicha qur","logic":"Oʻylab koʻr","memory":"Soʻz va rasm","garden":"Mening bogʻim","all":"Hamma mashgʻulotlar"},
 }
+
+# ---------------------------------------------------------------- clock: full hours, half hours, "in N hours"
+_ORD = "первого второго третьего четвёртого пятого шестого седьмого восьмого девятого десятого одиннадцатого двенадцатого".split()
+_RU = "один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать".split()
+CLOCK = {
+ "ru": {"hour": ["Час."] + [f"{w.capitalize()} {'часа' if i < 4 else 'часов'}." for i, w in enumerate(_RU) if i], "half": [f"Половина {_ORD[(i + 1) % 12]}." for i in range(12)],
+        "later": ["Который час будет через час?", "Который час будет через два часа?", "Который час будет через три часа?"], "yes": ["Хватит", "Не хватит"]},
+ "en": {"hour": [f"{w.capitalize()} o'clock." for w in NUMBERS["en"][1:13]], "half": [f"Half past {w}." for w in NUMBERS["en"][1:13]],
+        "later": ["What time will it be in one hour?", "What time will it be in two hours?", "What time will it be in three hours?"], "yes": ["Enough", "Not enough"]},
+ "uz": {"hour": [f"Soat {w}." for w in NUMBERS["uz"][1:13]], "half": [f"{w.capitalize()} yarim." for w in NUMBERS["uz"][1:13]],
+        "later": ["Bir soatdan keyin soat necha boʻladi?", "Ikki soatdan keyin soat necha boʻladi?", "Uch soatdan keyin soat necha boʻladi?"], "yes": ["Yetadi", "Yetmaydi"]},
+}
+# things in the shop: picture, price for beginners
+SHOP = [["1f34e",2],["1f34c",3],["1f950",4],["1f9c3",4],["1f366",5],["26bd",7],["1f388",3],["1f4d6",9],["1f697",10],["1f9f8",12],["1fa81",8],["1f370",6],["1f35e",3],["1f9c0",6],["1f353",5],["2602",11]]

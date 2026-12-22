@@ -13,7 +13,7 @@ for L in content["languages"].values():
 cps |= {v["emoji"] for v in content.get("vocab", [])}
 for g in content["scenes"]:
     for sc in g: cps |= {x[0] for x in sc}
-cps |= {x["pic"] for x in content["stories"]}
+cps |= {x["pic"] for x in content["stories"]} | {x[0] for x in content["shop"]}
 for c in content["comics"]:
     for part in c["frames"] + c["options"]: cps |= {x[0] for x in part["s"] if "-" not in x[0]}
     cps |= {o["icon"][0] for o in c["options"] if "-" not in o["icon"][0]}

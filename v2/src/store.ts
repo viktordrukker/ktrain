@@ -4,7 +4,7 @@ export type Place = "valley" | "forest" | "sea" | "snow";
 export const PLACES: Place[] = ["valley", "forest", "sea", "snow"];
 
 export type GameId =
-  | "read" | "type" | "math" | "car" | "space" | "body" | "comic" | "find" | "trace" | "robot" | "blueprint" | "logic" | "memory";
+  | "read" | "type" | "math" | "car" | "space" | "body" | "house" | "money" | "clock" | "comic" | "find" | "trace" | "robot" | "blueprint" | "logic" | "memory";
 
 export interface Settings {
   lang: Lang;

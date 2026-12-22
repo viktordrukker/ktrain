@@ -22,7 +22,7 @@ function offlinePrecache(): Plugin {
         }
       };
       walk(dist);
-      const urls = files.filter((f) => f !== "sw.js" && !f.endsWith("index.json") && f !== "CREDITS.txt").sort();
+      const urls = files.filter((f) => f !== "sw.js" && !f.endsWith("index.json") && f !== "CREDITS.txt" && !f.startsWith("voice-test/")).sort();
       const hash = createHash("sha256");
       for (const f of urls) hash.update(f).update(readFileSync(join(dist, f)));
       const version = hash.digest("hex").slice(0, 12);

@@ -175,7 +175,7 @@ MISSIONS = {
         "Uycha va daraxt rasmini chiz.","Oʻn marta sakra va ovoz chiqarib sana.","Koʻchadan beshta har xil barg yoki tosh top.","Isming kabi boshlanadigan soʻzlarni oʻyla."],
 }
 PLANTS = ["1f33b","1f337","1f33c","1f955","1f353","1f345","1f33d","1fabb","1f347","1f33f"]
-EXTRA_IMAGES = ["1f33f","1f331","1f916","1f9f1","1f4d6","270f","1faa8"] + PLANTS
+EXTRA_IMAGES = ["1fa99","1f33f","1f331","1f916","1f9f1","1f4d6","270f","1faa8"] + PLANTS
 
 def compile_words(lang):
     """Split word strings into the language's units (handles Uzbek digraphs)."""
@@ -197,9 +197,10 @@ content["colors"] = [{"id": i, "hex": h, "ru": r, "en": en, "uz": u} for i, h, r
 content["shapes"] = [{"id": i, "ru": r, "en": en, "uz": u} for i, r, en, u in SHAPES]
 content["extraImages"] = EXTRA_IMAGES
 content["plants"] = PLANTS
+content["shop"] = cur.SHOP
 content["scenes"] = [[x[0] for x in g] for g in cur.SENTENCES]
 content["stories"] = [{"pic": p, "n": n, "ru": r, "en": e, "uz": u} for p, n, r, e, u in cur.STORIES]
-content["topics"] = {t: {"parts": list(T["parts"]["ru"]), "chain": T["chain"], "fix": [f[0] for f in T["fix"]]} for t, T in TOPICS.items()}
+content["topics"] = {t: {"parts": list(T["parts"]["ru"]), "chain": T["chain"], "assemble": T.get("assemble", False), "fix": [f[0] for f in T["fix"]]} for t, T in TOPICS.items()}
 content["comics"] = [{"id": c["id"], "frames": [{"bg": f["bg"], "s": f["s"]} for f in c["frames"]], "options": [{"icon": o[0], "good": o[3], "s": o[4]} for o in c["options"]]} for c in COMICS]
 for k, lang in enumerate(content["languages"]):
     L = content["languages"][lang]
@@ -208,9 +209,10 @@ for k, lang in enumerate(content["languages"]):
     L["missions"] = MISSIONS[lang]
     L["cons"], L["vows"] = {"ru": ("МСТЛНРКПДБВ", "АОУИЫ"), "uz": ("MSTLNRKPDBQ", "AOUIE")}.get(lang, ("", "")); L["numbers"] = cur.NUMBERS[lang]; L["tens"] = cur.TENS[lang]
     L["sentences"] = [[x[k + 1] for x in g] for g in cur.SENTENCES]
+    L["clock"] = cur.CLOCK[lang]
     L["doIt"] = cur.DO_IT[lang]; L["typePhrases"] = cur.TYPE_PHRASES[lang]
     L["topics"] = {t: {"parts": {i: {"name": n, "label": l, "does": d, "ask": q} for i, (n, l, d, q) in T["parts"][lang].items()},
-                       "ask": T["ask"][lang], "end": T["end"][lang], "fix": [f[k + 1] for f in T["fix"]]} for t, T in TOPICS.items()}
+                       "ask": T["ask"][lang], "end": T["end"][lang], "early": T.get("early", {}).get(lang, {}), "fix": [f[k + 1] for f in T["fix"]]} for t, T in TOPICS.items()}
     L["comics"] = [{"frames": [f["t"][k] for f in c["frames"]], "options": [{"do": o[1][k], "then": o[2][k]} for o in c["options"]]} for c in COMICS]
     L["words"] += LONG_WORDS[lang]
     # everything with a picture can be read

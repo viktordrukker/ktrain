@@ -2,11 +2,11 @@
  * The encyclopedia: a picture that explains how something works (car, planets, body).
  *  where – hear the name and what it does, find it       label – read the name, find it
  *  ask   – a riddle about what a part does               fix   – something happened: which part?
- *  chain – show the way in order; then the picture comes to life
+ *  chain – show the way in order, or build it step by step from cards; then the picture comes to life
  * A wrong tap is a small lesson too: the voice tells what was tapped.
  */
 import type { KeyHit } from "../input";
-import { BaseGame, el, center } from "./common";
+import { BaseGame, el, center, shuffle } from "./common";
 import { content, pack, voice, type TopicId } from "../content";
 import { DRAWINGS } from "../topics";
 import { say, sfx, stopVoice } from "../audio";
@@ -31,6 +31,7 @@ export class KnowGame extends BaseGame {
   private focus = -1;
   private last = "";
   private idle = 0;
+  private tray!: HTMLElement;
 
   constructor(private topic: TopicId) {
     super();
@@ -48,7 +49,8 @@ export class KnowGame extends BaseGame {
       const p = (e.target as Element).closest<SVGGElement>("[data-part]");
       if (p) void this.tap(p.dataset.part!);
     });
-    wrap.append(this.head, box);
+    this.tray = el("div", "know-tray");
+    wrap.append(this.head, box, this.tray);
     this.ctx.stage.append(wrap);
     this.later(() => this.next(), 300);
   }
@@ -72,7 +74,9 @@ export class KnowGame extends BaseGame {
     this.n++;
     this.misses = 0;
     this.head.classList.remove("right");
-    this.svg.classList.remove("run");
+    this.svg.classList.remove("run", "assemble");
+    this.svg.querySelectorAll(".built").forEach((x) => x.classList.remove("built"));
+    this.tray.replaceChildren();
     this.svg.querySelectorAll(".hint, .tapped, .focus, .num").forEach((x) => (x.classList.contains("num") ? x.remove() : x.classList.remove("hint", "tapped", "focus")));
     const { lang } = this.ctx;
     const t = this.topic;
@@ -83,6 +87,7 @@ export class KnowGame extends BaseGame {
       this.prompt = [voice.chainAsk(t)];
       this.head.replaceChildren(el("div", "read-line", this.T.ask));
       this.key_ = "";
+      if (content.topics[t].assemble) this.cards();
     } else if (this.kind === "fix") {
       const F = content.topics[t].fix;
       const i = pickNext([...F.keys()], (k) => `${lang}:fix:${t}:${k}`, (k) => progress.seen[`fix:${t}:${k}`] ?? 0);
@@ -101,6 +106,21 @@ export class KnowGame extends BaseGame {
     this.busy = false;
     say(lang, this.prompt);
     this.arm();
+  }
+
+  /** Building from cards: the picture starts empty, every right card adds its part. */
+  private cards() {
+    this.svg.classList.add("assemble");
+    shuffle(content.topics[this.topic].chain).forEach((id, i) => {
+      const b = el("button", "paper step-card");
+      b.dataset.step = id;
+      b.append(wordEl({ syl: [this.T.parts[id].label] }), el("span", "badge", String(i + 1)));
+      b.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        void this.tap(id);
+      });
+      this.tray.append(b);
+    });
   }
 
   private arm() {
@@ -125,6 +145,9 @@ export class KnowGame extends BaseGame {
     this.arm();
     const { lang } = this.ctx;
     const t = this.topic;
+    const building = this.svg.classList.contains("assemble");
+    const card = this.tray.querySelector<HTMLElement>(`[data-step="${id}"]`);
+    if (building && (!card || card.classList.contains("used"))) return void say(lang, [voice.part(t, id)]);
     if (id !== this.want[0]) {
       this.misses++;
       this.ctx.miss();
@@ -132,18 +155,31 @@ export class KnowGame extends BaseGame {
       this.flash(id, "tapped");
       this.later(() => this.parts(id).forEach((p) => p.classList.remove("tapped")), 1600);
       this.ctx.mascot("think");
+      if (building) {
+        // not "wrong" but "too early": say why
+        card!.classList.remove("shake");
+        void card!.offsetWidth;
+        card!.classList.add("shake");
+        if (this.misses >= 3) this.tray.querySelector(`[data-step="${this.want[0]}"]`)?.classList.add("glow");
+        return void say(lang, [voice.tooEarly(t, id)]);
+      }
       if (this.misses >= 2) this.flash(this.want[0], "hint");
       void say(lang, [voice.part(t, id)]);
       return;
     }
     this.parts(id).forEach((p) => p.classList.remove("hint"));
+    if (building) {
+      this.parts(id).forEach((p) => p.classList.add("built"));
+      card!.classList.add("used");
+      card!.classList.remove("glow");
+    }
     this.flash(id, "found");
     this.later(() => this.parts(id).forEach((p) => p.classList.remove("found")), 1800);
     const [x, y] = center(this.parts(id)[0]);
     fx.ring(x, y);
     if (this.kind === "chain") {
       this.want.shift();
-      this.number(id, content.topics[t].chain.length - this.want.length);
+      if (!building) this.number(id, content.topics[t].chain.length - this.want.length);
       sfx.note(content.topics[t].chain.length - this.want.length);
       if (this.want.length) {
         void say(lang, [voice.part(t, id)]);
@@ -164,6 +200,8 @@ export class KnowGame extends BaseGame {
     levelUp(this.topic, lang, right);
     save();
     if (this.kind === "chain") {
+      this.svg.classList.remove("assemble");
+      this.tray.replaceChildren();
       this.svg.classList.add("run");
       await say(lang, [voice.chainEnd(t)]);
       if (!(await this.wait(1500))) return;
@@ -186,6 +224,9 @@ export class KnowGame extends BaseGame {
 
   key(hit: KeyHit) {
     if (this.busy) return;
+    const n = /^(?:Digit|Numpad)([1-9])$/.exec(hit.code);
+    const step = n && (this.tray.children[Number(n[1]) - 1] as HTMLElement | undefined);
+    if (step) return void this.tap(step.dataset.step!);
     const ids = content.topics[this.topic].parts;
     if (hit.code.startsWith("Arrow")) {
       this.focus = (this.focus + (/Right|Down/.test(hit.code) ? 1 : -1) + ids.length) % ids.length;

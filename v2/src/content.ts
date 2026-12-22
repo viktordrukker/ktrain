@@ -24,7 +24,7 @@ export interface ReadWord {
 }
 /** Pictures placed in a square: [picture, x %, y %, width %]. */
 export type Scene = [string, number, number, number][];
-export type TopicId = "car" | "space" | "body";
+export type TopicId = "car" | "space" | "body" | "house";
 export interface LangPack {
   name: string;
   flag: string;
@@ -42,7 +42,8 @@ export interface LangPack {
   sentences: string[][]; // by group; same order as content.scenes
   doIt: Record<"digit" | "letter" | "word" | "sum" | "space", string>;
   typePhrases: string[];
-  topics: Record<TopicId, { parts: Record<string, { name: string; label: string; does: string; ask: string }>; ask: string; end: string; fix: string[] }>;
+  topics: Record<TopicId, { parts: Record<string, { name: string; label: string; does: string; ask: string }>; ask: string; end: string; early: Record<string, string>; fix: string[] }>;
+  clock: { hour: string[]; half: string[]; later: string[]; yes: [string, string] };
   comics: { frames: string[]; options: { do: string; then: string }[] }[];
 }
 export interface VocabItem {
@@ -73,7 +74,8 @@ interface Content {
   plants: string[];
   scenes: Scene[][];
   stories: ({ pic: string; n: number } & Record<Lang, string>)[];
-  topics: Record<TopicId, { parts: string[]; chain: string[]; fix: string[] }>;
+  topics: Record<TopicId, { parts: string[]; chain: string[]; assemble: boolean; fix: string[] }>;
+  shop: [string, number][]; // picture, price
   comics: { id: string; frames: { bg: string; s: Scene }[]; options: { icon: Scene[number]; good: boolean; s: Scene }[] }[];
   ui: { home: string; point: string };
 }
@@ -91,7 +93,8 @@ export type GamePhrase =
   | "next" | "missing" | "pairs" | "robotGo" | "robotPlan" | "robotBump" | "robotStars" | "robotFix" | "bpCopy" | "bpMirror" | "bpAlmost"
   | "walkStart" | "walkNext" | "plant" | "planted" | "evening" | "slow" | "trace" | "again"
   | "readFind" | "readPic" | "readWord" | "readSent" | "readDo" | "typeCopy" | "typeEar" | "typePhrase" | "typeName"
-  | "line" | "ten" | "scale" | "build" | "which" | "seq" | "cmp" | "solve" | "plus" | "minus" | "equals" | "partHere";
+  | "line" | "ten" | "scale" | "build" | "which" | "seq" | "cmp" | "solve" | "plus" | "minus" | "equals" | "partHere"
+  | "pay" | "coins" | "enough" | "change" | "both" | "clockRead" | "clockSet" | "clockHelp";
 
 /** Names of the voice clips. Must match clips() in tools/build_voice.py. */
 export const voice = {
@@ -111,6 +114,11 @@ export const voice = {
   fix: (t: TopicId, i: number) => `cd_${t}_${i}`,
   chainAsk: (t: TopicId) => `cc_${t}`,
   chainEnd: (t: TopicId) => `ce_${t}`,
+  tooEarly: (t: TopicId, id: string) => `cn_${t}_${id}`,
+  /** full hour, half past, "what time in n hours" */
+  hour: (h: number) => `ck_${h}`,
+  half: (h: number) => `ch_${h}`,
+  later: (n: number) => `cl_${n}`,
   frame: (c: number, i: number) => `cm_${c}_${i}`,
   option: (c: number, i: number) => `co_${c}_${i}`,
   outcome: (c: number, i: number) => `cr_${c}_${i}`,
