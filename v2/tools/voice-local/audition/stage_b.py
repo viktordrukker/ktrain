@@ -41,7 +41,7 @@ def snapshot(fetch):
 
 # how an English letter NAME may come back from the recogniser ("B" is heard as "bee")
 EN_NAMES = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (
-    "ay,eh bee,be see,sea dee e,ee ef,eff gee,jee aitch,haitch i,eye jay kay el,ell em en oh,owe pee,pea cue,queue "
+    "ay,eh bee,be see,sea dee e,ee ef,eff gee,jee aitch,haitch,atch i,eye jay kay el,ell em en oh,owe pee,pea cue,queue "
     "are,ar es,ess tee,tea you,yu vee double you,doubleyou ex why,wye zee,zed").replace("double you", "doubleu").split()))
 
 def load_clips():
@@ -155,6 +155,9 @@ def worker(a, engine, langs):
         for n in range(6 if is_short(name, text) else 4):
             carrier = n >= 4
             said = common.CARRIER[lang].format(t=text) if carrier else text
+            if lang == "en" and name.startswith("l_") and n % 2:  # a bare "Y." can come out as "E": spell the name
+                spelled = EN_NAMES.get(text.rstrip("."), "").split(",")[0]
+                if spelled: said = said.replace(text, "Double you." if spelled == "doubleu" else spelled.capitalize() + ".")
             if lang == "uz" and n % 2: said = said.replace("ʻ", "'")  # neither spelling of oʻ/gʻ always wins: try both
             raw, mp3 = work / f"take{n}.wav", work / f"take{n}.mp3"
             try:
