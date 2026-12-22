@@ -328,5 +328,25 @@
 "cer": 0.5,
 "semitones": 0.0,
 "reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_54-55",
+"text": "Tu.",
+"heard": "TOO",
+"heard2": "To’",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_58-55-4d",
+"text": "Xum.",
+"heard": "Zoom.",
+"heard2": "Zum.",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
 }
 ]

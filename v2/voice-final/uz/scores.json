@@ -1366,5 +1366,194 @@
 "semitones": 0.0,
 "lost": 0.0,
 "dur": 0.66
+},
+"sl_4c-49": {
+"cer": 0.0,
+"heard": "Lê",
+"heard2": "Li",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"sl_4d-4f-4e": {
+"cer": 0.0,
+"heard": "Mon.",
+"heard2": "mon.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.58
+},
+"rw_54-55-58-55-4d": {
+"cer": 0.0,
+"heard": "Tuxum.",
+"heard2": "To'ksim.",
+"takes": 6,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.65
+},
+"sl_54-55": {
+"cer": 0.5,
+"heard": "TOO",
+"heard2": "To’",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.64
+},
+"sl_58-55-4d": {
+"cer": 0.333,
+"heard": "Zoom.",
+"heard2": "Zum.",
+"takes": 4,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.7
+},
+"rw_51-55-59-4f-53-48": {
+"cer": 0.0,
+"heard": "Qiyash",
+"heard2": "Quyosh.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.66
+},
+"sl_59-4f-53-48": {
+"cer": 0.0,
+"heard": "Josh.",
+"heard2": "Yosh",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.62
+},
+"rw_4d-55-53-48-55-4b": {
+"cer": 0.0,
+"heard": "мышок",
+"heard2": "Mushuk?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.71
+},
+"sl_4d-55": {
+"cer": 0.0,
+"heard": "Mu.",
+"heard2": "Mu…",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.6
+},
+"sl_53-48-55-4b": {
+"cer": 0.0,
+"heard": "Shuk!",
+"heard2": "Shuk!",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"rw_54-41-52-56-55-5a": {
+"cer": 0.0,
+"heard": "TARVUS",
+"heard2": "Tarvuz.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.78
+},
+"sl_54-41-52": {
+"cer": 0.0,
+"heard": "Thār",
+"heard2": "Tar.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.64
+},
+"sl_56-55-5a": {
+"cer": 0.0,
+"heard": "Vus.",
+"heard2": "Vuz.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.72
+},
+"rw_44-41-52-41-58-54": {
+"cer": 0.0,
+"heard": "Daraxt.",
+"heard2": "Daraksd.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.71
+},
+"sl_52-41-58-54": {
+"cer": 0.0,
+"heard": "Raxt.",
+"heard2": "Rakst.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"rw_4d-41-59-4d-55-4e": {
+"cer": 0.0,
+"heard": "Maymun",
+"heard2": "Maymun.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.74
+},
+"sl_4d-41-59": {
+"cer": 0.0,
+"heard": "May?",
+"heard2": "Me?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"sl_4d-55-4e": {
+"cer": 0.0,
+"heard": "Mun?",
+"heard2": "Mun.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.48
+},
+"rw_4f-2bb-52-44-41-4b": {
+"cer": 0.0,
+"heard": "Urdak.",
+"heard2": "O’rdak.",
+"takes": 3,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"sl_4f-2bb-52": {
+"cer": 0.0,
+"heard": "Or",
+"heard2": "O’r.",
+"takes": 3,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.57
+},
+"sl_44-41-4b": {
+"cer": 0.0,
+"heard": "Dak.",
+"heard2": "Dak.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.6
 }
 }
