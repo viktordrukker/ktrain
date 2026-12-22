@@ -1,1 +1,56 @@
-[]
+[
+{
+"lang": "ru",
+"clip": "l_426",
+"text": "Цэ",
+"heard": "Сэ.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "f_426",
+"text": "Найди букву цэ!",
+"heard": "Найди букву С.",
+"cer": 0.077,
+"semitones": -1.5,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "l_42b",
+"text": "Ы",
+"heard": "И",
+"cer": 1.0,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "lw_42b",
+"text": "Ы! сыр!",
+"heard": "И сыр.",
+"cer": 0.2,
+"semitones": 0.2,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "f_42b",
+"text": "Найди букву ы!",
+"heard": "Найди букву И.",
+"cer": 0.077,
+"semitones": 0.3,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "lw_42d",
+"text": "Э! эскимо!",
+"heard": "Э. Эскима?",
+"cer": 0.125,
+"semitones": 1.1,
+"reason": "words"
+}
+]
