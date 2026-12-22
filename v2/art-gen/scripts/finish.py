@@ -84,6 +84,18 @@ def world(im, name=""):
         n = r.copy(); n[y0:y1, x0:x1] = c; r = (r * (1 - k) + n * k).astype(np.uint8)
     return Image.fromarray(r)
 
+def full_bleed(im):
+    """Cuts off a strip of bare paper if the model left one round the painting, and always a few uneven pixels."""
+    f = np.array(im.convert("RGB")).astype(np.int16); bare = (f.min(2) > 226) & (f.max(2) - f.min(2) < 22); n = f.shape[0]; c = []
+    for b in (bare.mean(1), bare.mean(1)[::-1], bare.mean(0), bare.mean(0)[::-1]):
+        k = 0
+        if b[:5].mean() > 0.6:
+            while k < n // 12 and b[k] > 0.3: k += 1
+            k += 5
+        c.append(max(k, 6))
+    m = max(c) if max(c) > 6 else 6  # the same on every side keeps the subject in the middle
+    return im.convert("RGB").crop((m, m, n - m, n - m)).resize((640, 640), Image.LANCZOS)
+
 def word(im):
     a = cutout(im); b = box(a, 2); a = a.crop(b); s = min(460 / a.width, 460 / a.height); a = a.resize((round(a.width * s), round(a.height * s)), Image.LANCZOS)
     o = Image.new("RGBA", (512, 512), "#fcfaf2"); o.alpha_composite(a, ((512 - a.width) // 2, (512 - a.height) // 2)); return o.convert("RGB")
@@ -104,5 +116,5 @@ if __name__ == "__main__":
         if os.path.exists(o) and os.path.getmtime(o) > os.path.getmtime(s): continue
         im = Image.open(s)
         if kind == "world": save(world(im, os.path.basename(o)[:-5]), o, 249, 88)
-        if kind == "primer": save(im.convert("RGB"), o, 59)
+        if kind == "primer": save(full_bleed(im), o, 59)
         if kind == "word": save(word(im), o, 59)

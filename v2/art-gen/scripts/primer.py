@@ -3,7 +3,7 @@ import json
 STYLE = "Film still from a hand-drawn 2D anime feature film, opaque gouache and poster-paint background art, rich hand-painted detail, soft natural colours, calm warm mood, gentle light. Close view: "
 TAIL = " It is the one clear subject, very large and in the middle, with a strong simple silhouette. Behind it a calm, softly blurred scene painted in full colour up to all four edges of the picture. No writing."
 P = {
- "astronaut": "An astronaut in a white space suit with a clear helmet, a kind adult face visible, floating in front of the dark blue starry sky.",
+ "astronaut": "An astronaut in a white space suit with a clear helmet, a kind adult face visible, floating weightless in black starry space high above the big blue curve of planet Earth with white clouds.",
  "drum": "A wooden drum with a cream skin top, red painted sides and rope lacing with two drumsticks lying on it, in a warm wooden room.",
  "volcano": "A tall cone-shaped volcano with glowing orange lava running down and a big column of smoke, evening sky.",
  "guitar": "A wooden acoustic guitar with a round sound hole leaning against the wall of a warm evening room.",
