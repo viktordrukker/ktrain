@@ -118,5 +118,15 @@
 "cer": 0.0,
 "semitones": 6.6,
 "reason": "pitch"
+},
+{
+"lang": "en",
+"clip": "ca_house_pipe",
+"text": "Pipe. Water runs through it to the kitchen and the bathroom.",
+"heard": "Peep. Water runs through it to the kitchen and the bathroom.",
+"heard2": null,
+"cer": 0.052,
+"semitones": -0.6,
+"reason": "words"
 }
 ]

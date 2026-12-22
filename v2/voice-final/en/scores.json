@@ -3148,5 +3148,905 @@
 "semitones": 1.2,
 "lost": 0.0,
 "dur": 1.48
+},
+"ca_body_gut": {
+"cer": 0.0,
+"heard": "Intestine. It takes everything useful from the food.",
+"heard2": null,
+"takes": 2,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 3.44
+},
+"cq_body_gut": {
+"cer": 0.0,
+"heard": "What takes the useful things from food?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.1,
+"lost": 0.0,
+"dur": 2.0
+},
+"ca_body_bone": {
+"cer": 0.0,
+"heard": "Bone. Bones are strong and hold the body up.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 3.36
+},
+"cq_body_bone": {
+"cer": 0.0,
+"heard": "What hard things hold the body up?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.3,
+"lost": 0.0,
+"dur": 2.0
+},
+"ca_body_muscle": {
+"cer": 0.0,
+"heard": "Muscle. Muscles tighten and move the bones.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 3.29
+},
+"cq_body_muscle": {
+"cer": 0.0,
+"heard": "What moves the bones?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.9,
+"lost": 0.0,
+"dur": 1.14
+},
+"cc_body": {
+"cer": 0.0,
+"heard": "You ate an apple.  Show the way it goes, step by step.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 4.08
+},
+"ce_body": {
+"cer": 0.01,
+"heard": "From the mouth down the foot pipe to the stomach, then to the intestine.  Blood carries the energy around.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 5.98
+},
+"cc_body_1": {
+"cer": 0.0,
+"heard": "You breathed in. How does the oxygen get to the muscles of your arm?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 4.18
+},
+"ce_body_1": {
+"cer": 0.0,
+"heard": "the lungs took the oxygen the heart pumped the blood and the blood brought it to the muscles",
+"heard2": null,
+"takes": 1,
+"semitones": -1.0,
+"lost": 0.0,
+"dur": 5.45
+},
+"cc_body_2": {
+"cer": 0.0,
+"heard": "you decide to raise your arm who gives the order who pulls and what goes up",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 4.76
+},
+"ce_body_2": {
+"cer": 0.0,
+"heard": "The brain gave the order, the muscle pulled and the bone went up, all faster than a blink.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.2,
+"lost": 0.0,
+"dur": 5.47
+},
+"wq_body_0": {
+"cer": 0.0,
+"heard": "Why does the heart beat faster when you run?",
+"heard2": null,
+"takes": 1,
+"semitones": -3.4,
+"lost": 0.0,
+"dur": 2.32
+},
+"wh_body_0": {
+"cer": 0.0,
+"heard": "Blood brings oxygen to the muscles, and what pushes the blood?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 3.68
+},
+"wb_body_0": {
+"cer": 0.0,
+"heard": "Your legs work harder and ask for oxygen.  The heart sends blood to them faster.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.1,
+"lost": 0.0,
+"dur": 5.1
+},
+"wao_body_0": {
+"cer": 0.0,
+"heard": "Muscles need more oxygen.",
+"heard2": null,
+"takes": 2,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 1.83
+},
+"wbo_body_0": {
+"cer": 0.0,
+"heard": "The heart is scared.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.9,
+"lost": 0.0,
+"dur": 1.12
+},
+"wco_body_0": {
+"cer": 0.0,
+"heard": "The heart is resting.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.7,
+"lost": 0.0,
+"dur": 1.28
+},
+"wq_body_1": {
+"cer": 0.0,
+"heard": "Why should we chew food well?",
+"heard2": null,
+"takes": 1,
+"semitones": 3.6,
+"lost": 0.0,
+"dur": 1.52
+},
+"wh_body_1": {
+"cer": 0.0,
+"heard": "What melts faster in tea? A sugar cube or loose sugar?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 3.69
+},
+"wb_body_1": {
+"cer": 0.0,
+"heard": "The stomach copes with small pieces more easily, just like tea with loose sugar.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.8,
+"lost": 0.0,
+"dur": 4.24
+},
+"wao_body_1": {
+"cer": 0.0,
+"heard": "Small pieces are easier to digest.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 2.11
+},
+"wbo_body_1": {
+"cer": 0.0,
+"heard": "The food cools down.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 1.2
+},
+"wco_body_1": {
+"cer": 0.0,
+"heard": "It makes teeth grow.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.1,
+"lost": 0.0,
+"dur": 1.4
+},
+"wq_body_2": {
+"cer": 0.0,
+"heard": "How does a broken bone become whole again?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 2.41
+},
+"wh_body_2": {
+"cer": 0.0,
+"heard": "Remember a scratch.  Where did it go?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.0,
+"lost": 0.0,
+"dur": 2.71
+},
+"wb_body_2": {
+"cer": 0.0,
+"heard": "A bone is alive and slowly grows together.  The cast keeps it straight.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 4.54
+},
+"wao_body_2": {
+"cer": 0.0,
+"heard": "It grows together by itself.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.2,
+"lost": 0.0,
+"dur": 1.68
+},
+"wbo_body_2": {
+"cer": 0.0,
+"heard": "It is glued.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.8
+},
+"wco_body_2": {
+"cer": 0.0,
+"heard": "It is changed for a new one.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 1.52
+},
+"wq_body_3": {
+"cer": 0.019,
+"heard": "Why do we need a tube underwater but a fish does not?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 3.45
+},
+"wh_body_3": {
+"cer": 0.0,
+"heard": "A fish has gills on the sides of its head.  What are they for?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 3.92
+},
+"wb_body_3": {
+"cer": 0.0,
+"heard": "Gills take oxygen right from the water, our lungs can only take it from the air.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 4.67
+},
+"wao_body_3": {
+"cer": 0.0,
+"heard": "A fish takes oxygen from water.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.2,
+"lost": 0.0,
+"dur": 2.04
+},
+"wbo_body_3": {
+"cer": 0.0,
+"heard": "A fish does not breathe.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 1.35
+},
+"wco_body_3": {
+"cer": 0.0,
+"heard": "A fish has stored some air.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.8,
+"lost": 0.0,
+"dur": 1.62
+},
+"wq_body_4": {
+"cer": 0.0,
+"heard": "Why does the brain need sleep?",
+"heard2": null,
+"takes": 1,
+"semitones": 3.3,
+"lost": 0.0,
+"dur": 1.68
+},
+"wh_body_4": {
+"cer": 0.0,
+"heard": "in the morning it is easier to remember what you learned who was working at night",
+"heard2": null,
+"takes": 1,
+"semitones": 1.5,
+"lost": 0.0,
+"dur": 4.58
+},
+"wb_body_4": {
+"cer": 0.0,
+"heard": "At night the brain puts everything it learned in its place, and the body grows.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.5,
+"lost": 0.0,
+"dur": 4.81
+},
+"wao_body_4": {
+"cer": 0.0,
+"heard": "It stores what it has learned.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.5,
+"lost": 0.0,
+"dur": 1.48
+},
+"wbo_body_4": {
+"cer": 0.0,
+"heard": "It switches off at night.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.5,
+"lost": 0.0,
+"dur": 1.37
+},
+"wco_body_4": {
+"cer": 0.0,
+"heard": "So as not to see the dark.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.2,
+"lost": 0.0,
+"dur": 1.52
+},
+"cd_body_0": {
+"cer": 0.0,
+"heard": "You ran fast and something in your chest beats faster.  What is it?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.0,
+"lost": 0.0,
+"dur": 3.44
+},
+"cd_body_1": {
+"cer": 0.0,
+"heard": "You blew up a balloon.  Where did the air come from?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 3.14
+},
+"cd_body_2": {
+"cer": 0.0,
+"heard": "The arm is in a cast so that it can heal.  What was broken?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.1,
+"lost": 0.0,
+"dur": 4.12
+},
+"cd_body_3": {
+"cer": 0.0,
+"heard": "We wear a helmet on a bicycle. What does it protect?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 3.55
+},
+"cd_body_4": {
+"cer": 0.0,
+"heard": "You bend your arm and it gets hard.  What has tightened?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.9,
+"lost": 0.0,
+"dur": 3.5
+},
+"cd_body_5": {
+"cer": 0.0,
+"heard": "You swallowed bread standing on your head, and it still got where it should.  What pushed it?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 5.49
+},
+"cd_body_6": {
+"cer": 0.0,
+"heard": "The stomach has mixed everything.  Where will the body take the energy from the food?",
+"heard2": null,
+"takes": 1,
+"semitones": -4.7,
+"lost": 0.0,
+"dur": 4.34
+},
+"ca_house_digger": {
+"cer": 0.0,
+"heard": "Digger. It digs the ground with a big bucket.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.6,
+"lost": 0.0,
+"dur": 3.13
+},
+"cq_house_digger": {
+"cer": 0.0,
+"heard": "What carries soil in a bucket when we need a pit?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.3,
+"lost": 0.0,
+"dur": 2.64
+},
+"ca_house_crane": {
+"cer": 0.0,
+"heard": "Crane. It lifts heavy slabs and bricks high up.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 3.6
+},
+"cq_house_crane": {
+"cer": 0.0,
+"heard": "What lifts a slab that a hundred people cannot lift?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.0,
+"lost": 0.0,
+"dur": 2.64
+},
+"ca_house_pit": {
+"cer": 0.0,
+"heard": "pit. It is the hole under the house. The foundation goes in it.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 4.71
+},
+"cq_house_pit": {
+"cer": 0.0,
+"heard": "Which hole does a house start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.3,
+"lost": 0.0,
+"dur": 2.08
+},
+"ca_house_base": {
+"cer": 0.0,
+"heard": "foundation it is made of concrete and steel the whole house stands on it",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 5.05
+},
+"cq_house_base": {
+"cer": 0.0,
+"heard": "What does the whole house stand on?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.0,
+"lost": 0.0,
+"dur": 2.11
+},
+"ca_house_wall": {
+"cer": 0.0,
+"heard": "Wall. Bricks are laid with a shift and joined with mortar, so the wall is strong.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.0,
+"lost": 0.0,
+"dur": 4.84
+},
+"cq_house_wall": {
+"cer": 0.0,
+"heard": "What holds up the slab and the roof?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 2.16
+},
+"ca_house_slab": {
+"cer": 0.0,
+"heard": "slab. It is the ceiling of the first floor and the floor of the second.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.2,
+"lost": 0.0,
+"dur": 4.32
+},
+"cq_house_slab": {
+"cer": 0.0,
+"heard": "What is a floor and a ceiling at once?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 2.14
+},
+"ca_house_roof": {
+"cer": 0.0,
+"heard": "Roof. It is sloped so that rain and snow slide off.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 3.6
+},
+"cq_house_roof": {
+"cer": 0.0,
+"heard": "What do rain and snow slide off?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 2.28
+},
+"ca_house_window": {
+"cer": 0.0,
+"heard": "window. It lets the light in and double glass keeps the warmth.",
+"heard2": null,
+"takes": 2,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 4.39
+},
+"cq_house_window": {
+"cer": 0.0,
+"heard": "What lets light in and keeps warmth?",
+"heard2": null,
+"takes": 2,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 2.35
+},
+"ca_house_boiler": {
+"cer": 0.0,
+"heard": "Boiler. It heats water for the taps and the radiators.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.4,
+"lost": 0.0,
+"dur": 3.76
+},
+"cq_house_boiler": {
+"cer": 0.0,
+"heard": "What heats the water and the radiators?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 2.29
+},
+"ca_house_panel": {
+"cer": 0.0,
+"heard": "Fuse box. If the wires are overloaded, it switches the light off to prevent a fire.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.4,
+"lost": 0.0,
+"dur": 5.22
+},
+"cq_house_panel": {
+"cer": 0.0,
+"heard": "What switches the light off by itself to prevent a fire?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.8,
+"lost": 0.0,
+"dur": 2.81
+},
+"ca_house_insul": {
+"cer": 0.0,
+"heard": "Insulation. It is soft and full of air, so the warmth stays at home.",
+"heard2": null,
+"takes": 2,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 4.76
+},
+"cq_house_insul": {
+"cer": 0.0,
+"heard": "What works in the wall like a warm jacket?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 2.21
+},
+"ca_house_drain": {
+"cer": 0.0,
+"heard": "Drain Dirty water leaves through this thick pipe to be cleaned.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 4.02
+},
+"cq_house_drain": {
+"cer": 0.0,
+"heard": "Where does the dirty water go?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.3,
+"lost": 0.0,
+"dur": 1.82
+},
+"ca_house_pipe": {
+"cer": 0.052,
+"heard": "Peep. Water runs through it to the kitchen and the bathroom.",
+"heard2": null,
+"takes": 4,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 3.46
+},
+"cq_house_pipe": {
+"cer": 0.0,
+"heard": "How does clean water get up to the second floor?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 2.44
+},
+"ca_house_wire": {
+"cer": 0.0,
+"heard": "wire. Electricity goes along it to the lamps.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 3.48
+},
+"cq_house_wire": {
+"cer": 0.0,
+"heard": "What brings electricity to the lamps?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 2.16
+},
+"cc_house": {
+"cer": 0.0,
+"heard": "Build a house. What comes first and what comes next?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.4,
+"lost": 0.0,
+"dur": 3.09
+},
+"ce_house": {
+"cer": 0.0,
+"heard": "Pit, foundation, walls, slab, roof, windows.  The house is ready and the lights are on.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 5.21
+},
+"cc_house_1": {
+"cer": 0.0,
+"heard": "Follow the water. Where does it come from? Where does it get hot and where does it go?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 5.15
+},
+"ce_house_1": {
+"cer": 0.0,
+"heard": "The water came through the pipe, got hot in the boiler, and then left through the drain.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 4.91
+},
+"wq_house_0": {
+"cer": 0.0,
+"heard": "Why are bricks laid with a shift and not in even columns?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 3.13
+},
+"wh_house_0": {
+"cer": 0.0,
+"heard": "Build two columns from blocks and one wall with a shift, which is stronger.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.0,
+"lost": 0.0,
+"dur": 4.45
+},
+"wb_house_0": {
+"cer": 0.0,
+"heard": "Every brick holds two bricks below it, so the wall does not come apart.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 3.92
+},
+"wao_house_0": {
+"cer": 0.0,
+"heard": "The wall does not come apart.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 1.64
+},
+"wbo_house_0": {
+"cer": 0.0,
+"heard": "It takes fewer bricks.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.5,
+"lost": 0.0,
+"dur": 1.32
+},
+"wco_house_0": {
+"cer": 0.0,
+"heard": "It is faster.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.8
+},
+"wq_house_1": {
+"cer": 0.0,
+"heard": "Why are roofs sloped where there is a lot of snow?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 2.8
+},
+"wh_house_1": {
+"cer": 0.0,
+"heard": "What does snow do on a steep hill?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 2.2
+},
+"wb_house_1": {
+"cer": 0.0,
+"heard": "Snow is very heavy. It slides off a sloped roof and does not break it.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.8,
+"lost": 0.0,
+"dur": 4.31
+},
+"wao_house_1": {
+"cer": 0.0,
+"heard": "Snow slides off by itself.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.5,
+"lost": 0.0,
+"dur": 1.54
+},
+"wbo_house_1": {
+"cer": 0.0,
+"heard": "It is closer to the sun.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.4,
+"lost": 0.0,
+"dur": 1.44
+},
+"wco_house_1": {
+"cer": 0.0,
+"heard": "It is easier to climb.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.6,
+"lost": 0.0,
+"dur": 1.37
+},
+"wq_house_2": {
+"cer": 0.0,
+"heard": "Why does a window have two panes and not one?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 2.5
+},
+"wh_house_2": {
+"cer": 0.0,
+"heard": "Which is warmer, a thin jacket or a puffy one full of air?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 3.72
+},
+"wb_house_2": {
+"cer": 0.0,
+"heard": "there is air hidden between the panes. It does not let the cold in, like down in a jacket.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 5.56
+},
+"wao_house_2": {
+"cer": 0.0,
+"heard": "The air between them keeps warmth.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 1.87
+},
+"wbo_house_2": {
+"cer": 0.0,
+"heard": "The second is a spare.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 1.51
+},
+"wco_house_2": {
+"cer": 0.0,
+"heard": "to make it darker.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.8,
+"lost": 0.0,
+"dur": 1.12
+},
+"wq_house_3": {
+"cer": 0.0,
+"heard": "Why is the foundation made deep in the ground?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.3,
+"lost": 0.0,
+"dur": 2.33
 }
 }
