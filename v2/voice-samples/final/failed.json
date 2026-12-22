@@ -52,5 +52,14 @@
 "cer": 0.125,
 "semitones": 1.1,
 "reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_41a-410",
+"text": "Ка.",
+"heard": "К.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
 }
 ]
