@@ -59,6 +59,8 @@ def save(im, path, kb, q=90):
 
 # places where the model scribbled something like a signature: x0, y0, x1, y1 in the finished picture
 SCRIBBLE = {"snow-land": [(1820, 1035, 1912, 1078)]}
+# the same for thin dark strokes on something that must stay (a sheet on the wall, a paving stone)
+STROKES = {"sound-land": [(316, 525, 345, 621), (1886, 457, 1920, 546), (1842, 1042, 1894, 1074)]}
 def world(im, name=""):
     w, h = (1920, 1080) if im.width > im.height else (1080, 1920)
     s = max(w / im.width, h / im.height)
@@ -72,6 +74,10 @@ def world(im, name=""):
     for x0, y0, x1, y1 in SCRIBBLE.get(name, []):
         k = np.zeros((h, w), np.float32); k[y0:y1, x0:x1] = 1; k = cv2.GaussianBlur(k, (0, 0), 4)[..., None]
         r = (r * (1 - k) + cv2.GaussianBlur(cv2.medianBlur(r, 31), (0, 0), 6) * k).astype(np.uint8)
+    for x0, y0, x1, y1 in STROKES.get(name, []):
+        k = np.zeros((h, w), np.float32); k[y0:y1, x0:x1] = 1; k = cv2.GaussianBlur(k, (0, 0), 1.2)[..., None]
+        c = r[y0:y1, x0:x1]; c = cv2.GaussianBlur(cv2.morphologyEx(cv2.copyMakeBorder(c, 12, 12, 12, 12, cv2.BORDER_REFLECT), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))), (0, 0), 2)[12:-12, 12:-12]
+        n = r.copy(); n[y0:y1, x0:x1] = c; r = (r * (1 - k) + n * k).astype(np.uint8)
     return Image.fromarray(r)
 
 def word(im):
