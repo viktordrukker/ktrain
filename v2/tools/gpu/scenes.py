@@ -139,7 +139,8 @@ def digger(): return fit(sprite("house/parts/digger"), 150)
 def heap(im, k):
     """the soil from the pit"""
     if k <= 0: return
-    w, h = 210, round(78 * k); x, y = 176, 536; r = np.random.default_rng(3); pts = [(x - w / 2 + w * i / 24, y - h * math.sin(math.pi * i / 24) ** .8 * (1 + .10 * r.normal()) * (0 < i < 24)) for i in range(25)]
+    w, h = 230, 74 * k; x, y = 176, 538; bump = lambda i: 1 + .07 * math.sin(i * 1.7) + .05 * math.sin(i * .9 + 1)
+    pts = [(x - w / 2 + w * i / 60, y - h * math.sin(math.pi * i / 60) ** 1.3 * bump(i / 3)) for i in range(61)]
     m = Image.new("L", im.size); ImageDraw.Draw(m).polygon(pts, fill=255); im.paste(wash(W, H, (128, 92, 66), 33, 50), (0, 0), m); ImageDraw.Draw(im).line(pts, fill=INK, width=2, joint="curve")
 
 def h_pit(t):

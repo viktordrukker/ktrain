@@ -27,6 +27,35 @@ S = {
   "day": {"from": "../house/front", "p": f"Bright sunny day in {PLACE}. The house from the reference picture stands in the middle distance on the grass, sun high in the sky, short shadows. No people."},
   "night": {"from": "day", "p": "Keep the same house, camera, meadow and mountains. It is now a deep calm night: dark blue sky with stars, no sun, no moon, the meadow is dark blue-green, warm yellow light in both windows."},
   "morning": {"from": "day", "aya": 1, "p": "Keep the same house, camera and meadow. It is early morning: the sun rises over the mountains on the horizon, pink and golden sky, long soft shadows. On the grass on the left stands " + AYA + ", seen from behind and slightly from the side, looking at the rising sun, arms relaxed."},
+ },
+ "number": {
+  "apple": dict(sheet=1, p="Exactly one ripe red apple with a short stem and one small green leaf, seen from the front. Plain pure white background, no shadow."),
+  "bird": dict(sheet=1, p="Exactly one small round robin bird with an orange breast and brown wings, perched, seen from the side, facing right, wings folded, thin legs visible. Plain pure white background, no branch, no shadow."),
+  "stone": dict(sheet=1, p="Exactly one smooth grey river stone, rounded, with a few darker veins. Plain pure white background, no shadow."),
+  "table": dict(p="An empty wide wooden kitchen table top seen from the front and slightly from above, it fills the lower half of the picture. Behind it a softly painted light cream wall and the edge of a window with morning light. The table is completely empty, no objects."),
+  "branch": dict(p="Pale blue sky with soft clouds. One long thick bare horizontal tree branch crosses the whole picture exactly in the middle from the left edge to the right edge, almost straight, a few small green leaves at both ends only. No birds, no animals."),
+  "shore": dict(p="A quiet river bank: calm light blue water in the upper half, a wide flat empty strip of light sand in the lower half, a few reeds at the far left edge. No stones, no people, no animals."),
+ },
+ "car": {
+  "body": dict(sheet=1, p="One small friendly old-fashioned family car in light blue, exact flat side view, facing right, two round wheels, big windows, four doors, empty inside, no people. Plain pure white background, no ground, no shadow."),
+  "road": dict(p=f"A long flat side view landscape: " + PLACE + ". Along the bottom of the picture runs a straight horizontal grey country road over the whole width, a strip of short grass in front of it. The road is empty. No cars, no people."),
+ },
+ "food": {
+  "eat": dict(aya=1, p="A sunny garden with a wooden table. " + AYA[0].upper() + AYA[1:] + ", sits at the table and holds one red apple with one bite taken out in her right hand near her chin, she chews with closed mouth and looks happy. The other hand rests on the table."),
+ },
+ "lever": {
+  "rock": dict(sheet=1, p="Exactly one big heavy rounded grey boulder with some green moss on top. Plain pure white background, no ground, no shadow."),
+  "yard": dict(p="A flat side view of an empty forest clearing: a wide flat strip of short grass in the lower third with a straight horizontal edge, soft green trees and light mist far behind. Completely empty, no stones, no people, no animals."),
+ },
+ "lamp": {
+  "desk": dict(p="A cosy dark wooden workshop wall at night, softly painted, a wide empty wooden table top in the lower third seen from the front. Completely empty table, no lamp, no tools, no people."),
+ },
+ "ship": {
+  "ship": dict(sheet=1, p="One big old cargo ship with a rust-red hull and a small white cabin with a funnel at the back, exact flat side view, facing right, the complete hull with its rounded bottom is visible. Plain pure white background, no water, no flag, no shadow."),
+  "sky": dict(p="Pale morning sky over the sea with soft clouds, low blue hills far away on the horizon at half height, calm light blue sea in the lower half. Completely empty, no ships, no boats, no birds, no people."),
+ },
+ "winter": {
+  "snow": {"from": "../daynight/day", "p": "Keep the same house, camera, meadow and mountains. It is winter now: thick white snow lies on the meadow, on the roof and on the trees, the trees are bare, pale low sun, light grey-blue sky, a few soft snowflakes. Warm yellow light in the windows."},
  }}
 
 def main():

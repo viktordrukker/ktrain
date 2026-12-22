@@ -4,6 +4,7 @@
   python film.py --reject house/tilt  this shot came out crooked: use the honest camera and layer motion instead
   python film.py --retry house/tilt   try the shot once more with other seeds
   python film.py --no-ai              everything by camera and layers, no video card needed
+  python film.py --boards             only the story boards, v2/media/film/<film>/board.webp
   python film.py --dry-run            as --no-ai, but small, fast and into ./work-dry
 Building steps and the turning ball are always drawn by scenes.py: there the order and the direction must be exact.
 """
@@ -70,6 +71,12 @@ def sheet(files, f, cols=4):
         v = read(x, 426, 240); rows.append(np.hstack([v[int(i)] for i in np.linspace(0, len(v) - 1, 6)]))
     Image.fromarray(np.vstack(rows)).save(f, quality=86)
 
+def board(n):
+    """the story board: every shot at two thirds of its time"""
+    S = json.load(open(f"{DEST}/{n}/board.json", encoding="utf-8"))["shots"]; c = 4 if len(S) > 6 else 3; im = Image.new("RGB", (c * 484 + 4, -(-len(S) // c) * 274 + 4), "#fcfaf2")
+    for i, s in enumerate(S): im.paste(scenes.SHOTS[f"{n}/{s['id']}"](s["sec"] * .68).convert("RGB").resize((480, 270), Image.LANCZOS), (4 + i % c * 484, 4 + i // c * 274))
+    im.save(f"{DEST}/{n}/board.webp", quality=84); print(f"{DEST}/{n}/board.webp")
+
 def film(name, a, work, dest, wan):
     b = json.load(open(f"{DEST}/{name}/board.json", encoding="utf-8")); os.makedirs(work, exist_ok=True); os.makedirs(dest, exist_ok=True)
     note_f = f"{work}/clips.json"; note = json.load(open(note_f)) if os.path.exists(note_f) else {}
@@ -93,7 +100,7 @@ def film(name, a, work, dest, wan):
                         if not bad: best = f; break
                     except Exception: traceback.print_exc(); print(f"  !! {k} #{seed} failed, going on")
         if best is None:
-            if not os.path.exists(plain): write((draw(i / FPS) for i in range(N)), plain, size=size)
+            if not os.path.exists(plain): rate = 3 if dry else FPS; write((draw(i / rate) for i in range(max(2, round(sec * rate)))), plain, fps=rate, size=size)   # a dry run draws only three pictures a second
             best = plain
         note.setdefault(k, dict(tries={}))["used"] = os.path.basename(best); used.append((best, sec)); print(f"  {k}: {os.path.basename(best)}", flush=True)
     json.dump(note, open(note_f, "w"), indent=1)
@@ -127,7 +134,7 @@ def missing(n):
     try:
         for k in ids: scenes.SHOTS[k](1.0)
     except FileNotFoundError as e: return "picture " + os.path.basename(str(e.filename))
-    t = [k for k in ids if k in AI and not os.path.exists(f"{HERE}/text/{k.replace('/', '-')}.npy")]; return "texts for the video model" if t or not os.path.exists(f"{HERE}/text/negative.npy") else ""
+    t = [k for k in ids if k in AI and not os.path.exists(f"{HERE}/text/{k.replace('/', '-')}.npy")]; return "texts for the video model" if t else ""
 
 def signature(n):
     """changes when the board, the pictures, the code of the shots or the music change"""
@@ -143,7 +150,8 @@ def awake():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("films", nargs="*")
     ap.add_argument("--no-ai", action="store_true"); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--reject", nargs="*", default=[]); ap.add_argument("--retry", nargs="*", default=[])
-    a = ap.parse_args(); awake(); films = a.films or list(dict.fromkeys(x.split("/")[0] for x in a.reject + a.retry)) or films_all(); assert not set(a.reject + a.retry) - set(AI), f"these shots are animated by the model: {list(AI)}"
+    ap.add_argument("--boards", action="store_true"); a = ap.parse_args(); awake(); films = a.films or list(dict.fromkeys(x.split("/")[0] for x in a.reject + a.retry)) or films_all(); assert not set(a.reject + a.retry) - set(AI), f"these shots are animated by the model: {list(AI)}"
+    if a.boards: [board(n) for n in films if not missing(n) or missing(n).startswith("texts")]; return
     box = []
     def wan():
         if not box: box.append(Wan())
