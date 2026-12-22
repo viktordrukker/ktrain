@@ -1,4 +1,4 @@
-"""Why there is winter. The axis of the Earth keeps its direction all the year; the Sun is on the left or in the middle. The tilt is 23.4 degrees, as it is."""
+"""Why there is winter. The axis of the Earth keeps its direction all the year; The tilt is 23.4 degrees, as it is."""
 import math
 from kit import *
 import globe
@@ -30,18 +30,18 @@ def w_orbit(t):
     if near < 0: put(im, e, x, y); sun(im, cx, cy, 84)
     else: sun(im, cx, cy, 84); put(im, e, x, y)
     return camera(im, 1.03)
-def rays(im, t, x1, ys, c=(255, 224, 130)):
-    k = Ink(im, .9)
-    for y in ys:
-        for i in range(3):
-            u = (t * .28 + i / 3) % 1; a = 330 + (x1(y) - 330) * u; b = min(x1(y), a + 70)
-            if b - a > 4: k.line([(a, y), (b, y)], c, 4)
-    k.done(); return im
 EX, EY, ED = 800, 360, 470
-def face(t, lean):
-    im = space(); put(im, earth(ED, 69 + 34, lean, (-1, 0, .10)), EX, EY); edge = lambda y: EX - math.sqrt(max(0, (ED / 2) ** 2 - (y - EY) ** 2)) - 8; return rays(im, t, edge, range(190, 540, 56))
-def w_summer(t): return camera(face(t, -TILT), 1.03)                                                       # the north end leans to the Sun
-def w_away(t): return camera(face(t, TILT), 1.03)
+def face(t, side):
+    """the axis is the same as in the shot with the orbit; only the Sun is on the other side of the Earth. side -1: the Sun on the left, 1: on the right"""
+    im = space(); im = im.transpose(Image.FLIP_LEFT_RIGHT) if side > 0 else im; X = lambda x: W - x if side > 0 else x; put(im, earth(ED, 69 - 34 * side, TILT, (side, 0, .10)), X(EX), EY); k = Ink(im, .9)
+    for y in range(190, 540, 56):
+        end = EX - math.sqrt(max(0, (ED / 2) ** 2 - (y - EY) ** 2)) - 8
+        for i in range(3):
+            a = 330 + (end - 330) * ((t * .28 + i / 3) % 1); b = min(end, a + 70)
+            if b - a > 4: k.line([(X(a), y), (X(b), y)], (255, 224, 130), 4)
+    k.done(); return camera(im, 1.03)
+def w_summer(t): return face(t, 1)                                                                         # the north end leans to the Sun
+def w_away(t): return face(t, -1)
 def lamp_on(im, x, y, L, a, spread):
     """a beam of the same width falls on flat ground at angle a"""
     d = (math.cos(a), math.sin(a)); n = (-d[1], d[0]); w = 44; g = 590; P = lambda s: (x + n[0] * w * s, y + n[1] * w * s); F = lambda s: (P(s)[0] + d[0] * (g - P(s)[1]) / d[1], g); f0, f1 = F(1), F(-1)
