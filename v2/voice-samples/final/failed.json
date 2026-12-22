@@ -19,24 +19,6 @@
 },
 {
 "lang": "ru",
-"clip": "lw_42b",
-"text": "Ы! сыр!",
-"heard": "И сыр.",
-"cer": 0.2,
-"semitones": 0.2,
-"reason": "words"
-},
-{
-"lang": "ru",
-"clip": "lw_42d",
-"text": "Э! эскимо!",
-"heard": "Э. Эскима?",
-"cer": 0.125,
-"semitones": 1.1,
-"reason": "words"
-},
-{
-"lang": "ru",
 "clip": "sl_41a-410",
 "text": "Ка.",
 "heard": "К.",
@@ -199,27 +181,9 @@
 },
 {
 "lang": "ru",
-"clip": "sl_42b-421",
-"text": "Ыс.",
-"heard": "ИС",
-"cer": 0.5,
-"semitones": 0.0,
-"reason": "words"
-},
-{
-"lang": "ru",
 "clip": "sl_42b-422",
 "text": "Ыт.",
 "heard": "Ит.",
-"cer": 0.5,
-"semitones": 0.0,
-"reason": "words"
-},
-{
-"lang": "ru",
-"clip": "sl_42b-41b",
-"text": "Ыл.",
-"heard": "Ил.",
 "cer": 0.5,
 "semitones": 0.0,
 "reason": "words"
@@ -244,28 +208,10 @@
 },
 {
 "lang": "ru",
-"clip": "ca_body_stomach",
-"text": "Желудок. Он перемешивает еду и превращает её в кашицу.",
-"heard": "Он перемешивает еду и превращает ее в кашицу.",
-"cer": 0.154,
-"semitones": -1.5,
-"reason": "words"
-},
-{
-"lang": "ru",
 "clip": "t_eqn",
 "text": "Уравнения",
 "heard": "Уравнение.",
 "cer": 0.111,
-"semitones": 0.0,
-"reason": "words"
-},
-{
-"lang": "ru",
-"clip": "rw_41a-41e-410-41b-410",
-"text": "Коала.",
-"heard": "Кала.",
-"cer": 0.2,
 "semitones": 0.0,
 "reason": "words"
 },
@@ -276,6 +222,33 @@
 "heard": "Купит мороженое.",
 "cer": 0.062,
 "semitones": -1.3,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_42b-41b",
+"text": "Ыл.",
+"heard": "Ил.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_42b-421",
+"text": "Ыс.",
+"heard": "Ис.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "lw_42b",
+"text": "Ы! рысь!",
+"heard": "И рысь.",
+"cer": 0.167,
+"semitones": -0.8,
 "reason": "words"
 }
 ]
