@@ -28,7 +28,7 @@ def child(im, organs=("gullet", "stomach", "gut")):
 def bite(k, x, y, r, a=0., peel=True):
     p = [(x + r * q * math.cos(a + i * math.pi / 4), y + r * q * math.sin(a + i * math.pi / 4)) for i, q in enumerate((1, .84, 1.02, .8, .96, .9, 1.04, .82))]; k.poly(p, FLESH, w=max(1.4, r * .07))
     if peel: k.line([p[0], p[1], p[2]], PEEL, r * .28)
-def f_eat(t): return drift(part("food/parts/eat").copy(), t, z=(1.03, 1.08))
+def f_eat(t): return drift(part("food/parts/eat").copy(), t, z=(1.10, 1.20), a=(.5, .35), b=(.5, .35))
 def f_mouth(t):
     """the upper teeth stay, the jaw goes up and down; with every bite the pieces are smaller"""
     im = paper(SKIN).copy(); [glow(im, x, 300, 150, (240, 176, 156), .45) for x in (110, 1170)]; u = max(0, t - .5); j = 74 * (.5 + .5 * math.cos(2 * math.pi * u / 1.25)); n = int((u + 1.25 / 2) / 1.25); k = Ink(im)
@@ -50,7 +50,7 @@ def f_stomach(t):
     """a wave runs down the wall; the pieces become smaller and turn into mush"""
     im = bg(); z = 2.9; X, Y = 676, 424; base = closed(STO, 10); n = len(base); p = []
     for i, (x, y) in enumerate(base):
-        d = math.dist((x, y), (X, Y)); v = 1 - .11 * (.5 + .5 * math.sin(2 * math.pi * (i / n * 3 - t * .55))) if 24 < i < 100 else 1 - .05 * (.5 + .5 * math.sin(t * 2)); p.append((640 + (x - X) * v * z, 380 + (y - Y) * v * z))
+        d = math.dist((x, y), (X, Y)); win = math.sin(math.pi * min(1, max(0, (i / n - .14) / .60))); v = 1 - .03 * (.5 + .5 * math.sin(t * 2)) - .13 * win * (.5 + .5 * math.sin(2 * math.pi * (i / n * 3 - t * .55))); p.append((640 + (x - X) * v * z, 380 + (y - Y) * v * z))
     k = Ink(im); k.tube([(640 + (x - X) * z, 380 + (y - Y) * z) for x, y in ((641, 270), (648, 330), (664, 384))], PINK, 40).tube([(640 + (x - X) * z, 380 + (y - Y) * z) for x, y in ((620, 466), (584, 474), (566, 520), (566, 580))], PINK, 40); k.poly(p, PINK, w=5)
     inn = [(640 + (x - 640) * .86 + 4, 380 + (y - 380) * .86) for x, y in p]; k.poly(inn, (246, 204, 188), w=2); q = ease(t, .8, 5.2); c = tuple(round(FLESH[i] * (1 - q) + MUSH[i] * q) for i in range(3)); m = Image.new("L", (W, H)); ImageDraw.Draw(m).polygon(inn, fill=255); k.done()
     o = im.copy(); k = Ink(o); lev = 330 - 26 * q; k.poly([(300, 760), (1000, 760)] + [(x, lev + 7 * math.sin(x / 46 + t * 2.4)) for x in range(1000, 299, -14)], tuple(round(246 * (1 - q) + MUSH[0] * q) if i == 0 else round((226, 190)[i - 1] * (1 - q) + MUSH[i] * q) for i in range(3)), w=2)
