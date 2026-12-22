@@ -348,5 +348,15 @@
 "cer": 0.333,
 "semitones": 0.0,
 "reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_4c-4f-51",
+"text": "Loq.",
+"heard": "Lock",
+"heard2": "Lok.",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
 }
 ]

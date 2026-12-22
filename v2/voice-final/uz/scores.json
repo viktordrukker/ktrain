@@ -1555,5 +1555,248 @@
 "semitones": 0.0,
 "lost": 0.0,
 "dur": 0.6
+},
+"rw_58-4f-2bb-52-4f-5a": {
+"cer": 0.2,
+"heard": "Saraz",
+"heard2": "Soroz.",
+"takes": 4,
+"semitones": -1.2,
+"lost": 1.0,
+"dur": 1.12
+},
+"sl_58-4f-2bb": {
+"cer": 0.0,
+"heard": "Ha!",
+"heard2": "Xo’",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"sl_52-4f-5a": {
+"cer": 0.0,
+"heard": "Ross.",
+"heard2": "Roz!",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.54
+},
+"rw_44-45-4c-46-49-4e": {
+"cer": 0.0,
+"heard": "Delphin",
+"heard2": "Delfin.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.8
+},
+"sl_44-45-4c": {
+"cer": 0.0,
+"heard": "Dell",
+"heard2": "Del.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.57
+},
+"sl_46-49-4e": {
+"cer": 0.0,
+"heard": "Fin.",
+"heard2": "Fin.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"rw_50-4f-59-45-5a-44": {
+"cer": 0.0,
+"heard": "Poyeist?",
+"heard2": "Poyezd.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.76
+},
+"sl_50-4f": {
+"cer": 0.0,
+"heard": "4",
+"heard2": "Po…",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.66
+},
+"sl_59-45-5a-44": {
+"cer": 0.0,
+"heard": "Yezd!",
+"heard2": "Yezd…",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.65
+},
+"rw_59-55-4c-44-55-5a": {
+"cer": 0.0,
+"heard": "Yuldus",
+"heard2": "Yulduz.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.79
+},
+"sl_59-55-4c": {
+"cer": 0.0,
+"heard": "Yul",
+"heard2": "Yo’l",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.52
+},
+"sl_44-55-5a": {
+"cer": 0.0,
+"heard": "12.",
+"heard2": "Duz.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.57
+},
+"rw_56-41-52-52-41-4b": {
+"cer": 0.167,
+"heard": "Varag.",
+"heard2": "Varak",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.79
+},
+"sl_56-41-52": {
+"cer": 0.0,
+"heard": "Var.",
+"heard2": "Var",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.6
+},
+"sl_52-41-4b": {
+"cer": 0.0,
+"heard": "Rack",
+"heard2": "Rak",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.73
+},
+"rw_50-49-4e-47-56-49-4e": {
+"cer": 0.143,
+"heard": "Pingin",
+"heard2": "Pingin.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.69
+},
+"sl_50-49-4e-47": {
+"cer": 0.0,
+"heard": "bing?",
+"heard2": "— Ping!",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.52
+},
+"sl_56-49-4e": {
+"cer": 0.0,
+"heard": "Win.",
+"heard2": "Vin.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.58
+},
+"rw_42-4f-59-51-55-53-48": {
+"cer": 0.143,
+"heard": "Boykuş",
+"heard2": "Boy kush.",
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 0.86
+},
+"sl_42-4f-59": {
+"cer": 0.0,
+"heard": "Boy.",
+"heard2": "Boy!",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.54
+},
+"sl_51-55-53-48": {
+"cer": 0.0,
+"heard": "Qush!",
+"heard2": "Ko’sh!",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"rw_50-49-53-48-4c-4f-51": {
+"cer": 0.0,
+"heard": "Pislok.",
+"heard2": "Pishloq.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.7
+},
+"sl_50-49-53-48": {
+"cer": 0.0,
+"heard": "Pish!",
+"heard2": "Pish!",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.56
+},
+"sl_4c-4f-51": {
+"cer": 0.333,
+"heard": "Lock",
+"heard2": "Lok.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.61
+},
+"rw_43-48-4f-59-4e-41-4b": {
+"cer": 0.0,
+"heard": "Coynak.",
+"heard2": "Choynak",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.79
+},
+"sl_43-48-4f-59": {
+"cer": 0.0,
+"heard": "Choy!",
+"heard2": "Choy!",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.74
+},
+"sl_4e-41-4b": {
+"cer": 0.0,
+"heard": "Neck",
+"heard2": "Nak",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.67
 }
 }
