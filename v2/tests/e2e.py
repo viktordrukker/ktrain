@@ -583,7 +583,7 @@ with sync_playwright() as p:
     check(page.query_selector(".choice-card.right") is not None, "swipe: a tap still answers at once")
     page.evaluate("history.back()"); check(until(page, "document.querySelector('.book')", 3000), "back: from an activity to the book"); page.wait_for_timeout(300); page.evaluate("history.back()"); check(until(page, "document.querySelector('.walk')", 3000), "back: from the book to the walk")
     page.wait_for_timeout(300); page.evaluate("history.back()"); page.wait_for_timeout(600); check(page.query_selector(".walk") is not None, "back: on the walk it stays"); page.evaluate("document.exitFullscreen?.().catch(() => 0)"); page.wait_for_timeout(300)
-    check(page.query_selector(".comeback") is None, "tablet: leaving full screen asks nothing"); page.tap(".album-btn", force=True); page.wait_for_selector(".album-sheet"); [page.keyboard.press("ArrowRight") for _ in range(5)]; page.wait_for_timeout(400)  # the page of words is the long one
+    check(page.query_selector(".comeback") is None, "tablet: leaving full screen asks nothing"); page.tap(".album-btn", force=True); page.wait_for_selector(".album-sheet"); [(page.keyboard.press("ArrowRight"), page.wait_for_timeout(250)) for _ in range(5)]; page.wait_for_timeout(300)  # the page of words is the long one
     swipe(600, 700, 600, 300); page.wait_for_timeout(500); check(page.evaluate("document.querySelector('.album-sheet').scrollTop") > 50, "swipe: the book of discoveries scrolls"); ctx.close()
 
     # ------------------------------------------------------------ offline
