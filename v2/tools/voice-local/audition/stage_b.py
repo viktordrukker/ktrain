@@ -6,7 +6,7 @@
 
 Texts come from the latest origin/v2 (read with git show; nothing is merged). Writes <out>/<lang>/<clip>.mp3,
 <out>/<lang>/index.json ("local:<engine>|<style>|<text>") and <out>/failed.json (clips to check by ear)."""
-import argparse, importlib.util, json, math, os, subprocess, sys, time, zlib
+import argparse, importlib.util, json, math, os, re, subprocess, sys, time, zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -46,9 +46,15 @@ def load_clips():
     clips, alts = {}, {}
     for lang, L in bv.content["languages"].items():
         clips[lang] = bv.clips(lang, L)
-        for u in L["units"]:  # ASR writes the sound "бэ" as "Б" or "бе"
-            n = f"l_{bv.fid(u['id'])}"
-            if n in clips[lang]: alts[(lang, n)] = [u["label"], clips[lang][n].replace("э", "е").replace("Э", "Е")]
+        for u in L["units"]:  # ASR writes the sound "бэ" as "Б" or "бе", alone or inside a phrase
+            uid, label = bv.fid(u["id"]), u["label"]
+            said = u["label"] if lang == "en" else u["name"]
+            for n in (f"l_{uid}", f"lw_{uid}", f"f_{uid}", f"fl_{uid}"):
+                if n not in clips[lang]: continue
+                text = clips[lang][n]
+                as_letter = re.sub(rf"(?<!\w){re.escape(said)}(?!\w)", lambda m: label, text, flags=re.I)
+                alts[(lang, n)] = [v.replace("э", "е").replace("Э", "Е") for v in (text, as_letter)] + [as_letter]
+                if n.startswith("l_"): alts[(lang, n)].append(label)
     return clips, alts
 
 def save_json(path, obj):
