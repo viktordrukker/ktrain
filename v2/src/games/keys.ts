@@ -37,6 +37,7 @@ export class KeysGame extends BaseGame {
   private idle = 0;
   private n = 0;
   private kind: Kind = "row";
+  private telling = false;
   private prompt: string[] = [];
   private word?: ReadWord;
   private shown = new Set<number>();
@@ -84,6 +85,7 @@ export class KeysGame extends BaseGame {
     this.kind = k;
     this.n++;
     this.at = this.misses = this.here = 0;
+    this.telling = false;
     this.card.replaceChildren();
     this.line.replaceChildren();
     this.line.classList.remove("right");
@@ -162,6 +164,12 @@ export class KeysGame extends BaseGame {
 
   key(hit: KeyHit) {
     if (this.busy) return;
+    if (this.telling) {
+      // show the next picture; this key was pressed before she could see it
+      this.telling = false;
+      stopVoice();
+      return this.mark();
+    }
     const c = this.cells[this.at];
     const code = normalizeCode(hit.code);
     if (code === c.code) {
@@ -178,10 +186,12 @@ export class KeysGame extends BaseGame {
       // the letter sounds as it is pressed; the next one waits
       if (this.kind === "pic") {
         const u = c.u!;
-        this.busy = true;
+        // "V is for volcano" is worth hearing, but the next key may cut it short
+        const at = this.at;
+        this.telling = true;
         void say(this.ctx.lang, [voice.letterWord(u)]).then(() => {
-          if (!this.alive) return;
-          this.busy = false;
+          if (!this.alive || !this.telling || at !== this.at) return;
+          this.telling = false;
           this.mark();
         });
         return;
