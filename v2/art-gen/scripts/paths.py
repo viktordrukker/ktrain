@@ -95,7 +95,7 @@ def draw(im, o, look):
             for f in (.94, .74, .54, .34, .15):
                 n = int(26 * f) + 3
                 for j in range(n):
-                    a = 2 * math.pi * (j + rnd.random() * .3) / n; c = tuple(int(v * rnd.uniform(.9, 1.1)) for v in look["stop"]); u, v = x + rx * f * math.cos(a), y + ry * f * math.sin(a); d.ellipse([(u - 9.5) * Z, (v - 5) * Z, (u + 9.5) * Z, (v + 5) * Z], fill=c, outline=look["line"], width=2)
+                    a = 2 * math.pi * (j + rnd.random() * .3) / n; k = rnd.uniform(.9, 1.1); c = tuple(int(b * k) for b in look["stop"]); u, v = x + rx * f * math.cos(a), y + ry * f * math.sin(a); d.ellipse([(u - 9.5) * Z, (v - 5) * Z, (u + 9.5) * Z, (v + 5) * Z], fill=c, outline=look["line"], width=2)
         if look.get("deck"):
             for v in range(-3, 4): q = v * ry / 3.6; k = math.sqrt(max(0, 1 - (q / ry) ** 2)) * (rx - 4); d.line([(x - k) * Z, (y + q) * Z, (x + k) * Z, (y + q) * Z], fill=look["line"], width=3)
         if look.get("flat"): continue  # trodden ground: no raised rim
