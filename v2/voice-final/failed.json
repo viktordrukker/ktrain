@@ -1,26 +1,6 @@
 [
 {
 "lang": "en",
-"clip": "lw_48",
-"text": "H! house!",
-"heard": "Ash, house.",
-"heard2": null,
-"cer": 0.286,
-"semitones": 3.8,
-"reason": "words"
-},
-{
-"lang": "en",
-"clip": "lw_4a",
-"text": "J! juice!",
-"heard": "Juice",
-"heard2": null,
-"cer": 0.286,
-"semitones": 0.0,
-"reason": "words"
-},
-{
-"lang": "en",
 "clip": "lw_57",
 "text": "W! whale!",
 "heard": "Whale",
@@ -128,5 +108,15 @@
 "cer": 0.083,
 "semitones": 1.1,
 "reason": "words"
+},
+{
+"lang": "en",
+"clip": "lw_53",
+"text": "S! ship!",
+"heard": "S-Ship.",
+"heard2": null,
+"cer": 0.0,
+"semitones": 6.6,
+"reason": "pitch"
 }
 ]

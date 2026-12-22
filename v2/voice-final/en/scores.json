@@ -118,12 +118,12 @@
 },
 "lw_47": {
 "cer": 0.0,
-"heard": "G. Giraffe.",
+"heard": "G. Guitar.",
 "heard2": null,
 "takes": 1,
-"semitones": -4.0,
+"semitones": 1.0,
 "lost": 0.0,
-"dur": 1.25
+"dur": 1.27
 },
 "l_48": {
 "cer": 0.0,
@@ -135,11 +135,11 @@
 "dur": 0.56
 },
 "lw_48": {
-"cer": 0.286,
-"heard": "Ash, house.",
+"cer": 0.0,
+"heard": "H. Horse.",
 "heard2": null,
 "takes": 4,
-"semitones": 3.8,
+"semitones": -1.6,
 "lost": 0.0,
 "dur": 1.28
 },
@@ -171,13 +171,13 @@
 "dur": 0.48
 },
 "lw_4a": {
-"cer": 0.286,
-"heard": "Juice",
+"cer": 0.0,
+"heard": "J. Jellyfish",
 "heard2": null,
-"takes": 4,
-"semitones": 0.0,
+"takes": 2,
+"semitones": -5.4,
 "lost": 0.0,
-"dur": 0.67
+"dur": 1.65
 },
 "l_4b": {
 "cer": 0.0,
@@ -208,12 +208,12 @@
 },
 "lw_4c": {
 "cer": 0.0,
-"heard": "L, lion.",
+"heard": "L. Lantern.",
 "heard2": null,
 "takes": 1,
-"semitones": 0.2,
+"semitones": 0.7,
 "lost": 0.0,
-"dur": 1.2
+"dur": 1.28
 },
 "l_4d": {
 "cer": 0.0,
@@ -226,12 +226,12 @@
 },
 "lw_4d": {
 "cer": 0.0,
-"heard": "M. Monkey",
+"heard": "M. Moon",
 "heard2": null,
 "takes": 1,
-"semitones": 2.2,
+"semitones": -3.0,
 "lost": 0.0,
-"dur": 1.2
+"dur": 1.01
 },
 "l_4e": {
 "cer": 0.0,
@@ -244,12 +244,12 @@
 },
 "lw_4e": {
 "cer": 0.0,
-"heard": "N. Nest.",
+"heard": "N. Notes.",
 "heard2": null,
-"takes": 1,
-"semitones": -3.0,
+"takes": 3,
+"semitones": 2.4,
 "lost": 0.0,
-"dur": 1.35
+"dur": 1.32
 },
 "l_4f": {
 "cer": 0.0,
@@ -262,12 +262,12 @@
 },
 "lw_4f": {
 "cer": 0.0,
-"heard": "O. Octopus",
+"heard": "Oh, Owl.",
 "heard2": null,
 "takes": 1,
-"semitones": -2.0,
+"semitones": -3.2,
 "lost": 0.0,
-"dur": 1.46
+"dur": 0.98
 },
 "l_50": {
 "cer": 0.0,
@@ -280,12 +280,12 @@
 },
 "lw_50": {
 "cer": 0.0,
-"heard": "P. Pig.",
+"heard": "Pea, piano.",
 "heard2": null,
-"takes": 2,
-"semitones": -1.4,
+"takes": 1,
+"semitones": -0.8,
 "lost": 0.0,
-"dur": 1.13
+"dur": 1.23
 },
 "l_51": {
 "cer": 0.0,
@@ -334,12 +334,12 @@
 },
 "lw_53": {
 "cer": 0.0,
-"heard": "S. Sun.",
+"heard": "S-Ship.",
 "heard2": null,
-"takes": 1,
-"semitones": -5.8,
+"takes": 4,
+"semitones": 6.6,
 "lost": 0.0,
-"dur": 1.39
+"dur": 0.95
 },
 "l_54": {
 "cer": 0.0,
@@ -352,12 +352,12 @@
 },
 "lw_54": {
 "cer": 0.0,
-"heard": "T-Turtle",
+"heard": "T. Telescope.",
 "heard2": null,
 "takes": 2,
-"semitones": 4.6,
+"semitones": 0.5,
 "lost": 0.0,
-"dur": 0.97
+"dur": 1.32
 },
 "l_55": {
 "cer": 0.0,
@@ -388,12 +388,12 @@
 },
 "lw_56": {
 "cer": 0.0,
-"heard": "V. Violin.",
+"heard": "V. Volcano.",
 "heard2": null,
-"takes": 1,
-"semitones": -4.0,
+"takes": 3,
+"semitones": 0.1,
 "lost": 0.0,
-"dur": 1.53
+"dur": 1.45
 },
 "l_57": {
 "cer": 0.0,
@@ -424,12 +424,12 @@
 },
 "lw_58": {
 "cer": 0.0,
-"heard": "X. Fox.",
+"heard": "X. Box.",
 "heard2": null,
-"takes": 2,
-"semitones": 0.0,
+"takes": 1,
+"semitones": -0.5,
 "lost": 0.0,
-"dur": 1.28
+"dur": 1.29
 },
 "l_59": {
 "cer": 0.0,
@@ -2410,5 +2410,41 @@
 "semitones": -0.5,
 "lost": 0.0,
 "dur": 3.79
+},
+"cd_car_1": {
+"cer": 0.0,
+"heard": "The engine is very hot and there is steam.  What shall we check?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.2,
+"lost": 0.0,
+"dur": 4.29
+},
+"cd_car_2": {
+"cer": 0.0,
+"heard": "The engine works, but the bumps shake us a lot.  What shall we check?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 4.24
+},
+"cd_car_3": {
+"cer": 0.0,
+"heard": "The engine coughed and stopped.  No fuel.  Where do we pour it?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 4.12
+},
+"cd_car_4": {
+"cer": 0.0,
+"heard": "The car does not stop well.  What shall we check?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 3.19
 }
 }
