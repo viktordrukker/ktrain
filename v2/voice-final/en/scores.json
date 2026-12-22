@@ -25,5 +25,878 @@
 "semitones": -0.6,
 "lost": 0.0,
 "dur": 1.4
+},
+"fl_41": {
+"cer": 0.0,
+"heard": "Apple. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 2.61
+},
+"l_42": {
+"cer": 0.0,
+"heard": "B.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.4
+},
+"lw_42": {
+"cer": 0.0,
+"heard": "B. Ball.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.0,
+"lost": 0.0,
+"dur": 1.14
+},
+"f_42": {
+"cer": 0.0,
+"heard": "Find the letter B.",
+"heard2": null,
+"takes": 1,
+"semitones": 3.2,
+"lost": 0.0,
+"dur": 1.37
+},
+"fl_42": {
+"cer": 0.0,
+"heard": "Ball. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.5,
+"lost": 0.0,
+"dur": 3.14
+},
+"l_43": {
+"cer": 0.0,
+"heard": "C.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.4
+},
+"lw_43": {
+"cer": 0.0,
+"heard": "C. Cat.",
+"heard2": null,
+"takes": 3,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 1.28
+},
+"f_43": {
+"cer": 0.0,
+"heard": "Find the letter C.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 1.37
+},
+"fl_43": {
+"cer": 0.0,
+"heard": "Cat. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.4,
+"lost": 0.0,
+"dur": 2.69
+},
+"l_44": {
+"cer": 0.0,
+"heard": "d.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.32
+},
+"lw_44": {
+"cer": 0.0,
+"heard": "D. Dog",
+"heard2": null,
+"takes": 1,
+"semitones": 1.1,
+"lost": 0.0,
+"dur": 1.24
+},
+"f_44": {
+"cer": 0.0,
+"heard": "Find the letter D.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.3,
+"lost": 0.0,
+"dur": 1.16
+},
+"fl_44": {
+"cer": 0.0,
+"heard": "Dog. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 2.32
+},
+"l_45": {
+"cer": 0.0,
+"heard": "E",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.4
+},
+"lw_45": {
+"cer": 0.0,
+"heard": "E. Elephant",
+"heard2": null,
+"takes": 1,
+"semitones": -4.1,
+"lost": 0.0,
+"dur": 1.06
+},
+"f_45": {
+"cer": 0.0,
+"heard": "Find the letter E.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.8,
+"lost": 0.0,
+"dur": 1.11
+},
+"fl_45": {
+"cer": 0.0,
+"heard": "Elephant. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 2.24
+},
+"l_46": {
+"cer": 0.0,
+"heard": "F.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.44
+},
+"lw_46": {
+"cer": 0.0,
+"heard": "F – Fish.",
+"heard2": null,
+"takes": 4,
+"semitones": 4.7,
+"lost": 0.0,
+"dur": 1.21
+},
+"f_46": {
+"cer": 0.0,
+"heard": "Find the letter F.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 1.28
+},
+"fl_46": {
+"cer": 0.0,
+"heard": "Fish. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 2.46
+},
+"l_47": {
+"cer": 0.0,
+"heard": "G",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.66
+},
+"lw_47": {
+"cer": 0.0,
+"heard": "G. Giraffe.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.0,
+"lost": 0.0,
+"dur": 1.25
+},
+"f_47": {
+"cer": 0.0,
+"heard": "Find the letter G.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.4,
+"lost": 0.0,
+"dur": 1.6
+},
+"fl_47": {
+"cer": 0.0,
+"heard": "Giraffe. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 2.42
+},
+"l_48": {
+"cer": 0.0,
+"heard": "H.",
+"heard2": null,
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.56
+},
+"lw_48": {
+"cer": 0.286,
+"heard": "Ash, house.",
+"heard2": null,
+"takes": 4,
+"semitones": 3.8,
+"lost": 0.0,
+"dur": 1.28
+},
+"f_48": {
+"cer": 0.0,
+"heard": "Find the letter H.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.3,
+"lost": 0.0,
+"dur": 1.93
+},
+"fl_48": {
+"cer": 0.0,
+"heard": "House. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.8,
+"lost": 0.0,
+"dur": 2.64
+},
+"l_49": {
+"cer": 0.0,
+"heard": "I.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.4
+},
+"lw_49": {
+"cer": 0.0,
+"heard": "I. Ice cream.",
+"heard2": null,
+"takes": 2,
+"semitones": 2.3,
+"lost": 0.0,
+"dur": 1.6
+},
+"f_49": {
+"cer": 0.0,
+"heard": "Find the letter I.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 1.34
+},
+"fl_49": {
+"cer": 0.0,
+"heard": "Ice cream. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 5.8,
+"lost": 0.0,
+"dur": 2.56
+},
+"l_4a": {
+"cer": 0.0,
+"heard": "Jay.",
+"heard2": null,
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.48
+},
+"lw_4a": {
+"cer": 0.286,
+"heard": "Juice",
+"heard2": null,
+"takes": 4,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.67
+},
+"f_4a": {
+"cer": 0.0,
+"heard": "Find the letter J.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.8,
+"lost": 0.0,
+"dur": 1.3
+},
+"fl_4a": {
+"cer": 0.0,
+"heard": "Juice. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 2.64
+},
+"l_4b": {
+"cer": 0.0,
+"heard": "Kay.",
+"heard2": null,
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.42
+},
+"lw_4b": {
+"cer": 0.0,
+"heard": "K-Kite.",
+"heard2": null,
+"takes": 2,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 1.04
+},
+"f_4b": {
+"cer": 0.0,
+"heard": "Find the letter K.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.3,
+"lost": 0.0,
+"dur": 1.23
+},
+"fl_4b": {
+"cer": 0.0,
+"heard": "Kite. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 4.8,
+"lost": 0.0,
+"dur": 2.64
+},
+"l_4c": {
+"cer": 0.0,
+"heard": "L.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.42
+},
+"lw_4c": {
+"cer": 0.0,
+"heard": "L, lion.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 1.2
+},
+"f_4c": {
+"cer": 0.0,
+"heard": "Find the letter L.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 1.27
+},
+"fl_4c": {
+"cer": 0.0,
+"heard": "Lion. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 3.1,
+"lost": 0.0,
+"dur": 2.4
+},
+"l_4d": {
+"cer": 0.0,
+"heard": "M.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.48
+},
+"lw_4d": {
+"cer": 0.0,
+"heard": "M. Monkey",
+"heard2": null,
+"takes": 1,
+"semitones": 2.2,
+"lost": 0.0,
+"dur": 1.2
+},
+"f_4d": {
+"cer": 0.0,
+"heard": "Find the letter M",
+"heard2": null,
+"takes": 1,
+"semitones": -4.7,
+"lost": 0.0,
+"dur": 1.24
+},
+"fl_4d": {
+"cer": 0.0,
+"heard": "Monkey. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.8,
+"lost": 0.0,
+"dur": 2.29
+},
+"l_4e": {
+"cer": 0.0,
+"heard": "N.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.48
+},
+"lw_4e": {
+"cer": 0.0,
+"heard": "N. Nest.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 1.35
+},
+"f_4e": {
+"cer": 0.0,
+"heard": "Find the letter N.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.8,
+"lost": 0.0,
+"dur": 1.44
+},
+"fl_4e": {
+"cer": 0.0,
+"heard": "Nest. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 2.56
+},
+"l_4f": {
+"cer": 0.0,
+"heard": "Oh.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.35
+},
+"lw_4f": {
+"cer": 0.0,
+"heard": "O. Octopus",
+"heard2": null,
+"takes": 1,
+"semitones": -2.0,
+"lost": 0.0,
+"dur": 1.46
+},
+"f_4f": {
+"cer": 0.0,
+"heard": "Find the letter O.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 1.51
+},
+"fl_4f": {
+"cer": 0.0,
+"heard": "Octopus. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.6,
+"lost": 0.0,
+"dur": 2.53
+},
+"l_50": {
+"cer": 0.0,
+"heard": "P.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.32
+},
+"lw_50": {
+"cer": 0.0,
+"heard": "P. Pig.",
+"heard2": null,
+"takes": 2,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 1.13
+},
+"f_50": {
+"cer": 0.0,
+"heard": "find the letter P",
+"heard2": null,
+"takes": 1,
+"semitones": 0.5,
+"lost": 0.0,
+"dur": 1.35
+},
+"fl_50": {
+"cer": 0.0,
+"heard": "Pig. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.5,
+"lost": 0.0,
+"dur": 2.52
+},
+"l_51": {
+"cer": 0.0,
+"heard": "Q",
+"heard2": null,
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.65
+},
+"lw_51": {
+"cer": 0.0,
+"heard": "Q. Queen.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.3,
+"lost": 0.0,
+"dur": 1.45
+},
+"f_51": {
+"cer": 0.0,
+"heard": "Find the letter Q.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 1.32
+},
+"fl_51": {
+"cer": 0.0,
+"heard": "Queen. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.0,
+"lost": 0.0,
+"dur": 2.85
+},
+"l_52": {
+"cer": 0.0,
+"heard": "R.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.51
+},
+"lw_52": {
+"cer": 0.0,
+"heard": "R. Rocket.",
+"heard2": null,
+"takes": 2,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 1.28
+},
+"f_52": {
+"cer": 0.0,
+"heard": "Find the letter R.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.4,
+"lost": 0.0,
+"dur": 1.63
+},
+"fl_52": {
+"cer": 0.0,
+"heard": "Rocket. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 2.24
+},
+"l_53": {
+"cer": 0.0,
+"heard": "S.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"lw_53": {
+"cer": 0.0,
+"heard": "S. Sun.",
+"heard2": null,
+"takes": 1,
+"semitones": -5.8,
+"lost": 0.0,
+"dur": 1.39
+},
+"f_53": {
+"cer": 0.0,
+"heard": "Find the letter S.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.1,
+"lost": 0.0,
+"dur": 1.25
+},
+"fl_53": {
+"cer": 0.029,
+"heard": "Son. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 2.64
+},
+"l_54": {
+"cer": 0.0,
+"heard": "T.",
+"heard2": null,
+"takes": 6,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.33
+},
+"lw_54": {
+"cer": 0.0,
+"heard": "T-Turtle",
+"heard2": null,
+"takes": 2,
+"semitones": 4.6,
+"lost": 0.0,
+"dur": 0.97
+},
+"f_54": {
+"cer": 0.0,
+"heard": "Find the letter T.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.9,
+"lost": 0.0,
+"dur": 1.54
+},
+"fl_54": {
+"cer": 0.0,
+"heard": "Turtle. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.1,
+"lost": 0.0,
+"dur": 2.57
+},
+"l_55": {
+"cer": 0.0,
+"heard": "you",
+"heard2": null,
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.53
+},
+"lw_55": {
+"cer": 0.0,
+"heard": "U Umbrella",
+"heard2": null,
+"takes": 1,
+"semitones": 2.5,
+"lost": 0.0,
+"dur": 1.72
+},
+"f_55": {
+"cer": 0.0,
+"heard": "Find the letter U.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 1.39
+},
+"fl_55": {
+"cer": 0.0,
+"heard": "Umbrella. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 3.36
+},
+"l_56": {
+"cer": 0.0,
+"heard": "V",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.48
+},
+"lw_56": {
+"cer": 0.0,
+"heard": "V. Violin.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.0,
+"lost": 0.0,
+"dur": 1.53
+},
+"f_56": {
+"cer": 0.0,
+"heard": "Find the letter V.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 1.45
+},
+"fl_56": {
+"cer": 0.0,
+"heard": "Violin. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.4,
+"lost": 0.0,
+"dur": 2.9
+},
+"l_57": {
+"cer": 0.0,
+"heard": "W.",
+"heard2": null,
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.73
+},
+"lw_57": {
+"cer": 0.286,
+"heard": "Whale",
+"heard2": null,
+"takes": 4,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.77
+},
+"f_57": {
+"cer": 0.0,
+"heard": "Find the letter W.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.3,
+"lost": 0.0,
+"dur": 1.56
+},
+"fl_57": {
+"cer": 0.0,
+"heard": "Whale. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 2.64
+},
+"l_58": {
+"cer": 0.0,
+"heard": "x.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.56
+},
+"lw_58": {
+"cer": 0.0,
+"heard": "X. Fox.",
+"heard2": null,
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 1.28
+},
+"f_58": {
+"cer": 0.0,
+"heard": "Find the letter X.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.4,
+"lost": 0.0,
+"dur": 1.38
+},
+"l_59": {
+"cer": 0.0,
+"heard": "Why?",
+"heard2": null,
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.65
+},
+"lw_59": {
+"cer": 0.0,
+"heard": "Y, yo-yo.",
+"heard2": null,
+"takes": 2,
+"semitones": -2.5,
+"lost": 0.0,
+"dur": 1.6
+},
+"f_59": {
+"cer": 0.059,
+"heard": "Find the letter Yi.",
+"heard2": null,
+"takes": 4,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 1.37
+},
+"fl_59": {
+"cer": 0.0,
+"heard": "Yo-yo. What letter does it start with?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.3,
+"lost": 0.0,
+"dur": 2.56
+},
+"l_5a": {
+"cer": 0.0,
+"heard": "Z",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.64
 }
 }
