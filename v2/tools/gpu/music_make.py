@@ -1,8 +1,6 @@
 """Music of ktrain v2: ACE-Step 1.5 XL turbo (MIT) through diffusers. Works on a processor or a GPU.
-usage: music_make.py MODEL_DIR OUT_DIR [theme ...]   -> OUT_DIR/<theme>-<n>.wav (raw, 48 kHz)
 """
-import sys, os, time, torch, soundfile as sf
-from diffusers import AceStepPipeline
+import os
 
 SOFT = ("Purely instrumental, no vocals, no drums, no percussion, no bass drop. Soft attacks, narrow dynamics, "
         "warm analog tone, gentle and unobtrusive, steady from start to end, close intimate recording.")
@@ -28,27 +26,30 @@ T = {  # theme: seconds, bpm, key, lyric tag, prompts
    "Night walk under lanterns: mellow kalimba and harp over a deep warm pad, slow felt piano chords. Calm, safe, dreamy."]),
 }
 
-def main():
-    model, out, names = sys.argv[1], sys.argv[2], sys.argv[3:] or list(T)
-    dev = "cuda" if torch.cuda.is_available() else "cpu"
-    pipe = AceStepPipeline.from_pretrained(model, torch_dtype=torch.bfloat16)
-    pipe.vae.to(torch.float32); decode = pipe.vae.decode
+def load(model):
+    """8 GB of video memory: the 8.3 GB transformer visits the card block by block, everything else goes there whole"""
+    import torch; from diffusers import AceStepPipeline
+    cuda = torch.cuda.is_available(); pipe = AceStepPipeline.from_pretrained(model, torch_dtype=torch.bfloat16)
+    if cuda:
+        pipe.text_encoder.to("cuda"); pipe.condition_encoder.to("cuda")
+        pipe.transformer.enable_group_offload(onload_device=torch.device("cuda"), offload_device=torch.device("cpu"), offload_type="block_level", num_blocks_per_group=4)
+    pipe.vae.to("cuda" if cuda else "cpu", torch.float32); decode = pipe.vae.decode
     pipe.vae.decode = lambda z, *a, **k: decode(z.float(), *a, **k)   # the decoder sounds cleaner in float32
-    pipe.enable_model_cpu_offload() if dev == "cuda" else pipe
-    pipe.vae.enable_tiling()
-    os.makedirs(out, exist_ok=True)
-    for name in names:
-        sec, bpm, key, prompts = T[name]
-        for i in range(5):
-            f = f"{out}/{name}-{i+1}.wav"
-            if os.path.exists(f): continue
-            t = time.time()
-            with torch.inference_mode():
-                a = pipe(prompt=prompts[i % 2] + " " + SOFT, lyrics="[Instrumental]", audio_duration=float(os.environ.get("SEC", sec)),
-                         bpm=bpm, keyscale=key, timesignature="4", num_inference_steps=8,
-                         generator=torch.Generator("cpu").manual_seed(100 + i * 17)).audios[0]
-            sf.write(f + ".tmp", a.T.float().cpu().numpy(), pipe.sample_rate, format="WAV", subtype="PCM_24"); os.rename(f + ".tmp", f)
-            print(f"done {name}-{i+1} {time.time()-t:.0f}s", flush=True)
+    pipe.vae.enable_tiling(); return pipe
 
-if __name__ == "__main__":
-    main()
+def make(pipe, name, i, f, sec=None):
+    import torch, soundfile as sf
+    s, bpm, key, prompts = T[name]
+    with torch.inference_mode():
+        a = pipe(prompt=prompts[i % 2] + " " + SOFT, lyrics="[Instrumental]", audio_duration=float(sec or s), bpm=bpm, keyscale=key, timesignature="4",
+                 num_inference_steps=8, generator=torch.Generator("cpu").manual_seed(100 + i * 17)).audios[0]
+    sf.write(f + ".tmp", a.T.float().cpu().numpy(), pipe.sample_rate, format="WAV", subtype="PCM_24"); os.replace(f + ".tmp", f)
+
+def fake(name, i, f, sec=None):
+    """dry run: slow soft tones instead of the model, enough to test the loop, the measurements and the choice"""
+    import numpy as np, soundfile as sf
+    s, bpm, *_ = T[name]; s = sec or s; sr = 48000; t = np.arange(int(s * sr)) / sr; b = 120 / bpm; y = np.zeros(len(t))
+    for k in range(int(s / b)):
+        a = int(k * b * sr); u = np.arange(min(3 * sr, len(t) - a)) / sr; h = 220 * 2 ** ([0, 4, 7, 12, 9, 7, 4, 2][k % 8] / 12)
+        y[a:a + len(u)] += np.sin(2 * np.pi * h * u) * np.exp(-u * 1.6) * np.clip(u / .03, 0, 1)
+    sf.write(f, np.c_[y, y] * .2 + np.random.default_rng(i).normal(0, 1e-4, (len(y), 2)), sr, subtype="PCM_24")

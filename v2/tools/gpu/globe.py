@@ -22,7 +22,7 @@ def earth(geojson):
     land = np.asarray(m.resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2.2))) / 255.
     land = np.clip((land - .5) * 3 + .5, 0, 1)[..., None]
     lat = np.abs(np.linspace(90, -90, H))[:, None]; lon = np.linspace(-180, 180, W)[None]; la = np.linspace(90, -90, H)[:, None]
-    n = wash(3)[..., None]; col = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
+    n = (wash(3) * np.clip((84 - lat) / 10, 0, 1))[..., None]; col = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float)
     sea = col("#5f97b4") + n * 46; green = col("#86a765") + n * 60; sand = col("#d9bf86") + n * 40; ice = col("#f3f1ea") + n * 14
     b = lambda lo, la_, ro, ra, k=1.: np.exp(-(((lon - lo) / ro) ** 2 + ((la - la_) / ra) ** 2) ** 2) * k
     dry = np.clip(b(12, 23, 34, 11) + b(47, 25, 16, 12) + b(65, 40, 16, 8) + b(100, 42, 18, 6) + b(134, -25, 16, 9) + b(-109, 33, 9, 8) + b(20, -24, 7, 7), 0, 1)

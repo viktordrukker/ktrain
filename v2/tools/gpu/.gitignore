@@ -1,0 +1,6 @@
+.venv/
+bin/
+models/
+work/
+work-dry/
+__pycache__/

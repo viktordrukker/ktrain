@@ -1,5 +1,4 @@
 """Raw takes -> seamless, quiet, soft loops, with measurements.
-usage: music_master.py RAW_DIR OUT_DIR AST_DIR theme [theme ...]
 Loop: the end of the loop is blended into the sound that comes just before its start, so the wrap is one continuous wave.
 """
 import sys, json, glob, os, subprocess, warnings
@@ -34,21 +33,29 @@ def loop(x):
     o[-k:] = (o[-k:] * fo + x[s - k:s] * fi) / norm
     return o, rho, d
 
+def calm_attacks(y, keep=.3):
+    """clicks and knocks are vertical lines in the spectrogram: they stay at a third, the sounding notes are not touched"""
+    out = np.zeros_like(y)
+    for c in range(y.shape[1]):
+        S = librosa.stft(y[:, c], n_fft=2048, hop_length=512); _, P = librosa.decompose.hpss(S, mask=True, kernel_size=(31, 31))
+        out[:, c] = librosa.istft(S * (1 - P * (1 - keep)), hop_length=512, n_fft=2048, length=len(y))
+    return out
+
 def soften(o):
-    """filter, slow levelling and a soft limiter, computed on three turns of the loop so the seam stays clean"""
-    n = len(o); y = np.vstack([o, o, o])
+    """filter, slow levelling and a soft limiter, computed with 12 s of the neighbouring turns on both sides so the seam stays clean"""
+    n = len(o); q0 = 12 * SR; y = np.vstack([o[-q0:], o, o[:q0]])
     y = signal.sosfilt(signal.butter(2, 7000, "low", fs=SR, output="sos"), y, axis=0)
     y = signal.sosfilt(signal.butter(2, 45, "high", fs=SR, output="sos"), y, axis=0)
-    mono = np.sqrt((y ** 2).mean(1)); g = SR // 100
+    y = calm_attacks(y); mono = np.sqrt((y ** 2).mean(1)); g = SR // 100
     env = np.sqrt((mono[:len(mono) // g * g].reshape(-1, g) ** 2).mean(1)) + 1e-6
     slow = np.convolve(env, np.hanning(400) / np.hanning(400).sum(), "same"); ref = np.median(slow)
     gain = (ref / np.maximum(slow, ref * .25)) ** .5                              # half of the slow swells
     pk = np.maximum.reduce([np.roll(env, i) for i in range(-3, 4)]); q = pk / (slow + 1e-6)
     att = np.where(q > 1.8, (1.8 / q) ** .5, 1); att = np.convolve(att, np.hanning(15) / np.hanning(15).sum(), "same")  # round the attacks
     G = np.interp(np.arange(len(y)), np.arange(len(gain)) * g + g / 2, gain * att)[:, None]; y = y * G
-    y *= 10 ** ((LUFS - pyln.Meter(SR).integrated_loudness(y[n:2 * n])) / 20)
+    y *= 10 ** ((LUFS - pyln.Meter(SR).integrated_loudness(y[q0:q0 + n])) / 20)
     lim = 10 ** (PEAK / 20); y = np.where(np.abs(y) > lim * .7, np.sign(y) * (lim * .7 + lim * .3 * np.tanh((np.abs(y) - lim * .7) / (lim * .3))), y)
-    return y[n:2 * n]
+    return y[q0:q0 + n]
 
 def measure(f, tagger):
     x, sr = librosa.load(f, sr=SR, mono=False); x = np.atleast_2d(x).T; m = x.mean(1)
@@ -57,7 +64,7 @@ def measure(f, tagger):
     S = np.abs(librosa.stft(m, n_fft=2048, hop_length=512)); fr = librosa.fft_frequencies(sr=SR, n_fft=2048)
     P = S ** 2; mel = librosa.power_to_db(librosa.feature.melspectrogram(S=P, sr=SR, n_mels=64), ref=np.max, top_db=60)
     flux = np.maximum(np.diff(mel, axis=1), 0).mean(0); fps = SR / 512
-    on = librosa.onset.onset_detect(onset_envelope=np.r_[0, flux], sr=SR, hop_length=512, delta=1.5)
+    on = librosa.onset.onset_detect(onset_envelope=np.r_[0, flux], sr=SR, hop_length=512, delta=.12, wait=8)
     H, Pe = librosa.decompose.hpss(S)
     w = np.r_[m[-6 * SR:], m[:6 * SR]]; ws = np.abs(librosa.stft(w, n_fft=2048, hop_length=512)) ** 2   # the wrap, as a player would play it
     wm = librosa.power_to_db(librosa.feature.melspectrogram(S=ws, sr=SR, n_mels=64), ref=np.max(librosa.feature.melspectrogram(S=P, sr=SR, n_mels=64)), top_db=60)
@@ -71,6 +78,11 @@ def measure(f, tagger):
         quiet_gap_db=round(float(env.min() - np.median(env)), 1), swell_db=round(float(env.max() - np.median(env)), 1))
     out.update(tagger(librosa.resample(m, orig_sr=SR, target_sr=16000))); return out
 
+def save(f, d):
+    """whole or not at all: the laptop may fall asleep in the middle"""
+    with open(f + ".tmp", "w", encoding="utf-8") as h: json.dump(d, h, indent=1, ensure_ascii=False, default=float)
+    os.replace(f + ".tmp", f)
+
 def make_tagger(d):
     import torch; from transformers import AutoFeatureExtractor, ASTForAudioClassification
     fe, net = AutoFeatureExtractor.from_pretrained(d), ASTForAudioClassification.from_pretrained(d).eval(); L = net.config.id2label
@@ -83,14 +95,14 @@ def make_tagger(d):
         r["heard"] = ", ".join(f"{L[i]} {p.mean(0)[i]:.2f}" for i in np.argsort(-p.mean(0))[:6]); return r
     return f
 
-if __name__ == "__main__":
-    raw, out, ast, *names = sys.argv[1:]; os.makedirs(out, exist_ok=True); tag = make_tagger(ast)
-    db = f"{out}/measure.json"; res = json.load(open(db)) if os.path.exists(db) else {}
-    for n in names:
-        for f in sorted(glob.glob(f"{raw}/{n}-*.wav")):
-            k = os.path.basename(f)[:-4]; mp = f"{out}/{k}.mp3"
-            x, sr = sf.read(f); assert sr == SR; x = x if x.ndim == 2 else x[:, None].repeat(2, 1)
-            o, rho, d = loop(x); y = soften(o); sf.write(f"{out}/{k}.wav", y, SR, subtype="PCM_24")
-            subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", f"{out}/{k}.wav", "-c:a", "libmp3lame", "-b:a", "112k", "-ar", "48000", "-id3v2_version", "0", "-write_xing", "1", mp], check=True)
-            os.remove(f"{out}/{k}.wav"); res[k] = dict(measure(mp, tag), loop_match=round(rho, 2), loop_dist=round(d, 3)); json.dump(res, open(db, "w"), indent=1, ensure_ascii=False)
-            print(k, json.dumps(res[k], ensure_ascii=False), flush=True)
+def one(f, out, tag):
+    """raw take -> mp3 next to its measurements; returns the measurements"""
+    k = os.path.basename(f)[:-4]; mp, wav = f"{out}/{k}.mp3", f"{out}/{k}.tmp.wav"
+    x, sr = sf.read(f); assert sr == SR; x = x if x.ndim == 2 else x[:, None].repeat(2, 1)
+    o, rho, d = loop(x); y = soften(o)
+    n = len(y); L = round(n / 1152) * 1152; t = np.linspace(0, n, L, endpoint=False); y = np.vstack([y, y[:1]])   # whole MP3 frames, or the encoder leaves a
+    y = np.stack([np.interp(t, np.arange(n + 1), y[:, c]) for c in (0, 1)], 1); sf.write(wav, y, SR, subtype="PCM_24")
+    kbps = 128 if len(y) / SR < 98 else 112 if len(y) / SR < 112 else 96
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-i", wav, "-c:a", "libmp3lame", "-b:a", f"{kbps}k", "-ar", "48000", "-id3v2_version", "0", "-write_xing", "1", mp], check=True)
+    os.remove(wav); gap = sf.info(mp).frames - L                                                                  # millisecond of silence at the wrap
+    return dict(measure(mp, tag), gap_samples=gap, loop_match=round(rho, 2), loop_dist=round(d, 4))
