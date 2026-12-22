@@ -358,5 +358,155 @@
 "cer": 0.333,
 "semitones": 0.0,
 "reason": "words"
+},
+{
+"lang": "uz",
+"clip": "rw_58-4f-4e-51-49-5a-49",
+"text": "Xonqizi.",
+"heard": "Zangkize.",
+"heard2": "Zonkizi.",
+"cer": 0.286,
+"semitones": -0.5,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_58-4f-4e",
+"text": "Xon.",
+"heard": "SON",
+"heard2": "son.",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "rw_51-55-52-42-41-51-41",
+"text": "Qurbaqa.",
+"heard": "Kurbaka.",
+"heard2": "Ko’rbaqa.",
+"cer": 0.286,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_51-55-52",
+"text": "Qur.",
+"heard": "KOR",
+"heard2": "Qo’r.",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_53-48-49",
+"text": "Shi.",
+"heard": "SHI",
+"heard2": "She’",
+"cer": 0.0,
+"semitones": -6.6,
+"reason": "pitch"
+},
+{
+"lang": "uz",
+"clip": "sl_42-55-53",
+"text": "Bus.",
+"heard": "VAS",
+"heard2": "Bas",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_4e-41-59",
+"text": "Nay.",
+"heard": "Nei.",
+"heard2": "Ney.",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_56-45",
+"text": "Ve.",
+"heard": "왜?",
+"heard2": "V?",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_58-4f",
+"text": "Xo.",
+"heard": "Ha!",
+"heard2": "Ho!",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_50-49",
+"text": "Pi.",
+"heard": "Pai.",
+"heard2": "Pay.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_50-45",
+"text": "Pe.",
+"heard": "P",
+"heard2": "P",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_44-49",
+"text": "Di.",
+"heard": "D.",
+"heard2": "D.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_42-49",
+"text": "Bi.",
+"heard": "Ba!",
+"heard2": "Ba?",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_42-45",
+"text": "Be.",
+"heard": "B.",
+"heard2": "Me?",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_51-45",
+"text": "Qe.",
+"heard": "9",
+"heard2": "Ku?",
+"cer": 1.0,
+"semitones": 0.0,
+"reason": "words"
 }
 ]
