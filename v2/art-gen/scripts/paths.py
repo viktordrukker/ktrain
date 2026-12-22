@@ -14,25 +14,25 @@ MOVED = {
  "cubs-land": {2: (24, 88.6), 3: (38.6, 82.6), 5: (65, 82.4)},
 }  # real centres where the painter moved a stop: {"id": {number: (x, y)}}
 SEED = {"snow-port": 53}
-KEEP = {"snow-land": [(600, 760, 830, 846), (600, 760, 690, 868)]}  # places where the painter added something of its own: the first picture stays
+KEEP = {"cubs-port": [(890, 1200, 1100, 1335)], "snow-land": [(600, 760, 830, 846), (600, 760, 690, 868)]}  # places where the painter added something of its own: the first picture stays
 ALL = [f"{k}-{o}" for k in ("sky", "snow", "sound", "spark", "cubs", "swift", "steppe") for o in ("land", "port")]
 # path colour, darker line, stop colour, stop edge, stream (None: no water), seams across the path
 LOOK = {
  "sky": dict(puffs=True, soft=(2, 3), path=(190, 150, 112), line=(140, 102, 74), stop=(255, 252, 246), edge=(196, 190, 208), water=None, seams=15),
  "snow": dict(soft=(2.5, 1.5), path=(116, 138, 192), line=(112, 134, 188), stop=(182, 200, 234), edge=(82, 92, 128), water=(136, 196, 216), seams=0),
- "sound": dict(soft=(1.5, 1), path=(122, 112, 128), line=(66, 60, 84), stop=(150, 136, 142), edge=(72, 64, 88), water=None, seams=20),
+ "sound": dict(cobble=True, flat=True, soft=(1.2, 1), path=(98, 90, 112), line=(60, 56, 82), stop=(116, 106, 124), edge=(72, 64, 88), water=None, seams=20),
  "spark": dict(soft=(0, 0), path=(134, 92, 56), line=(84, 54, 32), stop=(206, 166, 92), edge=(120, 84, 40), post=True, water=None, seams=18),
  "cubs": dict(flat=True, soft=(3.5, 4), path=(190, 174, 122), line=(166, 160, 100), stop=(208, 192, 144), edge=(142, 130, 84), water=(140, 186, 196), seams=0),
- "swift": dict(soft=(1.5, 1), path=(112, 98, 100), line=(58, 56, 76), stop=(116, 128, 158), edge=(48, 58, 92), water=None, seams=17),
+ "swift": dict(deck=True, flat=True, soft=(1.2, .8), path=(86, 86, 110), line=(48, 54, 84), stop=(98, 100, 126), edge=(48, 58, 92), water=None, seams=17),
  "steppe": dict(flat=True, soft=(3.5, 4), path=(206, 188, 130), line=(190, 182, 110), stop=(220, 204, 152), edge=(170, 150, 100), water=(140, 192, 212), seams=0),
 }
 P = {
  "sky": "a winding pier of wooden planks that crosses the sea of clouds, made of short low plank bridges which join seven small islands of real fluffy cumulus cloud. Every island has billowing puffy uneven edges that melt softly into the sea of clouds around it, warm cream light above, very pale lilac shade below and a flat quiet top, painted in the same soft watercolour way as the clouds around; no plates, no discs, no dark outlines, no hard shadows",
  "snow": "a well-trodden winding footpath pressed down into the deep snow of an evening valley, a little darker than the fresh snow, with soft uneven drifts and banks of fresh snow along both sides, and along it seven big flat grey stones of the same kind, each with a low dark stone rim and a flat smooth cap of snow on top, all seven alike; no footprints, no pits, no humps. A narrow frozen river, a clearly turquoise ribbon of smooth empty ice with a few fine white cracks between snowy banks, winds away into the distance and fades there, and the path crosses it on a few flat snow-covered stones",
- "sound": "a lighter winding strip of old cobblestones laid into the dark street, wet and softly shining at night, with seven flat round slabs of smooth pale stone",
+ "sound": "a winding strip of small old grey-violet cobblestones laid flush into the dark street, wet, with soft warm glints of the lanterns, and along it seven round places paved with rings of the same small worn cobblestones, level with the street, a little lighter than the big slabs around, in the same dim evening light; no plates, no discs, nothing white, nothing raised",
  "spark": "a winding walkway on the wooden floor, made of narrow boards that join seven flat round plates of worn brass with small rivets on the rim and a smooth plain middle",
  "cubs": "a winding forest trail of bare pale earth through the moss with uneven edges of grass, moss, small roots and pebbles, and along it seven roundish trampled clearings of smooth bare earth; no plates, no discs, and a small clear shallow stream that the trail crosses on a few flat grey stones",
- "swift": "a winding narrow walkway of old wooden boards lying on the slate-blue tiled roof at the blue hour, joining seven flat round smooth stone slabs",
+ "swift": "a narrow winding roofers' walkway of old weathered grey boards lying on the slate-blue roof tiles at the blue hour, and along it seven low roundish landings nailed together from the same weathered boards, lying close on the tiles, in the same dim blue evening light; no plates, no discs, nothing white",
  "steppe": "a winding field road of pale trodden earth through the young grass with two faint wheel ruts and uneven grassy edges, and along it seven roundish trampled clearings of smooth bare earth; no plates, no discs, and a small shallow clear river that the road crosses by a ford with a few flat stones",
 }
 def prompt(k, o="land"): return ("Finish this rough sketch as a hand-painted background from a 2D anime feature film, gouache and poster paint, soft natural colours, low contrast, gentle light: " + P[k] + (". The last part climbs as low wooden steps to a small round landing on two wooden posts in front of the wall" if k + o == "sparkport" else "") +
@@ -90,7 +90,15 @@ def draw(im, o, look):
                 u, v = x + rx * 1.02 * math.cos(a), y + ry * 1.0 * math.sin(a) + 4; r *= ry * (1.25 if math.sin(a) > -.2 else .8)
                 for g, c in ((0, look["edge"]), (.12, (222, 214, 228)), (.26, (244, 238, 242)), (.42, look["stop"])): ell(u - r * g * .3, v + 7 - r * g * 1.05, r * 1.35 * (1 - g * .55), r * (1 - g * .55), c, .08)
             ell(x, y - 2, rx * .98, ry * .95, look["stop"], .05); continue
-        if look.get("flat"): ell(x, y, rx + 9, ry + 7, look["path"], .1); ell(x, y, rx - 4, ry - 4, look["stop"], .1); continue  # trodden ground: no raised rim
+        if look.get("flat"): ell(x, y, rx + 9, ry + 7, look["path"], .1); ell(x, y, rx - 4, ry - 4, look["stop"], .1)
+        if look.get("cobble"):  # rings of small stones
+            for f in (.94, .74, .54, .34, .15):
+                n = int(26 * f) + 3
+                for j in range(n):
+                    a = 2 * math.pi * (j + rnd.random() * .3) / n; c = tuple(int(v * rnd.uniform(.9, 1.1)) for v in look["stop"]); u, v = x + rx * f * math.cos(a), y + ry * f * math.sin(a); d.ellipse([(u - 9.5) * Z, (v - 5) * Z, (u + 9.5) * Z, (v + 5) * Z], fill=c, outline=look["line"], width=2)
+        if look.get("deck"):
+            for v in range(-3, 4): q = v * ry / 3.6; k = math.sqrt(max(0, 1 - (q / ry) ** 2)) * (rx - 4); d.line([(x - k) * Z, (y + q) * Z, (x + k) * Z, (y + q) * Z], fill=look["line"], width=3)
+        if look.get("flat"): continue  # trodden ground: no raised rim
         ell(x, y + 9, rx + 5, ry + 5, look["edge"], .05); ell(x, y, rx, ry, look["stop"], .05)
     n, m = (np.array(v.resize((w, h), Image.LANCZOS)) for v in (big, mask)); wob, blur = look["soft"]  # uneven, softer edges: a ruler-straight sketch gives plastic plates
     if wob:
