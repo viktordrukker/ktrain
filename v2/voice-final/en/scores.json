@@ -4534,5 +4534,419 @@
 "semitones": -1.2,
 "lost": 0.0,
 "dur": 2.85
+},
+"cm_0_2": {
+"cer": 0.0,
+"heard": "the little fox is angry what should he do",
+"heard2": null,
+"takes": 1,
+"semitones": 0.8,
+"lost": 0.0,
+"dur": 2.93
+},
+"co_0_0": {
+"cer": 0.0,
+"heard": "Hit him.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"cr_0_0": {
+"cer": 0.0,
+"heard": "the wolf cub is hurt and cries now both feel bad",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 3.28
+},
+"co_0_1": {
+"cer": 0.0,
+"heard": "Say, it is mine, give it back.",
+"heard2": null,
+"takes": 1,
+"semitones": 2.2,
+"lost": 0.0,
+"dur": 2.25
+},
+"cr_0_1": {
+"cer": 0.0,
+"heard": "the wolf cub gave it back and said sorry then they took turns",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 4.63
+},
+"co_0_2": {
+"cer": 0.0,
+"heard": "Walk away silently.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 1.36
+},
+"cr_0_2": {
+"cer": 0.0,
+"heard": "The wolf cub did not even know he hurt a friend.  It is better to say it.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 4.35
+},
+"cm_1_0": {
+"cer": 0.0,
+"heard": "The fox and the wolf cub are playing ball.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.6,
+"lost": 0.0,
+"dur": 2.21
+},
+"cm_1_1": {
+"cer": 0.0,
+"heard": "the little hare is new here he stands alone and watches",
+"heard2": null,
+"takes": 1,
+"semitones": -1.0,
+"lost": 0.0,
+"dur": 3.69
+},
+"cm_1_2": {
+"cer": 0.0,
+"heard": "the little fox noticed him what should he do",
+"heard2": null,
+"takes": 1,
+"semitones": -0.9,
+"lost": 0.0,
+"dur": 3.2
+},
+"co_1_0": {
+"cer": 0.0,
+"heard": "Invite him to play.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 1.4
+},
+"cr_1_0": {
+"cer": 0.0,
+"heard": "It is more fun with three.  The fox has a new friend.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 3.4
+},
+"co_1_1": {
+"cer": 0.0,
+"heard": "Turn away.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.4,
+"lost": 0.0,
+"dur": 0.89
+},
+"cr_1_1": {
+"cer": 0.033,
+"heard": "The hair left feeling sad.  Do you remember not knowing anybody?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 4.0
+},
+"co_1_2": {
+"cer": 0.0,
+"heard": "Laugh at him.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.0,
+"lost": 0.0,
+"dur": 0.85
+},
+"cr_1_2": {
+"cer": 0.043,
+"heard": "The hair is hurt.  Laugh together, not at someone.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 3.54
+},
+"cm_2_0": {
+"cer": 0.0,
+"heard": "The little fox played ball at home.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.8,
+"lost": 0.0,
+"dur": 2.11
+},
+"cm_2_1": {
+"cer": 0.0,
+"heard": "The ball hit the teapot.  It fell and cracked.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.1,
+"lost": 0.0,
+"dur": 2.88
+},
+"cm_2_2": {
+"cer": 0.0,
+"heard": "Mom will ask what happened. What should he do?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 2.88
+},
+"co_2_0": {
+"cer": 0.0,
+"heard": "Tell the truth.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.75
+},
+"cr_2_0": {
+"cer": 0.0,
+"heard": "Mom sighed and hugged him.  They cleaned up together.  The truth made it easier.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 4.8
+},
+"co_2_1": {
+"cer": 0.0,
+"heard": "Say it was the wolf cub.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.1,
+"lost": 0.0,
+"dur": 1.56
+},
+"cr_2_1": {
+"cer": 0.0,
+"heard": "The wolf cub was blamed for nothing.  Now the fox feels ashamed.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.2,
+"lost": 0.0,
+"dur": 4.68
+},
+"co_2_2": {
+"cer": 0.0,
+"heard": "Hide",
+"heard2": null,
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.71
+},
+"cr_2_2": {
+"cer": 0.0,
+"heard": "Hiding is scary and boring and they will find the teapot anyway.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 3.84
+},
+"cm_3_0": {
+"cer": 0.0,
+"heard": "The little fox plays in the yard.  Mom is close by on a bench.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.4,
+"lost": 0.0,
+"dur": 4.1
+},
+"cm_3_1": {
+"cer": 0.0,
+"heard": "A grown-up he does not know says, come, I have a puppy in my car.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 4.08
+},
+"cm_3_2": {
+"cer": 0.0,
+"heard": "He would like to see the puppy.  What should he do?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.4,
+"lost": 0.0,
+"dur": 2.77
+},
+"co_3_0": {
+"cer": 0.0,
+"heard": "Go and see.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.8
+},
+"cr_3_0": {
+"cer": 0.0,
+"heard": "Stop. Never go with strangers, not even for a puppy.  Choose again.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.0,
+"lost": 0.0,
+"dur": 4.73
+},
+"co_3_1": {
+"cer": 0.0,
+"heard": "Shout no and run to mom.",
+"heard2": null,
+"takes": 1,
+"semitones": -5.3,
+"lost": 0.0,
+"dur": 1.61
+},
+"cr_3_1": {
+"cer": 0.0,
+"heard": "right mom is proud shouting and running away is not rude here",
+"heard2": null,
+"takes": 1,
+"semitones": -1.1,
+"lost": 0.0,
+"dur": 4.51
+},
+"co_3_2": {
+"cer": 0.0,
+"heard": "Say your name and address.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 1.88
+},
+"cr_3_2": {
+"cer": 0.0,
+"heard": "We do not tell strangers where we live.  Choose again.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 2.91
+},
+"cm_4_0": {
+"cer": 0.0,
+"heard": "The little fox is in a shop with mom, he is looking at the apples.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 3.52
+},
+"cm_4_1": {
+"cer": 0.0,
+"heard": "He turns around and mom is not there.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.7,
+"lost": 0.0,
+"dur": 2.0
+},
+"cm_4_2": {
+"cer": 0.0,
+"heard": "What is the best thing to do?",
+"heard2": null,
+"takes": 1,
+"semitones": 3.4,
+"lost": 0.0,
+"dur": 2.03
+},
+"co_4_0": {
+"cer": 0.0,
+"heard": "Run outside to look.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.1,
+"lost": 0.0,
+"dur": 1.53
+},
+"cr_4_0": {
+"cer": 0.0,
+"heard": "There are cars outside and mom looks inside.  Stay in the shop.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.6,
+"lost": 0.0,
+"dur": 3.88
+},
+"co_4_1": {
+"cer": 0.0,
+"heard": "Go to the cashier and say, I am lost.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.0,
+"lost": 0.0,
+"dur": 3.2
+},
+"cr_4_1": {
+"cer": 0.0,
+"heard": "The cashier called mom on the speaker.  Mom came running.  Learn mom's phone number.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 4.93
+},
+"co_4_2": {
+"cer": 0.0,
+"heard": "Hide and wait.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 0.96
+},
+"cr_4_2": {
+"cer": 0.0,
+"heard": "That makes it hard to find you.  Stay where you can be seen and call a worker.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 4.13
+},
+"cm_5_0": {
+"cer": 0.048,
+"heard": "The little fox tickles the hair.  Both laugh.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.4,
+"lost": 0.0,
+"dur": 2.67
+},
+"cm_5_1": {
+"cer": 0.0,
+"heard": "The hare says, stop, I do not like it.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.8,
+"lost": 0.0,
+"dur": 2.48
+},
+"cm_5_2": {
+"cer": 0.0,
+"heard": "But the fox still has fun.  What should he do?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.5,
+"lost": 0.0,
+"dur": 3.08
 }
 }
