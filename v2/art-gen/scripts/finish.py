@@ -1,5 +1,5 @@
 """From raw PNG to the files of the game.
-python finish.py hero  <raw.png> <out.webp> [--like base.png]  cut out, 900 px high, under 120 KB (all moods of a hero share one crop: --box)
+python finish.py heroes <raw/mood> <out dir> <id,id>  cut out, 900 px high, under 120 KB; four moods share one outline and one frame
 python finish.py world <raw.png> <out.webp>   exact size, calm middle and lower third, under 250 KB
 python finish.py primer <raw.png> <out.webp>  640x640, under 60 KB
 python finish.py word  <raw.png> <out.webp>   512x512 on #fcfaf2"""
@@ -15,8 +15,8 @@ def mask(im):
     _s = _s or new_session("birefnet-general-lite")
     return np.array(remove(im, session=_s, only_mask=True).convert("L"))
 
-def cutout(im):
-    im = im.convert("RGB"); a = mask(im).astype(np.float32) / 255; f = np.array(im).astype(np.float32)
+def cutout(im, m=None):
+    im = im.convert("RGB"); a = (mask(im) if m is None else m).astype(np.float32) / 255; f = np.array(im).astype(np.float32)
     bg = np.median(np.concatenate([f[:6].reshape(-1, 3), f[:, :6].reshape(-1, 3), f[:, -6:].reshape(-1, 3)]), 0)
     a = np.clip((a - 0.06) / 0.88, 0, 1)
     # take the grey of the studio wall out of the half-transparent edge
@@ -24,11 +24,30 @@ def cutout(im):
     rgb = np.where(a[..., None] > 0.98, f, rgb)
     return Image.fromarray(np.dstack([np.clip(rgb, 0, 255), a * 255]).astype(np.uint8), "RGBA")
 
+WHITE = {"sky": [(470, 260, 640, 420), (170, 310, 290, 470)]}  # paper crane with cuff, books (x0, y0, x1, y1 in the raw picture)
+def keep_white(im, m, areas):
+    """White paper on a light-grey wall fools the cutter: take back what is lighter than the wall and touches the figure."""
+    f = np.array(im.convert("RGB")).astype(np.int16); bg = np.median(f[:6].reshape(-1, 3), 0)
+    near = cv2.dilate((m > 128).astype(np.uint8), np.ones((31, 31), np.uint8)); keep = np.zeros_like(near)
+    for x0, y0, x1, y1 in areas: keep[y0:y1, x0:x1] = 1
+    t = (((f.min(2) - bg.max() > 9) & (near > 0)) | (m > 128)).astype(np.uint8); t = cv2.morphologyEx(t, cv2.MORPH_CLOSE, np.ones((5, 5), np.uint8))
+    n, l, st, _ = cv2.connectedComponentsWithStats(1 - t, connectivity=4)
+    for i in range(1, n):
+        if st[i][4] < 900: t[l == i] = 1  # small closed gaps are shaded paper
+    n, l, st, _ = cv2.connectedComponentsWithStats(t); t = np.isin(l, [i for i in range(1, n) if st[i][4] > 400]).astype(np.uint8)
+    t = cv2.erode(t, np.ones((2, 2), np.uint8)) * keep * 255
+    return np.maximum(m, cv2.GaussianBlur(t, (0, 0), 0.7))
+
 def box(im, pad=6):
     a = np.array(im)[..., 3] > 40; n, l, st, _ = cv2.connectedComponentsWithStats(a.astype(np.uint8))
     keep = [s for s in st[1:] if s[4] > 150]
     return (max(0, min(s[0] for s in keep) - pad), max(0, min(s[1] for s in keep) - pad),
             min(im.width, max(s[0] + s[2] for s in keep) + pad), min(im.height, max(s[1] + s[3] for s in keep) + pad))
+
+def calm_grain(a):
+    """Paper grain eats the file size of the wide pictures; lines and colours stay."""
+    if a.width < 700: return a
+    f = np.array(a); f[..., :3] = cv2.bilateralFilter(f[..., :3].copy(), 5, 26, 2); f[f[..., 3] == 0] = 0; return Image.fromarray(f, "RGBA")
 
 def save(im, path, kb, q=90):
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
@@ -55,12 +74,19 @@ def word(im):
 
 if __name__ == "__main__":
     kind, src, out = sys.argv[1:4]
-    # folders are allowed for everything but heroes
+    if kind == "heroes":
+        for k in sys.argv[4].split(","):
+            ims = {n: Image.open(f"{src}/{k}-{n}.png") for n in ("calm", "happy", "think", "cheer")}; m = mask(ims["calm"])
+            if k in WHITE: m = keep_white(ims["calm"], m, WHITE[k])
+            b = box(cutout(ims["calm"], m))
+            for n, im in ims.items():
+                a = cutout(im, m).crop(b); save(calm_grain(a.resize((round(a.width * 900 / a.height), 900), Image.LANCZOS)), f"{out}/{k}-{n}.webp", 119)
+        sys.exit()
+    # a folder or one picture
     pairs = [(src, out)] if src.endswith(".png") else [(os.path.join(src, f), os.path.join(out, f[:-4] + ".webp")) for f in sorted(os.listdir(src)) if f.endswith(".png")]
     for s, o in pairs:
         if os.path.exists(o) and os.path.getmtime(o) > os.path.getmtime(s): continue
         im = Image.open(s)
-        if kind == "hero": a = cutout(im); a = a.crop(box(a)); save(a.resize((round(a.width * 900 / a.height), 900), Image.LANCZOS), o, 119)
         if kind == "world": save(world(im), o, 249, 88)
         if kind == "primer": save(im.convert("RGB"), o, 59)
         if kind == "word": save(word(im), o, 59)

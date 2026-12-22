@@ -1,9 +1,11 @@
 """Contact sheet with file names. python sheet.py out.webp <columns> <cell width> <pictures...>"""
-import sys,os
-from PIL import Image,ImageDraw
-o,c,w,*f=sys.argv[1:];c=int(c);w=int(w)
-ims=[Image.open(x) for x in f];h=max(int(w*i.height/i.width) for i in ims)
-r=-(-len(f)//c);S=Image.new("RGB",(c*w,r*(h+18)),"#fcfaf2");d=ImageDraw.Draw(S)
-for n,(x,i) in enumerate(zip(f,ims)):
-  i=i.convert("RGBA");i.thumbnail((w,h));p=(n%c*w,n//c*(h+18));S.paste(i,p,i);d.text((p[0]+4,p[1]+h+3),os.path.basename(x).rsplit(".",1)[0],fill="#3f4a4c")
-S.save(o,quality=85)
+import os, sys
+from PIL import Image, ImageDraw
+out, cols, w, *files = sys.argv[1:]; cols, w = int(cols), int(w)
+ims = [Image.open(f).convert("RGBA") for f in files]; ims = [i.resize((w - 8, round(i.height * (w - 8) / i.width)), Image.LANCZOS) for i in ims]
+rows = [list(zip(files, ims))[i:i + cols] for i in range(0, len(ims), cols)]; hs = [max(i.height for _, i in r) + 20 for r in rows]
+s = Image.new("RGB", (cols * w, sum(hs)), "#fcfaf2"); d = ImageDraw.Draw(s); y = 0
+for r, h in zip(rows, hs):
+    for n, (f, i) in enumerate(r): s.paste(i, (n * w + 4, y), i); d.text((n * w + 8, y + h - 16), os.path.basename(f).rsplit(".", 1)[0], fill="#3f4a4c")
+    y += h
+s.save(out, quality=84)
