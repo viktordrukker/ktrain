@@ -4948,5 +4948,626 @@
 "semitones": 0.5,
 "lost": 0.0,
 "dur": 3.08
+},
+"co_5_0": {
+"cer": 0.0,
+"heard": "Stop at once.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 1.12
+},
+"cr_5_0": {
+"cer": 0.0,
+"heard": "Right.  Stop means stop.  You can say stop to anyone, too, even to a grown-up.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 5.45
+},
+"co_5_1": {
+"cer": 0.0,
+"heard": "Keep tickling.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.79
+},
+"cr_5_1": {
+"cer": 0.019,
+"heard": "The hare is upset and does not want to play anymore.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 3.44
+},
+"co_5_2": {
+"cer": 0.0,
+"heard": "Get offended.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 0.87
+},
+"cr_5_2": {
+"cer": 0.025,
+"heard": "The hair is not against you.  He does not like tickling.  You can play something else.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 5.15
+},
+"cm_6_0": {
+"cer": 0.0,
+"heard": "The ball rolled onto the road.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.0,
+"lost": 0.0,
+"dur": 1.6
+},
+"cm_6_1": {
+"cer": 0.0,
+"heard": "and cars are driving there.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 1.69
+},
+"cm_6_2": {
+"cer": 0.0,
+"heard": "He wants the ball back.  What should he do?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 2.32
+},
+"co_6_0": {
+"cer": 0.0,
+"heard": "Quickly run for the ball.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 1.36
+},
+"cr_6_0": {
+"cer": 0.0,
+"heard": "Stop. The car cannot stop in time. Brakes need time. A ball can be bought again.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 5.37
+},
+"co_6_1": {
+"cer": 0.0,
+"heard": "Stay and call a grown-up.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.3,
+"lost": 0.0,
+"dur": 1.63
+},
+"cr_6_1": {
+"cer": 0.0,
+"heard": "dad looked left and right and brought the ball that was smart",
+"heard2": null,
+"takes": 1,
+"semitones": -4.0,
+"lost": 0.0,
+"dur": 4.34
+},
+"co_6_2": {
+"cer": 0.0,
+"heard": "Ride the bicycle.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.3,
+"lost": 0.0,
+"dur": 1.04
+},
+"cr_6_2": {
+"cer": 0.0,
+"heard": "You cannot ride alone among cars.  Call a grown-up.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.8,
+"lost": 0.0,
+"dur": 3.21
+},
+"cm_7_0": {
+"cer": 0.0,
+"heard": "The fox and the wolf cub had a race.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.6,
+"lost": 0.0,
+"dur": 2.22
+},
+"cm_7_1": {
+"cer": 0.043,
+"heard": "The wolf cup came first.",
+"heard2": null,
+"takes": 1,
+"semitones": 3.0,
+"lost": 0.0,
+"dur": 1.38
+},
+"cm_7_2": {
+"cer": 0.0,
+"heard": "The fox is upset.  What should he say?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 2.4
+},
+"co_7_0": {
+"cer": 0.0,
+"heard": "You cheated!",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.64
+},
+"cr_7_0": {
+"cer": 0.013,
+"heard": "It is not true, and the friend is hurt.  Loging is hard, but it happens to everyone.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.6,
+"lost": 0.0,
+"dur": 5.45
+},
+"co_7_1": {
+"cer": 0.0,
+"heard": "I am upset. Shall we race again?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 2.43
+},
+"cr_7_1": {
+"cer": 0.0,
+"heard": "Well said. They ran again and the fox got faster.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.8,
+"lost": 0.0,
+"dur": 3.51
+},
+"co_7_2": {
+"cer": 0.0,
+"heard": "Never race again.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.4,
+"lost": 0.0,
+"dur": 1.24
+},
+"cr_7_2": {
+"cer": 0.0,
+"heard": "If you stop trying, you do not learn.  Rest and try again.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 3.37
+},
+"cm_8_0": {
+"cer": 0.0,
+"heard": "The little fox has 5 coins.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.2,
+"lost": 0.0,
+"dur": 1.86
+},
+"cm_8_1": {
+"cer": 0.0,
+"heard": "He dreams of a bicycle. It costs a lot and he has little.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 3.48
+},
+"cm_8_2": {
+"cer": 0.0,
+"heard": "And here is an ice cream just for 5 coins.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 2.82
+},
+"co_8_0": {
+"cer": 0.0,
+"heard": "Buy the ice cream.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.6,
+"lost": 0.0,
+"dur": 1.38
+},
+"cr_8_0": {
+"cer": 0.0,
+"heard": "tasty but the coins are gone and the bicycle will take longer that is fine if it is your own choice what else could he do",
+"heard2": null,
+"takes": 1,
+"semitones": -2.1,
+"lost": 0.0,
+"dur": 7.92
+},
+"co_8_1": {
+"cer": 0.0,
+"heard": "Save a little at a time.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 1.47
+},
+"cr_8_1": {
+"cer": 0.0,
+"heard": "Every week he put coins in a jar.  One day there were enough for the bicycle.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 4.8
+},
+"co_8_2": {
+"cer": 0.0,
+"heard": "Take the wolf cub's coins without asking.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.1,
+"lost": 0.0,
+"dur": 2.32
+},
+"cr_8_2": {
+"cer": 0.0,
+"heard": "That is someone else's money. The wolf cub saved it himself. You can ask but not take it secretly.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 6.77
+},
+"p_0": {
+"cer": 0.0,
+"heard": "That is right.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.1,
+"lost": 0.0,
+"dur": 1.04
+},
+"p_1": {
+"cer": 0.0,
+"heard": "You did it.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.65
+},
+"p_2": {
+"cer": 0.0,
+"heard": "You looked carefully.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 1.3
+},
+"p_3": {
+"cer": 0.0,
+"heard": "Yes, that is it.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.9,
+"lost": 0.0,
+"dur": 1.19
+},
+"p_4": {
+"cer": 0.0,
+"heard": "Good thinking.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.7,
+"lost": 0.0,
+"dur": 0.92
+},
+"p_5": {
+"cer": 0.0,
+"heard": "You worked hard.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.8,
+"lost": 0.0,
+"dur": 0.97
+},
+"c_red": {
+"cer": 0.0,
+"heard": "Red.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.42
+},
+"c_blue": {
+"cer": 0.0,
+"heard": "Blue.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.51
+},
+"c_yellow": {
+"cer": 0.0,
+"heard": "Yellow.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.64
+},
+"c_green": {
+"cer": 0.0,
+"heard": "Green",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"c_orange": {
+"cer": 0.0,
+"heard": "Orange.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.7
+},
+"c_purple": {
+"cer": 0.0,
+"heard": "Purple.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.76
+},
+"c_pink": {
+"cer": 0.0,
+"heard": "Pink.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.47
+},
+"s_circle": {
+"cer": 0.0,
+"heard": "circle.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.72
+},
+"s_square": {
+"cer": 0.0,
+"heard": "Square.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.65
+},
+"s_triangle": {
+"cer": 0.0,
+"heard": "Triangle.",
+"heard2": null,
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.71
+},
+"s_star": {
+"cer": 0.0,
+"heard": "Star",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"s_heart": {
+"cer": 0.0,
+"heard": "Heart.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.57
+},
+"g_next": {
+"cer": 0.0,
+"heard": "What comes next?",
+"heard2": null,
+"takes": 1,
+"semitones": 5.9,
+"lost": 0.0,
+"dur": 1.01
+},
+"g_missing": {
+"cer": 0.0,
+"heard": "What is missing?",
+"heard2": null,
+"takes": 2,
+"semitones": 2.2,
+"lost": 0.0,
+"dur": 1.07
+},
+"g_pairs": {
+"cer": 0.0,
+"heard": "Read the word and find its picture.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 2.03
+},
+"g_robotGo": {
+"cer": 0.0,
+"heard": "Help the robot get to the star. Press the arrows.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 2.95
+},
+"g_robotPlan": {
+"cer": 0.0,
+"heard": "Make a program with the arrows then press the green button.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 3.15
+},
+"g_robotBump": {
+"cer": 0.0,
+"heard": "The way is closed here.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 1.59
+},
+"g_robotStars": {
+"cer": 0.0,
+"heard": "Collect all the stars.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 1.45
+},
+"g_robotFix": {
+"cer": 0.0,
+"heard": "Almost. Fix the program.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.0,
+"lost": 0.0,
+"dur": 2.25
+},
+"g_bpCopy": {
+"cer": 0.0,
+"heard": "Build it just like the picture.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 1.61
+},
+"g_bpMirror": {
+"cer": 0.0,
+"heard": "Finish the other half.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.7,
+"lost": 0.0,
+"dur": 1.75
+},
+"g_bpAlmost": {
+"cer": 0.0,
+"heard": "Almost. Look carefully.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.7,
+"lost": 0.0,
+"dur": 2.08
+},
+"g_walkStart": {
+"cer": 0.0,
+"heard": "Let's go, tap the first stone.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 2.18
+},
+"g_walkNext": {
+"cer": 0.0,
+"heard": "Let's go on.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.0,
+"lost": 0.0,
+"dur": 0.91
+},
+"g_found": {
+"cer": 0.0,
+"heard": "A find for your valley.",
+"heard2": null,
+"takes": 1,
+"semitones": 2.8,
+"lost": 0.0,
+"dur": 1.65
+},
+"g_valley": {
+"cer": 0.0,
+"heard": "This is your valley. Put your finds wherever you like.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 3.31
+},
+"g_tooMany": {
+"cer": 0.0,
+"heard": "That is too many. Try a smaller number.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.6,
+"lost": 0.0,
+"dur": 2.72
+},
+"g_tooFew": {
+"cer": 0.0,
+"heard": "That is not enough. Try a bigger number.",
+"heard2": null,
+"takes": 1,
+"semitones": 3.0,
+"lost": 0.0,
+"dur": 2.79
+},
+"g_tipNext": {
+"cer": 0.0,
+"heard": "Say the pattern out loud.  What repeats?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.3,
+"lost": 0.0,
+"dur": 2.63
 }
 }
