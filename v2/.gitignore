@@ -5,3 +5,4 @@ voice-local-out/
 .venv-cb/
 art-src/
 public/voice-test/
+__pycache__/
