@@ -1,5 +1,5 @@
-"""The two films of ktrain v2: picture -> moving clip -> film. Stop it at any time and run it again: ready clips are kept.
-  python film.py                      both films
+"""The films of ktrain v2: picture -> moving clip -> film. Stop it at any time and run it again: ready clips are kept.
+  python film.py                      every new or changed film
   python film.py house                one film
   python film.py --reject house/tilt  this shot came out crooked: use the honest camera and layer motion instead
   python film.py --retry house/tilt   try the shot once more with other seeds
@@ -8,21 +8,15 @@
 Building steps and the turning ball are always drawn by scenes.py: there the order and the direction must be exact.
 """
 import argparse, glob, json, math, os, subprocess, sys, time, traceback
+import hashlib
 import numpy as np
 from PIL import Image, ImageFilter
-sys.stdout.reconfigure(encoding="utf-8"); HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+sys.stdout.reconfigure(encoding="utf-8"); HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); os.environ["PATH"] = os.path.join(HERE, "bin") + os.pathsep + os.environ["PATH"]
 import scenes
+DEST = os.path.abspath(f"{HERE}/../../media/film")
 FPS, W, H, XF = 24, 1280, 720, .5
 WAN, GGUF = "Wan-AI/Wan2.2-TI2V-5B-Diffusers", ("QuantStack/Wan2.2-TI2V-5B-GGUF", "Wan2.2-TI2V-5B-Q5_K_M.gguf")
-CALM = " Hand-drawn anime with ink outlines and watercolour. Locked camera, very slow gentle motion, everything keeps its shape."
-AI = {  # what may move; anything that carries the meaning stays still
- "house/tilt": "The girl blinks and slowly tilts her head a little while looking at the leaning toy house. Her hair and the grass move slightly in a light wind. The toy house does not move." + CALM,
- "house/done": "The girl stands still, blinks and smiles. Her hair, her scarf and the grass move slightly in a light evening wind. The house does not move." + CALM,
- "daynight/lamp": "The girl blinks and looks from the lamp to the ball in her hands. She holds the ball still. The lamp shines steadily." + CALM,
- "daynight/day": "Clouds drift slowly to the right, the grass moves in a light wind. The house does not move." + CALM,
- "daynight/night": "The grass moves in a light night wind, the light in the windows is steady. The house and the stars do not move." + CALM,
- "daynight/morning": "The girl stands still and looks at the rising sun, her hair and scarf move slightly in the wind, the light slowly gets warmer. The house does not move." + CALM,
-}
+AI = scenes.AI                                                                                # what may move; anything that carries the meaning stays still
 NEG = "flicker, flashing, fast motion, camera shake, zoom, morphing, extra fingers, extra limbs, deformed hands, deformed face, text, subtitles, watermark, photorealistic, 3d render, blurry, low quality"
 
 def run(cmd): subprocess.run([str(c) for c in cmd], check=True)
@@ -77,7 +71,7 @@ def sheet(files, f, cols=4):
     Image.fromarray(np.vstack(rows)).save(f, quality=86)
 
 def film(name, a, work, dest, wan):
-    b = json.load(open(f"{HERE}/../../media/film/{name}/board.json", encoding="utf-8")); os.makedirs(work, exist_ok=True); os.makedirs(dest, exist_ok=True)
+    b = json.load(open(f"{DEST}/{name}/board.json", encoding="utf-8")); os.makedirs(work, exist_ok=True); os.makedirs(dest, exist_ok=True)
     note_f = f"{work}/clips.json"; note = json.load(open(note_f)) if os.path.exists(note_f) else {}
     dry = a.dry_run; size = (640, 360) if dry else (W, H); used = []; S = b["shots"]
     for n, sh in enumerate(S):
@@ -121,6 +115,27 @@ def film(name, a, work, dest, wan):
     ok = v["codec_name"] == "h264" and (v["width"], v["height"]) == size and v["r_frame_rate"] == "24/1" and mb < 5 and abs(float(pr["format"]["duration"]) - total) < .2
     print(f"{'ready' if ok else '!! CHECK'}: {out}  {v['width']}x{v['height']} {v['r_frame_rate']} {float(pr['format']['duration']):.1f} s, {mb:.2f} MB; look at {work}/sheet.webp\n", flush=True); return ok
 
+def films_all():
+    """every film that has a board and shots, in the order of the list in films.txt"""
+    o = [x.strip() for x in open(f"{HERE}/films.txt", encoding="utf-8") if x.strip()]; return [n for n in o if os.path.exists(f"{DEST}/{n}/board.json")]
+
+def missing(n):
+    """what a film still lacks, or an empty string"""
+    b = json.load(open(f"{DEST}/{n}/board.json", encoding="utf-8")); ids = [f"{n}/{s['id']}" for s in b["shots"]]
+    if not all(s.get(l) for s in b["shots"] for l in ("ru", "en", "uz")): return "captions"
+    if not set(ids) <= set(scenes.SHOTS): return "shots"
+    try:
+        for k in ids: scenes.SHOTS[k](1.0)
+    except FileNotFoundError as e: return "picture " + os.path.basename(str(e.filename))
+    t = [k for k in ids if k in AI and not os.path.exists(f"{HERE}/text/{k.replace('/', '-')}.npy")]; return "texts for the video model" if t or not os.path.exists(f"{HERE}/text/negative.npy") else ""
+
+def signature(n):
+    """changes when the board, the pictures, the code of the shots or the music change"""
+    h = hashlib.md5()
+    for f in [f"{DEST}/{n}/board.json", *sorted(glob.glob(f"{DEST}/{n}/parts/*")), f"{HERE}/scenes.py", f"{HERE}/globe.py", *glob.glob(f"{HERE}/shots_{n}.py"), f"{HERE}/../../media/music/film.mp3"]:
+        if os.path.exists(f): h.update(open(f, "rb").read().replace(b"\r\n", b"\n"))
+    return h.hexdigest()
+
 def awake():
     """Windows must not fall asleep while this program runs; the setting ends with the program"""
     if os.name == "nt": __import__("ctypes").windll.kernel32.SetThreadExecutionState(0x80000001)
@@ -128,14 +143,23 @@ def awake():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("films", nargs="*")
     ap.add_argument("--no-ai", action="store_true"); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--reject", nargs="*", default=[]); ap.add_argument("--retry", nargs="*", default=[])
-    a = ap.parse_args(); awake(); films = a.films or list(dict.fromkeys(x.split("/")[0] for x in a.reject + a.retry)) or ["house", "daynight"]; assert not set(a.reject + a.retry) - set(AI), f"these shots are animated by the model: {list(AI)}"
+    a = ap.parse_args(); awake(); films = a.films or list(dict.fromkeys(x.split("/")[0] for x in a.reject + a.retry)) or films_all(); assert not set(a.reject + a.retry) - set(AI), f"these shots are animated by the model: {list(AI)}"
     box = []
     def wan():
         if not box: box.append(Wan())
         return box[0]
-    ok = True
+    ok = True; asked = bool(a.films or a.reject or a.retry)
     for n in films:
-        w = f"{HERE}/{'work-dry' if a.dry_run else 'work'}/film/{n}"; d = f"{HERE}/work-dry/media/film/{n}" if a.dry_run else os.path.abspath(f"{HERE}/../../media/film/{n}")
-        ok &= film(n, a, w, d, None if a.no_ai or a.dry_run else wan)
+        why = missing(n)
+        if why and not ((a.no_ai or a.dry_run) and why.startswith("texts")): print(f"-- {n}: skipped, not ready: {why}"); continue
+        w = f"{HERE}/{'work-dry' if a.dry_run else 'work'}/film/{n}"; d = f"{HERE}/work-dry/media/film/{n}" if a.dry_run else f"{DEST}/{n}"; mark = f"{w}/done.txt"; sig = signature(n) + ("" if not a.no_ai else "-no-ai")
+        old = open(mark).read() if os.path.exists(mark) else ""
+        if old == sig and os.path.exists(f"{d}/film.mp4") and not asked: print(f"-- {n}: already done"); continue
+        if old != sig:                                                                    # layers are drawn again, clips of the model are kept
+            for x in glob.glob(f"{w}/*-plain.mp4"): os.remove(x)
+        try: good = film(n, a, w, d, None if a.no_ai or a.dry_run else wan)
+        except Exception: traceback.print_exc(); print(f"!! {n} failed, going on with the next film"); good = False
+        if good: open(mark, "w").write(sig)
+        ok &= good
     sys.exit(0 if ok else 1)
 if __name__ == "__main__": main()

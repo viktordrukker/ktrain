@@ -1,4 +1,4 @@
-"""Every shot of the two films as a function of time: SHOTS["house/walls"](t) -> picture at second t. Layers and geometry only, nothing is invented by a model here:
+"""Every shot of the films as a function of time: SHOTS["house/walls"](t) -> picture at second t. Layers and geometry only, nothing is invented by a model here:
 the order of building, the light and the direction of turning are exact. Pictures: v2/media/film/<film>/parts (painted by film_paint.py)."""
 import functools, math, os
 import numpy as np
@@ -197,3 +197,18 @@ def d_morning(t): return drift(picture("morning"), t, z=(1.04, 1.08))
 SHOTS = {"house/tilt": h_tilt, "house/pit": h_pit, "house/base": h_base, "house/walls": h_walls, "house/slab": h_slab, "house/roof": h_roof, "house/windows": h_windows, "house/done": h_done,
          "daynight/lamp": d_lamp, "daynight/half": d_half, "daynight/turn": d_turn, "daynight/earth": d_earth, "daynight/day": d_day, "daynight/spin": d_spin, "daynight/night": d_night, "daynight/morning": d_morning}
 POSTER = {"house": "done", "daynight": "earth"}
+CALM = " Hand-drawn anime with ink outlines and watercolour. Locked camera, very slow gentle motion, everything keeps its shape."
+AI = {
+ "house/tilt": "The girl blinks and slowly tilts her head a little while looking at the leaning toy house. Her hair and the grass move slightly in a light wind. The toy house does not move." + CALM,
+ "house/done": "The girl stands still, blinks and smiles. Her hair, her scarf and the grass move slightly in a light evening wind. The house does not move." + CALM,
+ "daynight/lamp": "The girl blinks and looks from the lamp to the ball in her hands. She holds the ball still. The lamp shines steadily." + CALM,
+ "daynight/day": "Clouds drift slowly to the right, the grass moves in a light wind. The house does not move." + CALM,
+ "daynight/night": "The grass moves in a light night wind, the light in the windows is steady. The house and the stars do not move." + CALM,
+ "daynight/morning": "The girl stands still and looks at the rising sun, her hair and scarf move slightly in the wind, the light slowly gets warmer. The house does not move." + CALM,
+}
+
+# other films live in shots_<film>.py and bring SHOTS, POSTER and AI of their own
+import glob as _g, importlib, sys as _s
+_s.modules.setdefault("scenes", _s.modules[__name__])
+for _f in sorted(_g.glob(f"{HERE}/shots_*.py")):
+    _m = importlib.import_module(os.path.basename(_f)[:-3]); SHOTS.update(_m.SHOTS); POSTER.update(_m.POSTER); AI.update({k: v + CALM for k, v in _m.AI.items()})

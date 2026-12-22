@@ -1,6 +1,8 @@
-"""Is this computer ready? Card, memory, ffmpeg, our own files."""
-import json, os, shutil, subprocess, sys
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); bad = []
+"""Is this computer ready? Card, memory, ffmpeg, our own files. Films that are not finished are named, but they are not an error.
+  check.py --music   only what the music needs
+"""
+import os, shutil, subprocess, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); os.environ["PATH"] = os.path.join(HERE, "bin") + os.pathsep + os.environ["PATH"]; bad = []
 def say(ok, what): print(("ok   " if ok else "BAD  ") + what); bad.extend([] if ok else [what])
 import torch
 if "--no-gpu" not in sys.argv:
@@ -13,9 +15,11 @@ if shutil.which("ffmpeg"):
     e = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
     for c in ("libx264", "libmp3lame", "aac"): say(c in e, "ffmpeg can " + c)
 import diffusers; say(all(hasattr(diffusers, c) for c in ("AceStepPipeline", "WanImageToVideoPipeline", "GGUFQuantizationConfig")), f"diffusers {diffusers.__version__}")
-import film, music, scenes                                                              # noqa: also opens every picture the films need
-for n in ("house", "daynight"):
-    b = json.load(open(f"{HERE}/../../media/film/{n}/board.json", encoding="utf-8"))
-    say(all(f"{n}/{s['id']}" in scenes.SHOTS and all(s.get(l) for l in ("ru", "en", "uz")) for s in b["shots"]), f"film {n}: {len(b['shots'])} shots, captions in three languages")
-say(all(os.path.exists(f"{HERE}/text/{k.replace('/', '-')}.npy") for k in [*film.AI, "negative"]), "texts for the video model")
+import music                                                                            # noqa: the music kit itself opens
+if "--music" not in sys.argv:                                                           # an unfinished film never stops the music or the other films
+    try:
+        import film
+        for n in film.films_all():
+            why = film.missing(n); print(f"ok   film {n}" if not why else f"wait film {n} is skipped for now: {why}. It comes with git pull")
+    except Exception as e: print(f"wait films cannot be checked yet: {e!r}. Music is not affected")
 sys.exit("Not ready: " + "; ".join(bad) if bad else 0)

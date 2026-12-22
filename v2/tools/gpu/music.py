@@ -5,7 +5,7 @@
   python music.py --dry-run       no model and no video card: tests everything else in ./work-dry
 """
 import argparse, glob, json, os, shutil, sys, time, traceback
-sys.stdout.reconfigure(encoding="utf-8"); HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+sys.stdout.reconfigure(encoding="utf-8"); HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); os.environ["PATH"] = os.path.join(HERE, "bin") + os.pathsep + os.environ["PATH"]
 import music_make as mk
 THEMES = ["path", "focus", "valley", "film", "evening", "night"]
 ACE, AST = "ACE-Music/acestep-v15-xl-turbo-diffusers", "MIT/ast-finetuned-audioset-10-10-0.4593"

@@ -1,0 +1,10 @@
+house
+daynight
+number
+car
+food
+lever
+gears
+lamp
+ship
+winter
