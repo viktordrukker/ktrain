@@ -4048,5 +4048,491 @@
 "semitones": 2.3,
 "lost": 0.0,
 "dur": 2.33
+},
+"wh_house_3": {
+"cer": 0.0,
+"heard": "Frozen water can burst a bottle.  There is water in the soil too.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.9,
+"lost": 0.0,
+"dur": 4.06
+},
+"wb_house_3": {
+"cer": 0.0,
+"heard": "In winter, the top soil freezes, swells and pushes the house.  Deep down, it stays calm.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 5.83
+},
+"wao_house_3": {
+"cer": 0.0,
+"heard": "Deep soil does not freeze.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.2,
+"lost": 0.0,
+"dur": 1.81
+},
+"wbo_house_3": {
+"cer": 0.0,
+"heard": "to make the house lower.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 1.32
+},
+"wco_house_3": {
+"cer": 0.0,
+"heard": "so that nobody steals it.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 1.56
+},
+"wq_house_4": {
+"cer": 0.0,
+"heard": "Why does a crane have a heavy block at the back?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 2.39
+},
+"wh_house_4": {
+"cer": 0.0,
+"heard": "If only one child sits on a seesaw, what happens?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.9,
+"lost": 0.0,
+"dur": 3.12
+},
+"wb_house_4": {
+"cer": 0.0,
+"heard": "A heavy slab is in front and a block is behind.  They balance each other like two on a seesaw.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 5.66
+},
+"wao_house_4": {
+"cer": 0.0,
+"heard": "so that the crane does not fall.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.4,
+"lost": 0.0,
+"dur": 1.7
+},
+"wbo_house_4": {
+"cer": 0.0,
+"heard": "It is a spare slab.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.7,
+"lost": 0.0,
+"dur": 1.2
+},
+"wco_house_4": {
+"cer": 0.0,
+"heard": "so that the wind does not blow it away.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 2.15
+},
+"cn_house_base": {
+"cer": 0.0,
+"heard": "The foundation is poured into the pit.  There is no pit yet.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.6,
+"lost": 0.0,
+"dur": 3.63
+},
+"cn_house_wall": {
+"cer": 0.0,
+"heard": "There is nothing to put the walls on.  What should be under them?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 3.04
+},
+"cn_house_slab": {
+"cer": 0.0,
+"heard": "The slab lies on the walls.  There are no walls yet.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.1,
+"lost": 0.0,
+"dur": 3.36
+},
+"cn_house_roof": {
+"cer": 0.0,
+"heard": "The roof has nothing to rest on.  What is missing?",
+"heard2": null,
+"takes": 1,
+"semitones": -3.7,
+"lost": 0.0,
+"dur": 3.23
+},
+"cn_house_window": {
+"cer": 0.0,
+"heard": "Windows go in when there are walls and a roof, so that rain spoils nothing.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.3,
+"lost": 0.0,
+"dur": 4.17
+},
+"cd_house_0": {
+"cer": 0.013,
+"heard": "There is no water in the kitchen, but the neighbors have it.  What shall we check?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 4.61
+},
+"cd_house_1": {
+"cer": 0.0,
+"heard": "The lamps are off.  What will the electrician check?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.8,
+"lost": 0.0,
+"dur": 3.6
+},
+"cd_house_2": {
+"cer": 0.0,
+"heard": "After the rain there is a wet spot on the ceiling. What needs repair?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 3.54
+},
+"cd_house_3": {
+"cer": 0.017,
+"heard": "The room is cold and droughty.  Where does the warmth escape?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.5,
+"lost": 0.0,
+"dur": 3.43
+},
+"cd_house_4": {
+"cer": 0.0,
+"heard": "There is a crack in the wall.  The house has sunk a little.  What is weak under it?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 5.2
+},
+"cd_house_5": {
+"cer": 0.0,
+"heard": "The kettle, the iron, and the oven were on together, and the light went off in the whole house.  Where do we go?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 6.8
+},
+"cd_house_6": {
+"cer": 0.0,
+"heard": "Cold water runs, but there is no hot water, and the radiators are cold.  What shall we check?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 5.76
+},
+"cd_house_7": {
+"cer": 0.048,
+"heard": "Water runs into the sink but does not leave it.  Water is blocked.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 4.23
+},
+"cd_house_8": {
+"cer": 0.0,
+"heard": "The windows are shut and the boiler is on, but the walls are still cold.  What is missing in the wall?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 5.57
+},
+"ck_1": {
+"cer": 0.0,
+"heard": "One o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.76
+},
+"ck_2": {
+"cer": 0.0,
+"heard": "Two o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 0.89
+},
+"ck_3": {
+"cer": 0.0,
+"heard": "3 o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 0.81
+},
+"ck_4": {
+"cer": 0.0,
+"heard": "Four o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.4,
+"lost": 0.0,
+"dur": 0.84
+},
+"ck_5": {
+"cer": 0.0,
+"heard": "5 o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.7,
+"lost": 0.0,
+"dur": 0.82
+},
+"ck_6": {
+"cer": 0.0,
+"heard": "Six o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 1.04
+},
+"ck_7": {
+"cer": 0.0,
+"heard": "Seven o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 0.85
+},
+"ck_8": {
+"cer": 0.0,
+"heard": "8 o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.8
+},
+"ck_9": {
+"cer": 0.0,
+"heard": "Nine o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 1.04
+},
+"ck_10": {
+"cer": 0.0,
+"heard": "10 o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.7,
+"lost": 0.0,
+"dur": 0.84
+},
+"ck_11": {
+"cer": 0.0,
+"heard": "Eleven o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.8,
+"lost": 0.0,
+"dur": 1.04
+},
+"ck_12": {
+"cer": 0.0,
+"heard": "Twelve o'clock.",
+"heard2": null,
+"takes": 1,
+"semitones": 1.2,
+"lost": 0.0,
+"dur": 0.9
+},
+"ch_1": {
+"cer": 0.0,
+"heard": "Half past one.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 1.13
+},
+"ch_2": {
+"cer": 0.0,
+"heard": "Half past two.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 1.12
+},
+"ch_3": {
+"cer": 0.0,
+"heard": "Half past three.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 1.19
+},
+"ch_4": {
+"cer": 0.0,
+"heard": "Half past four.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.5,
+"lost": 0.0,
+"dur": 1.23
+},
+"ch_5": {
+"cer": 0.0,
+"heard": "Half past five.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.1,
+"lost": 0.0,
+"dur": 1.14
+},
+"ch_6": {
+"cer": 0.0,
+"heard": "Half past six.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 1.42
+},
+"ch_7": {
+"cer": 0.0,
+"heard": "Half past seven.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.4,
+"lost": 0.0,
+"dur": 1.05
+},
+"ch_8": {
+"cer": 0.0,
+"heard": "Half past eight.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 1.14
+},
+"ch_9": {
+"cer": 0.0,
+"heard": "Half past nine.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.1,
+"lost": 0.0,
+"dur": 1.04
+},
+"ch_10": {
+"cer": 0.0,
+"heard": "Half past ten.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 1.28
+},
+"ch_11": {
+"cer": 0.0,
+"heard": "Half past 11.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 1.2
+},
+"ch_12": {
+"cer": 0.0,
+"heard": "Half past 12.",
+"heard2": null,
+"takes": 1,
+"semitones": -5.4,
+"lost": 0.0,
+"dur": 1.04
+},
+"cl_1": {
+"cer": 0.0,
+"heard": "What time will it be in one hour?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 1.76
+},
+"cl_2": {
+"cer": 0.0,
+"heard": "What time will it be in two hours?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 1.84
+},
+"cl_3": {
+"cer": 0.0,
+"heard": "What time will it be in three hours?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.8,
+"lost": 0.0,
+"dur": 2.16
+},
+"cm_0_0": {
+"cer": 0.0,
+"heard": "The little fox is playing with a car.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 2.18
+},
+"cm_0_1": {
+"cer": 0.0,
+"heard": "The wolf-cub comes and takes it without asking.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 2.85
 }
 }
