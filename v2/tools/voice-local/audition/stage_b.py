@@ -6,7 +6,7 @@
 
 Texts come from the latest origin/v2 (read with git show; nothing is merged). Writes <out>/<lang>/<clip>.mp3,
 <out>/<lang>/index.json ("local:<engine>|<style>|<text>") and <out>/failed.json (clips to check by ear)."""
-import argparse, importlib.util, json, math, os, subprocess, sys, time, zlib
+import argparse, importlib.util, json, math, os, re, subprocess, sys, time, zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -44,6 +44,14 @@ EN_NAMES = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (
     "ay,eh bee,be see,sea dee e,ee ef,eff gee,jee aitch,haitch,atch i,eye jay kay el,ell em en oh,owe pee,pea cue,queue "
     "are,ar es,ess tee,tea you,yu vee double you,doubleyou ex why,wye zee,zed").replace("double you", "doubleu").split()))
 
+def spell_letter(name, text, which=0):
+    """The text with its English letter written as a spoken name ("J! juice!" -> "Jay! juice!"), or None."""
+    m = re.match(r"(?:l_|lw_|f_)([0-9a-f]+)$", name)
+    names = EN_NAMES.get(chr(int(m[1], 16)), "").split(",") if m else []
+    if len(names) <= which or not names[which]: return None
+    spoken = "double you" if names[which] == "doubleu" else names[which]
+    return re.sub(rf"\b{chr(int(m[1], 16))}\b", spoken.capitalize(), text, count=1)
+
 def load_clips():
     spec = importlib.util.spec_from_file_location("bv_snapshot", SNAP / "build_voice.py")
     bv = importlib.util.module_from_spec(spec); spec.loader.exec_module(bv)
@@ -56,6 +64,11 @@ def load_clips():
             if n in clips[lang]:
                 alts[(lang, n)] = [u["label"], clips[lang][n].replace("э", "е").replace("Э", "Е")]
                 if lang == "en": alts[(lang, n)] += EN_NAMES.get(u["label"], "").split(",")
+    for n, t in clips.get("en", {}).items():
+        extra = [x for x in (spell_letter(n, t, i) for i in range(3)) if x]
+        if "mum" in t.lower(): extra.append(re.sub("(?i)mum", "mom", t))  # the recogniser writes American
+        if t == "Bee.": extra.append("B.")
+        if extra: alts[("en", n)] = alts.get(("en", n), []) + extra
     return clips, alts
 
 def save_json(path, obj):
@@ -155,9 +168,8 @@ def worker(a, engine, langs):
         for n in range(6 if is_short(name, text) else 4):
             carrier = n >= 4
             said = common.CARRIER[lang].format(t=text) if carrier else text
-            if lang == "en" and name.startswith("l_") and n % 2:  # a bare "Y." can come out as "E": spell the name
-                spelled = EN_NAMES.get(text.rstrip("."), "").split(",")[0]
-                if spelled: said = said.replace(text, "Double you." if spelled == "doubleu" else spelled.capitalize() + ".")
+            if lang == "en" and n % 2:  # a bare "Y." comes out as "E", "J! juice!" loses the J: spell the name
+                said = said.replace(text, spell_letter(name, text) or text)
             if lang == "uz" and n % 2: said = said.replace("ʻ", "'")  # neither spelling of oʻ/gʻ always wins: try both
             raw, mp3 = work / f"take{n}.wav", work / f"take{n}.mp3"
             try:
