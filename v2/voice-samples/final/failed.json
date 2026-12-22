@@ -295,5 +295,14 @@
 "cer": 0.062,
 "semitones": -1.2,
 "reason": "words"
+},
+{
+"lang": "ru",
+"clip": "t_eqn",
+"text": "Уравнения",
+"heard": "Уравнение.",
+"cer": 0.111,
+"semitones": 0.0,
+"reason": "words"
 }
 ]
