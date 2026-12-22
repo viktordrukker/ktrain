@@ -37,7 +37,6 @@ S = {
   "shore": dict(p="A quiet river bank: calm light blue water in the upper half, a wide flat empty strip of light sand in the lower half, a few reeds at the far left edge. No stones, no people, no animals."),
  },
  "car": {
-  "body": dict(sheet=1, p="One small friendly old-fashioned family car in light blue, exact flat side view, facing right, two round wheels, big windows, four doors, empty inside, no people. Plain pure white background, no ground, no shadow."),
   "road": dict(p=f"A long flat side view landscape: " + PLACE + ". Along the bottom of the picture runs a straight horizontal grey country road over the whole width, a strip of short grass in front of it. The road is empty. No cars, no people."),
  },
  "food": {

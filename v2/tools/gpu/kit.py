@@ -26,6 +26,8 @@ class Ink:
         return s
     def line(s, pts, c=INK, w=2.5, a=255):
         q = s.p(pts); s.d.line(q, fill=(*c, a), width=round(w * 2), joint="curve"); r = w
+        if w >= 12 and a == 255:
+            for x, y in q[1:-1]: s.d.ellipse((x - r + 1, y - r + 1, x + r - 1, y + r - 1), fill=(*c, a))   # no seams in the bends of thick lines
         for x, y in (q[0], q[-1]): s.d.ellipse((x - r, y - r, x + r, y + r), fill=(*c, a))
         return s
     def circle(s, x, y, r, fill, line=INK, w=2.5, ry=None):
@@ -87,6 +89,9 @@ def curve(pts, n=14):
         for i in range(n):
             t = i / n; o.append(tuple(.5 * (2 * b[j] + (c[j] - a[j]) * t + (2 * a[j] - 5 * b[j] + 4 * c[j] - d[j]) * t * t + (3 * b[j] - a[j] - 3 * c[j] + d[j]) * t ** 3) for j in (0, 1)))
     return o + [pts[-1]]
+def closed(pts, n=14):
+    """a smooth closed outline"""
+    m = len(pts); q = curve([pts[-2], pts[-1], *pts, pts[0], pts[1]], n); return q[2 * n:(m + 2) * n]
 def cut(pts, u):
     """the first part u of a line"""
     if u >= 1: return pts
