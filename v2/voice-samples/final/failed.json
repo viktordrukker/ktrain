@@ -61,5 +61,194 @@
 "cer": 0.5,
 "semitones": 0.0,
 "reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_415-417-414",
+"text": "Езд.",
+"heard": "Ест.",
+"cer": 0.667,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_421-41e-41b-41d",
+"text": "Солн.",
+"heard": "Сон",
+"cer": 0.25,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_426-415",
+"text": "Це.",
+"heard": "С.",
+"cer": 1.0,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_417-412-415-417",
+"text": "Звез.",
+"heard": "Звёзд.",
+"cer": 0.25,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_41f-418-41d-413",
+"text": "Пинг.",
+"heard": "Пинк.",
+"cer": 0.25,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "rw_41a-41e-410-41b-410",
+"text": "Коала.",
+"heard": "Кала.",
+"cer": 0.2,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_414-415",
+"text": "Де.",
+"heard": "Где?",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_410-412",
+"text": "Ав.",
+"heard": "Аф",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_41b-401-422",
+"text": "Лёт.",
+"heard": "лёд.",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_426-42b",
+"text": "Цы.",
+"heard": "ЦИ.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_41d-41e-41a",
+"text": "Нок.",
+"heard": "Ног.",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_411-415-417-42c",
+"text": "Безь.",
+"heard": "Бесь.",
+"cer": 0.25,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_412-415",
+"text": "Ве.",
+"heard": "В.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_41f-415-414",
+"text": "Пед.",
+"heard": "Пет.",
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_422-418",
+"text": "Ти.",
+"heard": "Чи.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_41b-42b",
+"text": "Лы.",
+"heard": "Ли",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_41a-42b",
+"text": "Кы.",
+"heard": "К.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_42b-41c",
+"text": "Ым.",
+"heard": "Им.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_42b-421",
+"text": "Ыс.",
+"heard": "ИС",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_42b-422",
+"text": "Ыт.",
+"heard": "Ит.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_42b-41b",
+"text": "Ыл.",
+"heard": "Ил.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
 }
 ]
