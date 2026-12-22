@@ -10,15 +10,6 @@
 },
 {
 "lang": "ru",
-"clip": "f_426",
-"text": "Найди букву цэ!",
-"heard": "Найди букву С.",
-"cer": 0.077,
-"semitones": -1.5,
-"reason": "words"
-},
-{
-"lang": "ru",
 "clip": "l_42b",
 "text": "Ы",
 "heard": "И",
@@ -33,15 +24,6 @@
 "heard": "И сыр.",
 "cer": 0.2,
 "semitones": 0.2,
-"reason": "words"
-},
-{
-"lang": "ru",
-"clip": "f_42b",
-"text": "Найди букву ы!",
-"heard": "Найди букву И.",
-"cer": 0.077,
-"semitones": 0.3,
 "reason": "words"
 },
 {

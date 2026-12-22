@@ -136,6 +136,9 @@ def worker(a, engine, langs):
         idx = {k: v for k, v in read_json(d / "index.json", {}).items() if k in want}
         for f in d.glob("*.mp3"):
             if f.stem not in want: f.unlink()  # clip no longer in the game
+        if d.is_dir(): save_json(d / "index.json", idx)  # drop removed clips from the list too
+        failed = {k: v for k, v in failed.items() if k[0] != lang or k[1] in want}
+        if out.is_dir(): save_json(out / "failed.json", list(failed.values()))
         names = [n for n in want if not a.only or n.startswith(tuple(a.only))][: a.limit]
         for n in names:
             value = f"local:{label}|{style_of(n)}|{want[n]}"
