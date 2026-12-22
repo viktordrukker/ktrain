@@ -43,8 +43,8 @@ def sea(im, t, y, ship, x, deep):
     """the ship stands in the water up to its line"""
     put(im, ship, x, y + deep - ship.height / 2); o = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o); top = [(q, y + wave(t, q, 3.5)) for q in range(0, W + 8, 8)]; d.polygon(top + [(W, H), (0, H)], fill=(96, 160, 190, 214)); im.alpha_composite(o); Ink(im).line(top, (74, 128, 156), 2.5).done(); return im
 @once
-def ship(): return fit(sprite("ship/parts/ship"), 330)
-def s_sail(t): return drift(sea(sky(), t, 470, ship(), 560 + 16 * t, 78 + 2 * math.sin(t * 1.3)), t, z=(1.03, 1.06))
+def ship(): return fit(sprite("ship/parts/ship"), 236)
+def s_sail(t): return drift(sea(sky(), t, 470, ship(), 560 + 26 * t, 56 + 2 * math.sin(t * 1.3)), t, z=(1.03, 1.06))
 def cut_ship(im, t, y, deep, n):
     """the hull cut open: air inside, boxes on the floor"""
     w, h, th = 700, 230, 13; x = 640; o = Image.new("RGBA", im.size, (0, 0, 0, 0)); d = ImageDraw.Draw(o); top = [(q, y + wave(t, q, 3)) for q in range(0, W + 8, 8)]; d.polygon(top + [(W, H), (0, H)], fill=(104, 166, 194, 255)); im.paste(ImageChops.multiply(o.convert("RGB"), Image.merge("RGB", [grain()] * 3)), (0, 0), o.getchannel("A")); Ink(im).line(top, (74, 128, 156), 2.5).done()
