@@ -11,3 +11,7 @@ All pictures in this folder are original and were made for ktrain v2 on an ordin
 
 No LoRAs, no reference pictures from outside, no names of artists, studios or existing characters in the prompts.
 The weights are not in git; `scripts/README.md` tells how to fetch them.
+
+## Music
+
+All themes: ACE-Step 1.5 XL turbo (MIT; the model card allows commercial use of the music), https://huggingface.co/ACE-Music/acestep-v15-xl-turbo-diffusers. No artists and no recordings in the prompts. Prompts and measurements: branch `v2-media`, `v2/media/music`.

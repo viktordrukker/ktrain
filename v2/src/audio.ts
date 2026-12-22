@@ -148,6 +148,7 @@ let current: AudioBufferSourceNode | null = null;
 
 export function stopVoice() {
   voiceToken++;
+  sounding = false;
   try {
     current?.stop();
   } catch {
@@ -159,6 +160,7 @@ export function stopVoice() {
 /** Plays clips one after another; a newer call interrupts an older one. Resolves when done. */
 export async function say(lang: Lang, names: string[], opts: { gap?: number } = {}): Promise<boolean> {
   stopVoice();
+  naming = false;
   speaking++;
   try {
     return await sayInner(lang, names, opts);
@@ -171,12 +173,13 @@ export async function say(lang: Lang, names: string[], opts: { gap?: number } = 
 export const isName = (clip: string) => /^(n|l|lw|sl|rw|c|s|ck|ch|pn)_/.test(clip);
 
 let naming = false;
+let sounding = false; // a clip is playing right now; a caption on the screen is not speech
 /** A finger or a mouse rests on something: it says what it is. It never talks over the game itself. */
 export async function nameIt(lang: Lang, names: string[]) {
-  if (!settings.voice || (speaking && !naming)) return;
+  if (!settings.voice || (sounding && !naming)) return;
+  const said = say(lang, names);
   naming = true;
-  await say(lang, names);
-  if (!speaking) naming = false;
+  if (await said) naming = false; // cut short: whoever speaks now has set it
 }
 
 /** Does the voice read whole phrases? */
@@ -232,8 +235,10 @@ async function sayInner(lang: Lang, names: string[], opts: { gap?: number }): Pr
         resolve();
       };
       current = src;
+      sounding = true;
       src.start();
     });
+    if (token === voiceToken) sounding = false;
     if (token !== voiceToken) return false;
     if (opts.gap) await new Promise((r) => setTimeout(r, opts.gap));
   }
@@ -292,7 +297,7 @@ const themes = new Map<Theme, Promise<AudioBuffer | null>>();
 let playing: { name: Theme; src: AudioBufferSourceNode; gain: GainNode } | null = null;
 let wantTheme: Theme = "path";
 let musicOn = false;
-const VOLUME: Record<Theme, number> = { path: 0.5, focus: 0.3, valley: 0.5, film: 0.5, evening: 0.4, night: 0.5 };
+const VOLUME: Record<Theme, number> = { path: 0.9, focus: 0.55, valley: 0.9, film: 0.9, evening: 0.7, night: 0.9 };
 
 const have = (t: Theme): Theme | null => (content.art.music.includes(t) ? t : content.art.music.includes("path") ? "path" : null);
 

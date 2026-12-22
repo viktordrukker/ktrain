@@ -442,7 +442,7 @@ function openPanel(hooks: ParentHooks) {
   };
   danger.append(reset, exit);
   p.append(danger);
-  p.append(el("p", "tip credits", "Герои, их миры, пейзажи и лисёнок придуманы для этой игры; героев и миры рисовала нейросеть FLUX.2 klein (Apache 2.0). Предметы: Noto Emoji (Google, Apache 2.0), перерисованные под гуашь. Шрифт: Andika (SIL, OFL), сделан для тех, кто учится читать. Голос «Сказка»: Qwen3-TTS; узбекский и отдельные фразы пока Microsoft Edge."), el("p", "tip credits", `Версия от ${new Date(`${__BUILT__}:00Z`).toLocaleString("ru", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}. Новая версия открывается сама при следующем входе.`));
+  p.append(el("p", "tip credits", "Герои, их миры, пейзажи и лисёнок придуманы для этой игры; героев и миры рисовала нейросеть FLUX.2 klein (Apache 2.0). Предметы: Noto Emoji (Google, Apache 2.0), перерисованные под гуашь. Шрифт: Andika (SIL, OFL), сделан для тех, кто учится читать. Музыка: ACE-Step 1.5 (MIT). Голос «Сказка»: Qwen3-TTS; узбекский и отдельные фразы пока Microsoft Edge."), el("p", "tip credits", `Версия от ${new Date(`${__BUILT__}:00Z`).toLocaleString("ru", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}. Новая версия открывается сама при следующем входе.`));
   o.append(p);
 }
 
