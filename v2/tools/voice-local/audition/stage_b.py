@@ -13,7 +13,7 @@ HERE = Path(__file__).resolve().parent
 REPO = HERE.parents[3]
 TTS = Path(os.environ.get("TTS_HOME", "/home/user/tts"))
 SNAP = TTS / "stageb"
-BRANCH = "v2-voice-samples"
+BRANCH = "v2-voice-en-uz"
 VOICE_IDS = ("qwen3-mama", "qwen3-skazka", "voxcpm2-mama", "voxcpm2-skazka")
 OK_CER = {"ru": 0.05, "en": 0.05, "uz": 0.2}
 MAX_SEMITONES = 6  # a take this far from the voice's own pitch sounds like somebody else
@@ -39,6 +39,11 @@ def snapshot(fetch):
         data = subprocess.run(["git", "-C", REPO, "show", f"origin/v2:{src}"], check=True, capture_output=True).stdout
         (SNAP / dst).write_bytes(data)
 
+# how an English letter NAME may come back from the recogniser ("B" is heard as "bee")
+EN_NAMES = dict(zip("ABCDEFGHIJKLMNOPQRSTUVWXYZ", (
+    "ay,eh bee,be see,sea dee e,ee ef,eff gee,jee aitch,haitch i,eye jay kay el,ell em en oh,owe pee,pea cue,queue "
+    "are,ar es,ess tee,tea you,yu vee double you,doubleyou ex why,wye zee,zed").replace("double you", "doubleu").split()))
+
 def load_clips():
     spec = importlib.util.spec_from_file_location("bv_snapshot", SNAP / "build_voice.py")
     bv = importlib.util.module_from_spec(spec); spec.loader.exec_module(bv)
@@ -48,7 +53,9 @@ def load_clips():
         clips[lang] = bv.clips(lang, L)
         for u in L["units"]:  # ASR writes the sound "бэ" as "Б" or "бе"
             n = f"l_{bv.fid(u['id'])}"
-            if n in clips[lang]: alts[(lang, n)] = [u["label"], clips[lang][n].replace("э", "е").replace("Э", "Е")]
+            if n in clips[lang]:
+                alts[(lang, n)] = [u["label"], clips[lang][n].replace("э", "е").replace("Э", "Е")]
+                if lang == "en": alts[(lang, n)] += EN_NAMES.get(u["label"], "").split(",")
     return clips, alts
 
 def save_json(path, obj):
@@ -69,7 +76,7 @@ def git_push(out, note):
     git("add", "-A", "--", ".")
     if git("diff", "--cached", "--quiet", "--", ".").returncode:
         r = git("commit", "-q", "-m", f"voice: {note}\n\nCo-Authored-By: Claude Sonnet 5.6 <noreply@anthropic.com>\n"
-                "Claude-Session: https://claude.ai/code/session_01NDKxbFYrRp4DNk6MsKP7zc", "--", ".")
+                "Claude-Session: https://claude.ai/code/session_01NDKxbFYRdDG5ZSqesjUBKH", "--", ".")
         if r.returncode: print("commit failed:", r.stderr, flush=True); return False
     for wait in (0, 2, 4, 8, 16):
         time.sleep(wait)
@@ -83,7 +90,9 @@ def qwen_synth(voice):
     from qwen_tts import Qwen3TTSModel
     from voices import REF_TEXT
     torch.set_num_threads(4)
-    m = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32)
+    from huggingface_hub import snapshot_download
+    # a local folder, so a restart never depends on the model hub being reachable (it rate-limits anonymous users)
+    m = Qwen3TTSModel.from_pretrained(snapshot_download("Qwen/Qwen3-TTS-12Hz-1.7B-Base"), device_map="cpu", dtype=torch.float32)
     prompt = m.create_voice_clone_prompt(ref_audio=str(HERE / "refs" / f"{voice}.wav"), ref_text=REF_TEXT, x_vector_only_mode=False)
     def synth(text, lang, style, seed):
         torch.manual_seed(seed)
@@ -130,7 +139,7 @@ def worker(a, engine, langs):
         idx = {k: v for k, v in read_json(d / "index.json", {}).items() if k in want}
         for f in d.glob("*.mp3"):
             if f.stem not in want: f.unlink()  # clip no longer in the game
-        names = [n for n in want if not a.only or n.startswith(tuple(a.only))][: a.limit]
+        names = [n for n in want if (not a.only or n.startswith(tuple(a.only))) and (not a.names or n in a.names)][: a.limit]
         for n in names:
             value = f"local:{label}|{style_of(n)}|{want[n]}"
             if idx.get(n) == value and (d / f"{n}.mp3").exists() and not (a.retry_failed and (lang, n) in failed): continue
@@ -140,11 +149,13 @@ def worker(a, engine, langs):
     synth = qwen_synth(voice) if engine == "qwen3" else vox_synth(ref)
     ref_f0 = common.measure(wav=str(ref), mp3=str(work / "ref.mp3"), lang="ru", text="")["f0"]
     start, since_push = time.time(), 0
+    last = start
     for i, (lang, name, text, value) in enumerate(todo, 1):
         style, takes = style_of(name), []
         for n in range(6 if is_short(name, text) else 4):
             carrier = n >= 4
             said = common.CARRIER[lang].format(t=text) if carrier else text
+            if lang == "uz" and n % 2: said = said.replace("ʻ", "'")  # neither spelling of oʻ/gʻ always wins: try both
             raw, mp3 = work / f"take{n}.wav", work / f"take{n}.mp3"
             try:
                 wav, sr = synth(said, lang, style, zlib.crc32(f"{a.voice}/{lang}/{name}".encode()) + n + (100 if a.retry_failed else 0))
@@ -155,25 +166,34 @@ def worker(a, engine, langs):
                 print(f"  {lang} {name} take {n} error: {err}", flush=True); continue
             if not mp3.exists() or m["dur"] == 0: continue
             st = 12 * math.log2(m["f0"] / ref_f0) if m["f0"] and ref_f0 and m["dur"] > 0.8 else 0.0
-            wrong, off = m["cer"] > OK_CER[lang], abs(st) > MAX_SEMITONES
-            takes.append(((wrong, off, m["cer"], abs(st)), m, st, mp3.read_bytes()))
+            drags = is_short(name, text) and m["dur"] > 1.2 + 0.18 * len(text)  # "o, o, o..." transcribes as fine
+            wrong, off = m["cer"] > OK_CER[lang] or drags, abs(st) > MAX_SEMITONES
+            unmarked = m.get("lost", 0) > (0 if is_short(name, text) else 0.34)
+            takes.append(((wrong, off, unmarked, m.get("lost", 0), m["cer"], abs(st)), m, st, mp3.read_bytes()))
             mp3.unlink()
-            if not wrong and not off: break
+            if not wrong and not off and not unmarked: break
         d = out / lang; d.mkdir(parents=True, exist_ok=True)
         idx = read_json(d / "index.json", {})
         failed.pop((lang, name), None)
         if takes:
-            (wrong, off, c, _), m, st, data = min(takes, key=lambda t: t[0])
+            (wrong, off, _, lost, c, _), m, st, data = min(takes, key=lambda t: t[0])
             (d / f"{name}.mp3").write_bytes(data)
+            scores = read_json(d / "scores.json", {})
+            scores[name] = {"cer": c, "heard": m["heard"], "heard2": m.get("heard2"), "takes": len(takes), "semitones": round(st, 1), "lost": lost, "dur": m["dur"]}
+            save_json(d / "scores.json", scores)
             idx[name] = value
             if wrong or off:
-                failed[(lang, name)] = {"lang": lang, "clip": name, "text": text, "heard": m["heard"], "cer": c,
+                failed[(lang, name)] = {"lang": lang, "clip": name, "text": text, "heard": m["heard"], "heard2": m.get("heard2"), "cer": c,
                                         "semitones": round(st, 1), "reason": "words" if wrong else "pitch"}
         else:
             idx.pop(name, None); (d / f"{name}.mp3").unlink(missing_ok=True)
             failed[(lang, name)] = {"lang": lang, "clip": name, "text": text, "reason": "no audio"}
         save_json(d / "index.json", idx)
         save_json(out / "failed.json", list(failed.values()))
+        spent = read_json(out / "hours.json", {})
+        now = time.time()
+        spent[lang] = round(spent.get(lang, 0) + (now - last) / 3600, 4); last = now
+        save_json(out / "hours.json", spent)
         left = (time.time() - start) / i * (len(todo) - i) / 3600
         print(f"{i}/{len(todo)} {lang} {name} takes={len(takes)} {'CHECK' if (lang, name) in failed else 'ok'} ~{left:.1f}h left", flush=True)
         since_push += 1
@@ -186,7 +206,8 @@ def main(argv=None):
     ap.add_argument("voice", choices=VOICE_IDS)
     ap.add_argument("--langs", nargs="+", default=["ru", "en", "uz"], choices=["ru", "en", "uz"])
     ap.add_argument("--only", nargs="+"); ap.add_argument("--limit", type=int)
-    ap.add_argument("--out", default=str(REPO / "v2" / "voice-samples" / "final"))
+    ap.add_argument("--names", nargs="+", help="exact clip names (for a trial run)")
+    ap.add_argument("--out", default=str(REPO / "v2" / "voice-final"))
     ap.add_argument("--push-every", type=int, default=200)
     ap.add_argument("--no-push", action="store_true"); ap.add_argument("--retry-failed", action="store_true")
     ap.add_argument("--no-fetch", action="store_true"); ap.add_argument("--worker", choices=["qwen3", "voxcpm2"])
