@@ -9,7 +9,8 @@ from finish import world, save
 PTS = {"land": [(10, 86), (24, 90), (38, 83), (51, 90), (64, 83), (77, 89), (90, 80)], "port": [(17, 91), (44, 94), (72, 91), (83, 82), (57, 79), (31, 80), (50, 70)]}
 TOP = {"land": 632, "port": 1216}  # the part below this line is repainted
 MOVED = {}  # real centres where the painter moved a stop: {"id": {number: (x, y)}}
-SEED = {}
+SEED = {"snow-port": 53}
+KEEP = {"snow-land": [(600, 760, 812, 842)]}  # places where the painter added something of its own: the first picture stays
 ALL = [f"{k}-{o}" for k in ("sky", "snow", "sound", "spark", "cubs", "swift", "steppe") for o in ("land", "port")]
 # path colour, darker line, stop colour, stop edge, stream (None: no water), seams across the path
 LOOK = {
@@ -23,7 +24,7 @@ LOOK = {
 }
 P = {
  "sky": "a winding pier of wooden planks that crosses the sea of clouds, made of short low plank bridges which join seven small islands of real fluffy cumulus cloud. Every island has billowing puffy uneven edges that melt softly into the sea of clouds around it, warm cream light above, very pale lilac shade below and a flat quiet top, painted in the same soft watercolour way as the clouds around; no plates, no discs, no dark outlines, no hard shadows",
- "snow": "a well-trodden winding footpath pressed down into the deep snow of an evening valley, a little darker than the fresh snow, with soft uneven drifts and banks of fresh snow along both sides, and along it seven big flat grey stones of the same kind, each with a low dark stone rim and a flat smooth cap of snow on top, all seven alike; no footprints, no pits, no humps. A small frozen river with smooth empty pale turquoise ice, a few fine white cracks and snowy banks winds away into the distance and fades there, and the path crosses it on a few flat snow-covered stones",
+ "snow": "a well-trodden winding footpath pressed down into the deep snow of an evening valley, a little darker than the fresh snow, with soft uneven drifts and banks of fresh snow along both sides, and along it seven big flat grey stones of the same kind, each with a low dark stone rim and a flat smooth cap of snow on top, all seven alike; no footprints, no pits, no humps. A narrow frozen river, a clearly turquoise ribbon of smooth empty ice with a few fine white cracks between snowy banks, winds away into the distance and fades there, and the path crosses it on a few flat snow-covered stones",
  "sound": "a lighter winding strip of old cobblestones laid into the dark street, wet and softly shining at night, with seven flat round slabs of smooth pale stone",
  "spark": "a winding walkway on the wooden floor, made of narrow boards that join seven flat round plates of worn brass with small rivets on the rim and a smooth plain middle",
  "cubs": "a winding forest trail of bare pale earth through the moss with uneven edges of grass, moss, small roots and pebbles, and along it seven roundish trampled clearings of smooth bare earth; no plates, no discs, and a small clear shallow stream that the trail crosses on a few flat grey stones",
@@ -57,7 +58,7 @@ def draw(im, o, look):
     gap = None
     if look["water"]:  # a stream across the path, between stops 4 and 5 (wide) or 5 and 6 (tall)
         i = 3 if o == "land" else 4; mid = c[i * 60 + 30]; gap = (i * 60 + 17, i * 60 + 43)
-        q = [(62, 67), (56, 73), (55, 80), (57.3, 86.6), (62, 93), (64, 101), (66, 108)] if o == "land" else [(100, 65), (74, 68), (56, 74), (44, 79.6), (33, 85), (12, 85.6), (-6, 87), (-14, 88)]
+        q = [(62, 67), (56, 73), (55, 80), (57.3, 86.6), (62, 93), (64, 101), (66, 108)] if o == "land" else [(100, 67.5), (76, 69.5), (57, 74), (44, 79.6), (33, 85), (12, 85.6), (-6, 87), (-14, 88)]
         q = np.array(q) * [w / 100, h / 100]; e = [q[0]] + list(q) + [q[-1]]; s = []
         for j in range(1, len(e) - 2):
             for t in np.linspace(0, 1, 30, endpoint=False): s.append(.5 * (2 * e[j] + (e[j + 1] - e[j - 1]) * t + (2 * e[j - 1] - 5 * e[j] + 4 * e[j + 1] - e[j + 2]) * t ** 2 + (3 * e[j] - e[j - 1] - 3 * e[j + 1] + e[j + 2]) * t ** 3))
@@ -115,7 +116,8 @@ if __name__ == "__main__":
             n = np.array(Image.open(f"{src}/{i}.png").convert("RGB")).astype(np.float32); n = n if o == "land" else n[:, 4:-4]; b = a[t:]; m = (np.array(m)[t:] > 100).astype(np.uint8)
             near = cv2.dilate(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (61, 61))).astype(np.float32); free = 1 - cv2.dilate(m, np.ones((25, 25), np.uint8)).astype(np.float32)
             g = lambda v: cv2.GaussianBlur(v, (0, 0), 45); n += g((b - n) * free[..., None]) / np.maximum(g(free), 1e-3)[..., None]  # the painter's small shift of colour goes away
-            q = cv2.GaussianBlur(near, (0, 0), 13)[..., None]; a[t:] = b * (1 - q) + np.clip(n, 0, 255) * q
+            for x0, y0, x1, y1 in KEEP.get(i, []): near[max(0, y0 - t):y1 - t, x0:x1] = 0
+            q = cv2.GaussianBlur(near, (0, 0), 13)[..., None] * np.clip(np.arange(len(b)) / 50, 0, 1)[:, None, None]; a[t:] = b * (1 - q) + np.clip(n, 0, 255) * q
             save(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)), f"{out}/{i}.webp", 249, 88)
         f = f"{out}/points.json"; d = json.load(open(f)) if os.path.exists(f) else {}
         for i in ids:
