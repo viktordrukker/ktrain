@@ -1,6 +1,6 @@
 """Independent check of the finished clips: transcribes every saved mp3 again and writes final/REPORT.md.
 python3 report.py ru [--limit N]   (run with the meas venv's python or any python; it starts the measure worker)"""
-import argparse, json, math, os, sys, tempfile
+import argparse, hashlib, json, math, os, sys, tempfile
 from collections import defaultdict
 from pathlib import Path
 import stage_b as s
@@ -16,12 +16,25 @@ def main():
     final = s.REPO / "v2" / "voice-samples" / "final"
     ref = s.HERE / "refs" / f"{a.voice.split('-')[1]}.wav"
     by, doubtful, missing = defaultdict(list), [], []
+    # every result is remembered, so a run that is cut off continues where it stopped
+    cache_file = s.TTS / f"report-cache-{lang}.jsonl"
+    cache = {}
+    if cache_file.exists():
+        for line in cache_file.read_text(encoding="utf-8").splitlines():
+            try: k, v = json.loads(line); cache[k] = v
+            except ValueError: pass  # a half-written last line
     with tempfile.TemporaryDirectory() as tmp:
         ref_f0 = common.measure(wav=str(ref), mp3=f"{tmp}/r.mp3", lang="ru", text="")["f0"]
-        for name, text in list(want.items())[: a.limit]:
+        for i, (name, text) in enumerate(list(want.items())[: a.limit], 1):
             p = final / lang / f"{name}.mp3"
             if not p.exists(): missing.append(name); continue
-            m = common.measure(wav=str(p), mp3=f"{tmp}/c.mp3", lang=lang, text=text, alts=alts.get((lang, name), []))
+            alt = alts.get((lang, name), [])
+            key = hashlib.sha1(p.read_bytes() + json.dumps([text, alt]).encode()).hexdigest()
+            m = cache.get(key)
+            if m is None:
+                m = common.measure(wav=str(p), mp3=f"{tmp}/c.mp3", lang=lang, text=text, alts=alt)
+                with cache_file.open("a", encoding="utf-8") as c: c.write(json.dumps([key, m]) + "\n")
+            if i % 50 == 0: print(f"checked {i}/{len(want)}", flush=True)
             st = 12 * math.log2(m["f0"] / ref_f0) if m["f0"] and m["dur"] > 0.8 else 0.0
             kind = name.split("_")[0]
             by[KIND.get(kind, "other phrases")].append(m["cer"])
