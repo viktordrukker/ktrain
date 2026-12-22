@@ -4,8 +4,7 @@ export type Place = "valley" | "forest" | "sea" | "snow";
 export const PLACES: Place[] = ["valley", "forest", "sea", "snow"];
 
 export type GameId =
-  | "find" | "trace" | "words" | "sounds" | "vocab" | "count" | "digits"
-  | "logic" | "memory" | "order" | "feelings" | "robot" | "blueprint" | "free";
+  | "read" | "type" | "math" | "car" | "space" | "body" | "comic" | "find" | "trace" | "robot" | "blueprint" | "logic" | "memory";
 
 export interface Settings {
   lang: Lang;
@@ -15,6 +14,7 @@ export interface Settings {
   music: boolean;
   place: Place | "auto"; // auto: another place every day
   limit: number; // minutes of play a day, 0 = no limit
+  name: string; // the child's name, for typing it
 }
 
 /** One finished activity: how many answers were right and how many tries missed. */
@@ -27,11 +27,10 @@ export interface LogEntry {
 }
 
 export interface Progress {
+  v: number; // version of the curriculum these levels belong to
   finds: Record<string, number>; // "ru:А" -> times found
-  words: Record<string, number>; // "ru:КОТ" -> times built
-  seen: Record<string, number>; // vocabulary / thinking items answered right
+  seen: Record<string, number>; // tasks solved without a miss
   levels: Record<string, number>; // per game difficulty
-  presses: number;
   srs: Record<string, { b: number; d: number }>; // spaced repetition: box and the day number when it is due
   last: Record<string, number>; // "ru:count" -> day number of the last practice
   log: LogEntry[];
@@ -44,9 +43,9 @@ export interface Progress {
 const SKEY = "ktrain2.settings";
 const PKEY = "ktrain2.progress";
 
-const defaults: Settings = { lang: "ru", sfx: 0.5, voice: true, lowercase: false, music: false, place: "auto", limit: 20 };
+const defaults: Settings = { lang: "ru", sfx: 0.5, voice: true, lowercase: false, music: false, place: "auto", limit: 20, name: "" };
 const emptyProgress = (): Progress => ({
-  finds: {}, words: {}, seen: {}, levels: {}, presses: 0, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [],
+  v: 0, finds: {}, seen: {}, levels: {}, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [],
 });
 
 function load<T>(key: string, fallback: T): T {

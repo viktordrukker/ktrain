@@ -1,4 +1,4 @@
-import { type Lang, content, pack, voice, scriptOf } from "./content";
+import { type Lang, content, pack, voice, wordFor, scriptOf } from "./content";
 import { type GameId, settings, progress, save } from "./store";
 import { KeyGuard, browserGuard, enterFullscreen, exitFullscreen, isFullscreen, type KeyHit } from "./input";
 import { OnScreenKeyboard } from "./keyboard";
@@ -6,15 +6,14 @@ import { unlockAudio, say, sfx, stopVoice, preload, prefetchVoice, applyVolume, 
 import * as fx from "./fx";
 import * as learn from "./learn";
 import { el, picture, letterEl, sleep, shuffle, type Game, type Ctx, type Mood } from "./games/common";
-import { FreeGame } from "./games/free";
+import { ReadGame, wordEl } from "./games/read";
+import { TypeGame } from "./games/type";
+import { MathGame } from "./games/math";
+import { KnowGame } from "./games/know";
+import { ComicGame } from "./games/comic";
 import { FindGame } from "./games/find";
 import { TraceGame } from "./games/trace";
-import { WordsGame } from "./games/words";
-import { CountGame } from "./games/count";
-import { VocabGame, LogicGame } from "./games/choice";
-import { SoundsGame } from "./games/listen";
-import { FeelingsGame } from "./games/feelings";
-import { OrderGame } from "./games/order";
+import { LogicGame } from "./games/choice";
 import { MemoryGame } from "./games/memory";
 import { RobotGame } from "./games/robot";
 import { BlueprintGame } from "./games/blueprint";
@@ -30,27 +29,22 @@ interface Session {
 }
 
 const GAMES: Record<GameId, () => Game> = {
-  find: () => new FindGame("letters"),
+  read: () => new ReadGame(),
+  type: () => new TypeGame(),
+  math: () => new MathGame(),
+  car: () => new KnowGame("car"),
+  space: () => new KnowGame("space"),
+  body: () => new KnowGame("body"),
+  comic: () => new ComicGame(),
+  find: () => new FindGame(),
   trace: () => new TraceGame(),
-  words: () => new WordsGame(),
-  sounds: () => new SoundsGame(),
-  vocab: () => new VocabGame(),
-  count: () => new CountGame(),
-  digits: () => new FindGame("digits"),
-  logic: () => new LogicGame(),
-  memory: () => new MemoryGame(),
-  order: () => new OrderGame(),
-  feelings: () => new FeelingsGame(),
   robot: () => new RobotGame(),
   blueprint: () => new BlueprintGame(),
-  free: () => new FreeGame(),
+  logic: () => new LogicGame(),
+  memory: () => new MemoryGame(),
 };
-/** Order in the book of games: letters, numbers, thinking, the world. */
-const BOOK: GameId[] = ["sounds", "find", "trace", "words", "free", "count", "digits", "logic", "memory", "robot", "blueprint", "order", "feelings", "vocab"];
-
-const PIC: Partial<Record<GameId, string>> = {
-  sounds: "1f442", trace: "270f", vocab: "1f992", count: "1f352", logic: "1f9e9", order: "1f331", robot: "1f916", free: "1f3b9",
-};
+/** Order in the book: letters and numbers, how things work, thinking. */
+const BOOK: GameId[] = ["read", "type", "math", "trace", "find", "car", "space", "body", "comic", "robot", "blueprint", "logic", "memory"];
 
 function foxImg(m: FoxMood, cls: string) {
   const i = el("img", `pic ${cls}`);
@@ -62,29 +56,74 @@ function foxImg(m: FoxMood, cls: string) {
 
 /** The picture that stands for an activity; letters and numbers stand for themselves. */
 function icon(g: GameId, lang: Lang): HTMLElement {
-  if (g === "find") return letterEl("icon-letter", pack(lang).order[0]);
-  if (g === "digits") return el("div", "icon-letter sign", "3");
-  if (g === "feelings") return foxImg("happy", "icon-pic");
-  if (g === "words") {
-    const t = el("div", "icon-word");
-    for (const p of pack(lang).words[1].parts) t.append(letterEl("", p));
-    return t;
-  }
-  if (g === "memory") {
-    const t = el("div", "icon-pair");
-    t.append(picture("1f98b"), picture("1f98b"));
-    return t;
-  }
-  if (g === "blueprint") {
-    const t = el("div", "icon-bricks");
-    for (const id of ["red", "yellow", "blue"]) {
-      const b = el("i", "bp-cell brick");
-      b.style.setProperty("--c", content.colors.find((c) => c.id === id)!.hex);
-      t.append(b);
+  const word = (syl: string[], cls = "") => {
+    const w = wordEl({ syl });
+    w.className = `icon-word ${cls}`;
+    return w;
+  };
+  const colour = (id: string) => content.colors.find((c) => c.id === id)!.hex;
+  switch (g) {
+    case "read": {
+      const w = pack(lang).read.find((x) => x.syl.length === 2) ?? pack(lang).read[0];
+      return word(w.syl);
     }
-    return t;
+    case "type":
+      return word([pack(lang).order[0]], "caret");
+    case "find": {
+      const k = el("div", "key icon-key");
+      k.append(letterEl("", pack(lang).order[2]));
+      return k;
+    }
+    case "math":
+      return el("div", "icon-word sign", "2+3");
+    case "space": {
+      const d = el("div", "icon-planet");
+      d.innerHTML = '<svg viewBox="0 0 100 70"><path d="M12 44 A42 11 -14 0 1 88 24" fill="none" stroke="#d9bd8a" stroke-width="7"/><circle cx="50" cy="35" r="25" fill="#dcb873"/><path d="M12 44 A42 11 -14 0 0 88 24" fill="none" stroke="#b98f4f" stroke-width="7"/></svg>';
+      return d;
+    }
+    case "body": {
+      const d = el("div", "icon-planet");
+      d.innerHTML = '<svg viewBox="0 0 100 90"><path d="M50 84 C8 54 6 18 30 12 C42 10 48 20 50 28 C52 20 58 10 70 12 C94 18 92 54 50 84 Z" fill="#c0463a"/><path d="M16 46 H36 L43 32 L53 62 L60 46 H84" fill="none" stroke="#fcfaf2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+      return d;
+    }
+    case "comic": {
+      const t = el("div", "icon-pair");
+      for (const n of ["fox-calm", "wolf-calm"]) {
+        const i = el("img", "pic");
+        i.src = `./assets/art/${n}.webp`;
+        i.alt = "";
+        t.append(i);
+      }
+      return t;
+    }
+    case "blueprint": {
+      const t = el("div", "icon-bricks");
+      for (const id of ["red", "yellow", "blue"]) {
+        const b = el("i", "bp-cell brick");
+        b.style.setProperty("--c", colour(id));
+        t.append(b);
+      }
+      return t;
+    }
+    case "logic": {
+      const t = el("div", "icon-dots");
+      for (const id of ["red", "blue", "red", ""]) {
+        const b = el("i", "", id ? "" : "?");
+        if (id) b.style.background = colour(id);
+        t.append(b);
+      }
+      return t;
+    }
+    case "memory": {
+      const t = el("div", "icon-pair");
+      const w = pack(lang).read[1];
+      const c = wordEl(w);
+      t.append(c, picture(w.emoji));
+      return t;
+    }
+    default:
+      return picture({ car: "1f697", trace: "270f", robot: "1f916" }[g], "pic icon-pic");
   }
-  return picture(PIC[g]!, "pic icon-pic");
 }
 
 /** Where the six stones and the garden gate stand, in % of the screen: across the meadow, or up the path on a phone. */
@@ -98,7 +137,7 @@ export class App {
   private screenEl!: HTMLElement;
   private screen: Screen = "start";
   private game: Game | null = null;
-  private gameId: GameId = "free";
+  private gameId: GameId = "read";
   private kbd: OnScreenKeyboard | null = null;
   private guard = new KeyGuard();
   private foxEl!: HTMLImageElement;
@@ -181,6 +220,7 @@ export class App {
     if ((s === "home" || s === "games") && learn.timeLeft() <= 0 && !this.toPlant()) s = "evening";
     stopVoice();
     this.screen = s;
+    document.body.classList.remove("wide");
     this.screenEl.replaceChildren();
     document.body.dataset.screen = s;
     this.paintBg();
@@ -384,10 +424,10 @@ export class App {
       p.append(picture(cp));
       p.style.left = `${14 + (i % 7) * 12 + (Math.floor(i / 7) % 2) * 1.5}%`;
       p.style.top = `${50.5 + Math.floor(i / 7) * 13.5}%`;
-      const word = content.vocab.find((v) => v.emoji === cp);
+      const word = wordFor(settings.lang, cp);
       this.tapped(p, () => {
         this.nudge(p);
-        if (word) say(settings.lang, [voice.vocabName(word)]);
+        if (word) say(settings.lang, [voice.word(word.w)]);
         else sfx.note(i);
       });
       wrap.append(p);
@@ -412,13 +452,14 @@ export class App {
     learn.addTime(5);
     // an activity may be finished in peace; three minutes later the evening comes anyway
     const left = learn.timeLeft();
-    if (left <= -180 || (left <= 0 && this.gameId === "free" && this.screen === "game")) this.show("evening");
+    if (left <= -180) this.show("evening");
   }
 
   // ------------------------------------------------------------------ playing
 
   private startGame(id: GameId) {
     this.gameId = id;
+    document.body.classList.toggle("wide", ["car", "space", "body", "comic"].includes(id));
     this.tally = { ok: 0, miss: 0 };
     this.fox("calm");
     const g = GAMES[id]();

@@ -3,9 +3,9 @@
  * A 4-year-old will not get through both; a grown-up does it in 5 seconds.
  */
 import { el, picture, shuffle } from "./games/common";
-import { type Lang, LANGS, pack, content, voice, img } from "./content";
+import { type Lang, LANGS, pack, voice, img } from "./content";
 import { type GameId, type Place, settings, progress, save, resetProgress, findKey } from "./store";
-import { accuracy, box, minutesOn, moreTime, timeLeft, today, walk } from "./learn";
+import { STAGES, accuracy, box, minutesOn, moreTime, setStage, stage, timeLeft, today, walk } from "./learn";
 import { applyVolume, clip, forgetClip, say } from "./audio";
 import { listRecordings, putRecording, deleteRecording } from "./recordings";
 
@@ -18,15 +18,23 @@ export interface ParentHooks {
 const PLACE_NAMES: [Place | "auto", string][] = [["auto", "Каждый день новое"], ["valley", "Долина"], ["forest", "Лес"], ["sea", "Море"], ["snow", "Зима"]];
 
 const GAME_NAMES: Record<GameId, string> = {
-  sounds: "Слышать звуки и слоги", find: "Узнавать буквы", trace: "Писать буквы", words: "Набирать слова", count: "Считать", digits: "Узнавать цифры",
-  logic: "Логика", memory: "Память", robot: "Планировать шаги (робот)", blueprint: "Строить по схеме", order: "Что сначала, что потом", feelings: "Понимать чувства", vocab: "Знать слова", free: "Свободные клавиши",
+  read: "Читать", type: "Печатать", math: "Считать", car: "Устройство машины", space: "Космос", body: "Тело человека", comic: "Отношения и безопасность",
+  trace: "Писать буквы", find: "Знать буквы на клавиатуре", robot: "Планировать шаги (робот)", blueprint: "Строить по схеме", logic: "Находить правило", memory: "Память и чтение слов",
 };
 /** The same skill away from the screen: learning sticks when it is met in real life. */
 const AT_HOME: Partial<Record<GameId, string>> = {
-  sounds: "По дороге: «Я вижу что-то на звук ммм…». Хлопайте слова по слогам.", find: "Ищите одну букву дня на вывесках и упаковках.", trace: "Пишите буквы пальцем на муке, песке или запотевшем стекле.",
-  words: "Подпишите вместе рисунок одним коротким словом.", count: "Считайте ступеньки, ложки, пуговицы. Спрашивайте «а если убрать одну?».", digits: "Ищите цифры на домах, в лифте, на часах.",
-  logic: "Бусы с узором: красная, синяя, синяя, красная… «Какая дальше?»", memory: "Карточки парами или «что пропало со стола?».", robot: "Ходите «роботом»: ребёнок командует «два шага вперёд, направо».",
-  blueprint: "Конструктор по инструкции, потом та же модель по памяти.", order: "Готовьте вместе и проговаривайте: сначала, потом, в конце.", feelings: "Называйте чувства вслух, и свои тоже: «я расстроилась, посижу и подышу».", vocab: "Книжка на ночь, вопросы «почему?» и «что будет дальше?».",
+  read: "Читайте вывески и этикетки: одно слово она, одно вы. Не подсказывайте сразу, дайте прочитать слог.",
+  type: "Пусть напечатает и отправит сообщение бабушке: своё имя, «привет», «я дома».",
+  math: "Делите поровну печенье, считайте сдачу, играйте в магазин с настоящими ценами до двадцати.",
+  car: "Откройте вместе капот и найдите аккумулятор, радиатор и бачки. Спросите: «Зачем он нужен?»",
+  space: "Вечером найдите Луну и яркую «звезду», которая не мерцает: это планета. Слепите планеты по порядку.",
+  body: "Послушайте сердце до и после бега. Посчитайте удары за десять секунд.",
+  comic: "Обсудите историю: «А ты бы как сделала?» Выучите ваш телефон и что делать, если потерялась.",
+  trace: "Пишите пальцем на песке или запотевшем стекле, подписывайте рисунки.",
+  robot: "Командуйте друг другом: «два шага вперёд, направо». Кто первым найдёт ошибку в команде?",
+  blueprint: "Конструктор по инструкции, потом та же модель по памяти.",
+  logic: "Бусы с узором: «Какая дальше?» Пусть придумает правило для вас.",
+  memory: "Подпишите вещи дома карточками и раз в день меняйте две местами.",
 };
 
 export function makeGear(hooks: ParentHooks): HTMLElement {
@@ -152,6 +160,7 @@ function openPanel(hooks: ParentHooks) {
         settings.lang = v;
         changed = true;
         renderProgress();
+        renderLevels();
       },
     ),
   );
@@ -164,6 +173,40 @@ function openPanel(hooks: ParentHooks) {
         : "English uses the QWERTY layout.";
   layoutTip.textContent = tipFor();
   p.append(layoutTip);
+
+  // where to start
+  p.append(el("h3", "", "Что она уже умеет"), el("p", "tip", "Выберите, с чего начать. Дальше сложность подстраивается сама: несколько верных ответов подряд, и задания быстро становятся труднее."));
+  const levels = el("div", "levels");
+  p.append(levels);
+  const renderLevels = () => {
+    const lang = settings.lang;
+    levels.replaceChildren();
+    const letters = !!progress.levels[`letters:${lang}`];
+    const add = (name: string, opts: [string, string][], cur: string, pick: (v: string) => void) => {
+      const r = el("div", "level-row");
+      r.append(el("b", "", name), seg(opts, cur, pick));
+      levels.append(r);
+    };
+    const now = (g: GameId) => String(STAGES[g]!.filter(([m]) => (progress.levels[`${g}:${lang}`] ?? 0) >= m).at(-1)?.[0] ?? 0);
+    add("Чтение", [["letters", "учит буквы"], ...STAGES.read!.map(([m, t]) => [String(m), t] as [string, string])], letters ? "letters" : now("read"), (v) => {
+      progress.levels[`letters:${lang}`] = v === "letters" ? 1 : 0;
+      setStage("read", lang, v === "letters" ? 0 : Number(v));
+      const day = progress.days[lang];
+      if (day && !day.done) day.steps[0] = v === "letters" ? "find" : "read";
+      changed = true;
+    });
+    add("Счёт", STAGES.math!.map(([m, t]) => [String(m), t]), now("math"), (v) => setStage("math", lang, Number(v)));
+    add("Набор", STAGES.type!.map(([m, t]) => [String(m), t]), now("type"), (v) => setStage("type", lang, Number(v)));
+  };
+  renderLevels();
+  const nm = el("label", "toggle name-row");
+  const ni = el("input");
+  ni.type = "text";
+  ni.maxLength = 14;
+  ni.value = settings.name;
+  ni.oninput = () => (settings.name = ni.value.trim());
+  nm.append(el("span", "", "Имя ребёнка, чтобы она его печатала"), ni);
+  p.append(nm);
 
   // time
   p.append(el("h3", "", "Время в день"));
@@ -178,7 +221,7 @@ function openPanel(hooks: ParentHooks) {
     const left = timeLeft();
     timeBox.replaceChildren(
       el("p", "tip", `За 7 дней, по минутам: ${week.map(minutesOn).join(", ")}. ` + (left === Infinity ? "" : left > 0 ? `Сегодня осталось ${Math.ceil(left / 60)} мин. ` : "На сегодня всё, в игре вечер. ") +
-        "Прогулка из шести занятий длится около 10 минут. ВОЗ советует детям 3–4 лет не больше часа экрана в день, и чем меньше, тем лучше."),
+        "Прогулка из шести занятий длится 10–15 минут. ВОЗ советует детям 3–4 лет не больше часа экрана в день, и чем меньше, тем лучше."),
     );
     if (left <= 0) {
       const b = el("button", "btn", "Разрешить ещё 10 минут");
@@ -244,7 +287,7 @@ function openPanel(hooks: ParentHooks) {
       c.title = b >= 3 ? "помнит через неделю и дольше" : b > 0 ? "учит" : "ещё не начали";
       grid.append(c);
     }
-    prog.append(grid, el("p", "tip", "Зелёные буквы она помнит через неделю и дольше. Жёлтые сейчас учит. Буквы возвращаются через 1, 3, 7, 14 и 30 дней."));
+    prog.append(grid, el("p", "tip", "Буквы на клавиатуре: зелёные помнит через неделю и дольше, жёлтые учит. Слова, примеры и факты тоже возвращаются через 1, 3, 7, 14 и 30 дней."));
     const table = el("div", "skills");
     for (const g of Object.keys(AT_HOME) as GameId[]) {
       const a = accuracy(g, lang);
@@ -252,7 +295,8 @@ function openPanel(hooks: ParentHooks) {
       const [cls, txt] = g === "trace" ? ["none", `обвела: ${traced}`] : a === null ? ["none", "мало данных"] : a >= 0.85 ? ["good", "уверенно"] : a >= 0.6 ? ["mid", "учится"] : ["low", "пока трудно"];
       const row = el("div", "skill");
       const text = el("div");
-      text.append(el("b", "", GAME_NAMES[g]), el("span", "", AT_HOME[g]));
+      const st = stage(g, lang);
+      text.append(el("b", "", GAME_NAMES[g] + (st ? `: ${st}` : "")), el("span", "", AT_HOME[g]));
       row.append(el("i", cls, txt), text);
       table.append(row);
     }
@@ -320,9 +364,9 @@ interface RecItem {
 function recItems(lang: Lang): RecItem[] {
   const L = pack(lang);
   const items: RecItem[] = [];
+  for (const [i, t] of Object.entries({ hello: String(L.phrases.hello), try: String(L.phrases.tryAgain) })) items.push({ name: i, text: t });
+  for (const w of L.read) items.push({ name: voice.word(w.w), text: w.w.toLowerCase(), emoji: w.emoji });
   for (const u of L.units) items.push({ name: voice.letterWord(u), text: u.word ? `${u.label}! ${u.word}!` : `${u.label}!`, emoji: u.emoji });
-  for (const v of content.vocab) items.push({ name: voice.vocabName(v), text: `${v[lang]}!`, emoji: v.emoji });
-  L.digits.forEach((d, n) => items.push({ name: voice.digit(n), text: `${n} — ${d}` }));
   L.phrases.praise.forEach((t, i) => items.push({ name: voice.praise(i), text: t }));
   return items;
 }

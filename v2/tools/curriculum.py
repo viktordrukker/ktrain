@@ -1,0 +1,195 @@
+"""What is taught: reading, typing, arithmetic, how a car works. Plain data in three languages, used by content_src.py.
+Level: a four-year-old who looks through books on how cars work. No "find the frog"."""
+import re
+
+# ---------------------------------------------------------------- numbers
+NUMBERS = {
+ "ru": "ноль один два три четыре пять шесть семь восемь девять десять одиннадцать двенадцать тринадцать четырнадцать пятнадцать шестнадцать семнадцать восемнадцать девятнадцать двадцать".split(),
+ "en": "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty".split(),
+ "uz": ["nol","bir","ikki","uch","toʻrt","besh","olti","yetti","sakkiz","toʻqqiz","oʻn"] + ["oʻn " + x for x in ["bir","ikki","uch","toʻrt","besh","olti","yetti","sakkiz","toʻqqiz"]] + ["yigirma"],
+}
+TENS = {"ru": "тридцать сорок пятьдесят шестьдесят семьдесят восемьдесят девяносто сто".split(), "en": "thirty forty fifty sixty seventy eighty ninety".split() + ["one hundred"],
+        "uz": ["oʻttiz","qirq","ellik","oltmish","yetmish","sakson","toʻqson","yuz"]}
+
+# ---------------------------------------------------------------- reading
+VOW = {"ru": "АЕЁИОУЫЭЮЯ", "uz": "AEIOU"}
+def syllables(word, lang):
+    """МАШИНА -> МА ШИ НА, РЫБКА -> РЫБ КА. A syllable ends with its vowel; of several consonants all but the last stay behind."""
+    if lang == "en": return [word]
+    un = re.findall(r"[OG]ʻ|SH|CH|.", word) if lang == "uz" else re.findall(r".[ЬЪЙ]?", word)
+    isv = lambda u: u[0] in VOW[lang]
+    vs = [i for i, u in enumerate(un) if isv(u)]
+    cuts = []
+    for a, b in zip(vs, vs[1:]):
+        gap = b - a - 1  # consonants between two vowels
+        cut = b if gap == 0 else b - 1
+        if lang == "ru":
+            if gap == 1 and un[a + 1][-1] in "ЬЪЙ": cut = b  # О-БЕЗЬ-ЯН-КА
+            if gap >= 2 and un[b - 1][0] in "РЛ" and un[b - 2] in "БВГДЖКПТФ": cut = b - 2  # ВИ-НО-ГРАД
+        cuts.append(cut)
+    return ["".join(un[i:j]) for i, j in zip([0] + cuts, cuts + [len(un)])]
+
+on = lambda a, b: [[b, 50, 68, 58], [a, 50, 25, 40]]
+under = lambda a, b: [[b, 50, 27, 52], [a, 50, 76, 40]]
+def row(*p):
+    n = len(p); w = min(40, 92 // n); return [[e, round(50 + (i - (n - 1) / 2) * (94 / n)), 52, w] for i, e in enumerate(p)]
+def sizes(big, small): return [[big, 34, 50, 62], [small, 80, 66, 28]]
+def to(a, b): return [[a, 24, 38, 36], [b, 74, 58, 48]]
+
+# three pictures of one group look alike: only reading helps
+SENTENCES = [
+ [(on("1f431","1f697"),"Кошка сидит на машине","The cat is on the car","Mushuk mashina ustida"),
+  (under("1f431","1f697"),"Кошка сидит под машиной","The cat is under the car","Mushuk mashina ostida"),
+  (on("1f436","1f697"),"Собака сидит на машине","The dog is on the car","It mashina ustida")],
+ [(row("1f34e","1f34e","1f350"),"Два яблока и груша","Two apples and a pear","Ikkita olma va bitta nok"),
+  (row("1f34e","1f350","1f350"),"Яблоко и две груши","An apple and two pears","Bitta olma va ikkita nok"),
+  (row("1f34e","1f34e","1f350","1f350"),"Два яблока и две груши","Two apples and two pears","Ikkita olma va ikkita nok")],
+ [(sizes("1f433","1f41f"),"Большой кит и маленькая рыба","A big whale and a small fish","Katta kit va kichik baliq"),
+  (sizes("1f41f","1f433"),"Большая рыба и маленький кит","A big fish and a small whale","Katta baliq va kichik kit"),
+  (sizes("1f433","1f6a2"),"Большой кит и маленький корабль","A big whale and a small ship","Katta kit va kichik kema")],
+ [(on("1f989","1f333"),"Сова сидит на дереве","The owl is on the tree","Boyqush daraxt ustida"),
+  (under("1f989","1f333"),"Сова сидит под деревом","The owl is under the tree","Boyqush daraxt ostida"),
+  (under("1f98a","1f333"),"Лиса сидит под деревом","The fox is under the tree","Tulki daraxt ostida")],
+ [(on("1f43b","1f682"),"Медведь едет на поезде","The bear rides on the train","Ayiq poyezdda ketyapti"),
+  (on("1f43b","1f68c"),"Медведь едет на автобусе","The bear rides on the bus","Ayiq avtobusda ketyapti"),
+  (on("1f981","1f682"),"Лев едет на поезде","The lion rides on the train","Sher poyezdda ketyapti")],
+ [([["1f327",50,24,44],["1f994",36,76,42],["2602",76,66,34]],"Идёт дождь и у ёжика есть зонт","It rains and the hedgehog has an umbrella","Yomgʻir yogʻyapti va tipratikanda soyabon bor"),
+  ([["1f327",50,24,44],["1f994",50,76,42]],"Идёт дождь а зонта нет","It rains and there is no umbrella","Yomgʻir yogʻyapti ammo soyabon yoʻq"),
+  ([["1f31e",50,24,44],["1f994",36,76,42],["2602",76,66,34]],"Светит солнце а у ёжика зонт","The sun shines and the hedgehog has an umbrella","Quyosh chiqqan va tipratikanda soyabon bor")],
+ [(row("26bd","26bd","26bd","2b50"),"Три мяча и звезда","Three balls and a star","Uchta toʻp va bitta yulduz"),
+  (row("26bd","2b50","2b50","2b50"),"Мяч и три звезды","A ball and three stars","Bitta toʻp va uchta yulduz"),
+  (row("26bd","26bd","2b50","2b50"),"Два мяча и две звезды","Two balls and two stars","Ikkita toʻp va ikkita yulduz")],
+ [(on("1f98a","1f6b2"),"Лиса едет на велосипеде","The fox rides a bicycle","Tulki velosipedda ketyapti"),
+  (on("1f430","1f6b2"),"Заяц едет на велосипеде","The rabbit rides a bicycle","Quyon velosipedda ketyapti"),
+  (on("1f98a","1f697"),"Лиса едет на машине","The fox rides in a car","Tulki mashinada ketyapti")],
+ [(to("1f41d","1f337"),"Пчела летит к цветку","The bee flies to the flower","Ari gulga uchyapti"),
+  (to("1f98b","1f337"),"Бабочка летит к цветку","The butterfly flies to the flower","Kapalak gulga uchyapti"),
+  (to("1f41d","1f333"),"Пчела летит к дереву","The bee flies to the tree","Ari daraxtga uchyapti")],
+ [(on("2708","1f6a2"),"Над кораблём летит самолёт","A plane flies over the ship","Kema ustida samolyot uchyapti"),
+  (under("1f433","1f6a2"),"Под кораблём плывёт кит","A whale swims under the ship","Kema ostida kit suzyapti"),
+  (under("1f433","2708"),"Самолёт летит над китом","A plane flies over the whale","Kit ustida samolyot uchyapti")],
+ [(row("1f431","1f95b"),"Кошка пьёт молоко","The cat drinks milk","Mushuk sut ichyapti"),
+  (row("1f431","1f9c0"),"Кошка ест сыр","The cat eats cheese","Mushuk pishloq yeyapti"),
+  (row("1f436","1f95b"),"Собака пьёт молоко","The dog drinks milk","It sut ichyapti")],
+ [(row("1f319","2b50"),"Ночью видно луну и звезду","At night we see the moon and a star","Kechasi oy va yulduz koʻrinadi"),
+  (row("1f31e","2601"),"Днём видно солнце и тучу","By day we see the sun and a cloud","Kunduzi quyosh va bulut koʻrinadi"),
+  (row("1f319","2601"),"Ночью видно луну и тучу","At night we see the moon and a cloud","Kechasi oy va bulut koʻrinadi")],
+]
+# read silently and do it on the keyboard
+DO_IT = {
+ "ru": {"digit":"Нажми цифру {N}","letter":"Нажми букву {L}","word":"Напиши слово {W}","sum":"Сложи {A} и {B}","space":"Нажми пробел {N} раза"},
+ "en": {"digit":"Press the number {N}","letter":"Press the letter {L}","word":"Type the word {W}","sum":"Add {A} and {B}","space":"Press space {N} times"},
+ "uz": {"digit":"{N} raqamini bos","letter":"{L} harfini bos","word":"{W} soʻzini yoz","sum":"{A} va {B} ni qoʻsh","space":"Probelni {N} marta bos"},
+}
+TYPE_PHRASES = {
+ "ru": ["красный мяч","новый дом","синяя машина","добрый кот","тёплый хлеб","быстрый поезд","белый снег","мой папа","моя мама","большой мотор","зелёный лес","полный бак"],
+ "en": ["red ball","new house","blue car","kind cat","warm bread","fast train","white snow","my dad","my mum","big engine","green tree","full tank"],
+ "uz": ["qizil koptok","yangi uy","tez mashina","oq qor","issiq non","mening otam","mening onam","katta motor","yashil daraxt","kichik mushuk"],
+}
+
+# ---------------------------------------------------------------- arithmetic with a story (picture, answer, ru, en, uz)
+STORIES = [
+ ("1f697",5,"В машине ехали трое. Сели ещё двое. Сколько теперь едет?","Three people were in the car. Two more got in. How many are in the car now?","Mashinada uch kishi bor edi. Yana ikki kishi oʻtirdi. Endi necha kishi?"),
+ ("1f697",3,"У машины четыре колеса. Одно сняли для ремонта. Сколько осталось?","A car has four wheels. One was taken off for repair. How many are left?","Mashinada toʻrtta gʻildirak bor. Bittasini yechib olishdi. Nechta qoldi?"),
+ ("1f697",4,"На стоянке было шесть машин. Две уехали. Сколько осталось?","There were six cars in the car park. Two drove away. How many are left?","Turargohda oltita mashina bor edi. Ikkitasi ketdi. Nechta qoldi?"),
+ ("1f6b2",4,"У велосипеда два колеса. Сколько колёс у двух велосипедов?","A bicycle has two wheels. How many wheels do two bicycles have?","Velosipedda ikkita gʻildirak bor. Ikkita velosipedda nechta gʻildirak bor?"),
+ ("1f68c",10,"В автобусе пять пассажиров. На остановке вошли ещё пять. Сколько стало?","There are five passengers on the bus. Five more get on. How many are there now?","Avtobusda beshta yoʻlovchi bor. Bekatda yana beshtasi chiqdi. Endi nechta?"),
+ ("1f34e",4,"Было семь яблок. Три съели. Сколько осталось?","There were seven apples. Three were eaten. How many are left?","Yettita olma bor edi. Uchtasini yeyishdi. Nechta qoldi?"),
+ ("1f682",7,"У паровоза три вагона. Прицепили ещё четыре. Сколько вагонов стало?","The engine pulls three wagons. Four more were added. How many wagons are there now?","Parovozda uchta vagon bor. Yana toʻrttasini ulashdi. Endi nechta vagon?"),
+ ("1f370",6,"Тебе четыре года. Сколько тебе будет через два года?","You are four years old. How old will you be in two years?","Sen toʻrt yoshdasan. Ikki yildan keyin necha yoshga toʻlasan?"),
+ ("1f9f1",6,"В коробке десять кубиков. Из четырёх построили башню. Сколько осталось в коробке?","There are ten blocks in a box. Four were used for a tower. How many are left in the box?","Qutida oʻnta kubik bor. Toʻrttasidan minora qurishdi. Qutida nechta qoldi?"),
+ ("1f697",8,"У одной машины четыре колеса. Сколько колёс у двух машин?","One car has four wheels. How many wheels do two cars have?","Bitta mashinada toʻrtta gʻildirak bor. Ikkita mashinada nechta gʻildirak bor?"),
+]
+
+# ---------------------------------------------------------------- how a car works
+# id: (name said, short label to read, what it does, question)
+CAR = {
+ "ru": {
+  "battery":("Аккумулятор","АККУМУЛЯТОР","Он даёт электричество, чтобы завести мотор и зажечь фары.","Что даёт электричество?"),
+  "engine":("Мотор","МОТОР","В нём сгорает бензин и толкает поршни. Поршни крутят вал.","Где сгорает бензин?"),
+  "radiator":("Радиатор","РАДИАТОР","Он охлаждает мотор, чтобы тот не перегрелся.","Что охлаждает мотор?"),
+  "gearbox":("Коробка передач","КОРОБКА","Она меняет силу и скорость.","Что меняет силу и скорость?"),
+  "shaft":("Карданный вал","ВАЛ","Он передаёт вращение от мотора к задним колёсам.","Что передаёт вращение задним колёсам?"),
+  "tank":("Бак","БАК","Здесь хранится бензин.","Где хранится бензин?"),
+  "exhaust":("Выхлопная труба","ТРУБА","Через неё выходят газы из мотора.","Откуда выходят газы?"),
+  "wheel":("Колесо","КОЛЕСО","Оно катится и держится за дорогу.","Что катится по дороге?"),
+  "brake":("Тормоз","ТОРМОЗ","Он зажимает диск, и машина останавливается.","Что останавливает машину?"),
+  "steer":("Руль","РУЛЬ","Он поворачивает передние колёса.","Чем поворачивают колёса?"),
+  "light":("Фара","ФАРА","Она освещает дорогу в темноте.","Что освещает дорогу?"),
+  "spring":("Пружина","ПРУЖИНА","Она смягчает толчки на ямах.","Что смягчает толчки?"),
+ },
+ "en": {
+  "battery":("Battery","BATTERY","It gives electricity to start the engine and light the lamps.","What gives electricity?"),
+  "engine":("Engine","ENGINE","Fuel burns inside and pushes the pistons. The pistons turn a shaft.","Where does the fuel burn?"),
+  "radiator":("Radiator","RADIATOR","It cools the engine so that it does not get too hot.","What cools the engine?"),
+  "gearbox":("Gearbox","GEARBOX","It changes power and speed.","What changes power and speed?"),
+  "shaft":("Drive shaft","SHAFT","It carries the turning from the engine to the back wheels.","What turns the back wheels?"),
+  "tank":("Fuel tank","TANK","The fuel is kept here.","Where is the fuel kept?"),
+  "exhaust":("Exhaust pipe","PIPE","Gases leave the engine through it.","Where do the gases come out?"),
+  "wheel":("Wheel","WHEEL","It rolls and holds on to the road.","What rolls on the road?"),
+  "brake":("Brake","BRAKE","It squeezes the disc and the car stops.","What stops the car?"),
+  "steer":("Steering wheel","STEERING","It turns the front wheels.","What do we steer with?"),
+  "light":("Headlight","LIGHT","It lights the road in the dark.","What lights the road?"),
+  "spring":("Spring","SPRING","It softens the bumps.","What softens the bumps?"),
+ },
+ "uz": {
+  "battery":("Akkumulyator","AKKUMULYATOR","U motorni ishga tushirish va faralarni yoqish uchun elektr beradi.","Elektrni nima beradi?"),
+  "engine":("Motor","MOTOR","Uning ichida benzin yonadi va porshenlarni itaradi. Porshenlar valni aylantiradi.","Benzin qayerda yonadi?"),
+  "radiator":("Radiator","RADIATOR","U motorni sovitadi.","Motorni nima sovitadi?"),
+  "gearbox":("Uzatmalar qutisi","QUTI","U kuch va tezlikni oʻzgartiradi.","Kuch va tezlikni nima oʻzgartiradi?"),
+  "shaft":("Kardan vali","VAL","U aylanishni motordan orqa gʻildiraklarga uzatadi.","Orqa gʻildiraklarga aylanishni nima uzatadi?"),
+  "tank":("Bak","BAK","Bu yerda benzin turadi.","Benzin qayerda turadi?"),
+  "exhaust":("Tutun quvuri","QUVUR","Motordan gazlar shu yerdan chiqadi.","Gazlar qayerdan chiqadi?"),
+  "wheel":("Gʻildirak","GʻILDIRAK","U yoʻlda dumalaydi.","Yoʻlda nima dumalaydi?"),
+  "brake":("Tormoz","TORMOZ","U diskni qisadi va mashina toʻxtaydi.","Mashinani nima toʻxtatadi?"),
+  "steer":("Rul","RUL","U oldingi gʻildiraklarni buradi.","Gʻildiraklarni nima bilan buramiz?"),
+  "light":("Fara","FARA","U qorongʻida yoʻlni yoritadi.","Yoʻlni nima yoritadi?"),
+  "spring":("Prujina","PRUJINA","U chuqurlardagi zarbani yumshatadi.","Zarbani nima yumshatadi?"),
+ },
+}
+CAR_CHAIN = ["tank", "engine", "gearbox", "shaft", "wheel"]
+CAR_FIX = [  # (part, ru, en, uz)
+ ("battery","Фары не горят, и мотор молчит. Что проверим?","The lights are off and the engine is silent. What shall we check?","Faralar yonmayapti, motor ham jim. Nimani tekshiramiz?"),
+ ("radiator","Мотор сильно нагрелся, идёт пар. Что проверим?","The engine is very hot and there is steam. What shall we check?","Motor juda qizib ketdi, bugʻ chiqyapti. Nimani tekshiramiz?"),
+ ("spring","Мотор работает, но на кочках очень трясёт. Что проверим?","The engine works, but the bumps shake us a lot. What shall we check?","Motor ishlayapti, lekin chuqurlarda juda silkinyapti. Nimani tekshiramiz?"),
+ ("tank","Мотор чихнул и заглох: бензин кончился. Куда его наливают?","The engine coughed and stopped: no fuel. Where do we pour it?","Motor oʻchib qoldi: benzin tugadi. Uni qayerga quyamiz?"),
+ ("brake","Машина плохо останавливается. Что проверим?","The car does not stop well. What shall we check?","Mashina yaxshi toʻxtamayapti. Nimani tekshiramiz?"),
+ ("exhaust","Машина громко рычит, и пахнет дымом. Что проверим?","The car roars and smells of smoke. What shall we check?","Mashina qattiq guvullayapti va tutun hidi keldi. Nimani tekshiramiz?"),
+ ("wheel","Машину тянет в сторону, что-то спустило. Что проверим?","The car pulls to one side, something is flat. What shall we check?","Mashina bir tomonga tortyapti, nimadir yel chiqargan. Nimani tekshiramiz?"),
+]
+
+# ---------------------------------------------------------------- what the voice says
+SAY = {
+ "ru": {"where":"Где {X}?","firstLetter":"{W}! С какой буквы начинается?","next":"Что будет дальше?","missing":"Что здесь пропущено?","pairs":"Прочитай слово и найди к нему картинку.",
+  "robotGo":"Помоги роботу добраться до звезды! Нажимай стрелки.","robotPlan":"Составь программу стрелками, а потом нажми зелёную кнопку!","robotBump":"Тут не пройти.","robotStars":"Собери все звёздочки!","robotFix":"Почти! Поправь программу.",
+  "bpCopy":"Построй так же, как на картинке!","bpMirror":"Дострой вторую половинку!","bpAlmost":"Почти! Посмотри внимательно.",
+  "walkStart":"Пойдём! Нажми на первый камешек.","walkNext":"Идём дальше.","plant":"Прогулка окончена. Что посадим в саду?","planted":"Посадили. Пусть растёт!","evening":"Солнышко садится. Пора отдохнуть. До завтра!","slow":"Потихоньку. Одним пальчиком.",
+  "trace":"Обведи букву. Начни с жёлтой точки.","again":"А как ещё можно?",
+  "readFind":"Найди, где это написано.","readPic":"Прочитай слово и найди картинку.","readWord":"Найди, где это написано правильно.","readSent":"Прочитай и выбери картинку.","readDo":"Прочитай и сделай.",
+  "typeCopy":"Набери это слово.","typeEar":"Напиши сама, на слух.","typePhrase":"Набери строчку. Между словами нажимай пробел.","typeName":"Набери своё имя.",
+  "line":"Проведи машину по числам. Где она остановится?","ten":"Сколько не хватает до десяти?","scale":"Сделай так, чтобы весы были ровно.","build":"Собери это число. Столбик это десять, кубик это один.","which":"Какое это число?","seq":"Какое число дальше?","cmp":"Какое число больше?","solve":"Сколько получится?","plus":"плюс","minus":"минус","equals":"равно",
+  "partHere":"Прочитай, что написано, и найди это на картинке.","carChain":"Как едет машина? Покажи по порядку, откуда берётся сила и как она доходит до колёс. Начни с бензина.","carGo":"Бензин сгорает в моторе. Мотор через коробку крутит вал, а вал крутит колёса. Поехали!"},
+ "en": {"where":"Where is the {X}?","firstLetter":"{W}! What letter does it start with?","next":"What comes next?","missing":"What is missing?","pairs":"Read the word and find its picture.",
+  "robotGo":"Help the robot get to the star! Press the arrows.","robotPlan":"Make a program with the arrows, then press the green button!","robotBump":"The way is closed here.","robotStars":"Collect all the stars!","robotFix":"Almost! Fix the program.",
+  "bpCopy":"Build it just like the picture!","bpMirror":"Finish the other half!","bpAlmost":"Almost! Look carefully.",
+  "walkStart":"Let's go! Tap the first stone.","walkNext":"Let's go on.","plant":"The walk is over. What shall we plant?","planted":"It is planted. Let it grow!","evening":"The sun is setting. Time to rest. See you tomorrow!","slow":"Slowly. With one finger.",
+  "trace":"Trace the letter. Start at the yellow dot.","again":"What else could he do?",
+  "readFind":"Find where it is written.","readPic":"Read the word and find the picture.","readWord":"Find the right spelling.","readSent":"Read and choose the picture.","readDo":"Read and do it.",
+  "typeCopy":"Type this word.","typeEar":"Now write what you hear.","typePhrase":"Type the line. Press space between the words.","typeName":"Type your name.",
+  "line":"Drive the car along the numbers. Where will it stop?","ten":"How many more to make ten?","scale":"Make the scales level.","build":"Build this number. A stick is ten, a cube is one.","which":"What number is this?","seq":"What number comes next?","cmp":"Which number is bigger?","solve":"What do we get?","plus":"plus","minus":"minus","equals":"equals",
+  "partHere":"Read the label and find it in the picture.","carChain":"How does a car move? Show in order where the power comes from and how it gets to the wheels. Start with the fuel.","carGo":"Fuel burns in the engine. The engine turns the shaft through the gearbox, and the shaft turns the wheels. Off we go!"},
+ "uz": {"where":"{X} qayerda?","firstLetter":"{W}! Qaysi harf bilan boshlanadi?","next":"Keyingisi qaysi?","missing":"Bu yerda nima yetishmayapti?","pairs":"Soʻzni oʻqi va rasmini top.",
+  "robotGo":"Robotga yulduzgacha yetishga yordam ber! Strelkalarni bos.","robotPlan":"Strelkalar bilan dastur tuz, keyin yashil tugmani bos!","robotBump":"Bu yerdan oʻtib boʻlmaydi.","robotStars":"Hamma yulduzlarni yigʻ!","robotFix":"Oz qoldi! Dasturni tuzat.",
+  "bpCopy":"Rasmdagidek qurib chiq!","bpMirror":"Ikkinchi yarmini qurib chiq!","bpAlmost":"Oz qoldi! Diqqat bilan qara.",
+  "walkStart":"Ketdik! Birinchi toshni bos.","walkNext":"Yana yuramiz.","plant":"Sayr tugadi. Bogʻga nima ekamiz?","planted":"Ekdik. Oʻsaversin!","evening":"Quyosh botyapti. Dam olish vaqti. Ertagacha!","slow":"Sekin. Bitta barmoq bilan.",
+  "trace":"Harfni chiz. Sariq nuqtadan boshla.","again":"Yana nima qilsa boʻladi?",
+  "readFind":"Qayerda yozilganini top.","readPic":"Soʻzni oʻqi va rasmini top.","readWord":"Toʻgʻri yozilganini top.","readSent":"Oʻqi va rasmni tanla.","readDo":"Oʻqi va bajar.",
+  "typeCopy":"Bu soʻzni yoz.","typeEar":"Eshitib, oʻzing yoz.","typePhrase":"Qatorni yoz. Soʻzlar orasida probelni bos.","typeName":"Ismingni yoz.",
+  "line":"Mashinani sonlar boʻylab hayda. U qayerda toʻxtaydi?","ten":"Oʻngacha nechta yetmaydi?","scale":"Tarozini tenglashtir.","build":"Bu sonni yigʻ. Ustun bu oʻn, kubik bu bir.","which":"Bu qaysi son?","seq":"Keyingi son qaysi?","cmp":"Qaysi son katta?","solve":"Nechta boʻladi?","plus":"plyus","minus":"minus","equals":"teng",
+  "partHere":"Yozuvni oʻqi va uni rasmdan top.","carChain":"Mashina qanday yuradi? Kuch qayerdan kelib, gʻildirakka qanday yetishini tartib bilan koʻrsat. Benzindan boshla.","carGo":"Benzin motorda yonadi. Motor quti orqali valni, val esa gʻildiraklarni aylantiradi. Ketdik!"},
+}
+TITLES = {
+ "ru": {"read":"Читаем","type":"Печатаем","math":"Считаем","car":"Как устроена машина","space":"Космос","body":"Как устроено тело","comic":"Истории","find":"Буквы на клавиатуре","trace":"Пишем буквы","robot":"Робот","blueprint":"Строим по схеме","logic":"Подумай","memory":"Слово и картинка","garden":"Мой сад","all":"Все занятия"},
+ "en": {"read":"Reading","type":"Typing","math":"Counting","car":"How a car works","space":"Space","body":"How the body works","comic":"Stories","find":"Letters on the keyboard","trace":"Writing letters","robot":"Robot","blueprint":"Build by the plan","logic":"Think","memory":"Word and picture","garden":"My garden","all":"All activities"},
+ "uz": {"read":"Oʻqiymiz","type":"Yozamiz","math":"Sanaymiz","car":"Mashina qanday tuzilgan","space":"Koinot","body":"Tana qanday tuzilgan","comic":"Hikoyalar","find":"Klaviaturadagi harflar","trace":"Harflarni yozamiz","robot":"Robot","blueprint":"Chizma boʻyicha qur","logic":"Oʻylab koʻr","memory":"Soʻz va rasm","garden":"Mening bogʻim","all":"Hamma mashgʻulotlar"},
+}

@@ -17,6 +17,14 @@ export interface Word {
   parts: string[]; // unit labels, upper-case
   emoji: string;
 }
+export interface ReadWord {
+  w: string;
+  syl: string[];
+  emoji: string;
+}
+/** Pictures placed in a square: [picture, x %, y %, width %]. */
+export type Scene = [string, number, number, number][];
+export type TopicId = "car" | "space" | "body";
 export interface LangPack {
   name: string;
   flag: string;
@@ -25,12 +33,17 @@ export interface LangPack {
   keyboard: { rows: string[][] };
   units: Unit[];
   order: string[];
-  digits: string[];
   words: Word[];
   phrases: { praise: string[] } & Record<string, unknown>;
   missions: string[];
-  syllables: Record<string, string[]>; // vocabulary picture -> syllables
-  firstSound: string[][]; // groups of pictures whose words start with the same sound
+  cons: string; // consonants and vowels for the first syllables ("" in English)
+  vows: string;
+  read: ReadWord[]; // every word that has a picture, short ones first
+  sentences: string[][]; // by group; same order as content.scenes
+  doIt: Record<"digit" | "letter" | "word" | "sum" | "space", string>;
+  typePhrases: string[];
+  topics: Record<TopicId, { parts: Record<string, { name: string; label: string; does: string; ask: string }>; ask: string; end: string; fix: string[] }>;
+  comics: { frames: string[]; options: { do: string; then: string }[] }[];
 }
 export interface VocabItem {
   emoji: string;
@@ -52,16 +65,16 @@ export interface ShapeItem {
   en: string;
   uz: string;
 }
-export type Feeling = "happy" | "sad" | "angry" | "scared" | "wow";
 interface Content {
   vocab: VocabItem[];
   colors: ColorItem[];
   shapes: ShapeItem[];
   languages: Record<Lang, LangPack>;
-  countItems: string[];
   plants: string[];
-  order: { id: string; pics: string[] }[];
-  feelings: { pic: string; feel: Feeling }[];
+  scenes: Scene[][];
+  stories: ({ pic: string; n: number } & Record<Lang, string>)[];
+  topics: Record<TopicId, { parts: string[]; chain: string[]; fix: string[] }>;
+  comics: { id: string; frames: { bg: string; s: Scene }[]; options: { icon: Scene[number]; good: boolean; s: Scene }[] }[];
   ui: { home: string; point: string };
 }
 
@@ -75,39 +88,55 @@ export const img = (cp: string) => `./assets/img/${cp}.webp`;
 export const fid = (s: string) => [...s].map((c) => c.codePointAt(0)!.toString(16)).join("-");
 
 export type GamePhrase =
-  | "odd" | "next" | "big" | "small" | "howMany" | "count" | "more" | "shadow" | "pairs" | "introFree" | "pickGame"
-  | "walkStart" | "walkNext" | "plant" | "planted" | "evening" | "slow" | "trace" | "traceDigit" | "order" | "left" | "robotGo" | "robotPlan" | "robotBump" | "robotStars" | "robotFix"
-  | "bpCopy" | "bpMirror" | "bpAlmost" | "total" | "missing";
+  | "next" | "missing" | "pairs" | "robotGo" | "robotPlan" | "robotBump" | "robotStars" | "robotFix" | "bpCopy" | "bpMirror" | "bpAlmost"
+  | "walkStart" | "walkNext" | "plant" | "planted" | "evening" | "slow" | "trace" | "again"
+  | "readFind" | "readPic" | "readWord" | "readSent" | "readDo" | "typeCopy" | "typeEar" | "typePhrase" | "typeName"
+  | "line" | "ten" | "scale" | "build" | "which" | "seq" | "cmp" | "solve" | "plus" | "minus" | "equals" | "partHere";
 
+/** Names of the voice clips. Must match clips() in tools/build_voice.py. */
 export const voice = {
   letter: (u: Unit) => `l_${fid(u.id)}`,
   letterWord: (u: Unit) => `lw_${fid(u.id)}`,
   find: (u: Unit) => `f_${fid(u.id)}`,
-  digit: (n: number) => `d_${n}`,
-  findDigit: (n: number) => `fd_${n}`,
-  buildWord: (w: Word) => `bw_${fid(w.id)}`,
-  wordDone: (w: Word) => `wd_${fid(w.id)}`,
+  firstLetter: (u: Unit) => `fl_${fid(u.id)}`,
+  num: (n: number) => `n_${n}`,
+  word: (w: string) => `rw_${fid(w)}`,
+  syl: (s: string) => `sl_${fid(s)}`,
+  sentence: (g: number, i: number) => `st_${g}_${i}`,
+  phrase: (i: number) => `tp_${i}`,
+  story: (i: number) => `sm_${i}`,
+  part: (t: TopicId, id: string) => `ca_${t}_${id}`,
+  partWhere: (t: TopicId, id: string) => `cw_${t}_${id}`,
+  partAsk: (t: TopicId, id: string) => `cq_${t}_${id}`,
+  fix: (t: TopicId, i: number) => `cd_${t}_${i}`,
+  chainAsk: (t: TopicId) => `cc_${t}`,
+  chainEnd: (t: TopicId) => `ce_${t}`,
+  frame: (c: number, i: number) => `cm_${c}_${i}`,
+  option: (c: number, i: number) => `co_${c}_${i}`,
+  outcome: (c: number, i: number) => `cr_${c}_${i}`,
+  colorName: (c: ColorItem) => `c_${c.id}`,
+  shapeName: (s: ShapeItem) => `s_${s.id}`,
+  game: (k: GamePhrase) => `g_${k}`,
+  title: (id: string) => `t_${id}`,
+  mission: (i: number) => `ms_${i}`,
   praise: (i: number) => `p_${i}`,
   hello: "hello",
-  vocabName: (v: VocabItem) => `v_${v.emoji}`,
-  vocabWhere: (v: VocabItem) => `vw_${v.emoji}`,
-  colorName: (c: ColorItem) => `c_${c.id}`,
-  colorWhere: (c: ColorItem) => `cw_${c.id}`,
-  shapeName: (s: ShapeItem) => `s_${s.id}`,
-  shapeWhere: (s: ShapeItem) => `sw_${s.id}`,
-  game: (k: GamePhrase) => `g_${k}`,
-  firstLetter: (u: Unit) => `fl_${fid(u.id)}`,
-  title: (id: string) => `t_${id}`,
   tryAgain: "try",
-  blend: (cp: string) => `sy_${cp}`,
-  syllables: (cp: string) => `sx_${cp}`,
-  clap: (cp: string) => `sc_${cp}`,
-  sameSound: (cp: string) => `fs_${cp}`,
-  order: (id: string) => `or_${id}`,
-  feeling: (i: number) => `fe_${i}`,
-  feelHelp: (f: Feeling) => `fh_${f}`,
-  mission: (i: number) => `ms_${i}`,
 };
+
+/** The word for a picture, for places that show the picture alone. */
+export const wordFor = (lang: Lang, cp: string) => pack(lang).read.find((w) => w.emoji === cp);
+
+/** Physical key for a character: letters by the layout of the language, space; null for marks that need no key. */
+export function codeFor(lang: Lang, ch: string): string | null {
+  if (ch === " ") return "Space";
+  for (const row of pack(lang).keyboard.rows)
+    for (const cell of row) {
+      const [code, label] = cell.split(":");
+      if (label === ch) return label === "ʻ" ? null : code;
+    }
+  return null;
+}
 
 /** Label printed on an on-screen key for this language, keyed by event.code. */
 export function keyLabels(lang: Lang): Map<string, string> {
@@ -123,11 +152,6 @@ export function keyLabels(lang: Lang): Map<string, string> {
 export function unitByLabel(lang: Lang, label: string): Unit | undefined {
   const up = label.toUpperCase();
   return pack(lang).units.find((u) => u.label.toUpperCase() === up);
-}
-
-/** For free play: the single-key unit that a physical key produces. */
-export function unitForCode(lang: Lang, code: string): Unit | undefined {
-  return pack(lang).units.find((u) => u.keys.length === 1 && u.keys[0] === code && u.label.length === 1);
 }
 
 export function digitForCode(code: string): number | null {

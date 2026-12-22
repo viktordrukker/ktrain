@@ -6,7 +6,13 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from repaint import repaint
 
-O, OD, OL, CR, BR = "#dd8a4a", "#b9653a", "#eeaa66", "#fbf0dc", "#5f4238"
+KIND = {  # fur, dark fur, light fur, pale, paws and ear tips, scarf light, scarf dark, inner ear
+    "fox":  ("#dd8a4a", "#b9653a", "#eeaa66", "#fbf0dc", "#5f4238", "#6f9fb5", "#5e8fa7", "#f2d9b8"),
+    "wolf": ("#8d99a3", "#6b7681", "#aab5bc", "#eef0ea", "#4c545c", "#7f9d5c", "#6a884a", "#d9cfc6"),
+    "hare": ("#d8cdbd", "#b5a794", "#ece4d6", "#fbf7ee", "#a08f7c", "#d8a94a", "#bf9038", "#eebfb0"),
+    "bear": ("#a07a58", "#7d5c40", "#b99370", "#e6d3b6", "#5a4030", "#a85a48", "#8e4839", "#d9b594"),
+}
+O, OD, OL, CR, BR, S1, S2, IN = KIND["fox"]
 def eye(x, kind, s):
     y = 292
     if kind == "smile": return f'<path d="M{x-24} {y+8} Q{x} {y-24} {x+24} {y+8}" stroke="#3c2b2a" stroke-width="9" fill="none" stroke-linecap="round"/>'
@@ -28,13 +34,17 @@ MOODS = {  # eyes, brows (inner dy, outer dy), mouth, ears tilt, extras, head ti
     "wow":   ("wide", (-26, -20), None, 10, "", 0, "down"),
     "sleep": ("sleep", (0, 4), "M284 368 Q300 380 316 368", -12, "", 9, "down"),
 }
-def svg(m):
+def svg(m, kind="fox"):
+    global O, OD, OL, CR, BR, S1, S2, IN
+    O, OD, OL, CR, BR, S1, S2, IN = KIND[kind]
     eyes, (bi, bo), mouth, ear, extra, tilt, paws = MOODS[m]
     s = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 720" width="600" height="720"><defs>'
          f'<linearGradient id="f" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="{OL}"/><stop offset=".5" stop-color="{O}"/><stop offset="1" stop-color="{OD}"/></linearGradient>'
          '<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8e8"/><stop offset="1" stop-color="#e9d6b8"/></linearGradient></defs>']
     # tail, body
-    s.append('<path d="M392 640 C520 660 590 560 556 446 C546 404 516 396 508 430 C500 486 476 540 392 566 Z" fill="url(#f)"/><path d="M556 446 C546 404 516 396 508 430 C505 452 500 470 492 486 C520 496 548 490 564 480 C564 468 560 456 556 446 Z" fill="url(#c)"/>')
+    if kind == "hare": s.append(f'<circle cx="436" cy="612" r="42" fill="{CR}"/>')
+    elif kind != "bear":
+        s.append('<path d="M392 640 C520 660 590 560 556 446 C546 404 516 396 508 430 C500 486 476 540 392 566 Z" fill="url(#f)"/><path d="M556 446 C546 404 516 396 508 430 C505 452 500 470 492 486 C520 496 548 490 564 480 C564 468 560 456 556 446 Z" fill="url(#c)"/>')
     s.append('<path d="M206 430 C168 520 164 620 190 664 C230 690 370 690 410 664 C436 620 432 520 394 430 Z" fill="url(#f)"/><path d="M246 462 C222 540 226 620 250 662 C284 674 316 674 350 662 C374 620 378 540 354 462 Z" fill="url(#c)"/>')
     s.append(f'<ellipse cx="214" cy="666" rx="54" ry="27" fill="{BR}"/><ellipse cx="386" cy="666" rx="54" ry="27" fill="{BR}"/>')
     arm = lambda d: f'<path d="{d}" stroke="{OD}" stroke-width="50" fill="none" stroke-linecap="round"/><path d="{d}" stroke="{O}" stroke-width="42" fill="none" stroke-linecap="round"/>'
@@ -46,12 +56,15 @@ def svg(m):
     if paws == "hips": front = arm("M224 476 Q150 520 212 566") + paw(222, 572) + arm("M376 476 Q450 520 388 566") + paw(378, 572)
     if paws == "mouth": front = arm("M226 484 Q190 470 240 418") + paw(246, 408) + arm("M374 484 Q410 470 360 418") + paw(354, 408)
     # scarf
-    s.append('<path d="M206 424 Q300 482 394 424 L402 462 Q300 524 198 462 Z" fill="#6f9fb5"/><path d="M336 478 L394 588 L346 604 L304 486 Z" fill="#5e8fa7"/><path d="M212 446 Q300 500 390 446" stroke="#a9cbd6" stroke-width="7" fill="none"/><path d="M350 566 L384 556 M342 546 L374 536" stroke="#cfe2e6" stroke-width="6"/>')
+    s.append('<path d="M206 424 Q300 482 394 424 L402 462 Q300 524 198 462 Z" fill="' + S1 + '"/><path d="M336 478 L394 588 L346 604 L304 486 Z" fill="' + S2 + '"/><path d="M212 446 Q300 500 390 446" stroke="#a9cbd6" stroke-width="7" fill="none"/><path d="M350 566 L384 556 M342 546 L374 536" stroke="#cfe2e6" stroke-width="6"/>')
     # head
     h = [f'<g transform="rotate({tilt} 300 420)">']
     for sgn, x in ((-1, 186), (1, 414)):
         a = sgn * (6 - ear)
-        h.append(f'<g transform="rotate({a} {x} 210)"><path d="M{x-62} 226 Q{x-34+sgn*14} 84 {x+sgn*24} 62 Q{x+34+sgn*14} 90 {x+62} 226 Z" fill="url(#f)"/><path d="M{x-24+sgn*13} 122 Q{x+sgn*18} 60 {x+sgn*24} 62 Q{x+22+sgn*17} 80 {x+30+sgn*12} 122 Q{x+sgn*14} 140 {x-24+sgn*13} 122 Z" fill="{BR}"/><path d="M{x-32} 214 Q{x+sgn*6} 118 {x+sgn*14} 132 Q{x+28} 160 {x+30} 214 Z" fill="#f2d9b8"/></g>')
+        if kind == "bear": h.append(f'<circle cx="{x}" cy="176" r="50" fill="url(#f)"/><circle cx="{x}" cy="178" r="27" fill="{IN}"/>'); continue
+        if kind == "hare":
+            h.append(f'<g transform="rotate({a * 1.6} {x} 220)"><path d="M{x-40} 220 C{x-52} 90 {x-26} 2 {x+sgn*6} 4 C{x+30} 2 {x+50} 90 {x+40} 220 Z" fill="url(#f)"/><path d="M{x-19} 206 C{x-26} 100 {x-12} 40 {x+sgn*4} 40 C{x+15} 40 {x+25} 100 {x+19} 206 Z" fill="{IN}"/></g>'); continue
+        h.append(f'<g transform="rotate({a} {x} 210)"><path d="M{x-62} 226 Q{x-34+sgn*14} 84 {x+sgn*24} 62 Q{x+34+sgn*14} 90 {x+62} 226 Z" fill="url(#f)"/><path d="M{x-24+sgn*13} 122 Q{x+sgn*18} 60 {x+sgn*24} 62 Q{x+22+sgn*17} 80 {x+30+sgn*12} 122 Q{x+sgn*14} 140 {x-24+sgn*13} 122 Z" fill="{BR}"/><path d="M{x-32} 214 Q{x+sgn*6} 118 {x+sgn*14} 132 Q{x+28} 160 {x+30} 214 Z" fill="{IN}"/></g>')
     h.append('<path d="M300 150 C410 146 474 212 478 292 C480 330 520 344 512 362 C478 368 452 400 404 424 C360 446 240 446 196 424 C148 400 122 368 88 362 C80 344 120 330 122 292 C126 212 190 146 300 150 Z" fill="url(#f)"/>')
     h.append('<path d="M88 362 C80 344 126 338 150 322 C206 306 262 322 300 346 C338 322 394 306 450 322 C474 338 520 344 512 362 C478 368 452 400 404 424 C360 446 240 446 196 424 C148 400 122 368 88 362 Z" fill="url(#c)"/>')
     if m in ("happy", "cheer", "calm", "wow"): h.append('<ellipse cx="184" cy="340" rx="27" ry="15" fill="#e58d74" opacity=".55"/><ellipse cx="416" cy="340" rx="27" ry="15" fill="#e58d74" opacity=".55"/>')
@@ -77,10 +90,13 @@ if __name__ == "__main__":
     out = sys.argv[1]; os.makedirs(out, exist_ok=True)
     with sync_playwright() as p:
         b = p.chromium.launch(); pg = b.new_page(viewport={"width": 600, "height": 720}, device_scale_factor=2)
-        for i, m in enumerate(MOODS):
-            pg.set_content(f"<style>body{{margin:0}}</style>{svg(m)}")
-            im = Image.open(io.BytesIO(pg.screenshot(omit_background=True))).convert("RGBA")
-            im = repaint(im, 7); im.thumbnail((640, 768), Image.LANCZOS); im.save(os.path.join(out, f"fox-{m}.webp"), "WEBP", quality=88, method=6)
+        cast = {"fox": MOODS, "wolf": ["calm", "happy", "cheer", "sad", "wow", "oops"], "hare": ["calm", "happy", "sad", "angry", "oops"], "bear": ["calm"]}
+        for kind, moods in cast.items():
+            for m in moods:
+                pg.set_content(f"<style>body{{margin:0}}</style>{svg(m, kind)}")
+                im = Image.open(io.BytesIO(pg.screenshot(omit_background=True))).convert("RGBA")
+                im = repaint(im, 7); im.thumbnail((640, 768) if kind == "fox" else (460, 552), Image.LANCZOS)
+                im.save(os.path.join(out, f"{kind}-{m}.webp"), "WEBP", quality=86, method=6)
         if len(sys.argv) > 2:  # our own kind robot instead of the emoji with bared teeth
             pg.set_viewport_size({"width": 512, "height": 512}); pg.set_content(f"<style>body{{margin:0}}</style>{ROBOT}")
             im = repaint(Image.open(io.BytesIO(pg.screenshot(omit_background=True))).convert("RGBA"), 7); im.thumbnail((448, 448), Image.LANCZOS)

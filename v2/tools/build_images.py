@@ -10,10 +10,13 @@ cps = set()
 for L in content["languages"].values():
     cps |= {u["emoji"] for u in L["units"] if u["emoji"]}
     cps |= {w["emoji"] for w in L["words"]}
-cps |= set(content["countItems"])
 cps |= {v["emoji"] for v in content.get("vocab", [])}
-for o in content["order"]: cps |= set(o["pics"])
-cps |= {f["pic"] for f in content["feelings"]}
+for g in content["scenes"]:
+    for sc in g: cps |= {x[0] for x in sc}
+cps |= {x["pic"] for x in content["stories"]}
+for c in content["comics"]:
+    for part in c["frames"] + c["options"]: cps |= {x[0] for x in part["s"] if "-" not in x[0]}
+    cps |= {o["icon"][0] for o in c["options"] if "-" not in o["icon"][0]}
 cps |= set(content.get("extraImages", []))
 cps |= set(content["ui"].values())
 BASE = "https://raw.githubusercontent.com/googlefonts/noto-emoji/main/3D/png/512/emoji_u{}.png"

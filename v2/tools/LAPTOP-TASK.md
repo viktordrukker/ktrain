@@ -34,7 +34,7 @@ py -3.11 -m venv .venv-cb;    .\.venv-cb\Scripts\pip install chatterbox-tts soun
    - `.\.venv-cb\Scripts\python tools/voice-local/make_voice.py --engine chatterbox sample`, результат в `voice-local-out/sample/chatterbox/index.html`.
    Пусть Виктор выберет движок для русского и английского. Узбекский только VoxCPM2.
    Можно крутить эмоцию: `--cfg 2.5` для VoxCPM2, `--emotion 1.3` для Chatterbox.
-3. Полный прогон выбранным движком, около 1500 фраз (на 4070 примерно 30–60 минут):
+3. Полный прогон выбранным движком, около 1950 фраз (на 4070 примерно 30–60 минут):
    `... make_voice.py [--engine chatterbox] all --lang ru en`, затем `.\.venv-voice\Scripts\python tools/voice-local/make_voice.py all --lang uz`.
 4. Коммит и push в `v2`: `git add public/assets/voice tools/voice-local/refs; git commit -m "voice: <движок>"; git push origin v2`.
 

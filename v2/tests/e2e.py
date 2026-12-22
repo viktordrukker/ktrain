@@ -29,6 +29,7 @@ def new_page(browser, lang="ru", progress=None, settings=None, **opts):
                         f"if (!localStorage.getItem('ktrain2.progress')) localStorage.setItem('ktrain2.progress', {json.dumps(json.dumps(progress or {}))});")
     page = ctx.new_page()
     page.on("pageerror", lambda e: errors.append(f"{lang}: {e}"))
+    page.on("response", lambda r: r.status >= 400 and errors.append(f"{r.status} {r.url[-60:]}"))
     page.on("console", lambda m: m.type == "error" and errors.append(f"{lang} console: {m.text}"))
     page.goto(URL); page.wait_for_selector(".play-btn")
     return ctx, page
@@ -37,7 +38,7 @@ def play(page): page.click(".play-btn", force=True); page.wait_for_selector(".wa
 def open_card(page, g):
     if page.query_selector(".walk"): page.click(".book-btn", force=True)
     page.wait_for_selector(".book"); page.click(f".card-{g}", force=True); page.wait_for_selector(f".game-{g}"); page.wait_for_timeout(900)
-def back(page): page.click(".home-btn", force=True); page.wait_for_selector(".book, .walk")
+def back(page): page.click(".home-btn", force=True); page.wait_for_selector(".book, .walk, .choose-plant, .garden")
 def state(page): page.wait_for_timeout(450); return page.evaluate("JSON.parse(localStorage.getItem('ktrain2.progress'))")
 def target(page): return page.evaluate("document.querySelector('.key.target, .key.target-soft')?.dataset.code ?? null")
 def until(page, js, ms=15000):
@@ -49,41 +50,111 @@ def until(page, js, ms=15000):
     return False
 
 # ------------------------------------------------------------------ one round of each activity; returns True when solved
+LANG = {"v": "ru"}
+def L(): return CONTENT["languages"][LANG["v"]]
+def fresh(page, sel): return until(page, f"document.querySelector('{sel}') && !document.querySelector('.right, .fade, .result.good')")
+
 def solve_choice(page):
-    # a new question: all cards fresh
-    if not until(page, "document.querySelector('.choice-card') && !document.querySelector('.choice-card.right, .choice-card.fade')"): return False
+    if not fresh(page, ".choice-card"): return False
     n = page.locator(".choice-card").count()
     for i in range(n):
         page.keyboard.press(f"Digit{i + 1}"); page.wait_for_timeout(260)
         if page.query_selector(".choice-card.right"): return True
     return False
+def code(ch):
+    if ch == " ": return "Space"
+    for r in L()["keyboard"]["rows"]:
+        for c in r:
+            k, lab = c.split(":")
+            if lab == ch: return k
+def solve_do(page):
+    t = page.inner_text(".read-line"); n = page.locator(".do-dots i").count(); D = L()["doIt"]
+    nums = [int(x) for x in re.findall(r"\d+", t)]
+    pat = lambda k, v: re.fullmatch(re.escape(D[k]).replace(re.escape("{" + v + "}"), "(.+)"), t)
+    if len(nums) == 2: keys = [f"Digit{sum(nums)}"]
+    elif pat("space", "N"): keys = ["Space"] * nums[0]
+    elif pat("digit", "N"): keys = [f"Digit{nums[0]}"]
+    elif pat("word", "W"): keys = [code(c) for c in pat("word", "W")[1] if c != "ʻ"]
+    else: keys = next(u["keys"] for u in L()["units"] if u["label"] == pat("letter", "L")[1])
+    for k in keys: page.keyboard.press(k); page.wait_for_timeout(160)
+    return page.locator(".do-dots i.on").count() == n
+def solve_read(page):
+    until(page, "!document.querySelector('.right, .fade') && document.querySelector('.choice-card, .do-dots i:not(.on)')")
+    return solve_do(page) if page.query_selector(".do-dots") else solve_choice(page)
+def solve_type(page):
+    if not until(page, "document.querySelector('.ch.now')"): return False
+    ear = page.query_selector(".ch:empty:not(.gap)") is not None
+    if ear:
+        src = page.get_attribute(".type-pic img", "src"); cp = re.search(r"([0-9a-f]+)\.webp", src)[1]; n = page.locator(".ch").count()
+        text = next(w["w"] for w in L()["read"] if w["emoji"] == cp and len(w["w"]) == n)
+    else: text = page.evaluate("[...document.querySelectorAll('.ch')].map(c => c.classList.contains('gap') ? ' ' : c.textContent).join('')")
+    for ch in text:
+        if ch != "ʻ": page.keyboard.press(code(ch)); page.wait_for_timeout(75)
+    page.wait_for_timeout(150)
+    return page.query_selector(".ch.now") is None
+def solve_math(page):
+    if not until(page, "document.querySelector('.math-play.m-seq, .math-play.m-eq, .math-play > *') && !document.querySelector('.right')"): return False
+    page.wait_for_timeout(250)
+    m = re.search(r"m-(\w+)", page.get_attribute(".math-play", "class"))[1]
+    toks = page.evaluate("[...document.querySelectorAll('.eq > *')].map(e => e.classList.contains('box') ? '?' : e.textContent)")
+    type_ = lambda n: [(page.keyboard.press(f"Digit{d}"), page.wait_for_timeout(90)) for d in str(n)]
+    val = lambda: int(toks[0]) + int(toks[2]) if toks[1] == "+" else int(toks[0]) - int(toks[2])
+    if m == "line":
+        a, r = int(toks[0]), val()
+        for _ in range(abs(r - a)): page.keyboard.press("ArrowRight" if r > a else "ArrowLeft"); page.wait_for_timeout(90)
+        page.keyboard.press("Enter")
+    elif m == "ten": type_(10 - int(toks[0]))
+    elif m == "scale":
+        nums = [int(x) for x in toks if x.isdigit()]; i = next(k for k, x in enumerate(toks) if x in "<>="); left = sum(int(x) for x in toks[:i] if x.isdigit()); need = left - (sum(nums) - left)
+        top = page.locator(".tray .weight").count()
+        while need > 0: w = min(need, top); page.keyboard.press(f"Digit{w}"); need -= w; page.wait_for_timeout(150)
+        page.wait_for_timeout(700)
+    elif m == "build":
+        n = int(toks[0])
+        for _ in range(n // 10): page.keyboard.press("Digit0"); page.wait_for_timeout(70)
+        for _ in range(n % 10): page.keyboard.press("Digit1"); page.wait_for_timeout(70)
+        page.keyboard.press("Enter")
+    elif m == "which": type_(10 * page.locator(".tens-box .stick").count() + page.locator(".tens-box .cube").count())
+    elif m == "seq": type_(2 * int(toks[3]) - int(toks[2]))
+    elif m == "cmp":
+        a, b = [int(re.search(r"\d+", x)[0]) for x in page.locator(".cmp-card").all_inner_texts()]; page.keyboard.press("ArrowLeft" if a > b else "ArrowRight")
+    elif m == "eq": type_(val() if toks[-1] == "?" else abs(int(toks[-1]) - int(toks[0])))
+    elif m == "story": t = page.inner_text(".eq .read-line"); type_(next(x["n"] for x in CONTENT["stories"] if x[LANG["v"]] == t))
+    ok = until(page, "document.querySelector('.right')", 2500)
+    if not ok: print("     math", m, toks, flush=True)
+    return ok
+def solve_know(page):
+    if not until(page, "document.querySelector('.know-head').children.length && !document.querySelector('.know-head.right')"): return False
+    page.wait_for_timeout(300); t = re.search(r"know-(\w+)", page.get_attribute(".know", "class"))[1]; T = L()["topics"][t]; line = page.query_selector(".know-head .read-line"); txt = page.inner_text(".know-head").replace("\n", "")
+    tap = lambda i: page.evaluate("i => document.querySelector(`[data-part=\"${i}\"]`).dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, cancelable: true}))", i)
+    if not line: tap(next(i for i, p in T["parts"].items() if p["label"] == txt))
+    elif txt == T["ask"]:
+        for i in CONTENT["topics"][t]["chain"]: tap(i); page.wait_for_timeout(120)
+        return page.query_selector(".know-head.right") is not None
+    elif txt in T["fix"]: tap(CONTENT["topics"][t]["fix"][T["fix"].index(txt)])
+    else: tap(next(i for i, p in T["parts"].items() if p["ask"] == txt))
+    page.wait_for_timeout(150)
+    return page.query_selector(".know-head.right") is not None
+def solve_comic(page):
+    for _ in range(12):
+        if page.query_selector(".opt"): break
+        page.keyboard.press("Enter"); page.wait_for_timeout(250)
+    first = page.inner_text(".frame .caption"); k = next(i for i, c in enumerate(L()["comics"]) if c["frames"][0] == first)
+    good = next(i for i, o in enumerate(CONTENT["comics"][k]["options"]) if o["good"])
+    for want in ("bad", "good"):
+        until(page, "document.querySelector('.opt')")
+        texts = [x.strip() for x in page.locator(".opt .caption").all_inner_texts()]; g = texts.index(L()["comics"][k]["options"][good]["do"])
+        page.keyboard.press(f"Digit{(g + 1) % 3 + 1 if want == 'bad' else g + 1}"); page.wait_for_timeout(300)
+        if not page.query_selector(".result"): return False
+    return page.query_selector(".result.good") is not None
 def solve_find(page):
     until(page, "document.querySelector('.find-bubble') && !document.querySelector('.find-bubble.found')")
     for _ in range(14):
         c = target(page)
-        if not c: page.keyboard.press("Digit1" if page.query_selector(".kbd-letters") else "KeyA"); page.wait_for_timeout(350); continue
+        if not c: page.keyboard.press("Digit1"); page.wait_for_timeout(350); continue
         page.keyboard.press(c); page.wait_for_timeout(350)
         if page.query_selector(".find-bubble.found"): return True
     return False
-def solve_words(page):
-    until(page, "document.querySelector('.tile.current:not(.lit)') && !document.querySelector('.tiles.cheer')")
-    for _ in range(40):
-        c = target(page)
-        page.keyboard.press(c or "Digit1"); page.wait_for_timeout(300)
-        if not page.query_selector(".tile:not(.lit)"): return True
-    return False
-def solve_count(page):
-    until(page, "document.querySelector('.count-pic') && !document.querySelector('.count-pic[data-old]')"); page.wait_for_timeout(300)
-    page.evaluate("document.querySelector('.count-pic').dataset.old = 1")
-    n = page.locator(".count-pic:not(.gone-pic)").count()
-    page.keyboard.press(f"Digit{n}"); page.wait_for_timeout(300)
-    return True
-def solve_order(page):
-    until(page, "document.querySelectorAll('.order-card').length === 3 && !document.querySelector('.order-card.used')")
-    cps = page.eval_on_selector_all(".order-card", "e => e.map(x => x.dataset.cp)")
-    pics = next(o["pics"] for o in CONTENT["order"] if set(o["pics"]) == set(cps))
-    for cp in pics: page.click(f".order-card[data-cp='{cp}']", force=True); page.wait_for_timeout(200)
-    return page.locator(".order-card.used").count() == 3
 def solve_trace(page):
     if not until(page, "document.querySelector('.trace-card .dot')"): return False
     strokes = page.evaluate("""() => [...document.querySelectorAll('.trace-card .ink')].map(p => { const m = p.getScreenCTM(), L = p.getTotalLength(), n = Math.max(2, Math.ceil(L / 6));
@@ -93,13 +164,16 @@ def solve_trace(page):
         page.wait_for_timeout(60)
     return until(page, "!document.querySelector('.trace-card .dot')", 1500)
 def solve_memory(page):
-    until(page, "document.querySelectorAll('.mem-card').length > 0"); page.wait_for_timeout(300)
-    srcs = page.eval_on_selector_all(".mem-front img", "e => e.map(x => x.getAttribute('src'))")
-    pairs = {}
-    for i, s in enumerate(srcs): pairs.setdefault(s, []).append(i)
-    for a, b in pairs.values():
-        page.keyboard.press(f"Digit{a + 1}"); page.wait_for_timeout(200); page.keyboard.press(f"Digit{b + 1}"); page.wait_for_timeout(800)
-    return page.locator(".mem-card.matched").count() == len(srcs)
+    until(page, "document.querySelectorAll('.mem-card').length > 0"); page.wait_for_timeout(400)
+    faces = page.evaluate("[...document.querySelectorAll('.mem-front')].map(f => f.querySelector('img') ? f.querySelector('img').getAttribute('src').match(/([0-9a-f]+)\\.webp/)[1] : f.textContent)")
+    by = {}
+    for i, f in enumerate(faces):
+        key = f if re.fullmatch(r"[0-9a-f]+", f) else next(w["emoji"] for w in L()["read"] if w["w"] == f)
+        by.setdefault(key, []).append(i)
+    for pair in by.values():
+        for i in pair: page.locator(".mem-card").nth(i).dispatch_event("pointerdown"); page.wait_for_timeout(200)
+        page.wait_for_timeout(700)
+    return page.locator(".mem-card.matched").count() == len(faces)
 def solve_robot(page):
     until(page, "document.querySelector('.robot-bot') && !document.querySelector('.robot-star.got')"); page.wait_for_timeout(300)
     st = page.evaluate("""() => { const b = document.querySelector('.robot-board'), v = (e, k) => +e.style.getPropertyValue(k), pos = e => [v(e, '--x'), v(e, '--y')];
@@ -133,8 +207,8 @@ def solve_blueprint(page):
         page.keyboard.press(f"Digit{info['pal'].index(col) + 1}"); page.wait_for_timeout(230)
         page.click(f".bp-board.build .bp-cell[data-i='{i}']", force=True); page.wait_for_timeout(60)
     return page.query_selector(".bp-board.done") is not None
-SOLVE = {"find": solve_find, "digits": solve_find, "words": solve_words, "count": solve_count, "order": solve_order, "trace": solve_trace, "memory": solve_memory,
-         "robot": solve_robot, "blueprint": solve_blueprint, "sounds": solve_choice, "vocab": solve_choice, "logic": solve_choice, "feelings": solve_choice}
+SOLVE = {"read": solve_read, "type": solve_type, "math": solve_math, "car": solve_know, "space": solve_know, "body": solve_know, "comic": solve_comic, "find": solve_find, "trace": solve_trace,
+         "memory": solve_memory, "robot": solve_robot, "blueprint": solve_blueprint, "logic": solve_choice}
 
 with sync_playwright() as p:
     browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
@@ -148,7 +222,7 @@ with sync_playwright() as p:
     page.keyboard.press("KeyK"); page.wait_for_timeout(600)
     check(page.evaluate("!!document.fullscreenElement") and not page.query_selector(".comeback"), "fullscreen: any key brings it back")
     steps = state(page)["days"]["ru"]["steps"]
-    check(len(steps) == 6 and steps[:2] == ["sounds", "find"], f"walk: six areas a day ({', '.join(steps)})")
+    check(len(steps) == 6 and steps[:3] == ["read", "math", "type"], f"walk: six areas a day ({', '.join(steps)})")
     page.click(".stop[data-i='3']", force=True); page.wait_for_timeout(300)
     check(page.query_selector(".game") is None, "walk: a later stone does not open yet")
     for i, g in enumerate(steps):
@@ -171,27 +245,25 @@ with sync_playwright() as p:
     check(page.locator(".stop.past").count() == 6 and not page.query_selector(".stop.now"), "walk: done for today")
 
     # ------------------------------------------------------------ the device pauses audio: the game must go on
-    c3, p3 = new_page(browser); p3.evaluate("AudioContext.prototype.resume = () => Promise.resolve(); window.__o = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function () {}")
-    play(p3); open_card(p3, "vocab"); solve_choice(p3)
+    c3, p3 = new_page(browser); p3.evaluate("AudioContext.prototype.resume = () => Promise.resolve(); AudioBufferSourceNode.prototype.start = function () {}")
+    play(p3); open_card(p3, "read"); solve_read(p3)
     check(until(p3, "document.querySelector('.choice-card') && !document.querySelector('.choice-card.right')", 9000), "sound: a silent device does not freeze the game"); c3.close()
 
     # ------------------------------------------------------------ first visit: no waiting for the network
-    c2, p2 = new_page(browser, progress={"levels": {"vocab:ru": 0}}); play(p2); open_card(p2, "vocab")
-    t = time.time(); solve_choice(p2); until(p2, "document.querySelector('.choice-card') && !document.querySelector('.choice-card.right')", 20000)
+    c2, p2 = new_page(browser); play(p2); open_card(p2, "read")
+    t = time.time(); solve_read(p2); until(p2, "document.querySelector('.choice-card') && !document.querySelector('.choice-card.right')", 20000)
     dt = time.time() - t; check(dt < 7, f"speed: next question {dt:.1f} s after the first one was asked, on a cold start"); c2.close()
 
     # ------------------------------------------------------------ every activity from the book
-    for g in ("sounds", "find", "trace", "words", "count", "digits", "logic", "memory", "robot", "blueprint", "order", "feelings", "vocab"):
+    for g in SOLVE:
         open_card(page, g); shot(page, f"30-{g}")
-        ok = SOLVE[g](page); page.wait_for_timeout(500)
-        check(ok, f"book: {g}")
-        back(page)
-    open_card(page, "free"); page.keyboard.press("KeyF"); page.wait_for_timeout(600)
-    check(page.inner_text(".big-letter") == "А", "free: KeyF shows А in Russian"); shot(page, "31-free")
+        ok = SOLVE[g](page); page.wait_for_timeout(400)
+        check(ok, f"book: {g}"); back(page)
+    open_card(page, "type"); before = page.evaluate("document.querySelectorAll('.ch.on').length")
     for k in ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY"]: page.keyboard.down(k)
     for k in ["KeyQ", "KeyW", "KeyE", "KeyR", "KeyT", "KeyY"]: page.keyboard.up(k)
     page.wait_for_timeout(400)
-    check(page.inner_text(".big-letter") == "А", "palm: banging on the keys changes nothing")
+    check(page.evaluate("document.querySelectorAll('.ch.on').length") == before, "palm: banging on the keys types nothing")
     check(page.evaluate("""() => { const e = new KeyboardEvent('keydown', {code:'KeyW', key:'w', ctrlKey:true, bubbles:true, cancelable:true}); window.dispatchEvent(e); return e.defaultPrevented; }"""), "guard: Ctrl+W is held")
 
     # ------------------------------------------------------------ parents
@@ -202,15 +274,17 @@ with sync_playwright() as p:
         page.wait_for_selector(".parent-check"); a, c = map(int, re.findall(r"(\d+) \+ (\d+)", page.inner_text(".parent-check"))[0])
         page.click(f".parent-check .answers button:text-is('{a + c}')", force=True); page.wait_for_selector(".overlay.parent")
     parents(); shot(page, "40-parent")
-    page.eval_on_selector(".panel", "e => e.scrollTop = 560"); page.wait_for_timeout(200); shot(page, "41-parent-skills")
-    check(page.locator(".skill").count() == 13 and "Прогулка" in page.inner_text(".panel"), "parent: skills and time are shown")
+    page.eval_on_selector(".panel", "e => e.scrollTop = 760"); page.wait_for_timeout(200); shot(page, "41-parent-skills")
+    check(page.locator(".skill").count() == 12 and "Прогулка" in page.inner_text(".panel"), "parent: skills and time are shown")
+    page.click(".level-row:nth-child(2) .seg-btn:text-is('до 100')", force=True); page.fill(".name-row input", "Ева")
+    check(state(page)["levels"]["math:ru"] == 34, "parent: the starting level can be chosen")
     page.click(".seg-btn:text-is('Зима')", force=True); page.click(".panel-top .btn", force=True); page.wait_for_timeout(600)
     check("snow" in page.evaluate("document.querySelector('.bg').style.backgroundImage"), "parent: the place changed"); shot(page, "42-snow")
     ctx.close()
 
     # ------------------------------------------------------------ evening: the day's time is over
     day = time.strftime("%Y-%m-%d")
-    ctx, page = new_page(browser, progress={"time": {day: 3000}})
+    ctx, page = new_page(browser, progress={"v": 3, "time": {day: 3000}})
     play(page); page.wait_for_timeout(700); shot(page, "50-evening")
     check(page.query_selector(".evening") is not None and not page.query_selector(".stop"), "evening: comes when the time is over")
     page.keyboard.press("Enter"); page.wait_for_timeout(200)
@@ -219,37 +293,28 @@ with sync_playwright() as p:
     check(page.query_selector(".walk") is not None, "evening: a parent can allow ten more minutes")
     ctx.close()
 
-    # ------------------------------------------------------------ harder levels: sums, taking away, 2x2 table, spelling by ear, clapping, mirror
-    ids = [w["id"] for w in CONTENT["languages"]["ru"]["words"]]
-    lv = {"count:ru": 40, "logic:ru": 60, "words:ru": 3, "sounds:ru": 30, "robot": 3, "blueprint": 2, "feelings:ru": 10}
-    ctx, page = new_page(browser, progress={"levels": lv, "words": {f"ru:{i}": 1 for i in ids}}); play(page)
-    def seek(g, sel, label, tries=30):
-        open_card(page, g)
-        for _ in range(tries):
-            page.wait_for_timeout(500)
-            if page.query_selector(sel): shot(page, f"60-{label}"); ok = SOLVE[g](page); check(ok, f"harder: {label}"); back(page); return
-            back(page); open_card(page, g)
-        check(False, f"harder: {label} did not appear"); back(page)
-    seek("count", ".sum-group", "sum"); seek("count", ".gone-pic", "take-away"); seek("logic", ".matrix", "table"); seek("words", ".tile.blank", "spell-by-ear")
-    seek("sounds", ".claps", "clap"); seek("blueprint", ".bp-board.mirror", "mirror"); seek("robot", ".robot-board.program", "program")
-    ctx.close()
-
-    # ------------------------------------------------------------ English and Uzbek
+    # ------------------------------------------------------------ all levels: every kind of task appears and can be solved
+    def run(lang, g, lv, n, extra=None):
+        LANG["v"] = lang; key = g if g in ("robot", "blueprint", "memory") else f"{g}:{lang}"
+        c, pg = new_page(browser, lang, progress={"v": 3, "levels": {key: lv}}, settings={"limit": 0, **(extra or {})}); play(pg); open_card(pg, g); kinds, bad = set(), 0
+        for r in range(n):
+            until(pg, "document.querySelector('.stage > *') && !document.querySelector('.right, .fade, .result.good')", 25000); pg.wait_for_timeout(250)
+            m = pg.query_selector(".math-play"); kinds.add(re.search(r"m-(\w+)", m.get_attribute("class"))[1] if m else "do" if pg.query_selector(".do-dots") else "sent" if pg.query_selector(".scene") else "word" if pg.query_selector(".rows") else "ear" if pg.query_selector(".ch:empty:not(.gap)") else "line" if pg.query_selector(".ch.gap") else "pic" if pg.query_selector(".read-card") else "-")
+            if not SOLVE[g](pg): bad += 1; shot(pg, f"bad-{lang}-{g}-{lv}-{r}")
+            if g == "type": until(pg, "!document.querySelector('.ch.now')", 500); until(pg, "document.querySelector('.ch.now')", 12000)
+        shot(pg, f"60-{lang}-{g}-{lv}"); c.close(); check(bad == 0, f"{lang} {g} level {lv}: {n} rounds, kinds: {', '.join(sorted(kinds))}")
+    for lv, n in ((5, 9), (14, 9), (26, 9), (40, 9)): run("ru", "math", lv, n)
+    for lv, n in ((0, 3), (10, 4), (20, 4), (30, 5), (60, 8)): run("ru", "read", lv, n)
+    for lv, n in ((2, 2), (12, 4), (24, 3), (40, 3)): run("ru", "type", lv, n, {"name": "Ева"})
+    for g in ("car", "space", "body"): run("ru", g, 10, 5)
+    run("ru", "comic", 0, 3); run("ru", "logic", 30, 4); run("ru", "robot", 4, 1); run("ru", "blueprint", 4, 1); run("ru", "memory", 9, 1)
     for lang in ("en", "uz"):
-        ctx, page = new_page(browser, lang, settings={"place": "forest" if lang == "en" else "sea"}); play(page); page.wait_for_timeout(500); shot(page, f"70-{lang}-walk")
-        open_card(page, "free"); page.keyboard.press("KeyA"); page.wait_for_timeout(600)
-        check(page.inner_text(".big-letter") == "A", f"{lang}: KeyA shows A")
-        if lang == "uz":
-            page.keyboard.press("KeyO"); page.wait_for_timeout(200); page.keyboard.press("Quote"); page.wait_for_timeout(700)
-            check(page.inner_text(".letter-show:last-child .big-letter") == "Oʻ", "uz: O then ʻ shows Oʻ")
-        back(page)
-        for g in ("sounds", "trace", "words", "feelings", "order"):
-            open_card(page, g); shot(page, f"71-{lang}-{g}"); check(SOLVE[g](page), f"{lang}: {g}"); back(page)
-        ctx.close()
+        for g, lv, n in (("read", 4, 2), ("read", 32, 3), ("read", 60, 4), ("type", 12, 2), ("type", 40, 2), ("math", 12, 3), ("car", 10, 5), ("space", 10, 2), ("body", 10, 2), ("comic", 0, 1), ("trace", 0, 1), ("memory", 0, 1)): run(lang, g, lv, n)
+    LANG["v"] = "ru"
 
     # Uzbek digraph: two keys for one letter
     known = ["A","O","M","U","S","T","K","L","N","R","I","E","B","D","Q","Y","Z","G","H","J","P","V","X","F","Oʻ","Gʻ"]
-    ctx, page = new_page(browser, "uz", progress={"finds": {f"uz:{k}": 60 for k in known}, "levels": {}}); play(page); open_card(page, "find")
+    ctx, page = new_page(browser, "uz", progress={"v": 3, "finds": {f"uz:{k}": 60 for k in known}, "levels": {}}); play(page); open_card(page, "find")
     ok = False
     for _ in range(30):
         until(page, "document.querySelector('.find-bubble') && !document.querySelector('.find-bubble.found')")
@@ -268,9 +333,9 @@ with sync_playwright() as p:
         page.tap(".card-find", force=True); page.wait_for_timeout(900); shot(page, f"82-{tag}-find")
         page.tap(f".key[data-code='{target(page)}']", force=True); check(until(page, "document.querySelector('.find-bubble.found')", 3000), f"{tag}: the on-screen key works")
         page.tap(".home-btn", force=True); page.wait_for_selector(".book")
-        for g in ("trace", "robot", "blueprint", "logic", "order", "count", "words"):
+        for g in ("read", "type", "math", "trace", "robot", "blueprint", "logic", "memory", "car", "space", "body", "comic"):
             page.tap(f".card-{g}", force=True); page.wait_for_timeout(900); shot(page, f"83-{tag}-{g}")
-            wide = page.evaluate("[...document.querySelectorAll('.stage *, .kbd')].some(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -4 || r.right > innerWidth + 4); })")
+            wide = page.evaluate("[...document.querySelectorAll('.stage *, .kbd')].filter(e => !e.ownerSVGElement).some(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -4 || r.right > innerWidth + 4); })")
             check(not wide, f"{tag}: {g} fits the screen")
             page.tap(".home-btn", force=True); page.wait_for_selector(".book")
         ctx.close()
@@ -283,7 +348,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(1000)
     check(done > 1500, f"offline: {done} files are kept")
     page.evaluate("navigator.serviceWorker.ready.then(() => 1)"); page.wait_for_timeout(1500)
-    ctx.set_offline(True); page.reload(); page.wait_for_selector(".play-btn", timeout=10000); play(page); open_card(page, "vocab"); shot(page, "90-offline")
+    ctx.set_offline(True); page.reload(); page.wait_for_selector(".play-btn", timeout=10000); play(page); open_card(page, "read"); shot(page, "90-offline")
     check(page.evaluate("fetch('./assets/voice/en/l_41.mp3').then(r => r.ok)"), "offline: the voice works"); ctx.close(); browser.close()
 
 srv and srv.terminate()

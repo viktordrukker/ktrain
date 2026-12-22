@@ -1,0 +1,100 @@
+"""The encyclopedia: pictures whose parts can be named, read, explained and put in order. Same shape for every topic:
+parts {id: (name, label to read, what it does, riddle)}, chain (order, question, story at the end), fix (part, puzzle).
+The drawings live in src/topics/*.ts with the same part ids."""
+from curriculum import CAR, CAR_CHAIN, CAR_FIX, SAY
+
+SPACE = {
+ "ru": {
+  "sun":("Солнце","СОЛНЦЕ","Это звезда, огромный горячий шар. Оно светит и греет все планеты.","Это не планета, а звезда. Она светит и греет."),
+  "mercury":("Меркурий","МЕРКУРИЙ","Самая маленькая планета, ближе всех к Солнцу.","Какая планета ближе всех к Солнцу?"),
+  "venus":("Венера","ВЕНЕРА","Самая жаркая планета, она укутана густыми облаками.","Какая планета самая жаркая и вся в облаках?"),
+  "earth":("Земля","ЗЕМЛЯ","Наш дом. Здесь есть вода, воздух и жизнь.","На какой планете живём мы?"),
+  "moon":("Луна","ЛУНА","Она кружится вокруг Земли. На ней побывали люди.","Что кружится вокруг Земли?"),
+  "mars":("Марс","МАРС","Красная планета. По ней ездят роботы-марсоходы.","По какой красной планете ездят роботы?"),
+  "jupiter":("Юпитер","ЮПИТЕР","Самая большая планета. На ней буря больше, чем вся Земля.","Какая планета самая большая?"),
+  "saturn":("Сатурн","САТУРН","У него кольца изо льда и камней.","У какой планеты большие кольца?"),
+  "uranus":("Уран","УРАН","Холодная голубая планета. Она крутится лёжа на боку.","Какая голубая планета крутится на боку?"),
+  "neptune":("Нептун","НЕПТУН","Самая далёкая планета. Там дуют самые сильные ветры.","Какая планета дальше всех от Солнца?"),
+ },
+ "en": {
+  "sun":("Sun","SUN","It is a star, a huge hot ball. It lights and warms all the planets.","It is not a planet but a star. It gives light and warmth."),
+  "mercury":("Mercury","MERCURY","The smallest planet, closest to the Sun.","Which planet is closest to the Sun?"),
+  "venus":("Venus","VENUS","The hottest planet, wrapped in thick clouds.","Which planet is the hottest and covered in clouds?"),
+  "earth":("Earth","EARTH","Our home. It has water, air and life.","Which planet do we live on?"),
+  "moon":("Moon","MOON","It goes around the Earth. People have been there.","What goes around the Earth?"),
+  "mars":("Mars","MARS","The red planet. Robots drive on it.","Which red planet do robots drive on?"),
+  "jupiter":("Jupiter","JUPITER","The biggest planet. It has a storm bigger than the Earth.","Which planet is the biggest?"),
+  "saturn":("Saturn","SATURN","It has rings of ice and stones.","Which planet has big rings?"),
+  "uranus":("Uranus","URANUS","A cold blue planet. It spins lying on its side.","Which blue planet spins on its side?"),
+  "neptune":("Neptune","NEPTUNE","The farthest planet. The strongest winds blow there.","Which planet is the farthest from the Sun?"),
+ },
+ "uz": {
+  "sun":("Quyosh","QUYOSH","Bu yulduz, ulkan issiq shar. U hamma sayyoralarni yoritadi va isitadi.","Bu sayyora emas, yulduz. U yoritadi va isitadi."),
+  "mercury":("Merkuriy","MERKURIY","Eng kichik sayyora, Quyoshga eng yaqin.","Quyoshga eng yaqin sayyora qaysi?"),
+  "venus":("Venera","VENERA","Eng issiq sayyora, u qalin bulutlarga oʻralgan.","Eng issiq va bulutlarga oʻralgan sayyora qaysi?"),
+  "earth":("Yer","YER","Bizning uyimiz. Bu yerda suv, havo va hayot bor.","Biz qaysi sayyorada yashaymiz?"),
+  "moon":("Oy","OY","U Yer atrofida aylanadi. Odamlar u yerda boʻlishgan.","Yer atrofida nima aylanadi?"),
+  "mars":("Mars","MARS","Qizil sayyora. Unda robotlar yuradi.","Robotlar yuradigan qizil sayyora qaysi?"),
+  "jupiter":("Yupiter","YUPITER","Eng katta sayyora. Undagi boʻron Yerdan ham katta.","Eng katta sayyora qaysi?"),
+  "saturn":("Saturn","SATURN","Uning muz va toshlardan halqalari bor.","Qaysi sayyoraning katta halqalari bor?"),
+  "uranus":("Uran","URAN","Sovuq moviy sayyora. U yonboshlab aylanadi.","Yonboshlab aylanadigan moviy sayyora qaysi?"),
+  "neptune":("Neptun","NEPTUN","Eng uzoq sayyora. U yerda eng kuchli shamollar esadi.","Quyoshdan eng uzoq sayyora qaysi?"),
+ },
+}
+BODY = {
+ "ru": {
+  "brain":("Мозг","МОЗГ","Он думает, помнит и командует всем телом.","Чем мы думаем и запоминаем?"),
+  "heart":("Сердце","СЕРДЦЕ","Оно стучит и качает кровь по всему телу.","Что стучит и качает кровь?"),
+  "lungs":("Лёгкие","ЛЁГКИЕ","Ими мы дышим. Они берут из воздуха кислород.","Чем мы дышим?"),
+  "mouth":("Рот","РОТ","Зубы жуют еду, чтобы её было легко проглотить.","Где зубы жуют еду?"),
+  "gullet":("Пищевод","ПИЩЕВОД","По этой трубке еда спускается в желудок.","По какой трубке еда идёт вниз?"),
+  "stomach":("Желудок","ЖЕЛУДОК","Он перемешивает еду и превращает её в кашицу.","Что превращает еду в кашицу?"),
+  "gut":("Кишечник","КИШЕЧНИК","Он забирает из еды всё полезное.","Что забирает из еды полезное?"),
+  "bone":("Кость","КОСТЬ","Кости крепкие, они держат тело.","Что твёрдое держит наше тело?"),
+  "muscle":("Мышца","МЫШЦА","Мышцы сжимаются и двигают кости.","Что двигает кости?"),
+ },
+ "en": {
+  "brain":("Brain","BRAIN","It thinks, remembers and gives orders to the whole body.","What do we think with?"),
+  "heart":("Heart","HEART","It beats and pumps blood around the body.","What beats and pumps blood?"),
+  "lungs":("Lungs","LUNGS","We breathe with them. They take oxygen from the air.","What do we breathe with?"),
+  "mouth":("Mouth","MOUTH","Teeth chew food to make it easy to swallow.","Where do teeth chew food?"),
+  "gullet":("Food pipe","PIPE","Food goes down this pipe to the stomach.","Which pipe does food go down?"),
+  "stomach":("Stomach","STOMACH","It mixes food and turns it into mush.","What turns food into mush?"),
+  "gut":("Intestine","INTESTINE","It takes everything useful from the food.","What takes the useful things from food?"),
+  "bone":("Bone","BONE","Bones are strong and hold the body up.","What hard things hold the body up?"),
+  "muscle":("Muscle","MUSCLE","Muscles tighten and move the bones.","What moves the bones?"),
+ },
+ "uz": {
+  "brain":("Miya","MIYA","U oʻylaydi, eslab qoladi va butun tanani boshqaradi.","Biz nima bilan oʻylaymiz?"),
+  "heart":("Yurak","YURAK","U uradi va butun tanaga qon haydaydi.","Nima uradi va qon haydaydi?"),
+  "lungs":("Oʻpka","OʻPKA","Biz u bilan nafas olamiz. U havodan kislorod oladi.","Biz nima bilan nafas olamiz?"),
+  "mouth":("Ogʻiz","OGʻIZ","Yutish oson boʻlishi uchun tishlar ovqatni chaynaydi.","Tishlar ovqatni qayerda chaynaydi?"),
+  "gullet":("Qiziloʻngach","NAY","Ovqat shu naydan oshqozonga tushadi.","Ovqat qaysi naydan pastga tushadi?"),
+  "stomach":("Oshqozon","OSHQOZON","U ovqatni aralashtirib, boʻtqaga aylantiradi.","Ovqatni boʻtqaga nima aylantiradi?"),
+  "gut":("Ichak","ICHAK","U ovqatdan foydali narsalarni oladi.","Ovqatdan foydali narsalarni nima oladi?"),
+  "bone":("Suyak","SUYAK","Suyaklar mustahkam, ular tanani ushlab turadi.","Tanani qanday qattiq narsa ushlab turadi?"),
+  "muscle":("Mushak","MUSHAK","Mushaklar qisqarib, suyaklarni harakatlantiradi.","Suyaklarni nima harakatlantiradi?"),
+ },
+}
+TOPICS = {
+ "car": {"parts": CAR, "chain": CAR_CHAIN,
+  "ask": {l: SAY[l].pop("carChain") for l in SAY}, "end": {l: SAY[l].pop("carGo") for l in SAY}, "fix": CAR_FIX},
+ "space": {"parts": SPACE, "chain": ["mercury","venus","earth","mars","jupiter","saturn","uranus","neptune"],
+  "ask": {"ru":"Покажи планеты по порядку, от самой близкой к Солнцу до самой далёкой.","en":"Show the planets in order, from the closest to the Sun to the farthest.","uz":"Sayyoralarni tartib bilan koʻrsat, Quyoshga eng yaqinidan eng uzogʻigacha."},
+  "end": {"ru":"Меркурий, Венера, Земля, Марс, Юпитер, Сатурн, Уран, Нептун. Все планеты летят вокруг Солнца.","en":"Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune. All the planets fly around the Sun.","uz":"Merkuriy, Venera, Yer, Mars, Yupiter, Saturn, Uran, Neptun. Hamma sayyoralar Quyosh atrofida uchadi."},
+  "fix": [
+   ("moon","Ракета летит туда три дня. Там люди оставили следы на пыли. Куда летим?","The rocket flies there for three days. People left footprints in the dust. Where are we going?","Raketa u yerga uch kun uchadi. Odamlar changda iz qoldirishgan. Qayerga uchyapmiz?"),
+   ("sun","Туда лететь нельзя: ракета расплавится. Куда?","We cannot fly there: the rocket would melt. Where?","U yerga uchib boʻlmaydi: raketa erib ketadi. Qayerga?"),
+   ("mars","Мы отправили марсоход искать воду в красном песке. На какую планету?","We sent a rover to look for water in the red sand. To which planet?","Qizil qumdan suv izlash uchun robot yubordik. Qaysi sayyoraga?"),
+   ("earth","Космонавт соскучился по дому, по деревьям и морю. Куда вернётся корабль?","The astronaut misses home, trees and the sea. Where will the ship return?","Kosmonavt uyini, daraxtlar va dengizni sogʻindi. Kema qayerga qaytadi?"),
+   ("saturn","Корабль пролетает мимо колец изо льда. Возле какой планеты?","The ship flies past rings of ice. Near which planet?","Kema muz halqalar yonidan uchyapti. Qaysi sayyora yonida?")]},
+ "body": {"parts": BODY, "chain": ["mouth","gullet","stomach","gut"],
+  "ask": {"ru":"Ты съела яблоко. Покажи по порядку, какой путь оно пройдёт.","en":"You ate an apple. Show the way it goes, step by step.","uz":"Sen olma yeding. U qanday yoʻldan oʻtishini tartib bilan koʻrsat."},
+  "end": {"ru":"Изо рта по пищеводу в желудок, потом в кишечник. А силы из еды разносит кровь.","en":"From the mouth down the food pipe to the stomach, then to the intestine. Blood carries the energy around.","uz":"Ogʻizdan qiziloʻngach orqali oshqozonga, keyin ichakka. Ovqatdagi kuchni esa qon tashiydi."},
+  "fix": [
+   ("heart","Ты быстро побежала, и в груди застучало чаще. Что там работает?","You ran fast and something in your chest beats faster. What is it?","Sen tez yugurding va koʻkragingda nimadir tezroq urdi. Bu nima?"),
+   ("lungs","Ты надула шарик. Откуда взялся воздух?","You blew up a balloon. Where did the air come from?","Sen shar puflading. Havo qayerdan keldi?"),
+   ("bone","На руку наложили гипс, чтобы она срослась. Что сломалось?","The arm is in a cast so that it can heal. What was broken?","Qoʻl bitib ketishi uchun gips qoʻyishdi. Nima sindi?"),
+   ("brain","На велосипеде мы надеваем шлем. Что он бережёт?","We wear a helmet on a bicycle. What does it protect?","Velosipedda shlem kiyamiz. U nimani asraydi?"),
+   ("muscle","Ты сгибаешь руку, и она становится твёрдой. Что там напряглось?","You bend your arm and it gets hard. What has tightened?","Qoʻlingni bukkaningda u qattiq boʻladi. Nima taranglashdi?")]},
+}

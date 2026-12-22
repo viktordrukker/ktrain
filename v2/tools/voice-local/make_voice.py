@@ -52,12 +52,12 @@ REF_TEXT = {  # what each candidate voice says (8-10 s)
 
 def style_of(name: str) -> str:
     if name == "hello": return "hello"
-    if name in ("try", "g_slow", "g_evening", "fh_sad", "fh_scared", "fh_angry"): return "comfort"
-    if name.startswith(("or_", "fe_", "fh_", "ms_")): return "story"
-    if name in ("g_planted",) or name.startswith(("p_", "wd_")): return "praise"
-    if name.startswith(("l_", "d_")): return "name"
-    if name.startswith(("lw_", "v_", "c_", "s_", "t_")) or name in ("g_count", "g_introFree"): return "cheer"
-    return "ask"  # f_, fd_, bw_, vw_, cw_, sw_, fl_, g_* questions
+    if name in ("try", "g_slow", "g_evening"): return "comfort"
+    if name.startswith(("cm_", "cr_", "st_", "sm_", "ms_", "ca_", "ce_", "tp_")): return "story"
+    if name.startswith("p_") or name == "g_planted": return "praise"
+    if name.startswith(("l_", "n_", "sl_", "rw_", "c_", "s_", "co_")) or name in ("g_plus", "g_minus", "g_equals"): return "name"
+    if name.startswith(("lw_", "t_")): return "cheer"
+    return "ask"  # tasks and questions
 
 def model_text(lang: str, text: str) -> str:
     if lang == "uz":  # the Uzbek LoRA was trained on Common Voice text: oʻ/gʻ written with U+2018
@@ -173,7 +173,7 @@ def cmd_pick(args):
     sf.write(REFS / f"{args.lang}.wav", wav[: sr * 20], sr)
     print(f"voice for {args.lang}: {src} -> {REFS / (args.lang + '.wav')}")
 
-SAMPLE = ["hello", "l_", "lw_", "f_", "fl_", "bw_", "wd_", "p_0", "p_1", "try", "g_evening", "g_plant", "fe_0", "fh_sad", "or_plant", "sy_", "vw_", "d_3"]
+SAMPLE = ["hello", "g_readPic", "rw_", "sl_", "st_0_0", "n_7", "g_line", "sm_1", "ca_car_engine", "cq_space_saturn", "cm_3_1", "cr_3_1", "p_1", "p_2", "try", "g_evening"]
 
 def cmd_sample(args):
     clips = all_clips(); rows = []

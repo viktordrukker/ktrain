@@ -12,43 +12,46 @@ def fill(t, **kw):
     return cap(t)
 
 def clips(lang, L):
-    P = L["phrases"]; c = {}
+    P = L["phrases"]; G = L["game"]; c = {}
     for u in L["units"]:
         name = u["label"] if lang == "en" else u["name"]
         c[f"l_{fid(u['id'])}"] = cap(name) + ("." if lang == "en" else "")
         c[f"lw_{fid(u['id'])}"] = fill(P["letterWord"], L=name, W=u["word"]) if u["word"] else cap(name) + "!"
         c[f"f_{fid(u['id'])}"] = fill(P["find"], L=name)
-    for n, w in enumerate(L["digits"]):
-        c[f"d_{n}"] = cap(w) + "!"
-        c[f"fd_{n}"] = fill(P["findDigit"], N=w)
-    for w in L["words"]:
-        t = w["text"].lower()
-        c[f"bw_{fid(w['id'])}"] = fill(P["buildWord"], W=t)
-        c[f"wd_{fid(w['id'])}"] = fill(P["wordDone"], W=t)
+        if u["word"] and u["word"].upper().startswith(u["label"].upper()): c[f"fl_{fid(u['id'])}"] = fill(G["firstLetter"], W=u["word"])
+    for n, w in enumerate(L["numbers"]): c[f"n_{n}"] = cap(w)
+    for n, w in enumerate(L["tens"]): c[f"n_{30 + n * 10}"] = cap(w)
+    for w in L["read"]:
+        c[f"rw_{fid(w['w'])}"] = cap(w["w"].lower()) + "."
+        if len(w["syl"]) > 1:
+            for x in w["syl"]: c[f"sl_{fid(x)}"] = cap(x.lower()) + "."
+    if lang != "en":  # open syllables for the first steps in reading; must match read.ts
+        cons, vows = L["cons"], L["vows"]
+        for a in cons:
+            for b in vows: c[f"sl_{fid(a + b)}"] = cap((a + b).lower()) + "."
+        for b in vows:
+            for a in cons[:6]: c[f"sl_{fid(b + a)}"] = cap((b + a).lower()) + "."
+    for g, group in enumerate(L["sentences"]):
+        for i, t in enumerate(group): c[f"st_{g}_{i}"] = t + "."
+    for i, t in enumerate(L["typePhrases"]): c[f"tp_{i}"] = cap(t) + "."
+    for i, t in enumerate(content["stories"]): c[f"sm_{i}"] = t[lang]
+    for t, T in L["topics"].items():
+        for k, p in T["parts"].items():
+            c[f"ca_{t}_{k}"] = f"{p['name']}. {p['does']}"
+            c[f"cw_{t}_{k}"] = fill(G["where"], X=p["name"] if t == "space" else p["name"].lower()) + " " + p["does"]
+            c[f"cq_{t}_{k}"] = p["ask"]
+        c[f"cc_{t}"] = T["ask"]; c[f"ce_{t}"] = T["end"]
+        for i, f in enumerate(T["fix"]): c[f"cd_{t}_{i}"] = f
+    for n, C in enumerate(L["comics"]):
+        for i, f in enumerate(C["frames"]): c[f"cm_{n}_{i}"] = f
+        for i, o in enumerate(C["options"]): c[f"co_{n}_{i}"] = o["do"].rstrip(".!?") + ("?" if o["do"].endswith("?") else "!" if o["do"].endswith("!") else "."); c[f"cr_{n}_{i}"] = o["then"]
     for i, p in enumerate(P["praise"]): c[f"p_{i}"] = p
-    G = L["game"]
-    for v in content["vocab"]:
-        c[f"v_{v['emoji']}"] = fill(G["this"], X=v[lang]); c[f"vw_{v['emoji']}"] = fill(G["where"], X=v[lang])
-    for v in content["colors"]:
-        c[f"c_{v['id']}"] = fill(G["this"], X=v[lang]); c[f"cw_{v['id']}"] = fill(G["whereColor"], X=v[lang])
-    for v in content["shapes"]:
-        c[f"s_{v['id']}"] = fill(G["this"], X=v[lang]); c[f"sw_{v['id']}"] = fill(G["whereShape"], X=v[lang])
-    for k, t in G.items():  # plain phrases; templated ones are expanded above/below
-        if "{" not in t: c[f"g_{k}"] = t
+    for v in content["colors"]: c[f"c_{v['id']}"] = cap(v[lang]) + "."
+    for v in content["shapes"]: c[f"s_{v['id']}"] = cap(v[lang]) + "."
+    for k, t in G.items():  # plain phrases; templated ones are expanded above
+        if "{" not in t: c[f"g_{k}"] = cap(t)
     for k, t in L["titles"].items(): c[f"t_{k}"] = t
-    for u in L["units"]:  # "Арбуз! С какой буквы начинается?" — only words that really start with the letter
-        if u["word"] and u["word"].upper().startswith(u["label"].upper()):
-            c[f"fl_{fid(u['id'])}"] = fill(G["firstLetter"], W=u["word"])
     c["hello"] = P["hello"]; c["try"] = P["tryAgain"]
-    word = {v["emoji"]: v[lang] for v in content["vocab"]}; S = L["soundPhrases"]
-    for e, syl in L["syllables"].items():
-        parts = " ".join(cap(x) + "." for x in syl)
-        c[f"sy_{e}"] = fill(S["blend"], S=parts); c[f"sx_{e}"] = parts; c[f"sc_{e}"] = fill(S["clap"], W=word[e])
-    for group in L["firstSound"]:
-        for e in group: c[f"fs_{e}"] = fill(S["first"], W=word[e])
-    for o in content["order"]: c[f"or_{o['id']}"] = o[lang]
-    for i, f in enumerate(content["feelings"]): c[f"fe_{i}"] = f[lang] + " " + G["feel"]
-    for k, t in L["feelHelp"].items(): c[f"fh_{k}"] = t
     for i, t in enumerate(L["missions"]): c[f"ms_{i}"] = t
     return c
 

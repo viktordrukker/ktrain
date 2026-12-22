@@ -1,6 +1,6 @@
 /**
  * The learning plan. Three simple, well-tested ideas:
- *  1. a short daily walk of six activities, one from every area, the least practised first;
+ *  1. a short daily walk: reading, arithmetic, typing, how things work, planning, people;
  *  2. spaced repetition: what was learned comes back after 1, 3, 7, 14 and 30 days;
  *  3. difficulty follows the child: about four answers out of five should be right.
  */
@@ -24,23 +24,23 @@ export const placeToday = (): Place => (settings.place === "auto" ? PLACES[dayNo
 
 /** One stop per area. Inside an area the activity practised longest ago comes first. */
 const WALK: GameId[][] = [
-  ["sounds"], // hearing sounds and syllables
-  ["find"], // knowing letters
-  ["trace", "words"], // writing
-  ["count", "digits"], // number
-  ["logic", "robot", "blueprint", "memory"], // thinking and building
-  ["feelings", "order", "vocab"], // the world and other people
+  ["read"],
+  ["math"],
+  ["type"],
+  ["car", "space", "body"], // how things work
+  ["robot", "blueprint", "logic", "trace", "memory"], // planning, space, patterns, writing
+  ["comic"], // other people, safety
 ];
 
-export const ROUNDS: Record<GameId, number> = {
-  sounds: 4, find: 5, trace: 3, words: 3, count: 4, digits: 4, logic: 4, robot: 2, blueprint: 2, memory: 1, feelings: 3, order: 3, vocab: 4, free: 0,
-};
+export const ROUNDS: Record<GameId, number> = { read: 6, math: 7, type: 4, car: 5, space: 5, body: 5, comic: 1, find: 6, trace: 3, robot: 2, blueprint: 2, logic: 4, memory: 1 };
 
 export function walk(lang: Lang) {
   let day = progress.days[lang];
   if (!day || day.date !== today()) {
     const last = (g: GameId) => progress.last[`${lang}:${g}`] ?? -1;
     day = { date: today(), done: 0, planted: false, steps: WALK.map((area) => area.reduce((a, b) => (last(b) < last(a) ? b : a))) };
+    // letters first while they are still being learned
+    if (progress.levels[`letters:${lang}`]) day.steps[0] = "find";
     progress.days[lang] = day;
     save();
   }
@@ -49,20 +49,52 @@ export function walk(lang: Lang) {
 
 // ------------------------------------------------------------------ level
 
-/** Where a talkative four-year-old who builds with blocks starts. */
-const START: [string, number][] = [["vocab", 8], ["logic", 4], ["count", 6], ["sounds", 0]];
+const VERSION = 3;
+/** Start: reads syllables, adds within ten, plans the robot's way. Parents can move every start in their panel. */
+const START: [string, number][] = [["read", 4], ["type", 2], ["math", 5], ["logic", 4], ["car", 0], ["space", 0], ["body", 0]];
+const START_ANY: [string, number][] = [["robot", 2], ["blueprint", 2], ["memory", 0]];
 
 export function ensureLevels(lang: Lang) {
+  if (progress.v < VERSION) {
+    // plans and levels of the earlier, much easier curriculum
+    progress.days = {};
+    progress.v = VERSION;
+    for (const [g, v] of START_ANY) progress.levels[g] = Math.max(progress.levels[g] ?? 0, v);
+    for (const l of ["ru", "en", "uz"]) delete progress.levels[`logic:${l}`];
+  }
   for (const [g, v] of START) progress.levels[`${g}:${lang}`] ??= v;
   save();
 }
 
+/** Steps shown to parents. A step can be chosen as the starting point. */
+export const STAGES: Partial<Record<GameId, [number, string][]>> = {
+  read: [[0, "слоги"], [6, "короткие слова"], [14, "слова и правописание"], [26, "предложения"], [40, "читает и выполняет"]],
+  type: [[0, "короткие слова"], [8, "слова на слух"], [18, "строчки с пробелом"], [32, "предложения"]],
+  math: [[0, "до 10"], [8, "примеры до 10, десяток"], [20, "до 20"], [34, "до 100"]],
+};
+export function stage(g: GameId, lang: Lang): string {
+  const lv = progress.levels[levelKey(g, lang)] ?? 0;
+  return STAGES[g]?.filter(([min]) => lv >= min).at(-1)?.[1] ?? "";
+}
+export function setStage(g: GameId, lang: Lang, min: number) {
+  progress.levels[levelKey(g, lang)] = min;
+  save();
+}
+
+/** Up by one for a clean answer, faster when it is clearly too easy. */
+const streak: Record<string, number> = {};
+export function levelUpKey(key: string, right: boolean) {
+  streak[key] = right ? (streak[key] ?? 0) + 1 : 0;
+  if (right) progress.levels[key] = (progress.levels[key] ?? 0) + (streak[key] >= 6 ? 3 : streak[key] >= 3 ? 2 : 1);
+}
+export const levelUp = (g: GameId, lang: Lang, right: boolean) => levelUpKey(levelKey(g, lang), right);
+
 const levelKey = (g: GameId, lang: Lang) => (["memory", "robot", "blueprint"].includes(g) ? g : `${g}:${lang}`);
-const STEP_BACK: Partial<Record<GameId, number>> = { robot: 1, blueprint: 1, memory: 1, words: 1 };
+const STEP_BACK: Partial<Record<GameId, number>> = { robot: 1, blueprint: 1, memory: 1 };
 
 /** After an activity: write it down; if it was too hard, step back so the next time goes well. */
 export function record(g: GameId, lang: Lang, ok: number, miss: number) {
-  if (ok + miss === 0 || g === "free") return;
+  if (ok + miss === 0) return;
   progress.log.push({ d: today(), l: lang, g, ok, miss });
   if (progress.log.length > 500) progress.log.splice(0, progress.log.length - 500);
   progress.last[`${lang}:${g}`] = dayNo();

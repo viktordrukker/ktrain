@@ -1,7 +1,7 @@
-/** "Find the letter" / "Find the number": the voice asks, the on-screen keyboard shows where. */
+/** "Letters on the keyboard": the voice asks, she finds the key. For children who are still learning letters. */
 import type { KeyHit } from "../input";
-import { BaseGame, el, picture, disp, letterEl, pick, countItems, center, somePraise } from "./common";
-import { type Unit, pack, voice, digitForCode, letterKind } from "../content";
+import { BaseGame, el, picture, disp, letterEl, center, somePraise } from "./common";
+import { type Unit, pack, voice, letterKind } from "../content";
 import { normalizeCode } from "../keyboard";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
@@ -15,12 +15,11 @@ interface Target {
   prompt: string;
   after: string[];
   unit?: Unit;
-  digit?: number;
   byPicture?: boolean;
 }
 
 export class FindGame extends BaseGame {
-  kbdMode: "letters" | "digits";
+  kbdMode = "letters" as const;
   private target: Target | null = null;
   private step = 0;
   private busy = false;
@@ -30,23 +29,8 @@ export class FindGame extends BaseGame {
   private idleTimer = 0;
   private last?: Target;
 
-  constructor(private kind: "letters" | "digits") {
-    super();
-    this.kbdMode = kind;
-  }
-
   private all(): Target[] {
     const { lang } = this.ctx;
-    if (this.kind === "digits") {
-      return [1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map((n) => ({
-        id: `#${n}`,
-        label: String(n),
-        keys: [`Digit${n}`],
-        prompt: voice.findDigit(n),
-        after: [voice.digit(n)],
-        digit: n,
-      }));
-    }
     const P = pack(lang);
     return P.order.map((id) => {
       const u = P.units.find((x) => x.id === id)!;
@@ -59,8 +43,8 @@ export class FindGame extends BaseGame {
   /** Unlock letters gradually: start with 4, add one when every open letter was found twice. */
   private pool(): Target[] {
     const all = this.all();
-    const lvlKey = `find:${this.ctx.lang}:${this.kind}`;
-    let n = Math.max(this.kind === "digits" ? 3 : 4, progress.levels[lvlKey] ?? 0);
+    const lvlKey = `find:${this.ctx.lang}:letters`;
+    let n = Math.max(4, progress.levels[lvlKey] ?? 0);
     while (n < all.length && all.slice(0, n).every((t) => this.score(t) >= 2)) n++;
     progress.levels[lvlKey] = n;
     return all.slice(0, n);
@@ -132,9 +116,8 @@ export class FindGame extends BaseGame {
     }
     this.armIdle();
     const code = normalizeCode(hit.code);
-    // numbers on the numeric keypad count too
     const want = t.keys[this.step];
-    const ok = code === want || (this.kind === "digits" && digitForCode(hit.code) === t.digit);
+    const ok = code === want;
     if (ok) {
       kbd?.press(want, "good");
       kbd?.markDone(want, true);
@@ -188,16 +171,6 @@ export class FindGame extends BaseGame {
       const p = picture(t.unit.emoji, "pic reveal-pic pop-in");
       this.reveal.append(p);
       if (t.unit.word) this.reveal.append(el("div", "word-caption", t.unit.word));
-    } else if (t.digit !== undefined) {
-      const grid = el("div", "count-grid");
-      const item = pick(countItems);
-      for (let i = 0; i < t.digit; i++) {
-        const p = picture(item, "pic count-pic pop-in");
-        p.style.animationDelay = `${i * 80}ms`;
-        grid.append(p);
-      }
-      if (t.digit === 0) grid.append(el("div", "zero-bubble"));
-      this.reveal.append(grid);
     }
     const rewarded = this.ctx.reward(x, y);
     await say(lang, [...t.after, ...somePraise(lang, 0.25)], { gap: 180 });

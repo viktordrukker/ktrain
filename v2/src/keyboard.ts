@@ -5,7 +5,7 @@ const DIGITS = ["Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Dig
 // row offsets (in key widths) like a real keyboard
 const OFFSETS = [0, 0.35, 0.75];
 
-export type KbdMode = "letters" | "digits" | "all";
+export type KbdMode = "letters" | "digits" | "text" | "all"; // text = letters and a space bar, all = also digits
 
 export class OnScreenKeyboard {
   el = document.createElement("div");
@@ -16,20 +16,21 @@ export class OnScreenKeyboard {
     this.el.className = `kbd kbd-${mode}`;
     const labels = keyLabels(lang);
     const rows: string[][] = [];
-    if (mode !== "letters") rows.push(DIGITS);
+    if (mode === "digits" || mode === "all") rows.push(DIGITS);
     if (mode !== "digits") for (const r of pack(lang).keyboard.rows) rows.push(r.map((c) => c.split(":")[0]));
+    if (mode === "text" || mode === "all") rows.push(["Space"]);
     rows.forEach((row, ri) => {
       const rowEl = document.createElement("div");
       rowEl.className = "kbd-row";
-      const off = mode === "digits" ? 0 : (mode === "all" ? [0, 0.15, 0.5, 0.9][ri] : OFFSETS[ri]) ?? 0;
+      const off = mode === "digits" ? 0 : (OFFSETS[mode === "all" ? ri - 1 : ri] ?? 0);
       rowEl.style.paddingLeft = `calc(var(--key) * ${off})`;
       row.forEach((code) => {
         const k = document.createElement("div");
-        k.className = "key";
+        k.className = code === "Space" ? "key space" : "key";
         k.dataset.code = code;
         const label = code.startsWith("Digit") ? code.slice(5) : labels.get(code) ?? "";
         k.textContent = label;
-        if (!code.startsWith("Digit")) k.classList.add(letterKind(label));
+        if (label && !code.startsWith("Digit")) k.classList.add(letterKind(label));
         rowEl.appendChild(k);
         this.keys.set(code, k);
       });

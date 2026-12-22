@@ -1,8 +1,8 @@
-/** "Pairs": memory game. Tap a card (or press its number) to flip it; find matching pictures.
- *  3 pairs at first, 4 pairs later. A mismatch just flips back — no penalty. */
+/** "Word and picture": a memory game where every pair is a written word and its picture. 4, then 5 and 6 pairs. */
 import type { KeyHit } from "../input";
 import { BaseGame, el, picture, shuffle, center, praiseClip } from "./common";
-import { content, voice, type VocabItem } from "../content";
+import { pack, voice, type ReadWord } from "../content";
+import { wordEl } from "./read";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save } from "../store";
@@ -10,7 +10,7 @@ import { progress, save } from "../store";
 export class MemoryGame extends BaseGame {
   kbdMode = null;
   private grid!: HTMLElement;
-  private cards: { el: HTMLElement; item: VocabItem; done: boolean }[] = [];
+  private cards: { el: HTMLElement; item: ReadWord; word: boolean; done: boolean }[] = [];
   private open: number[] = [];
   private busy = false;
 
@@ -28,30 +28,33 @@ export class MemoryGame extends BaseGame {
 
   private deal() {
     const lvl = progress.levels[this.levelKey] ?? 0;
-    const pairs = lvl < 3 ? 3 : 4;
-    const items = shuffle(content.vocab).slice(0, pairs);
-    const deck = shuffle([...items, ...items]);
+    const pairs = lvl < 3 ? 4 : lvl < 7 ? 5 : 6;
+    const max = lvl < 3 ? 5 : lvl < 7 ? 6 : 8;
+    const pool = shuffle(pack(this.ctx.lang).read.filter((w) => w.w.length <= max));
+    const items = pool.filter((w, i) => pool.findIndex((x) => x.emoji === w.emoji) === i).slice(0, pairs);
+    const deck = shuffle(items.flatMap((item) => [{ item, word: true }, { item, word: false }]));
     this.grid.replaceChildren();
     this.grid.dataset.n = String(deck.length);
     this.open = [];
     this.busy = false;
     const back = "1f33f";
-    this.cards = deck.map((item, i) => {
+    this.cards = deck.map(({ item, word }, i) => {
       const card = el("button", "mem-card pop-in");
       card.style.animationDelay = `${i * 70}ms`;
       const inner = el("div", "mem-inner");
       const front = el("div", "mem-face mem-front");
-      front.append(picture(item.emoji, "pic"));
+      front.append(word ? wordEl(item) : picture(item.emoji));
       const b = el("div", "mem-face mem-back");
       b.append(picture(back, "pic"));
       inner.append(b, front);
-      card.append(inner, el("span", "badge", String(i + 1)));
+      card.append(inner);
+      if (i < 9) card.append(el("span", "badge", String(i + 1)));
       card.addEventListener("pointerdown", (e) => {
         e.preventDefault();
         this.flip(i);
       });
       this.grid.append(card);
-      return { el: card, item, done: false };
+      return { el: card, item, word, done: false };
     });
     say(this.ctx.lang, [voice.game("pairs")]);
   }
@@ -83,7 +86,7 @@ export class MemoryGame extends BaseGame {
       this.ctx.mascot("happy");
       this.busy = false;
       if (this.cards.every((k) => k.done)) return void this.won();
-      say(this.ctx.lang, [voice.vocabName(a.item)]);
+      say(this.ctx.lang, [voice.word(a.item.w)]);
       return;
     }
     await new Promise((r) => setTimeout(r, 1200));

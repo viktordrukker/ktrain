@@ -5,7 +5,10 @@ description: Design rules for ktrain v2, a learning game for a four-year-old. Us
 
 # Calm design for a small child
 
-Adapted from the `frontend-design` skill (ground the design in the subject, spend boldness in one place, move only with a reason) for one reader: a girl of four who talks well, builds with blocks and cannot read yet. Her father asked for useful skills, not extra sensory load; a kind, hand-painted, anime-countryside feeling; nothing pop.
+Adapted from the `frontend-design` skill (ground the design in the subject, spend boldness in one place, move only with a reason) for one reader: a girl of four who talks well, builds with blocks and looks through books on how cars work. Her father asked for useful skills, not extra sensory load; a kind, hand-painted, anime-countryside feeling; nothing pop.
+
+## Do not underestimate her
+Her father has corrected this three times. Calm does not mean babyish. No naming of animals, no "find the frog", no counting to three. The default is reading syllables and words, sums within ten and then twenty, typing words and lines, cutaway pictures of real things with their real names (gearbox, radiator, gullet), stories with a real choice. If a task has nothing to work out, raise the level or drop it. Let her act on things: drive, weigh, build, take apart. Text on the screen is welcome: it is what she is learning to read.
 
 ## The one memorable thing
 The painted place (`tools/art-paint/paint.js`): meadow, forest, sea, winter, evening, garden. Everything else stays quiet so the place can breathe. During an activity the place is blurred and veiled: attention belongs to the task.
@@ -14,7 +17,7 @@ The painted place (`tools/art-paint/paint.js`): meadow, forest, sea, winter, eve
 1. What does she learn from it? No answer: leave it out.
 2. Does it move, flash or sound without her doing something? Then remove that.
 3. Is there exactly one obvious next step on the screen?
-4. Can she do it without reading, alone, with a finger, a mouse or the keyboard?
+4. Can she do it alone, with a finger, a mouse or the keyboard? Does the voice say what to do, without giving away what she is supposed to read?
 5. Does it have a natural end?
 
 ## Look

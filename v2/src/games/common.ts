@@ -1,6 +1,6 @@
 import type { KeyHit } from "../input";
 import type { OnScreenKeyboard, KbdMode } from "../keyboard";
-import { type Lang, img, pack, content, letterKind } from "../content";
+import { type Lang, img, pack, letterKind } from "../content";
 import { settings } from "../store";
 
 export type Mood = "happy" | "think" | "oops" | "dance" | "idle";
@@ -108,4 +108,3 @@ export function pickLearning<T>(items: T[], score: (t: T) => number, avoid?: T):
   return pool[pool.length - 1];
 }
 
-export const countItems = content.countItems;
