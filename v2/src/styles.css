@@ -477,7 +477,7 @@ body:not([data-screen="game"]):not([data-screen="games"]) .fox, body.wide .fox {
   .kbd-digits .key { height: calc(var(--key) * 1.7); }
   .stop { width: 17vmin; }
   .fox { width: 17vw; bottom: auto; top: 9.5vh; }
-  .book { grid-template-columns: repeat(3, 27vw); gap: 2vh 3vw; }
+  .book { grid-template-columns: repeat(3, min(27vw, 17vh)); gap: 2vh 3vw; }
   .card .icon-letter { font-size: 15vw; }
   .card .icon-word { font-size: 7vw; }
   .card .icon-pair .read-word { font-size: 4.6vw; }
@@ -489,14 +489,12 @@ body:not([data-screen="game"]):not([data-screen="games"]) .fox, body.wide .fox {
   .choice-card { width: 40vw; }
   .choice-grid[data-n="4"] .choice-card { width: 36vw; }
   .choice-grid[data-n="3"] .choice-card { width: 37vw; }
-  .memory-grid, .mem-front .read-word { font-size: min(4vh, 3.4vw); gap: 0; }
-.memory-grid[data-n="10"] { grid-template-columns: repeat(5, min(28vh, 15.5vw)); }
-.memory-grid[data-n="12"] { grid-template-columns: repeat(6, min(26vh, 13.4vw)); }
-.memory-grid[data-n="8"] { grid-template-columns: repeat(2, 38vw); }
   .trace-card { height: auto; width: min(88vw, 52vh); }
   .trace-side { width: 26vw; }
   .trace-side:empty { display: none; }
-  .memory-grid[data-n="10"], .memory-grid[data-n="12"] { grid-template-columns: repeat(3, 29vw); }
+  .memory-grid, .memory-grid[data-n="8"] { grid-template-columns: repeat(2, min(38vw, 18vh)); }
+  .memory-grid[data-n="10"], .memory-grid[data-n="12"] { grid-template-columns: repeat(3, min(29vw, 18vh)); }
+  body[data-screen="games"] .fox, body:has(.memory-grid) .fox { display: none; }
   .mem-front .read-word { font-size: 5.6vw; }
   .memory-grid[data-n="8"] .read-word { font-size: 7vw; }
   .choice-grid.rows { flex-direction: column; gap: 2vh; }

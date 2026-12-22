@@ -82,7 +82,7 @@ export async function prefetchVoice(lang: Lang) {
     while (i < names.length) {
       // step aside while the child is waiting for a phrase
       while (wanted > 0) await new Promise((r) => setTimeout(r, 60));
-      await fetchBytes(lang, names[i++], "low");
+      if (i < names.length) await fetchBytes(lang, names[i++], "low");
     }
   };
   await Promise.all(Array.from({ length: 4 }, worker));

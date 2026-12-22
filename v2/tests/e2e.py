@@ -335,7 +335,7 @@ with sync_playwright() as p:
         page.tap(".home-btn", force=True); page.wait_for_selector(".book")
         for g in ("read", "type", "math", "trace", "robot", "blueprint", "logic", "memory", "car", "space", "body", "comic"):
             page.tap(f".card-{g}", force=True); page.wait_for_timeout(900); shot(page, f"83-{tag}-{g}")
-            wide = page.evaluate("[...document.querySelectorAll('.stage *, .kbd')].filter(e => !e.ownerSVGElement).some(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -4 || r.right > innerWidth + 4); })")
+            wide = page.evaluate("[...document.querySelectorAll('.stage *, .kbd')].filter(e => !e.ownerSVGElement).some(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -4 || r.right > innerWidth + 4 || r.bottom > innerHeight + 4); })")
             check(not wide, f"{tag}: {g} fits the screen")
             page.tap(".home-btn", force=True); page.wait_for_selector(".book")
         ctx.close()
