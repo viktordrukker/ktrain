@@ -250,5 +250,41 @@
 "cer": 0.5,
 "semitones": 0.0,
 "reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_42b-41d",
+"text": "Ын.",
+"heard": "Ин.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "sl_42b-420",
+"text": "Ыр.",
+"heard": "Ир.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "ca_body_gullet",
+"text": "Пищевод. По этой трубке еда спускается в желудок.",
+"heard": "По этой трубке еда спускается в желудок.",
+"cer": 0.17,
+"semitones": 0.5,
+"reason": "words"
+},
+{
+"lang": "ru",
+"clip": "ca_body_stomach",
+"text": "Желудок. Он перемешивает еду и превращает её в кашицу.",
+"heard": "Он перемешивает еду и превращает ее в кашицу.",
+"cer": 0.154,
+"semitones": -0.2,
+"reason": "words"
 }
 ]
