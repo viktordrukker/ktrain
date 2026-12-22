@@ -898,5 +898,194 @@
 "semitones": -4.0,
 "lost": 0.0,
 "dur": 0.88
+},
+"rw_53-48-41-52": {
+"cer": 0.0,
+"heard": "Šāra.",
+"heard2": "Sha’r",
+"takes": 1,
+"semitones": 5.4,
+"lost": 0.0,
+"dur": 0.88
+},
+"rw_41-52-49": {
+"cer": 0.0,
+"heard": "Ari",
+"heard2": "Ari",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.65
+},
+"sl_41": {
+"cer": 0.0,
+"heard": "A",
+"heard2": "Ey?",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.54
+},
+"sl_52-49": {
+"cer": 0.5,
+"heard": "R",
+"heard2": "Re.",
+"takes": 6,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.51
+},
+"rw_4f-4e-41": {
+"cer": 0.0,
+"heard": "Onah.",
+"heard2": "Ona.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"sl_4f": {
+"cer": 0.0,
+"heard": "Or...",
+"heard2": "O?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.72
+},
+"sl_4e-41": {
+"cer": 0.0,
+"heard": "NAH!",
+"heard2": "Na?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.46
+},
+"rw_4f-54-41": {
+"cer": 0.0,
+"heard": "OTA",
+"heard2": "Ota!",
+"takes": 1,
+"semitones": -2.3,
+"lost": 0.0,
+"dur": 1.08
+},
+"sl_54-41": {
+"cer": 0.0,
+"heard": "Ta",
+"heard2": "Ta.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.6
+},
+"rw_4f-4c-4d-41": {
+"cer": 0.0,
+"heard": "Olma.",
+"heard2": "Olma!",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.62
+},
+"sl_4f-4c": {
+"cer": 0.0,
+"heard": "All.",
+"heard2": "Ol.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.67
+},
+"sl_4d-41": {
+"cer": 0.0,
+"heard": "Maa.",
+"heard2": "Ma?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.53
+},
+"rw_4b-45-4d-41": {
+"cer": 0.0,
+"heard": "Kema.",
+"heard2": "Kema",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"sl_4b-45": {
+"cer": 0.0,
+"heard": "Ki.",
+"heard2": "Ke?",
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.6
+},
+"rw_41-59-49-51": {
+"cer": 0.25,
+"heard": "AYAK",
+"heard2": "Ayaq.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.68
+},
+"sl_59-49-51": {
+"cer": 0.0,
+"heard": "Ik.",
+"heard2": "Yiq.",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.52
+},
+"rw_55-5a-55-4d": {
+"cer": 0.0,
+"heard": "Uzun",
+"heard2": "Uzum.",
+"takes": 3,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.72
+},
+"sl_55": {
+"cer": 0.0,
+"heard": "U...",
+"heard2": "O’-o’-o’-o’…",
+"takes": 5,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 1.07
+},
+"sl_5a-55-4d": {
+"cer": 0.0,
+"heard": "Zoom.",
+"heard2": "Zum",
+"takes": 5,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.63
+},
+"rw_42-41-4c-49-51": {
+"cer": 0.2,
+"heard": "Balik.",
+"heard2": "Balik.",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.73
+},
+"sl_42-41": {
+"cer": 0.0,
+"heard": "Ba?",
+"heard2": "Ba?",
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.46
 }
 }

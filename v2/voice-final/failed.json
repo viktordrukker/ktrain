@@ -268,5 +268,25 @@
 "cer": 0.333,
 "semitones": -4.0,
 "reason": "words"
+},
+{
+"lang": "uz",
+"clip": "sl_52-49",
+"text": "Ri.",
+"heard": "R",
+"heard2": "Re.",
+"cer": 0.5,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "uz",
+"clip": "rw_41-59-49-51",
+"text": "Ayiq.",
+"heard": "AYAK",
+"heard2": "Ayaq.",
+"cer": 0.25,
+"semitones": 0.0,
+"reason": "words"
 }
 ]
