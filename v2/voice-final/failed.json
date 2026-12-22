@@ -1,16 +1,6 @@
 [
 {
 "lang": "en",
-"clip": "lw_41",
-"text": "A! apple!",
-"heard": "Ah, Apple.",
-"heard2": null,
-"cer": 0.143,
-"semitones": -0.8,
-"reason": "words"
-},
-{
-"lang": "en",
 "clip": "lw_48",
 "text": "H! house!",
 "heard": "Ash, house.",
@@ -37,16 +27,6 @@
 "heard2": null,
 "cer": 0.286,
 "semitones": 0.0,
-"reason": "words"
-},
-{
-"lang": "en",
-"clip": "f_59",
-"text": "Find the letter Y!",
-"heard": "Find the letter Yi.",
-"heard2": null,
-"cer": 0.059,
-"semitones": -1.2,
 "reason": "words"
 },
 {
@@ -137,6 +117,16 @@
 "heard2": null,
 "cer": 0.167,
 "semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "en",
+"clip": "lw_41",
+"text": "A! astronaut!",
+"heard": "Ah, Astronaut!",
+"heard2": null,
+"cer": 0.083,
+"semitones": 1.1,
 "reason": "words"
 }
 ]
