@@ -286,5 +286,14 @@
 "cer": 0.154,
 "semitones": -0.2,
 "reason": "words"
+},
+{
+"lang": "ru",
+"clip": "co_8_0",
+"text": "Купить мороженое.",
+"heard": "Купит мороженое.",
+"cer": 0.062,
+"semitones": -1.2,
+"reason": "words"
 }
 ]
