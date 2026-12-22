@@ -1,0 +1,15 @@
+{
+  "id": "daynight",
+  "title": { "ru": "Почему бывает день и ночь", "en": "Why there is day and night", "uz": "Nega kun va tun boʻladi" },
+  "video": "film.mp4", "poster": "poster.webp",
+  "shots": [
+    { "id": "lamp", "sec": 5, "ru": "Айя взяла шар и зажгла лампу.", "en": "Aya took a ball and lit a lamp.", "uz": "Aya shar oldi va chiroqni yoqdi." },
+    { "id": "half", "sec": 4.5, "ru": "Лампа светит только на одну половину шара.", "en": "The lamp lights only one half of the ball.", "uz": "Chiroq sharning faqat bir yarmini yoritadi." },
+    { "id": "turn", "sec": 5.5, "ru": "Шар повернулся, и красная точка ушла в тень.", "en": "The ball turned, and the red dot went into the shade.", "uz": "Shar aylandi va qizil nuqta soyaga oʻtdi." },
+    { "id": "earth", "sec": 5, "ru": "Земля тоже шар. А светит ей Солнце.", "en": "The Earth is a ball too. The Sun shines on it.", "uz": "Yer ham shar. Uni Quyosh yoritadi." },
+    { "id": "day", "sec": 4.5, "ru": "Наш дом повернулся к Солнцу: у нас день.", "en": "Our home has turned to the Sun: it is day.", "uz": "Uyimiz Quyoshga qaradi: bizda kun." },
+    { "id": "spin", "sec": 5.5, "ru": "Земля крутится, и наш дом уходит в тень.", "en": "The Earth turns, and our home goes into the shade.", "uz": "Yer aylanadi va uyimiz soyaga oʻtadi." },
+    { "id": "night", "sec": 4.5, "ru": "У нас ночь. А на другой стороне сейчас день.", "en": "It is night here. On the other side it is day now.", "uz": "Bizda tun. Yerning narigi tomonida esa hozir kun." },
+    { "id": "morning", "sec": 5, "ru": "Земля повернётся ещё, и снова придёт утро.", "en": "The Earth will turn some more, and morning will come again.", "uz": "Yer yana aylanadi va yana tong otadi." }
+  ]
+}

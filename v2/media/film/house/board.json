@@ -1,0 +1,15 @@
+{
+  "id": "house",
+  "title": { "ru": "Как строят дом", "en": "How a house is built", "uz": "Uy qanday quriladi" },
+  "video": "film.mp4", "poster": "poster.webp",
+  "shots": [
+    { "id": "tilt", "sec": 5, "ru": "На мягкой земле домик наклонился. Почему?", "en": "On soft ground the little house leaned over. Why?", "uz": "Yumshoq yerda uycha qiyshayib qoldi. Nega?" },
+    { "id": "pit", "sec": 4.5, "ru": "Сначала роют котлован: внизу земля твёрдая.", "en": "First they dig a pit: deep down the ground is firm.", "uz": "Avval chuqur qaziladi: pastda yer qattiq." },
+    { "id": "base", "sec": 4.5, "ru": "В яме делают фундамент. На нём будет стоять весь дом.", "en": "The foundation goes in the pit. The whole house will stand on it.", "uz": "Chuqurda poydevor quriladi. Butun uy uning ustida turadi." },
+    { "id": "walls", "sec": 4.5, "ru": "На фундаменте кладут стены.", "en": "The walls stand on the foundation.", "uz": "Poydevor ustiga devorlar teriladi." },
+    { "id": "slab", "sec": 5, "ru": "Кран кладёт плиту. Стены её держат.", "en": "A crane lays the slab. The walls hold it up.", "uz": "Kran plitani qoʻyadi. Uni devorlar ushlab turadi." },
+    { "id": "roof", "sec": 4.5, "ru": "Потом крыша. Теперь дождь не попадёт внутрь.", "en": "Then the roof. Now the rain stays outside.", "uz": "Keyin tom. Endi yomgʻir ichkariga tushmaydi." },
+    { "id": "windows", "sec": 4.5, "ru": "Внутри сухо, можно ставить окна.", "en": "It is dry inside, so the windows can go in.", "uz": "Ichkari quruq, endi derazalarni oʻrnatish mumkin." },
+    { "id": "done", "sec": 5, "ru": "Каждая часть держит следующую. Дом стоит ровно.", "en": "Each part holds the next one. The house stands straight.", "uz": "Har bir qism keyingisini ushlab turadi. Uy tik turibdi." }
+  ]
+}
