@@ -60,8 +60,11 @@ def save(im, path, kb, q=90):
 # places where the model scribbled something like a signature: x0, y0, x1, y1 in the finished picture
 SCRIBBLE = {"snow-land": [(1820, 1035, 1912, 1078)]}
 # the same for thin dark strokes on something that must stay (a sheet on the wall, a paving stone)
-STROKES = {"sound-land": [(316, 525, 345, 621), (1886, 457, 1920, 546), (1842, 1042, 1894, 1074)]}
+STROKES = {"sound-land": [(316, 525, 345, 621), (1886, 457, 1920, 546), (1842, 1042, 1894, 1074)], "spark-land": [(1838, 1040, 1906, 1072)]}
+# paper margins left by the model: part of the raw picture to use
+CUT = {"spark-port": (54, 90, 1036, 1836)}
 def world(im, name=""):
+    if name in CUT: im = im.crop(CUT[name])
     w, h = (1920, 1080) if im.width > im.height else (1080, 1920)
     s = max(w / im.width, h / im.height)
     if s > 1.001: im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)

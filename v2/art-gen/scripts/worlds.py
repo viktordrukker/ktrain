@@ -12,6 +12,8 @@ W = {
  "swift": ("The roofs of an old town at the blue hour: tiled roofs, chimneys, dormer windows with a few warm lights, a slender clock-less tower, weather vanes at the {side}, a clear deep-blue sky with a thin glow at the horizon and the first stars.", "In front is one wide smooth plain roof slope in quiet slate blue."),
  "steppe": ("The spring steppe in soft morning sun: white felt yurts with ornament bands and thin smoke at the {side}, low green hills, distant snowy mountains, scattered red tulips near the edges, a big sky with light clouds.", "In front is a wide smooth meadow of pale green young grass."),
 }
+# where the common prompt gave the wrong place
+OWN = {"swift-land": "View from high up over the roofs of an old town at the blue hour. Rows of steep tiled roofs, chimneys, dormer windows with a few warm lights and a slender bell tower rise at the left and right edges, seen from the height of the roof ridges, the streets far below are hidden. Clear deep-blue sky with a thin glow at the horizon and the first stars. The whole foreground is one big smooth tiled roof slope with a stone ridge, slate blue, close to the viewer, its tiles only faintly visible."}
 if __name__ == "__main__":
-    print(json.dumps([dict(id=f"{k}-{o}", prompt=STYLE + a.format(side="left and right edges" if o == "land" else "upper part of the picture") + " " + b + t, w=w, h=h, seed=11)
+    print(json.dumps([dict(id=f"{k}-{o}", prompt=STYLE + (OWN.get(f"{k}-{o}") or a.format(side="left and right edges" if o == "land" else "upper part of the picture") + " " + b) + t, w=w, h=h, seed=11)
                       for k, (a, b) in W.items() for o, w, h, t in (("land", 1920, 1088, LAND), ("port", 1088, 1920, PORT))], indent=1))
