@@ -1,0 +1,61 @@
+{
+  "id": "winter",
+  "title": {
+    "ru": "Почему бывает зима",
+    "en": "Why there is winter",
+    "uz": "Nega qish boʻladi"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "runa",
+      "sec": 5,
+      "ru": "Руна любит зиму. А почему зимой холодно?",
+      "en": "Runa loves winter. But why is it cold in winter?",
+      "uz": "Runa qishni yaxshi koʻradi. Nega qishda sovuq?"
+    },
+    {
+      "id": "tilt",
+      "sec": 5,
+      "ru": "Земля крутится чуть наклонившись, как волчок.",
+      "en": "The Earth spins leaning a little, like a top.",
+      "uz": "Yer pildiroqqa oʻxshab, biroz qiyshayib aylanadi."
+    },
+    {
+      "id": "orbit",
+      "sec": 7,
+      "ru": "За год она обходит вокруг Солнца. А наклон всё время в одну сторону.",
+      "en": "In a year it goes around the Sun. It always leans the same way.",
+      "uz": "Bir yilda u Quyoshni aylanib chiqadi. Qiyaligi doim bir tomonga."
+    },
+    {
+      "id": "summer",
+      "sec": 5.5,
+      "ru": "Наша половина наклонилась к Солнцу: у нас лето.",
+      "en": "Our half leans towards the Sun: it is summer here.",
+      "uz": "Bizning yarmimiz Quyoshga engashdi: bizda yoz."
+    },
+    {
+      "id": "away",
+      "sec": 5.5,
+      "ru": "Наша половина отклонилась от Солнца: у нас зима.",
+      "en": "Our half leans away from the Sun: it is winter here.",
+      "uz": "Bizning yarmimiz Quyoshdan ogʻdi: bizda qish."
+    },
+    {
+      "id": "rays",
+      "sec": 6.5,
+      "ru": "Летом свет падает прямо и греет сильно. Зимой он падает косо и греет слабо.",
+      "en": "In summer the light falls straight and warms well. In winter it falls at a slant and warms little.",
+      "uz": "Yozda nur tik tushib, qattiq isitadi. Qishda qiya tushib, kam isitadi."
+    },
+    {
+      "id": "snow",
+      "sec": 5,
+      "ru": "У нас снег. А на другой половине Земли сейчас лето.",
+      "en": "We have snow. And the other half of the Earth has summer now.",
+      "uz": "Bizda qor. Yerning boshqa yarmida esa hozir yoz."
+    }
+  ]
+}
