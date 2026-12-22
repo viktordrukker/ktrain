@@ -16,5 +16,14 @@
 "semitones": -0.8,
 "lost": 0.0,
 "dur": 1.8
+},
+"f_41": {
+"cer": 0.0,
+"heard": "Find the letter A.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 1.4
 }
 }
