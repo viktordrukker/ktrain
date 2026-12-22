@@ -8,13 +8,9 @@ if not hasattr(torch.jit, "script"): torch.jit.script = lambda f: f  # gone in n
 from voxcpm.core import VoxCPM
 from voxcpm.model.voxcpm2 import LoRAConfig
 import common
-from voices import REF_TEXT, VOICES
+from voices import REF_TEXT, STYLE, VOICES
 
 torch.set_num_threads(4)
-STYLE = {"hello": "warm, glad to see the child, quietly smiling", "ask": "gentle, curious, inviting, unhurried",
-         "name": "clear, calm, friendly", "story": "calm storyteller reading a book, soft and interested",
-         "serious": "calm, quiet, a little serious", "tender": "very tender, soft, loving, slow",
-         "praise": "warm, proud, quietly happy", "whisper": "almost whispering, very soft, sleepy, slow"}
 REFS = common.HERE / "refs"
 
 lora = Path(snapshot_download("Anadilorg/Anadil_Uzbek_TTS", allow_patterns=["lora_config.json", "lora_weights.safetensors"]))

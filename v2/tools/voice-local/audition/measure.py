@@ -1,12 +1,12 @@
 """Worker (run with the faster-whisper venv): one JSON request per stdin line, one JSON answer per line.
 Request {wav, mp3, lang, text, carrier}: trims, levels to -20 dBFS, writes the mp3, then measures that mp3."""
-import json, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 from pathlib import Path
 import librosa, numpy as np, soundfile as sf
 from faster_whisper import WhisperModel
 
 V2 = Path(__file__).resolve().parents[3]
-content = json.load(open(V2 / "src" / "data" / "content.json", encoding="utf-8"))
+content = json.load(open(os.environ.get("CONTENT_JSON") or V2 / "src" / "data" / "content.json", encoding="utf-8"))
 NUM = {}
 for lang, L in content["languages"].items():
     d = NUM[lang] = {i: w for i, w in enumerate(L["numbers"])}
@@ -64,7 +64,8 @@ def handle(q):
     y, _ = librosa.load(q["mp3"], sr=16000)
     segs, _ = model.transcribe(y, language=q["lang"], beam_size=5, condition_on_previous_text=False)
     heard = " ".join(s.text for s in segs).strip()
-    c = cer(norm(q["text"], q["lang"]), norm(heard, q["lang"]))
+    # "alts": other spellings of the same sound (a letter's name may be written as the bare letter)
+    c = min(cer(norm(t, q["lang"]), norm(heard, q["lang"])) for t in [q["text"], *q.get("alts", [])])
     f0, voiced, _ = librosa.pyin(y, fmin=80, fmax=500, sr=16000, frame_length=1024)
     f0 = f0[voiced & ~np.isnan(f0)]
     med = float(np.median(f0)) if len(f0) else None
