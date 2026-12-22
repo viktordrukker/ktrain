@@ -2,7 +2,7 @@
 
 This file stands in for messages to the coordinating session (direct sending from this cloud session was refused).
 
-- Texts: origin/v2 391d1cf (includes 422a6e4). en 733 clips, uz 898, no cw_ clips. Nothing needs redoing.
-- Order: English first, then Uzbek. Rough time for both: 20-25 hours from 2026-12-22 10:05 UTC.
+- Texts: origin/v2 eefad0b (read 2026-12-22 12:11 UTC). en 740 clips, uz 899; f_, fl_, cw_ dropped. Restarted on these, matching clips are kept.
+- Order: English first (490 left at 12:11 UTC, about 5 h), then Uzbek (about 899), then a retry of flagged clips.
 - [ ] English complete
 - [ ] Uzbek complete (then see REPORT.md)
