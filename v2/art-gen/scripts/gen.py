@@ -1,7 +1,7 @@
 """Paints the pictures described in a job file with FLUX.2 [klein] 4B on a plain CPU.
 Usage: python gen.py <jobs.json> <out dir> [--only id,id]
 A job: {"id","prompt","w","h","seed", "ref": [pictures to edit], "steps": 4}. Pictures that exist are skipped, so a
-stopped run simply continues. The text encoder and the painter never sit in memory together (15 GB is enough)."""
+stopped run simply continues (`touch yield` in the working folder stops it politely). The text encoder and the painter never sit in memory together (15 GB is enough)."""
 import argparse, gc, hashlib, json, os, time
 import torch
 from PIL import Image
@@ -34,6 +34,7 @@ def main():
     pipe.vae.to(memory_format=torch.channels_last)  # three times faster decoding on this processor
     pipe.set_progress_bar_config(disable=True); pipe.vae.enable_tiling() if max(j["w"] * j["h"] for j in jobs) > 1.3e6 else None
     for j in jobs:
+        if os.path.exists("yield"): print("stopped between pictures", flush=True); break  # `touch yield` lets other work in
         t = time.time(); ref = [Image.open(r).convert("RGB") for r in j.get("ref", [])] or None
         with torch.inference_mode():
             im = pipe(image=ref, prompt_embeds=torch.load(emb_path(j["prompt"])), width=j["w"], height=j["h"], guidance_scale=1.0,

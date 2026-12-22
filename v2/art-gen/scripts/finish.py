@@ -57,7 +57,9 @@ def save(im, path, kb, q=90):
         q -= 4
     open(path, "wb").write(b.getvalue()); print(f"{path} {im.size} q{q} {b.tell()//1000} KB", flush=True)
 
-def world(im):
+# places where the model scribbled something like a signature: x0, y0, x1, y1 in the finished picture
+SCRIBBLE = {"snow-land": [(1820, 1035, 1912, 1078)]}
+def world(im, name=""):
     w, h = (1920, 1080) if im.width > im.height else (1080, 1920)
     s = max(w / im.width, h / im.height)
     if s > 1.001: im = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
@@ -66,7 +68,11 @@ def world(im):
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32); u, v = xx / w - .5, yy / h
     m = np.maximum(np.clip((v - .5) / .3, 0, 1), np.exp(-((u / .3) ** 2 + ((v - .55) / .24) ** 2)))[..., None] * 0.34
     soft = cv2.GaussianBlur(f, (0, 0), 38)
-    return Image.fromarray(np.clip(f * (1 - m) + soft * m, 0, 255).astype(np.uint8))
+    r = np.clip(f * (1 - m) + soft * m, 0, 255).astype(np.uint8)
+    for x0, y0, x1, y1 in SCRIBBLE.get(name, []):
+        k = np.zeros((h, w), np.float32); k[y0:y1, x0:x1] = 1; k = cv2.GaussianBlur(k, (0, 0), 4)[..., None]
+        r = (r * (1 - k) + cv2.GaussianBlur(cv2.medianBlur(r, 31), (0, 0), 6) * k).astype(np.uint8)
+    return Image.fromarray(r)
 
 def word(im):
     a = cutout(im); b = box(a, 2); a = a.crop(b); s = min(460 / a.width, 460 / a.height); a = a.resize((round(a.width * s), round(a.height * s)), Image.LANCZOS)
@@ -87,6 +93,6 @@ if __name__ == "__main__":
     for s, o in pairs:
         if os.path.exists(o) and os.path.getmtime(o) > os.path.getmtime(s): continue
         im = Image.open(s)
-        if kind == "world": save(world(im), o, 249, 88)
+        if kind == "world": save(world(im, os.path.basename(o)[:-5]), o, 249, 88)
         if kind == "primer": save(im.convert("RGB"), o, 59)
         if kind == "word": save(word(im), o, 59)

@@ -33,7 +33,7 @@ MOOD = {"happy": "a warm glad smile with the mouth only a little open, soft rais
         "cheer": "laughing with joy, mouth wide open in a cheerful laugh, eyes closed in happy upward curves."}
 # id: (crop x, y, w, h in the base picture, size for repainting w, h, group?)
 CROP = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "crops.json"))) if os.path.exists(os.path.join(os.path.dirname(os.path.abspath(__file__)), "crops.json")) else {}
-SEED = {}
+SEED = {"spark-happy": 8, "spark-think": 8}
 
 def faces(raw):
     os.makedirs(f"{raw}/face-in", exist_ok=True); jobs = []
