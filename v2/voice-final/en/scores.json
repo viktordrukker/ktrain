@@ -1,0 +1,20 @@
+{
+"l_41": {
+"cer": 0.0,
+"heard": "A.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.5
+},
+"lw_41": {
+"cer": 0.143,
+"heard": "Ah, Apple.",
+"heard2": null,
+"takes": 4,
+"semitones": -0.8,
+"lost": 0.0,
+"dur": 1.8
+}
+}
