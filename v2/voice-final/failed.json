@@ -88,5 +88,55 @@
 "cer": 0.25,
 "semitones": 0.0,
 "reason": "words"
+},
+{
+"lang": "en",
+"clip": "st_2_2",
+"text": "A big whale and a small ship.",
+"heard": "a big whale and a small sheep.",
+"heard2": null,
+"cer": 0.071,
+"semitones": -0.1,
+"reason": "words"
+},
+{
+"lang": "en",
+"clip": "st_11_0",
+"text": "At night we see the moon and a star.",
+"heard": "At night we see the moon and the star.",
+"heard2": null,
+"cer": 0.086,
+"semitones": 0.5,
+"reason": "words"
+},
+{
+"lang": "en",
+"clip": "st_11_1",
+"text": "By day we see the sun and a cloud.",
+"heard": "By day we see the sun in a cloud.",
+"heard2": null,
+"cer": 0.061,
+"semitones": 2.7,
+"reason": "words"
+},
+{
+"lang": "en",
+"clip": "st_11_2",
+"text": "At night we see the moon and a cloud.",
+"heard": "At night we see the moon and the cloud.",
+"heard2": null,
+"cer": 0.083,
+"semitones": -0.5,
+"reason": "words"
+},
+{
+"lang": "en",
+"clip": "tp_8",
+"text": "My mum.",
+"heard": "My mom.",
+"heard2": null,
+"cer": 0.167,
+"semitones": 0.0,
+"reason": "words"
 }
 ]

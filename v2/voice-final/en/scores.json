@@ -1798,5 +1798,905 @@
 "semitones": 0.0,
 "lost": 0.0,
 "dur": 0.78
+},
+"rw_53-54-52-41-57-42-45-52-52-59": {
+"cer": 0.0,
+"heard": "Strawberry.",
+"heard2": null,
+"takes": 2,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.8
+},
+"rw_48-45-4c-49-43-4f-50-54-45-52": {
+"cer": 0.0,
+"heard": "Helicopter",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.77
+},
+"st_0_0": {
+"cer": 0.0,
+"heard": "The cat is on the car.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 1.28
+},
+"st_0_1": {
+"cer": 0.0,
+"heard": "The cat is under the car.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 1.74
+},
+"st_0_2": {
+"cer": 0.0,
+"heard": "The dog is on the car.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 1.2
+},
+"st_1_0": {
+"cer": 0.048,
+"heard": "two apples and appear.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.8,
+"lost": 0.0,
+"dur": 1.45
+},
+"st_1_1": {
+"cer": 0.0,
+"heard": "An apple and two pears.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.7,
+"lost": 0.0,
+"dur": 1.6
+},
+"st_1_2": {
+"cer": 0.0,
+"heard": "Two apples and two pears.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.1,
+"lost": 0.0,
+"dur": 1.67
+},
+"st_2_0": {
+"cer": 0.0,
+"heard": "a big whale and a small fish.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 1.76
+},
+"st_2_1": {
+"cer": 0.0,
+"heard": "A big fish and a small whale.",
+"heard2": null,
+"takes": 1,
+"semitones": 3.6,
+"lost": 0.0,
+"dur": 2.06
+},
+"st_2_2": {
+"cer": 0.071,
+"heard": "a big whale and a small sheep.",
+"heard2": null,
+"takes": 4,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 1.93
+},
+"st_3_0": {
+"cer": 0.0,
+"heard": "The owl is on the tree.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.3,
+"lost": 0.0,
+"dur": 1.38
+},
+"st_3_1": {
+"cer": 0.0,
+"heard": "The owl is under the tree.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.5,
+"lost": 0.0,
+"dur": 1.85
+},
+"st_3_2": {
+"cer": 0.0,
+"heard": "The fox is under the tree.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 1.49
+},
+"st_4_0": {
+"cer": 0.0,
+"heard": "The bear rides on the train.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.5,
+"lost": 0.0,
+"dur": 1.68
+},
+"st_4_1": {
+"cer": 0.0,
+"heard": "The bear rides on the bus.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 1.47
+},
+"st_4_2": {
+"cer": 0.0,
+"heard": "The lion rides on the train.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.3,
+"lost": 0.0,
+"dur": 1.52
+},
+"st_5_0": {
+"cer": 0.0,
+"heard": "It rains and the hedgehog has an umbrella.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.2,
+"lost": 0.0,
+"dur": 2.28
+},
+"st_5_1": {
+"cer": 0.0,
+"heard": "It rains and there is no umbrella.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.7,
+"lost": 0.0,
+"dur": 1.84
+},
+"st_5_2": {
+"cer": 0.0,
+"heard": "The sun shines and the hedgehog has an umbrella.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.7,
+"lost": 0.0,
+"dur": 2.59
+},
+"st_6_0": {
+"cer": 0.0,
+"heard": "Three balls and a star.",
+"heard2": null,
+"takes": 1,
+"semitones": -5.3,
+"lost": 0.0,
+"dur": 1.68
+},
+"st_6_1": {
+"cer": 0.0,
+"heard": "A ball and three stars.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 1.44
+},
+"st_6_2": {
+"cer": 0.0,
+"heard": "two balls and two stars.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.0,
+"lost": 0.0,
+"dur": 1.72
+},
+"st_7_0": {
+"cer": 0.0,
+"heard": "The fox rides a bicycle.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.9,
+"lost": 0.0,
+"dur": 1.62
+},
+"st_7_1": {
+"cer": 0.0,
+"heard": "The rabbit rides a bicycle.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.1,
+"lost": 0.0,
+"dur": 1.39
+},
+"st_7_2": {
+"cer": 0.0,
+"heard": "The fox rides in a car.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 1.55
+},
+"st_8_0": {
+"cer": 0.0,
+"heard": "The bee flies to the flower.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 1.37
+},
+"st_8_1": {
+"cer": 0.0,
+"heard": "The butterfly flies to the flower.",
+"heard2": null,
+"takes": 1,
+"semitones": -5.2,
+"lost": 0.0,
+"dur": 2.0
+},
+"st_8_2": {
+"cer": 0.0,
+"heard": "The bee flies to the tree.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.2,
+"lost": 0.0,
+"dur": 1.65
+},
+"st_9_0": {
+"cer": 0.0,
+"heard": "A plane flies over the ship.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.4,
+"lost": 0.0,
+"dur": 1.85
+},
+"st_9_1": {
+"cer": 0.0,
+"heard": "A whale swims under the ship.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.0,
+"lost": 0.0,
+"dur": 1.8
+},
+"st_9_2": {
+"cer": 0.0,
+"heard": "A plane flies over the whale.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.6,
+"lost": 0.0,
+"dur": 1.6
+},
+"st_10_0": {
+"cer": 0.0,
+"heard": "The cat drinks milk.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 1.15
+},
+"st_10_1": {
+"cer": 0.0,
+"heard": "The cat eats cheese.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 1.59
+},
+"st_10_2": {
+"cer": 0.0,
+"heard": "The dog drinks milk.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.0,
+"lost": 0.0,
+"dur": 1.62
+},
+"st_11_0": {
+"cer": 0.086,
+"heard": "At night we see the moon and the star.",
+"heard2": null,
+"takes": 4,
+"semitones": 0.5,
+"lost": 0.0,
+"dur": 1.84
+},
+"st_11_1": {
+"cer": 0.061,
+"heard": "By day we see the sun in a cloud.",
+"heard2": null,
+"takes": 4,
+"semitones": 2.7,
+"lost": 0.0,
+"dur": 1.88
+},
+"st_11_2": {
+"cer": 0.083,
+"heard": "At night we see the moon and the cloud.",
+"heard2": null,
+"takes": 4,
+"semitones": -0.5,
+"lost": 0.0,
+"dur": 2.07
+},
+"tp_0": {
+"cer": 0.0,
+"heard": "Red ball.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.8,
+"lost": 0.0,
+"dur": 0.93
+},
+"tp_1": {
+"cer": 0.0,
+"heard": "New house.",
+"heard2": null,
+"takes": 2,
+"semitones": 3.8,
+"lost": 0.0,
+"dur": 0.91
+},
+"tp_2": {
+"cer": 0.0,
+"heard": "Blue Car.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.72
+},
+"tp_3": {
+"cer": 0.0,
+"heard": "Kind cat.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.73
+},
+"tp_4": {
+"cer": 0.0,
+"heard": "warm bread",
+"heard2": null,
+"takes": 1,
+"semitones": -1.5,
+"lost": 0.0,
+"dur": 1.07
+},
+"tp_5": {
+"cer": 0.0,
+"heard": "Fast train.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 1.05
+},
+"tp_6": {
+"cer": 0.0,
+"heard": "White snow.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.7,
+"lost": 0.0,
+"dur": 1.05
+},
+"tp_7": {
+"cer": 0.0,
+"heard": "My dad.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.1,
+"lost": 0.0,
+"dur": 0.83
+},
+"tp_8": {
+"cer": 0.167,
+"heard": "My mom.",
+"heard2": null,
+"takes": 6,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 0.66
+},
+"tp_9": {
+"cer": 0.0,
+"heard": "Big engine.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.6,
+"lost": 0.0,
+"dur": 0.88
+},
+"tp_10": {
+"cer": 0.0,
+"heard": "Green tree.",
+"heard2": null,
+"takes": 1,
+"semitones": -4.9,
+"lost": 0.0,
+"dur": 0.83
+},
+"tp_11": {
+"cer": 0.0,
+"heard": "Full tank.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 0.84
+},
+"sm_0": {
+"cer": 0.0,
+"heard": "Three people were in the car.  Two more got in.  How many are in the car now?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.5,
+"lost": 0.0,
+"dur": 4.64
+},
+"sm_1": {
+"cer": 0.0,
+"heard": "A car has four wheels.  One was taken off for repair.  How many are left?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 4.81
+},
+"sm_2": {
+"cer": 0.0,
+"heard": "there were six cars in the car park two drove away how many are left",
+"heard2": null,
+"takes": 1,
+"semitones": -2.4,
+"lost": 0.0,
+"dur": 4.49
+},
+"sm_3": {
+"cer": 0.0,
+"heard": "A bicycle has two wheels. How many wheels do two bicycles have?",
+"heard2": null,
+"takes": 1,
+"semitones": 1.2,
+"lost": 0.0,
+"dur": 3.28
+},
+"sm_4": {
+"cer": 0.0,
+"heard": "There are five passengers on the bus.  Five more get on.  How many are there now?",
+"heard2": null,
+"takes": 1,
+"semitones": 3.9,
+"lost": 0.0,
+"dur": 4.8
+},
+"sm_5": {
+"cer": 0.0,
+"heard": "There were seven apples.  Three were eaten.  How many are left?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.4,
+"lost": 0.0,
+"dur": 4.89
+},
+"sm_6": {
+"cer": 0.0,
+"heard": "The engine pulls three wagons. Four more were added. How many wagons are there now?",
+"heard2": null,
+"takes": 1,
+"semitones": 3.3,
+"lost": 0.0,
+"dur": 4.4
+},
+"sm_7": {
+"cer": 0.0,
+"heard": "You are four years old.  How old will you be in two years?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 3.81
+},
+"sm_8": {
+"cer": 0.0,
+"heard": "There are ten blocks in a box. Four were used for a tower. How many are left in the box?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.6,
+"lost": 0.0,
+"dur": 5.51
+},
+"sm_9": {
+"cer": 0.0,
+"heard": "One car has four wheels.  How many wheels do two cars have?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.4,
+"lost": 0.0,
+"dur": 3.76
+},
+"ca_car_battery": {
+"cer": 0.0,
+"heard": "Battery. It gives electricity to start the engine and light the lamps.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 4.29
+},
+"cq_car_battery": {
+"cer": 0.0,
+"heard": "What gives electricity?",
+"heard2": null,
+"takes": 1,
+"semitones": 5.8,
+"lost": 0.0,
+"dur": 1.37
+},
+"ca_car_engine": {
+"cer": 0.0,
+"heard": "engine fuel burns inside and pushes the pistons the pistons turn a shaft",
+"heard2": null,
+"takes": 1,
+"semitones": -0.8,
+"lost": 0.0,
+"dur": 4.95
+},
+"cq_car_engine": {
+"cer": 0.0,
+"heard": "Where does the fuel burn?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.2,
+"lost": 0.0,
+"dur": 1.37
+},
+"ca_car_radiator": {
+"cer": 0.0,
+"heard": "Radiator. It cools the engine so that it does not get too hot.",
+"heard2": null,
+"takes": 2,
+"semitones": -2.1,
+"lost": 0.0,
+"dur": 3.52
+},
+"cq_car_radiator": {
+"cer": 0.0,
+"heard": "What cools the engine?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.4,
+"lost": 0.0,
+"dur": 1.39
+},
+"ca_car_gearbox": {
+"cer": 0.0,
+"heard": "Gearbox. It changes power and speed.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 2.93
+},
+"cq_car_gearbox": {
+"cer": 0.0,
+"heard": "What changes power and speed?",
+"heard2": null,
+"takes": 1,
+"semitones": 3.1,
+"lost": 0.0,
+"dur": 1.76
+},
+"ca_car_shaft": {
+"cer": 0.0,
+"heard": "drive shaft. It carries the turning from the engine to the back wheels.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 4.32
+},
+"cq_car_shaft": {
+"cer": 0.0,
+"heard": "What turns the back wheels?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.2,
+"lost": 0.0,
+"dur": 1.84
+},
+"ca_car_tank": {
+"cer": 0.0,
+"heard": "fuel tank the fuel is kept here",
+"heard2": null,
+"takes": 1,
+"semitones": 0.7,
+"lost": 0.0,
+"dur": 2.87
+},
+"cq_car_tank": {
+"cer": 0.0,
+"heard": "Where is the fuel kept?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.4,
+"lost": 0.0,
+"dur": 1.22
+},
+"ca_car_exhaust": {
+"cer": 0.0,
+"heard": "Exhaust pipe gases leave the engine through it",
+"heard2": null,
+"takes": 1,
+"semitones": -3.3,
+"lost": 0.0,
+"dur": 3.23
+},
+"cq_car_exhaust": {
+"cer": 0.0,
+"heard": "Where do the gases come out?",
+"heard2": null,
+"takes": 2,
+"semitones": 3.9,
+"lost": 0.0,
+"dur": 1.53
+},
+"ca_car_wheel": {
+"cer": 0.026,
+"heard": "Wheel. It rolls and holds onto the road.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.3,
+"lost": 0.0,
+"dur": 3.15
+},
+"cq_car_wheel": {
+"cer": 0.018,
+"heard": "What holds onto the road so that the car does not slide?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 3.07
+},
+"ca_car_brake": {
+"cer": 0.0,
+"heard": "Brake. It squeezes the disc and the car stops.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.6,
+"lost": 0.0,
+"dur": 3.06
+},
+"cq_car_brake": {
+"cer": 0.0,
+"heard": "What stops the car?",
+"heard2": null,
+"takes": 1,
+"semitones": 4.5,
+"lost": 0.0,
+"dur": 1.28
+},
+"ca_car_steer": {
+"cer": 0.0,
+"heard": "Steering wheel. It turns the front wheels.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.6,
+"lost": 0.0,
+"dur": 2.77
+},
+"cq_car_steer": {
+"cer": 0.0,
+"heard": "What decides where the front wheels turn?",
+"heard2": null,
+"takes": 1,
+"semitones": 0.8,
+"lost": 0.0,
+"dur": 2.42
+},
+"ca_car_light": {
+"cer": 0.0,
+"heard": "Headlight. It lights the road in the dark.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.9,
+"lost": 0.0,
+"dur": 2.48
+},
+"cq_car_light": {
+"cer": 0.0,
+"heard": "What do we need to drive at night?",
+"heard2": null,
+"takes": 1,
+"semitones": 4.3,
+"lost": 0.0,
+"dur": 1.8
+},
+"ca_car_spring": {
+"cer": 0.0,
+"heard": "Spring. It softens the bumps.",
+"heard2": null,
+"takes": 1,
+"semitones": -0.7,
+"lost": 0.0,
+"dur": 2.56
+},
+"cq_car_spring": {
+"cer": 0.0,
+"heard": "What softens the bumps?",
+"heard2": null,
+"takes": 1,
+"semitones": -1.7,
+"lost": 0.0,
+"dur": 1.36
+},
+"cc_car": {
+"cer": 0.0,
+"heard": "How does a car move?  Show in order where the power comes from and how it gets to the wheels.  Start with the fuel.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.9,
+"lost": 0.0,
+"dur": 6.6
+},
+"ce_car": {
+"cer": 0.0,
+"heard": "Fuel burns in the engine. The engine turns the shaft through the gearbox, and the shaft turns  the wheels. Off we go.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 7.27
+},
+"cc_car_1": {
+"cer": 0.0,
+"heard": "Follow the fuel. Where does it wait, where does it burn, and where does the smoke come out?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.9,
+"lost": 0.0,
+"dur": 5.2
+},
+"ce_car_1": {
+"cer": 0.0,
+"heard": "The fuel waited in the tank, burned in the engine, and the gases left through the pipe.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.4,
+"lost": 0.0,
+"dur": 4.6
+},
+"wq_car_0": {
+"cer": 0.023,
+"heard": "Why are tires made of rubber and not of iron?",
+"heard2": null,
+"takes": 1,
+"semitones": -2.0,
+"lost": 0.0,
+"dur": 2.64
+},
+"wh_car_0": {
+"cer": 0.0,
+"heard": "Imagine iron boots on ice.  What would they do?",
+"heard2": null,
+"takes": 1,
+"semitones": -0.1,
+"lost": 0.0,
+"dur": 3.07
+},
+"wb_car_0": {
+"cer": 0.0,
+"heard": "Rubber is soft and rough so it grips the road.  Iron would slide.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.1,
+"lost": 0.0,
+"dur": 4.32
+},
+"wao_car_0": {
+"cer": 0.0,
+"heard": "Rubber grips the road.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.2,
+"lost": 0.0,
+"dur": 1.36
+},
+"wbo_car_0": {
+"cer": 0.0,
+"heard": "Iron is too loud.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.0,
+"lost": 0.0,
+"dur": 1.36
+},
+"wco_car_0": {
+"cer": 0.0,
+"heard": "Rubber is not afraid of fire.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.1,
+"lost": 0.0,
+"dur": 1.6
+},
+"wq_car_1": {
+"cer": 0.0,
+"heard": "Why does a car climb a hill in first gear?",
+"heard2": null,
+"takes": 1,
+"semitones": 2.1,
+"lost": 0.0,
+"dur": 2.42
+},
+"wh_car_1": {
+"cer": 0.0,
+"heard": "On a bicycle, you choose an easy gear uphill.  You go slowly, but it is not hard.",
+"heard2": null,
+"takes": 1,
+"semitones": -3.3,
+"lost": 0.0,
+"dur": 4.84
+},
+"wb_car_1": {
+"cer": 0.026,
+"heard": "In first gear, the wheels turn slowly but with great force.  A heel needs force.",
+"heard2": null,
+"takes": 1,
+"semitones": 0.2,
+"lost": 0.0,
+"dur": 5.0
+},
+"wao_car_1": {
+"cer": 0.0,
+"heard": "The wheels get more force.",
+"heard2": null,
+"takes": 1,
+"semitones": -1.3,
+"lost": 0.0,
+"dur": 1.59
+},
+"wbo_car_1": {
+"cer": 0.0,
+"heard": "It is faster.",
+"heard2": null,
+"takes": 1,
+"semitones": 2.2,
+"lost": 0.0,
+"dur": 0.84
+},
+"wco_car_1": {
+"cer": 0.0,
+"heard": "It is quieter.",
+"heard2": null,
+"takes": 1,
+"semitones": -2.5,
+"lost": 0.0,
+"dur": 1.13
 }
 }
