@@ -14,7 +14,7 @@ ALL = [f"{k}-{o}" for k in ("sky", "snow", "sound", "spark", "cubs", "swift", "s
 # path colour, darker line, stop colour, stop edge, stream (None: no water), seams across the path
 LOOK = {
  "sky": dict(puffs=True, soft=(2, 3), path=(190, 150, 112), line=(140, 102, 74), stop=(255, 252, 246), edge=(196, 190, 208), water=None, seams=15),
- "snow": dict(flat=True, soft=(3, 4), path=(116, 138, 192), line=(112, 134, 188), stop=(124, 148, 202), edge=(112, 138, 190), water=(136, 196, 216), seams=0),
+ "snow": dict(soft=(2.5, 1.5), path=(116, 138, 192), line=(112, 134, 188), stop=(182, 200, 234), edge=(82, 92, 128), water=(136, 196, 216), seams=0),
  "sound": dict(soft=(1.5, 1), path=(122, 112, 128), line=(66, 60, 84), stop=(150, 136, 142), edge=(72, 64, 88), water=None, seams=20),
  "spark": dict(soft=(0, 0), path=(134, 92, 56), line=(84, 54, 32), stop=(206, 166, 92), edge=(120, 84, 40), post=True, water=None, seams=18),
  "cubs": dict(flat=True, soft=(3.5, 4), path=(190, 174, 122), line=(166, 160, 100), stop=(208, 192, 144), edge=(142, 130, 84), water=(140, 186, 196), seams=0),
@@ -23,7 +23,7 @@ LOOK = {
 }
 P = {
  "sky": "a winding pier of wooden planks that crosses the sea of clouds, made of short low plank bridges which join seven small islands of real fluffy cumulus cloud. Every island has billowing puffy uneven edges that melt softly into the sea of clouds around it, warm cream light above, very pale lilac shade below and a flat quiet top, painted in the same soft watercolour way as the clouds around; no plates, no discs, no dark outlines, no hard shadows",
- "snow": "a well-trodden winding footpath pressed down into the deep snow of an evening valley, a little darker than the fresh snow, with soft uneven drifts and banks of fresh snow along both sides, and along it seven roundish hollows where the snow is trampled down flat and smooth; no pillows, no plates, no discs, no footprints. A small frozen river with smooth empty pale turquoise ice, a few fine white cracks and snowy banks winds away into the distance and fades there, and the path crosses it on a few flat snow-covered stones",
+ "snow": "a well-trodden winding footpath pressed down into the deep snow of an evening valley, a little darker than the fresh snow, with soft uneven drifts and banks of fresh snow along both sides, and along it seven big flat grey stones of the same kind, each with a low dark stone rim and a flat smooth cap of snow on top, all seven alike; no footprints, no pits, no humps. A small frozen river with smooth empty pale turquoise ice, a few fine white cracks and snowy banks winds away into the distance and fades there, and the path crosses it on a few flat snow-covered stones",
  "sound": "a lighter winding strip of old cobblestones laid into the dark street, wet and softly shining at night, with seven flat round slabs of smooth pale stone",
  "spark": "a winding walkway on the wooden floor, made of narrow boards that join seven flat round plates of worn brass with small rivets on the rim and a smooth plain middle",
  "cubs": "a winding forest trail of bare pale earth through the moss with uneven edges of grass, moss, small roots and pebbles, and along it seven roundish trampled clearings of smooth bare earth; no plates, no discs, and a small clear shallow stream that the trail crosses on a few flat grey stones",
