@@ -98,7 +98,7 @@ export const browserGuard = {
     addEventListener("contextmenu", (e) => e.preventDefault());
     addEventListener("dragstart", (e) => e.preventDefault());
     addEventListener("selectstart", stop);
-    addEventListener("wheel", (e) => (e.ctrlKey || this.playing) && e.preventDefault(), { passive: false });
+    addEventListener("wheel", (e) => (e.ctrlKey || (this.playing && !(e.target as Element).closest?.(".album-sheet, .panel, .worlds-row"))) && e.preventDefault(), { passive: false });
     addEventListener("gesturestart", (e) => e.preventDefault());
     addEventListener("touchmove", (e) => this.playing && e.touches.length > 1 && e.preventDefault(), { passive: false });
     // Trap the Back button / Alt+Left / mouse back button.

@@ -17,8 +17,6 @@ def clips(lang, L):
         name = u["label"] if lang == "en" else u["name"]
         c[f"l_{fid(u['id'])}"] = cap(name) + ("." if lang == "en" else "")
         c[f"lw_{fid(u['id'])}"] = fill(P["letterWord"], L=name, W=u["word"]) if u["word"] else cap(name) + "!"
-        c[f"f_{fid(u['id'])}"] = fill(P["find"], L=name)
-        if u["word"] and u["word"].upper().startswith(u["label"].upper()): c[f"fl_{fid(u['id'])}"] = fill(G["firstLetter"], W=u["word"])
     for n, w in enumerate(L["numbers"]): c[f"n_{n}"] = cap(w)
     for n, w in enumerate(L["tens"]): c[f"n_{30 + n * 10}"] = cap(w)
     for w in L["read"]:
@@ -59,6 +57,7 @@ def clips(lang, L):
     for k, t in G.items():  # plain phrases; templated ones are expanded above
         if "{" not in t: c[f"g_{k}"] = cap(t)
     for k, t in L["titles"].items(): c[f"t_{k}"] = t
+    for k, w in L["worlds"].items(): c[f"wo_{k}"] = w["hello"]
     c["hello"] = P["hello"]; c["try"] = P["tryAgain"]
     for i, t in enumerate(L["missions"]): c[f"ms_{i}"] = t
     return c

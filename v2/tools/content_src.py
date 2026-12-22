@@ -23,39 +23,39 @@ RU_CODES = {
 def lat(c): return "Key" + c.upper()
 
 ru_units = [
- # label, spoken name, word, emoji
- ("А","а","арбуз","1f349"),("Б","бэ","банан","1f34c"),("В","вэ","виноград","1f347"),("Г","гэ","гриб","1f344"),
- ("Д","дэ","дельфин","1f42c"),("Е","е","енот","1f99d"),("Ё","ё","ёлка","1f384"),("Ж","жэ","жираф","1f992"),
- ("З","зэ","зебра","1f993"),("И","и","индюк","1f983"),("Й","и краткое","йо-йо","1fa80"),("К","ка","кот","1f431"),
- ("Л","эль","лев","1f981"),("М","эм","мишка","1f43b"),("Н","эн","носорог","1f98f"),("О","о","обезьянка","1f435"),
- ("П","пэ","пингвин","1f427"),("Р","эр","ракета","1f680"),("С","эс","слон","1f418"),("Т","тэ","тигр","1f42f"),
- ("У","у","утка","1f986"),("Ф","эф","фламинго","1f9a9"),("Х","ха","хомяк","1f439"),("Ц","цэ","цветок","1f337"),
- ("Ч","чэ","черепаха","1f422"),("Ш","ша","шарик","1f388"),("Щ","ща","щенок","1f436"),("Ъ","твёрдый знак",None,None),
+ # label, spoken name, word, picture. Words worth knowing, not a nursery: volcano, telescope, anchor
+ ("А","а","астронавт","1f9d1-200d-1f680"),("Б","бэ","барабан","1f941"),("В","вэ","вулкан","1f30b"),("Г","гэ","гитара","1f3b8"),
+ ("Д","дэ","дракон","1f409"),("Е","е","енот","1f99d"),("Ё","ё","ёлка","1f384"),("Ж","жэ","жираф","1f992"),
+ ("З","зэ","замок","1f3f0"),("И","и","инопланетянин","1f47d"),("Й","и краткое","йо-йо","1fa80"),("К","ка","корабль","1f6a2"),
+ ("Л","эль","луна","1f319"),("М","эм","молния","26a1"),("Н","эн","ноты","1f3b6"),("О","о","орёл","1f985"),
+ ("П","пэ","поезд","1f682"),("Р","эр","ракета","1f680"),("С","эс","самолёт","2708"),("Т","тэ","телескоп","1f52d"),
+ ("У","у","улитка","1f40c"),("Ф","эф","фонарь","1f3ee"),("Х","ха","хлеб","1f35e"),("Ц","цэ","цветок","1f337"),
+ ("Ч","чэ","часы","23f0"),("Ш","ша","шар","1f388"),("Щ","ща","щит","1f6e1"),("Ъ","твёрдый знак",None,None),
  ("Ы","ы","сыр","1f9c0"),("Ь","мягкий знак","конь","1f434"),("Э","э","эскимо","1f366"),("Ю","ю","салют","1f386"),
- ("Я","я","яблоко","1f34e"),
+ ("Я","я","якорь","2693"),
 ]
 en_units = [
- ("A","ay","apple","1f34e"),("B","bee","ball","26bd"),("C","see","cat","1f431"),("D","dee","dog","1f436"),
- ("E","ee","elephant","1f418"),("F","ef","fish","1f41f"),("G","jee","giraffe","1f992"),("H","aitch","house","1f3e0"),
- ("I","eye","ice cream","1f366"),("J","jay","juice","1f9c3"),("K","kay","kite","1fa81"),("L","el","lion","1f981"),
- ("M","em","monkey","1f435"),("N","en","nest","1faba"),("O","oh","octopus","1f419"),("P","pee","pig","1f437"),
- ("Q","cue","queen","1f478"),("R","ar","rocket","1f680"),("S","ess","sun","1f31e"),("T","tee","turtle","1f422"),
- ("U","you","umbrella","2602"),("V","vee","violin","1f3bb"),("W","double you","whale","1f433"),("X","ex","fox","1f98a"),
+ ("A","ay","astronaut","1f9d1-200d-1f680"),("B","bee","boat","26f5"),("C","see","castle","1f3f0"),("D","dee","dragon","1f409"),
+ ("E","ee","eagle","1f985"),("F","ef","fox","1f98a"),("G","jee","guitar","1f3b8"),("H","aitch","horse","1f434"),
+ ("I","eye","ice cream","1f366"),("J","jay","jellyfish","1fabc"),("K","kay","kite","1fa81"),("L","el","lantern","1f3ee"),
+ ("M","em","moon","1f319"),("N","en","notes","1f3b6"),("O","oh","owl","1f989"),("P","pee","piano","1f3b9"),
+ ("Q","cue","queen","1f478"),("R","ar","rocket","1f680"),("S","ess","ship","1f6a2"),("T","tee","telescope","1f52d"),
+ ("U","you","umbrella","2602"),("V","vee","volcano","1f30b"),("W","double you","whale","1f433"),("X","ex","box","1f4e6"),
  ("Y","why","yo-yo","1fa80"),("Z","zee","zebra","1f993"),
 ]
 # Uzbek Latin (2019 alphabet). Oʻ/Gʻ are typed with O/G (the ʻ key is optional for a 4-year-old).
 # Sh/Ch/Ng are two keys pressed one after another.
 uz_units = [
- ("A","a","ari","1f41d",["KeyA"]),("B","be","baliq","1f41f",["KeyB"]),("D","de","daraxt","1f333",["KeyD"]),
- ("E","e","echki","1f410",["KeyE"]),("F","fe","fil","1f418",["KeyF"]),("G","ge","gilos","1f352",["KeyG"]),
- ("H","he","handalak","1f348",["KeyH"]),("I","i","it","1f436",["KeyI"]),("J","je","joʻja","1f425",["KeyJ"]),
- ("K","ke","kapalak","1f98b",["KeyK"]),("L","le","lola","1f337",["KeyL"]),("M","me","mushuk","1f431",["KeyM"]),
- ("N","ne","non","1fad3",["KeyN"]),("O","o","olma","1f34e",["KeyO"]),("P","pe","poyezd","1f682",["KeyP"]),
- ("Q","qe","quyon","1f430",["KeyQ"]),("R","re","raketa","1f680",["KeyR"]),("S","se","sabzi","1f955",["KeyS"]),
- ("T","te","toshbaqa","1f422",["KeyT"]),("U","u","uy","1f3e0",["KeyU"]),("V","ve","vertolyot","1f681",["KeyV"]),
+ ("A","a","astronavt","1f9d1-200d-1f680",["KeyA"]),("B","be","burgut","1f985",["KeyB"]),("D","de","daraxt","1f333",["KeyD"]),
+ ("E","e","echki","1f410",["KeyE"]),("F","fe","fonar","1f3ee",["KeyF"]),("G","ge","gitara","1f3b8",["KeyG"]),
+ ("H","he","handalak","1f348",["KeyH"]),("I","i","ilon","1f40d",["KeyI"]),("J","je","jirafa","1f992",["KeyJ"]),
+ ("K","ke","kema","1f6a2",["KeyK"]),("L","le","lola","1f337",["KeyL"]),("M","me","musiqa","1f3b6",["KeyM"]),
+ ("N","ne","non","1fad3",["KeyN"]),("O","o","oy","1f319",["KeyO"]),("P","pe","poyezd","1f682",["KeyP"]),
+ ("Q","qe","qasr","1f3f0",["KeyQ"]),("R","re","raketa","1f680",["KeyR"]),("S","se","soat","23f0",["KeyS"]),
+ ("T","te","teleskop","1f52d",["KeyT"]),("U","u","uy","1f3e0",["KeyU"]),("V","ve","vulqon","1f30b",["KeyV"]),
  ("X","xe","xoʻroz","1f413",["KeyX"]),("Y","ye","yulduz","2b50",["KeyY"]),("Z","ze","zebra","1f993",["KeyZ"]),
  ("Oʻ","oʻ","oʻrdak","1f986",["KeyO"]),("Gʻ","gʻe","gʻoz","1fabf",["KeyG"]),
- ("Sh","she","sher","1f981",["KeyS","KeyH"]),("Ch","che","choynak","1fad6",["KeyC","KeyH"]),
+ ("Sh","she","sher","1f981",["KeyS","KeyH"]),("Ch","che","chaqmoq","26a1",["KeyC","KeyH"]),
  ("Ng","nge","dengiz","1f30a",["KeyN","KeyG"]),
 ]
 
@@ -176,6 +176,8 @@ MISSIONS = {
 }
 PLANTS = ["1f33b","1f337","1f33c","1f955","1f353","1f345","1f33d","1fabb","1f347","1f33f"]
 EXTRA_IMAGES = ["1fa99","1f33f","1f331","1f916","1f9f1","1f4d6","270f","1faa8","1f50d"] + PLANTS
+# things for the experiments
+EXTRA_IMAGES += ["1f511","1f944","1f9e6","1f9ca","1fab5","1fa99","26bd","1f4a1","1f50b","1f388","1f6a2","1f34e"]
 # pieces for the valley, see src/valley.ts
 EXTRA_IMAGES += ["1f332", "1f333", "1f337", "1f339", "1f33b", "1f33c", "1f33e", "1f33f", "1f344", "1f388", "1f3a0", "1f3d5", "1f3e0", "1f3e1", "1f404", "1f407", "1f408", "1f40c", "1f40e", "1f411", "1f413", "1f415", "1f41e", "1f43f", "1f54a", "1f680", "1f682", "1f697", "1f69c", "1f6b2", "1f6d6", "1f6dd", "1f986", "1f989", "1f98b", "1f98c", "1f994", "1f9fa", "1fa81", "1fa91", "1fab5", "1fabb", "26bd", "26f2", "26f5", "26fa"]
 
@@ -212,6 +214,7 @@ for k, lang in enumerate(content["languages"]):
     L["cons"], L["vows"] = {"ru": ("МСТЛНРКПДБВ", "АОУИЫ"), "uz": ("MSTLNRKPDBQ", "AOUIE")}.get(lang, ("", "")); L["numbers"] = cur.NUMBERS[lang]; L["tens"] = cur.TENS[lang]
     L["sentences"] = [[x[k + 1] for x in g] for g in cur.SENTENCES]
     L["clock"] = cur.CLOCK[lang]
+    L["ui"] = cur.UI[lang]; L["worlds"] = {w: dict(zip(("name", "hello"), t[lang])) for w, t in cur.WORLDS.items()}
     L["doIt"] = cur.DO_IT[lang]; L["typePhrases"] = cur.TYPE_PHRASES[lang]
     L["topics"] = {t: {"parts": {i: {"name": n, "label": l, "does": d, "ask": q} for i, (n, l, d, q) in T["parts"][lang].items()},
                        "chains": [{"ask": c[1][lang][0], "end": c[1][lang][1]} for c in T["chains"]], "why": [dict(zip(("q", "a", "b", "c", "hint", "because"), w[1][lang])) for w in T["why"]], "early": T.get("early", {}).get(lang, {}), "fix": [f[k + 1] for f in T["fix"]]} for t, T in TOPICS.items()}
@@ -228,4 +231,9 @@ for k, lang in enumerate(content["languages"]):
     ids = {u["id"] for u in L["units"]}
     assert set(L["order"]) == ids, (lang, set(L["order"]) ^ ids)
 
+# painted heroes and places that are already here (tools/art-import.py puts them there)
+import os
+_pub = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../public/assets")
+_has = lambda d, tail: sorted(w for w in cur.WORLDS if os.path.exists(f"{_pub}/{d}/{w}-{tail}.webp"))
+content["art"] = {"heroes": _has("heroes", "calm"), "worlds": _has("worlds", "land"), "primer": sorted(f[:-5] for f in os.listdir(f"{_pub}/primer")) if os.path.isdir(f"{_pub}/primer") else []}
 json.dump(content, sys.stdout, ensure_ascii=False, indent=1)

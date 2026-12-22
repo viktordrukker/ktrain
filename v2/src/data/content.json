@@ -57,8 +57,8 @@
       "KeyF"
      ],
      "name": "а",
-     "word": "арбуз",
-     "emoji": "1f349"
+     "word": "астронавт",
+     "emoji": "1f9d1-200d-1f680"
     },
     {
      "id": "Б",
@@ -67,8 +67,8 @@
       "Comma"
      ],
      "name": "бэ",
-     "word": "банан",
-     "emoji": "1f34c"
+     "word": "барабан",
+     "emoji": "1f941"
     },
     {
      "id": "В",
@@ -77,8 +77,8 @@
       "KeyD"
      ],
      "name": "вэ",
-     "word": "виноград",
-     "emoji": "1f347"
+     "word": "вулкан",
+     "emoji": "1f30b"
     },
     {
      "id": "Г",
@@ -87,8 +87,8 @@
       "KeyU"
      ],
      "name": "гэ",
-     "word": "гриб",
-     "emoji": "1f344"
+     "word": "гитара",
+     "emoji": "1f3b8"
     },
     {
      "id": "Д",
@@ -97,8 +97,8 @@
       "KeyL"
      ],
      "name": "дэ",
-     "word": "дельфин",
-     "emoji": "1f42c"
+     "word": "дракон",
+     "emoji": "1f409"
     },
     {
      "id": "Е",
@@ -137,8 +137,8 @@
       "KeyP"
      ],
      "name": "зэ",
-     "word": "зебра",
-     "emoji": "1f993"
+     "word": "замок",
+     "emoji": "1f3f0"
     },
     {
      "id": "И",
@@ -147,8 +147,8 @@
       "KeyB"
      ],
      "name": "и",
-     "word": "индюк",
-     "emoji": "1f983"
+     "word": "инопланетянин",
+     "emoji": "1f47d"
     },
     {
      "id": "Й",
@@ -167,8 +167,8 @@
       "KeyR"
      ],
      "name": "ка",
-     "word": "кот",
-     "emoji": "1f431"
+     "word": "корабль",
+     "emoji": "1f6a2"
     },
     {
      "id": "Л",
@@ -177,8 +177,8 @@
       "KeyK"
      ],
      "name": "эль",
-     "word": "лев",
-     "emoji": "1f981"
+     "word": "луна",
+     "emoji": "1f319"
     },
     {
      "id": "М",
@@ -187,8 +187,8 @@
       "KeyV"
      ],
      "name": "эм",
-     "word": "мишка",
-     "emoji": "1f43b"
+     "word": "молния",
+     "emoji": "26a1"
     },
     {
      "id": "Н",
@@ -197,8 +197,8 @@
       "KeyY"
      ],
      "name": "эн",
-     "word": "носорог",
-     "emoji": "1f98f"
+     "word": "ноты",
+     "emoji": "1f3b6"
     },
     {
      "id": "О",
@@ -207,8 +207,8 @@
       "KeyJ"
      ],
      "name": "о",
-     "word": "обезьянка",
-     "emoji": "1f435"
+     "word": "орёл",
+     "emoji": "1f985"
     },
     {
      "id": "П",
@@ -217,8 +217,8 @@
       "KeyG"
      ],
      "name": "пэ",
-     "word": "пингвин",
-     "emoji": "1f427"
+     "word": "поезд",
+     "emoji": "1f682"
     },
     {
      "id": "Р",
@@ -237,8 +237,8 @@
       "KeyC"
      ],
      "name": "эс",
-     "word": "слон",
-     "emoji": "1f418"
+     "word": "самолёт",
+     "emoji": "2708"
     },
     {
      "id": "Т",
@@ -247,8 +247,8 @@
       "KeyN"
      ],
      "name": "тэ",
-     "word": "тигр",
-     "emoji": "1f42f"
+     "word": "телескоп",
+     "emoji": "1f52d"
     },
     {
      "id": "У",
@@ -257,8 +257,8 @@
       "KeyE"
      ],
      "name": "у",
-     "word": "утка",
-     "emoji": "1f986"
+     "word": "улитка",
+     "emoji": "1f40c"
     },
     {
      "id": "Ф",
@@ -267,8 +267,8 @@
       "KeyA"
      ],
      "name": "эф",
-     "word": "фламинго",
-     "emoji": "1f9a9"
+     "word": "фонарь",
+     "emoji": "1f3ee"
     },
     {
      "id": "Х",
@@ -277,8 +277,8 @@
       "BracketLeft"
      ],
      "name": "ха",
-     "word": "хомяк",
-     "emoji": "1f439"
+     "word": "хлеб",
+     "emoji": "1f35e"
     },
     {
      "id": "Ц",
@@ -297,8 +297,8 @@
       "KeyX"
      ],
      "name": "чэ",
-     "word": "черепаха",
-     "emoji": "1f422"
+     "word": "часы",
+     "emoji": "23f0"
     },
     {
      "id": "Ш",
@@ -307,7 +307,7 @@
       "KeyI"
      ],
      "name": "ша",
-     "word": "шарик",
+     "word": "шар",
      "emoji": "1f388"
     },
     {
@@ -317,8 +317,8 @@
       "KeyO"
      ],
      "name": "ща",
-     "word": "щенок",
-     "emoji": "1f436"
+     "word": "щит",
+     "emoji": "1f6e1"
     },
     {
      "id": "Ъ",
@@ -377,8 +377,8 @@
       "KeyZ"
      ],
      "name": "я",
-     "word": "яблоко",
-     "emoji": "1f34e"
+     "word": "якорь",
+     "emoji": "2693"
     }
    ],
    "order": [
@@ -763,7 +763,52 @@
     "clockRead": "Который час?",
     "clockSet": "Поставь стрелки на это время.",
     "clockHelp": "Короткая стрелка показывает часы, а длинная минуты.",
-    "partHere": "Прочитай, что написано, и найди это на картинке."
+    "partHere": "Прочитай, что написано, и найди это на картинке.",
+    "tale": "Картинки перепутались. Нажимай их по порядку: что было сначала, а что потом?",
+    "taleNo": "А что случилось раньше?",
+    "taleTell": "Теперь расскажи эту историю вслух. Закончишь, нажми на стрелку, и я расскажу свою.",
+    "abcSyl": "Сколько слогов в этом слове? Похлопай и посчитай.",
+    "startName": "Привет! Набери своё имя, и мы начнём.",
+    "startWord": "Привет! Набери это слово, и мы начнём.",
+    "keysNew": "Две новые клавиши. Одну нажимает левая рука, другую правая.",
+    "keysRow": "Набери строчку по порядку, не спеши.",
+    "keysEar": "Слушай букву и найди её.",
+    "keysPic": "Что здесь нарисовано? Нажми первую букву.",
+    "keysWord": "Набери это слово.",
+    "abcKey": "Найди эту букву на клавиатуре.",
+    "abcStart": "Что начинается с этой буквы?",
+    "abcAll": "Найди в слове все такие буквы.",
+    "abcSmall": "Найди такую же маленькую букву.",
+    "times": "умножить на",
+    "mulArray": "Здесь ряды одинаковые. Сколько всего?",
+    "mulRect": "Закрась столько рядов и столько клеток в каждом.",
+    "mulSkip": "Считаем через равные шаги. Что дальше?",
+    "eqnBag": "Сколько кубиков в мешочке? Снимай поровну с обеих сторон, и узнаешь.",
+    "eqnTwins": "Мешочки одинаковые. Сколько кубиков в каждом?",
+    "eqnShapes": "Каждая фигура прячет число. Узнай сначала первую, потом вторую.",
+    "eqnX": "Какое число прячется за иксом?",
+    "physLever": "Поставь груз так, чтобы качели встали ровно.",
+    "physLeverB": "Лёгкий груз далеко от середины давит так же сильно, как тяжёлый рядом с ней.",
+    "physGears": "Первая шестерёнка крутится по стрелке. Куда повернётся последняя?",
+    "physGearsB": "Соседние шестерёнки всегда крутятся в разные стороны.",
+    "physCircuit": "Лампа не горит: цепь разорвана. Чем её соединить?",
+    "physCircuitB": "Металл пропускает электричество, и лампа зажглась.",
+    "physCircuitNo": "Электричество через это не проходит. Из чего сделан провод?",
+    "physFloat": "Утонет или поплывёт? Сначала подумай, потом проверим.",
+    "physFloatB": "Эта вещь легче, чем столько же воды. Поэтому плывёт.",
+    "physSinkB": "Эта вещь тяжелее, чем столько же воды. Поэтому тонет.",
+    "physShipB": "Корабль тяжёлый, но внутри у него много воздуха. Поэтому он плывёт.",
+    "physMirror": "Поверни зеркала так, чтобы луч попал в фонарь.",
+    "physMirrorB": "Свет летит прямо, а от зеркала отскакивает, как мячик от стены.",
+    "sudoku": "В каждой строчке, в каждом столбике и в каждом квадрате все фигуры разные. Заполни пустые места.",
+    "sudokuNo": "Такая фигура здесь уже есть. Посмотри, где.",
+    "weighMax": "Что здесь самое тяжёлое?",
+    "weighMin": "Что здесь самое лёгкое?",
+    "odd": "Что здесь лишнее?",
+    "weighTip": "Посмотри, что есть на обоих весах.",
+    "oddTip": "Чем похожи три из них?",
+    "newWorld": "Ты открыла новый мир!",
+    "chooseWorld": "С кем пойдём сегодня?"
    },
    "titles": {
     "read": "Читаем",
@@ -776,7 +821,6 @@
     "clock": "Часы",
     "body": "Как устроено тело",
     "comic": "Истории",
-    "find": "Буквы на клавиатуре",
     "trace": "Пишем буквы",
     "robot": "Робот",
     "blueprint": "Строим по схеме",
@@ -784,7 +828,14 @@
     "memory": "Слово и картинка",
     "garden": "Моя долина",
     "album": "Книга открытий",
-    "all": "Все занятия"
+    "all": "Все занятия",
+    "tale": "Расскажи историю",
+    "keys": "Клавиатура",
+    "abc": "Букварь",
+    "mul": "Таблица умножения",
+    "eqn": "Уравнения",
+    "phys": "Опыты",
+    "sudoku": "Судоку"
    },
    "missions": [
     "Найди дома три круглых предмета.",
@@ -931,6 +982,41 @@
      "Хватит",
      "Не хватит"
     ]
+   },
+   "ui": {
+    "hello": "ПРИВЕТ",
+    "sink": "Утонет",
+    "float": "Поплывёт"
+   },
+   "worlds": {
+    "sky": {
+     "name": "Айя",
+     "hello": "Я Айя, хранительница летающей библиотеки. Каждая буква поднимает её выше."
+    },
+    "snow": {
+     "name": "Руна",
+     "hello": "Я Руна. Я вырезаю фонари изо льда. Решённая задача зажигает новый фонарь."
+    },
+    "sound": {
+     "name": "Мио, Дана и Соль",
+     "hello": "Мы Мио, Дана и Соль. Когда мы играем, в ночном городе загораются огни."
+    },
+    "spark": {
+     "name": "Болт и Пин",
+     "hello": "Мы Болт и Пин. Мы живём внутри больших часов и чиним всё, что крутится."
+    },
+    "cubs": {
+     "name": "Три следопыта",
+     "hello": "Мы три следопыта. У нас есть карта, верёвка и компас. Идём с нами?"
+    },
+    "swift": {
+     "name": "Вега",
+     "hello": "Я Вега. Ночью я берегу крыши старого города и считаю звёзды."
+    },
+    "steppe": {
+     "name": "Алп, Тимур и Яра",
+     "hello": "Мы Алп, Тимур и Яра. Сильный тот, кто думает и помогает."
+    }
    },
    "doIt": {
     "digit": "Нажми цифру {N}",
@@ -2348,8 +2434,8 @@
       "KeyA"
      ],
      "name": "ay",
-     "word": "apple",
-     "emoji": "1f34e"
+     "word": "astronaut",
+     "emoji": "1f9d1-200d-1f680"
     },
     {
      "id": "B",
@@ -2358,8 +2444,8 @@
       "KeyB"
      ],
      "name": "bee",
-     "word": "ball",
-     "emoji": "26bd"
+     "word": "boat",
+     "emoji": "26f5"
     },
     {
      "id": "C",
@@ -2368,8 +2454,8 @@
       "KeyC"
      ],
      "name": "see",
-     "word": "cat",
-     "emoji": "1f431"
+     "word": "castle",
+     "emoji": "1f3f0"
     },
     {
      "id": "D",
@@ -2378,8 +2464,8 @@
       "KeyD"
      ],
      "name": "dee",
-     "word": "dog",
-     "emoji": "1f436"
+     "word": "dragon",
+     "emoji": "1f409"
     },
     {
      "id": "E",
@@ -2388,8 +2474,8 @@
       "KeyE"
      ],
      "name": "ee",
-     "word": "elephant",
-     "emoji": "1f418"
+     "word": "eagle",
+     "emoji": "1f985"
     },
     {
      "id": "F",
@@ -2398,8 +2484,8 @@
       "KeyF"
      ],
      "name": "ef",
-     "word": "fish",
-     "emoji": "1f41f"
+     "word": "fox",
+     "emoji": "1f98a"
     },
     {
      "id": "G",
@@ -2408,8 +2494,8 @@
       "KeyG"
      ],
      "name": "jee",
-     "word": "giraffe",
-     "emoji": "1f992"
+     "word": "guitar",
+     "emoji": "1f3b8"
     },
     {
      "id": "H",
@@ -2418,8 +2504,8 @@
       "KeyH"
      ],
      "name": "aitch",
-     "word": "house",
-     "emoji": "1f3e0"
+     "word": "horse",
+     "emoji": "1f434"
     },
     {
      "id": "I",
@@ -2438,8 +2524,8 @@
       "KeyJ"
      ],
      "name": "jay",
-     "word": "juice",
-     "emoji": "1f9c3"
+     "word": "jellyfish",
+     "emoji": "1fabc"
     },
     {
      "id": "K",
@@ -2458,8 +2544,8 @@
       "KeyL"
      ],
      "name": "el",
-     "word": "lion",
-     "emoji": "1f981"
+     "word": "lantern",
+     "emoji": "1f3ee"
     },
     {
      "id": "M",
@@ -2468,8 +2554,8 @@
       "KeyM"
      ],
      "name": "em",
-     "word": "monkey",
-     "emoji": "1f435"
+     "word": "moon",
+     "emoji": "1f319"
     },
     {
      "id": "N",
@@ -2478,8 +2564,8 @@
       "KeyN"
      ],
      "name": "en",
-     "word": "nest",
-     "emoji": "1faba"
+     "word": "notes",
+     "emoji": "1f3b6"
     },
     {
      "id": "O",
@@ -2488,8 +2574,8 @@
       "KeyO"
      ],
      "name": "oh",
-     "word": "octopus",
-     "emoji": "1f419"
+     "word": "owl",
+     "emoji": "1f989"
     },
     {
      "id": "P",
@@ -2498,8 +2584,8 @@
       "KeyP"
      ],
      "name": "pee",
-     "word": "pig",
-     "emoji": "1f437"
+     "word": "piano",
+     "emoji": "1f3b9"
     },
     {
      "id": "Q",
@@ -2528,8 +2614,8 @@
       "KeyS"
      ],
      "name": "ess",
-     "word": "sun",
-     "emoji": "1f31e"
+     "word": "ship",
+     "emoji": "1f6a2"
     },
     {
      "id": "T",
@@ -2538,8 +2624,8 @@
       "KeyT"
      ],
      "name": "tee",
-     "word": "turtle",
-     "emoji": "1f422"
+     "word": "telescope",
+     "emoji": "1f52d"
     },
     {
      "id": "U",
@@ -2558,8 +2644,8 @@
       "KeyV"
      ],
      "name": "vee",
-     "word": "violin",
-     "emoji": "1f3bb"
+     "word": "volcano",
+     "emoji": "1f30b"
     },
     {
      "id": "W",
@@ -2578,8 +2664,8 @@
       "KeyX"
      ],
      "name": "ex",
-     "word": "fox",
-     "emoji": "1f98a"
+     "word": "box",
+     "emoji": "1f4e6"
     },
     {
      "id": "Y",
@@ -2976,7 +3062,52 @@
     "clockRead": "What time is it?",
     "clockSet": "Set the hands to this time.",
     "clockHelp": "The short hand shows the hours, and the long one the minutes.",
-    "partHere": "Read the label and find it in the picture."
+    "partHere": "Read the label and find it in the picture.",
+    "tale": "The pictures are mixed up. Tap them in order: what came first and what came next?",
+    "taleNo": "What happened before that?",
+    "taleTell": "Now tell the story aloud. When you finish, press the arrow and I will tell mine.",
+    "abcSyl": "How many syllables are in this word? Clap and count.",
+    "startName": "Hello! Type your name and we will begin.",
+    "startWord": "Hello! Type this word and we will begin.",
+    "keysNew": "Two new keys. The left hand presses one, the right hand the other.",
+    "keysRow": "Type the line in order, take your time.",
+    "keysEar": "Listen to the letter and find it.",
+    "keysPic": "What is in the picture? Press its first letter.",
+    "keysWord": "Type this word.",
+    "abcKey": "Find this letter on the keyboard.",
+    "abcStart": "What begins with this letter?",
+    "abcAll": "Find all these letters in the word.",
+    "abcSmall": "Find the same small letter.",
+    "times": "times",
+    "mulArray": "All the rows are the same. How many altogether?",
+    "mulRect": "Paint this many rows with this many squares in each.",
+    "mulSkip": "We count in equal steps. What comes next?",
+    "eqnBag": "How many cubes are in the bag? Take the same from both sides to find out.",
+    "eqnTwins": "The bags are the same. How many cubes are in each?",
+    "eqnShapes": "Every shape hides a number. Find the first one, then the second.",
+    "eqnX": "What number is hiding behind the x?",
+    "physLever": "Put the weight so that the seesaw is level.",
+    "physLeverB": "A light weight far from the middle pushes as hard as a heavy one close to it.",
+    "physGears": "The first gear turns along the arrow. Which way will the last one turn?",
+    "physGearsB": "Gears next to each other always turn in opposite directions.",
+    "physCircuit": "The lamp is off: the circuit is broken. What can join it?",
+    "physCircuitB": "Metal lets electricity through, and the lamp came on.",
+    "physCircuitNo": "Electricity does not go through this. What is a wire made of?",
+    "physFloat": "Will it sink or float? Think first, then we will check.",
+    "physFloatB": "This thing is lighter than the same amount of water. So it floats.",
+    "physSinkB": "This thing is heavier than the same amount of water. So it sinks.",
+    "physShipB": "A ship is heavy, but there is a lot of air inside. So it floats.",
+    "physMirror": "Turn the mirrors so that the beam reaches the lantern.",
+    "physMirrorB": "Light flies straight and bounces off a mirror like a ball off a wall.",
+    "sudoku": "In every row, every column and every square all the shapes are different. Fill in the empty places.",
+    "sudokuNo": "This shape is here already. Look where.",
+    "weighMax": "Which one is the heaviest?",
+    "weighMin": "Which one is the lightest?",
+    "odd": "Which one does not belong?",
+    "weighTip": "Look for the thing that is on both scales.",
+    "oddTip": "How are three of them alike?",
+    "newWorld": "You have opened a new world!",
+    "chooseWorld": "Who shall we go with today?"
    },
    "titles": {
     "read": "Reading",
@@ -2989,7 +3120,6 @@
     "clock": "The clock",
     "body": "How the body works",
     "comic": "Stories",
-    "find": "Letters on the keyboard",
     "trace": "Writing letters",
     "robot": "Robot",
     "blueprint": "Build by the plan",
@@ -2997,7 +3127,14 @@
     "memory": "Word and picture",
     "garden": "My valley",
     "album": "The book of discoveries",
-    "all": "All activities"
+    "all": "All activities",
+    "tale": "Tell the story",
+    "keys": "Keyboard",
+    "abc": "The alphabet book",
+    "mul": "Times table",
+    "eqn": "Equations",
+    "phys": "Experiments",
+    "sudoku": "Sudoku"
    },
    "missions": [
     "Find three round things at home.",
@@ -3144,6 +3281,41 @@
      "Enough",
      "Not enough"
     ]
+   },
+   "ui": {
+    "hello": "HELLO",
+    "sink": "It sinks",
+    "float": "It floats"
+   },
+   "worlds": {
+    "sky": {
+     "name": "Aya",
+     "hello": "I am Aya, the keeper of a flying library. Every letter lifts it higher."
+    },
+    "snow": {
+     "name": "Runa",
+     "hello": "I am Runa. I carve lanterns out of ice. Every solved task lights a new one."
+    },
+    "sound": {
+     "name": "Mio, Dana and Sol",
+     "hello": "We are Mio, Dana and Sol. When we play, the lights come on in the night city."
+    },
+    "spark": {
+     "name": "Bolt and Pin",
+     "hello": "We are Bolt and Pin. We live inside a big clock and fix everything that turns."
+    },
+    "cubs": {
+     "name": "Three pathfinders",
+     "hello": "We are three pathfinders. We have a map, a rope and a compass. Will you come along?"
+    },
+    "swift": {
+     "name": "Vega",
+     "hello": "I am Vega. At night I guard the roofs of the old town and count the stars."
+    },
+    "steppe": {
+     "name": "Alp, Timur and Yara",
+     "hello": "We are Alp, Timur and Yara. The strong one is the one who thinks and helps."
+    }
    },
    "doIt": {
     "digit": "Press the number {N}",
@@ -4452,8 +4624,8 @@
       "KeyA"
      ],
      "name": "a",
-     "word": "ari",
-     "emoji": "1f41d"
+     "word": "astronavt",
+     "emoji": "1f9d1-200d-1f680"
     },
     {
      "id": "B",
@@ -4462,8 +4634,8 @@
       "KeyB"
      ],
      "name": "be",
-     "word": "baliq",
-     "emoji": "1f41f"
+     "word": "burgut",
+     "emoji": "1f985"
     },
     {
      "id": "D",
@@ -4492,8 +4664,8 @@
       "KeyF"
      ],
      "name": "fe",
-     "word": "fil",
-     "emoji": "1f418"
+     "word": "fonar",
+     "emoji": "1f3ee"
     },
     {
      "id": "G",
@@ -4502,8 +4674,8 @@
       "KeyG"
      ],
      "name": "ge",
-     "word": "gilos",
-     "emoji": "1f352"
+     "word": "gitara",
+     "emoji": "1f3b8"
     },
     {
      "id": "H",
@@ -4522,8 +4694,8 @@
       "KeyI"
      ],
      "name": "i",
-     "word": "it",
-     "emoji": "1f436"
+     "word": "ilon",
+     "emoji": "1f40d"
     },
     {
      "id": "J",
@@ -4532,8 +4704,8 @@
       "KeyJ"
      ],
      "name": "je",
-     "word": "joʻja",
-     "emoji": "1f425"
+     "word": "jirafa",
+     "emoji": "1f992"
     },
     {
      "id": "K",
@@ -4542,8 +4714,8 @@
       "KeyK"
      ],
      "name": "ke",
-     "word": "kapalak",
-     "emoji": "1f98b"
+     "word": "kema",
+     "emoji": "1f6a2"
     },
     {
      "id": "L",
@@ -4562,8 +4734,8 @@
       "KeyM"
      ],
      "name": "me",
-     "word": "mushuk",
-     "emoji": "1f431"
+     "word": "musiqa",
+     "emoji": "1f3b6"
     },
     {
      "id": "N",
@@ -4582,8 +4754,8 @@
       "KeyO"
      ],
      "name": "o",
-     "word": "olma",
-     "emoji": "1f34e"
+     "word": "oy",
+     "emoji": "1f319"
     },
     {
      "id": "P",
@@ -4602,8 +4774,8 @@
       "KeyQ"
      ],
      "name": "qe",
-     "word": "quyon",
-     "emoji": "1f430"
+     "word": "qasr",
+     "emoji": "1f3f0"
     },
     {
      "id": "R",
@@ -4622,8 +4794,8 @@
       "KeyS"
      ],
      "name": "se",
-     "word": "sabzi",
-     "emoji": "1f955"
+     "word": "soat",
+     "emoji": "23f0"
     },
     {
      "id": "T",
@@ -4632,8 +4804,8 @@
       "KeyT"
      ],
      "name": "te",
-     "word": "toshbaqa",
-     "emoji": "1f422"
+     "word": "teleskop",
+     "emoji": "1f52d"
     },
     {
      "id": "U",
@@ -4652,8 +4824,8 @@
       "KeyV"
      ],
      "name": "ve",
-     "word": "vertolyot",
-     "emoji": "1f681"
+     "word": "vulqon",
+     "emoji": "1f30b"
     },
     {
      "id": "X",
@@ -4724,8 +4896,8 @@
       "KeyH"
      ],
      "name": "che",
-     "word": "choynak",
-     "emoji": "1fad6"
+     "word": "chaqmoq",
+     "emoji": "26a1"
     },
     {
      "id": "Ng",
@@ -5092,7 +5264,52 @@
     "clockRead": "Soat necha boʻldi?",
     "clockSet": "Millarni shu vaqtga qoʻy.",
     "clockHelp": "Kalta mil soatni, uzun mil daqiqani koʻrsatadi.",
-    "partHere": "Yozuvni oʻqi va uni rasmdan top."
+    "partHere": "Yozuvni oʻqi va uni rasmdan top.",
+    "tale": "Rasmlar aralashib ketdi. Ularni tartib bilan bos: avval nima boʻldi, keyin nima?",
+    "taleNo": "Undan oldin nima boʻldi?",
+    "taleTell": "Endi bu hikoyani ovoz chiqarib aytib ber. Tugatsang, strelkani bos, men ham aytib beraman.",
+    "abcSyl": "Bu soʻzda nechta boʻgʻin bor? Qarsak chalib sana.",
+    "startName": "Salom! Ismingni yoz, keyin boshlaymiz.",
+    "startWord": "Salom! Bu soʻzni yoz, keyin boshlaymiz.",
+    "keysNew": "Ikkita yangi tugma. Birini chap qoʻl, ikkinchisini oʻng qoʻl bosadi.",
+    "keysRow": "Qatorni tartib bilan yoz, shoshilma.",
+    "keysEar": "Harfni eshit va uni top.",
+    "keysPic": "Rasmda nima bor? Birinchi harfini bos.",
+    "keysWord": "Bu soʻzni yoz.",
+    "abcKey": "Bu harfni klaviaturadan top.",
+    "abcStart": "Bu harf bilan nima boshlanadi?",
+    "abcAll": "Soʻzdagi hamma shunday harflarni top.",
+    "abcSmall": "Xuddi shunday kichik harfni top.",
+    "times": "karra",
+    "mulArray": "Qatorlar bir xil. Hammasi nechta?",
+    "mulRect": "Shuncha qator va har birida shuncha katakni boʻya.",
+    "mulSkip": "Teng qadamlar bilan sanaymiz. Keyingisi nechchi?",
+    "eqnBag": "Xaltachada nechta kubik bor? Ikki tomondan teng olib tashla, shunda bilasan.",
+    "eqnTwins": "Xaltachalar bir xil. Har birida nechta kubik bor?",
+    "eqnShapes": "Har bir shakl bitta sonni yashirgan. Avval birinchisini, keyin ikkinchisini top.",
+    "eqnX": "Iks ortida qaysi son yashiringan?",
+    "physLever": "Yukni shunday qoʻyki, taxta tekis tursin.",
+    "physLeverB": "Oʻrtadan uzoqdagi yengil yuk yaqindagi ogʻir yukdek kuchli bosadi.",
+    "physGears": "Birinchi gʻildirak strelka boʻylab aylanadi. Oxirgisi qaysi tomonga aylanadi?",
+    "physGearsB": "Yonma-yon tishli gʻildiraklar doim qarama-qarshi aylanadi.",
+    "physCircuit": "Chiroq yonmayapti: zanjir uzilgan. Uni nima bilan ulaymiz?",
+    "physCircuitB": "Metall elektrni oʻtkazadi va chiroq yondi.",
+    "physCircuitNo": "Elektr bundan oʻtmaydi. Sim nimadan qilingan?",
+    "physFloat": "Choʻkadimi yoki suzadimi? Avval oʻyla, keyin tekshiramiz.",
+    "physFloatB": "Bu narsa shuncha suvdan yengil. Shuning uchun suzadi.",
+    "physSinkB": "Bu narsa shuncha suvdan ogʻir. Shuning uchun choʻkadi.",
+    "physShipB": "Kema ogʻir, lekin ichida havo koʻp. Shuning uchun u suzadi.",
+    "physMirror": "Oynalarni shunday burki, nur fonarga tushsin.",
+    "physMirrorB": "Nur toʻgʻri uchadi, oynadan esa devordan qaytgan toʻpdek qaytadi.",
+    "sudoku": "Har bir qator, ustun va kvadratda hamma shakllar har xil. Boʻsh joylarni toʻldir.",
+    "sudokuNo": "Bunday shakl bu yerda bor. Qayerdaligini top.",
+    "weighMax": "Qaysi biri eng ogʻir?",
+    "weighMin": "Qaysi biri eng yengil?",
+    "odd": "Bu yerda qaysi biri ortiqcha?",
+    "weighTip": "Ikkala tarozida ham bor narsaga qara.",
+    "oddTip": "Uchtasi nimasi bilan oʻxshash?",
+    "newWorld": "Sen yangi dunyoni ochding!",
+    "chooseWorld": "Bugun kim bilan boramiz?"
    },
    "titles": {
     "read": "Oʻqiymiz",
@@ -5105,7 +5322,6 @@
     "clock": "Soat",
     "body": "Tana qanday tuzilgan",
     "comic": "Hikoyalar",
-    "find": "Klaviaturadagi harflar",
     "trace": "Harflarni yozamiz",
     "robot": "Robot",
     "blueprint": "Chizma boʻyicha qur",
@@ -5113,7 +5329,14 @@
     "memory": "Soʻz va rasm",
     "garden": "Mening vodim",
     "album": "Kashfiyotlar kitobi",
-    "all": "Hamma mashgʻulotlar"
+    "all": "Hamma mashgʻulotlar",
+    "tale": "Hikoya aytib ber",
+    "keys": "Klaviatura",
+    "abc": "Alifbe",
+    "mul": "Koʻpaytirish jadvali",
+    "eqn": "Tenglamalar",
+    "phys": "Tajribalar",
+    "sudoku": "Sudoku"
    },
    "missions": [
     "Uydan uchta dumaloq narsa top.",
@@ -5260,6 +5483,41 @@
      "Yetadi",
      "Yetmaydi"
     ]
+   },
+   "ui": {
+    "hello": "SALOM",
+    "sink": "Choʻkadi",
+    "float": "Suzadi"
+   },
+   "worlds": {
+    "sky": {
+     "name": "Aya",
+     "hello": "Men Aya, uchar kutubxona posboniman. Har bir harf uni balandroq koʻtaradi."
+    },
+    "snow": {
+     "name": "Runa",
+     "hello": "Men Runa. Men muzdan fonar yasayman. Yechilgan har bir masala yangi fonarni yoqadi."
+    },
+    "sound": {
+     "name": "Mio, Dana va Sol",
+     "hello": "Biz Mio, Dana va Sol. Biz chalganda tungi shaharda chiroqlar yonadi."
+    },
+    "spark": {
+     "name": "Bolt va Pin",
+     "hello": "Biz Bolt va Pin. Biz katta soat ichida yashaymiz va aylanadigan hamma narsani tuzatamiz."
+    },
+    "cubs": {
+     "name": "Uch izquvar",
+     "hello": "Biz uch izquvarmiz. Bizda xarita, arqon va kompas bor. Biz bilan yurasanmi?"
+    },
+    "swift": {
+     "name": "Vega",
+     "hello": "Men Vega. Kechasi eski shahar tomlarini qoʻriqlayman va yulduzlarni sanayman."
+    },
+    "steppe": {
+     "name": "Alp, Temur va Yara",
+     "hello": "Biz Alp, Temur va Yaramiz. Kim oʻylab, yordam bersa, oʻsha kuchli."
+    }
    },
    "doIt": {
     "digit": "{N} raqamini bos",
@@ -7140,6 +7398,18 @@
   "1fabb",
   "1f347",
   "1f33f",
+  "1f511",
+  "1f944",
+  "1f9e6",
+  "1f9ca",
+  "1fab5",
+  "1fa99",
+  "26bd",
+  "1f4a1",
+  "1f50b",
+  "1f388",
+  "1f6a2",
+  "1f34e",
   "1f332",
   "1f333",
   "1f337",
@@ -9260,5 +9530,10 @@
     }
    ]
   }
- ]
+ ],
+ "art": {
+  "heroes": [],
+  "worlds": [],
+  "primer": []
+ }
 }

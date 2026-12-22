@@ -1,6 +1,6 @@
 import type { KeyHit } from "../input";
 import type { OnScreenKeyboard, KbdMode } from "../keyboard";
-import { type Lang, img, pack, letterKind } from "../content";
+import { type Lang, content, img, pack, letterKind } from "../content";
 import { settings } from "../store";
 
 export type Mood = "happy" | "think" | "oops" | "dance" | "idle";
@@ -37,6 +37,16 @@ export function picture(cp: string, cls = "pic"): HTMLImageElement {
   i.src = img(cp);
   i.alt = "";
   i.draggable = false;
+  return i;
+}
+
+/** The picture of a letter: painted for the alphabet book if there is one, otherwise the usual one. */
+export function letterPic(cp: string, cls = "pic"): HTMLImageElement {
+  const i = picture(cp, cls);
+  if (content.art.primer.includes(cp)) {
+    i.src = `./assets/primer/${cp}.webp`;
+    i.classList.add("painted");
+  }
   return i;
 }
 

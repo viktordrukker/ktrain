@@ -45,7 +45,7 @@ export class TraceGame extends BaseGame {
   /** The letters she already meets in "find", so that seeing, hearing and writing go together. */
   private pool(): Unit[] {
     const L = pack(this.ctx.lang);
-    const open = Math.max(4, progress.levels[`find:${this.ctx.lang}:letters`] ?? 0);
+    const open = Math.max(6, Object.keys(progress.seen).filter((k) => k.startsWith(`abc:${this.ctx.lang}:`)).length + 3);
     const known = L.order.slice(0, open).map((id) => L.units.find((u) => u.id === id)!);
     // the letters of her own name come first: they are the ones she will need
     const name = settings.name.toUpperCase();

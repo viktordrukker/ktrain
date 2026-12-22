@@ -196,7 +196,9 @@ export class LogicGame extends ChoiceGame {
   }
 
   protected make(level: number): Round {
-    const kind = pick(level < 10 ? ["next", "table"] : level < 22 ? ["next", "table", "square"] : ["next", "square", "square"]);
+    const kind = pick(level < 10 ? ["next", "table", "odd"] : level < 22 ? ["next", "table", "square", "weigh", "odd"] : ["next", "square", "square", "weigh", "odd"]);
+    if (kind === "weigh") return this.weigh(level);
+    if (kind === "odd") return this.odd();
     return kind === "next" ? this.next_(level) : kind === "table" ? this.table() : this.square();
   }
 
@@ -248,5 +250,41 @@ export class LogicGame extends ChoiceGame {
     for (const o of shuffle(all).sort((a, b) => Number(b.s === t.s || b.c === t.c) - Number(a.s === t.s || a.c === t.c))) if (wrong.length < 3 && !wrong.some((w) => same(w, o))) wrong.push(o);
     const opts = shuffle([t, ...wrong]);
     return { id: `table${n}`, prompt: [voice.game("missing")], header, options: opts.map((o) => shapeEl(o.s.id, o.c.hex)), correct: opts.indexOf(t), after: [voice.shapeName(t.s), voice.colorName(t.c)], tip: [voice.game("tipTable")] };
+  }
+
+  /** A is heavier than B, B is heavier than C: nobody has weighed A against C. */
+  private weigh(level: number): Round {
+    const n = level < 26 ? 3 : 4;
+    const S = shuffle(content.shapes).slice(0, n);
+    const C = shuffle(content.colors.filter((c) => c.id !== "white")).slice(0, n);
+    const things = S.map((s, i) => ({ s, c: C[i] })); // from heavy to light
+    const header = el("div", "weigh");
+    const pairs = shuffle(Array.from({ length: n - 1 }, (_, i) => i));
+    for (const i of pairs) {
+      const flip = Math.random() < 0.5;
+      const d = el("div", `paper weigh-pair ${flip ? "right-down" : "left-down"}`);
+      const [l, r] = flip ? [things[i + 1], things[i]] : [things[i], things[i + 1]];
+      const beam = el("div", "weigh-beam");
+      beam.append(shapeEl(l.s.id, l.c.hex), shapeEl(r.s.id, r.c.hex));
+      d.append(beam, el("div", "weigh-post"));
+      header.append(d);
+    }
+    const max = Math.random() < 0.5;
+    const want = max ? 0 : n - 1;
+    const opts = shuffle(things.map((_, i) => i));
+    return {
+      id: `weigh${n}`, prompt: [voice.game(max ? "weighMax" : "weighMin")], header, options: opts.map((i) => shapeEl(things[i].s.id, things[i].c.hex)), correct: opts.indexOf(want),
+      after: [voice.shapeName(things[want].s)], tip: [voice.game("weighTip")],
+    };
+  }
+
+  /** Three are alike in one way only; the other property is different everywhere, so it cannot be the rule. */
+  private odd(): Round {
+    const byShape = Math.random() < 0.5;
+    const S = shuffle(content.shapes);
+    const C = shuffle(content.colors.filter((c) => c.id !== "white"));
+    const items = byShape ? [0, 1, 2, 3].map((i) => ({ s: i ? S[0] : S[1], c: C[i] })) : [0, 1, 2, 3].map((i) => ({ s: S[i], c: i ? C[0] : C[1] }));
+    const opts = shuffle([0, 1, 2, 3]);
+    return { id: byShape ? "odd:shape" : "odd:colour", prompt: [voice.game("odd")], options: opts.map((i) => shapeEl(items[i].s.id, items[i].c.hex)), correct: opts.indexOf(0), after: [byShape ? voice.shapeName(items[0].s) : voice.colorName(items[0].c)], tip: [voice.game("oddTip")] };
   }
 }

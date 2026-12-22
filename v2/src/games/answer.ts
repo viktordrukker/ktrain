@@ -51,6 +51,8 @@ export abstract class AnswerGame extends BaseGame {
   protected own: (code: string, digit: number | null) => boolean = () => false;
   protected onTyped: (n: number) => void = () => {};
   protected onWrong: () => void = () => {};
+  /** called when a task is solved, before the level is counted */
+  protected done: () => void = () => {};
   /** what goes to the row on top; by default the solved sum */
   protected token: (() => Element) | null = null;
 
@@ -99,6 +101,7 @@ export abstract class AnswerGame extends BaseGame {
     this.onTyped = () => {};
     this.after = [];
     this.token = null;
+    this.done = () => {};
     this.play.replaceChildren();
     this.play.className = "math-play";
     this.eq.className = "paper eq";
@@ -198,6 +201,7 @@ export abstract class AnswerGame extends BaseGame {
     const [x, y] = center(at.classList.contains("hide") ? this.play : at);
     fx.leaves(x, y);
     this.ctx.mascot("happy");
+    this.done();
     levelUp(this.game, this.ctx.lang, this.misses === 0);
     save();
     await say(this.ctx.lang, [...this.after, ...somePraise(this.ctx.lang, 0.25)], { gap: 40 });

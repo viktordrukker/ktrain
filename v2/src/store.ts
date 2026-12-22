@@ -4,7 +4,7 @@ export type Place = "valley" | "forest" | "sea" | "snow";
 export const PLACES: Place[] = ["valley", "forest", "sea", "snow"];
 
 export type GameId =
-  | "read" | "type" | "math" | "car" | "space" | "body" | "house" | "money" | "clock" | "comic" | "find" | "trace" | "robot" | "blueprint" | "logic" | "memory";
+  | "keys" | "abc" | "read" | "type" | "math" | "mul" | "eqn" | "phys" | "car" | "space" | "body" | "house" | "money" | "clock" | "comic" | "tale" | "sudoku" | "trace" | "robot" | "blueprint" | "logic" | "memory";
 
 export interface Settings {
   lang: Lang;
@@ -42,6 +42,9 @@ export interface Progress {
   valley: { p: string; x: number; y: number }[]; // her own place: piece and where it stands, in %
   bag: string[]; // found, not placed yet
   walks: number; // finished walks
+  chapter: number; // of the way to school (path.ts)
+  steps: number; // stops finished in this chapter
+  world: string; // the hero she goes with today
 }
 
 const SKEY = "ktrain2.settings";
@@ -49,7 +52,7 @@ const PKEY = "ktrain2.progress";
 
 const defaults: Settings = { lang: "ru", sfx: 0.5, voice: true, lowercase: false, music: false, place: "auto", limit: 20, name: "" };
 const emptyProgress = (): Progress => ({
-  v: 0, finds: {}, seen: {}, levels: {}, probe: {}, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [], valley: [], bag: [], walks: 0,
+  v: 0, finds: {}, seen: {}, levels: {}, probe: {}, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [], valley: [], bag: [], walks: 0, chapter: 0, steps: 0, world: "sky",
 });
 
 function load<T>(key: string, fallback: T): T {

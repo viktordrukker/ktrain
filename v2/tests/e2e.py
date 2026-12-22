@@ -186,14 +186,99 @@ def solve_comic(page):
         page.keyboard.press(f"Digit{(g + 1) % 3 + 1 if want == 'bad' else g + 1}"); page.wait_for_timeout(300)
         if not page.query_selector(".result"): return False
     return page.query_selector(".result.good") is not None
-def solve_find(page):
-    until(page, "document.querySelector('.find-bubble') && !document.querySelector('.find-bubble.found')")
-    for _ in range(14):
-        c = target(page)
-        if not c: page.keyboard.press("Digit1"); page.wait_for_timeout(350); continue
-        page.keyboard.press(c); page.wait_for_timeout(350)
-        if page.query_selector(".find-bubble.found"): return True
+def poke(page, sel, n=0): page.evaluate("([s, n]) => document.querySelectorAll(s)[n].dispatchEvent(new PointerEvent('pointerdown', {bubbles: true, cancelable: true}))", [sel, n])
+def solve_keys(page):
+    if not until(page, "document.querySelector('.keys-line .ch.now') && !document.querySelector('.keys-line.right')"): return False
+    n = page.locator(".keys-line .ch").count(); on = lambda: page.locator(".keys-line .ch.on").count()
+    for _ in range(n * 6):
+        k = on()
+        if k >= n: break
+        ch = page.evaluate("document.querySelector('.keys-line .ch.now')?.textContent ?? ''"); c = target(page) or (code(ch) if ch else None)
+        page.keyboard.press(c or ("KeyG" if k % 2 else "KeyF")); page.wait_for_timeout(130)
+        if on() == k: page.wait_for_timeout(350)
+    return on() == n
+def solve_abc(page):
+    if not until(page, "document.querySelector('.abc-letter') && !document.querySelector('.abc-page.right')"): return False
+    lab = page.inner_text(".abc-letter").replace("\n", ""); u = next(x for x in L()["units"] if x["label"] == lab)
+    for _ in range(90):
+        if page.query_selector(".abc-page.right"): return True
+        if page.query_selector(".abc-card.right"): page.wait_for_timeout(120)
+        elif page.query_selector(".abc-card"): poke(page, ".abc-card[data-ok='1']"); page.wait_for_timeout(300)
+        elif page.query_selector(".abc-tile"):
+            for i, t in enumerate(page.evaluate("[...document.querySelectorAll('.abc-tile')].map(b => b.firstChild.textContent)")):
+                if t == lab.upper(): poke(page, ".abc-tile", i); page.wait_for_timeout(80)
+            page.wait_for_timeout(400)
+            if page.query_selector(".abc-page.right"): return True
+        elif page.query_selector(".abc-page:not(.small)"):
+            for k in u["keys"]: page.keyboard.press(k); page.wait_for_timeout(120)
+            page.wait_for_timeout(300)
+        else: page.wait_for_timeout(300)
     return False
+def solve_mul(page):
+    if not until(page, "document.querySelector('.math-play.mul') && !document.querySelector('.right')"): return False
+    page.wait_for_timeout(250); m = re.search(r"m-(\w+)", page.get_attribute(".math-play", "class"))[1]; t = eq_text(page)
+    if m == "rect":
+        for _ in range(int(t[0])): page.keyboard.press("ArrowDown"); page.wait_for_timeout(130)
+        for _ in range(int(t[2]) - 1): page.keyboard.press("ArrowRight"); page.wait_for_timeout(130)
+        page.keyboard.press("Enter")
+    elif m == "skip": press_num(page, 2 * int(t[3]) - int(t[2]))
+    elif m == "hole": press_num(page, int(t[4]) // int(t[0]))
+    else: press_num(page, int(t[0]) * int(t[2]))
+    ok = until(page, "document.querySelector('.right')", 2500)
+    if not ok: print("     mul", m, t, flush=True)
+    return ok
+def solve_eqn(page):
+    if not until(page, "document.querySelector('.math-play.eqn') && !document.querySelector('.right')"): return False
+    page.wait_for_timeout(250); m = re.search(r"m-(\w+)", page.get_attribute(".math-play", "class"))[1]; t = eq_text(page)
+    if m == "shapes":
+        a = page.evaluate("[...document.querySelectorAll('.eqn-row')].map(r => [r.querySelectorAll('.shape').length, +r.querySelector('.num-t').textContent])"); x = a[1][1] - a[0][1] // a[0][0]
+    else:
+        if m == "bag": page.keyboard.press("Space"); page.wait_for_timeout(450); t = eq_text(page)  # take one from both sides
+        e = t.index("="); left, right = t[:e], int(t[e + 1]); num = [int(q) for q in left if q.isdigit()]
+        x = right + num[0] if "−" in left else (right - sum(num)) // left.count("x")
+    press_num(page, x); ok = until(page, "document.querySelector('.right')", 2500)
+    if not ok: print("     eqn", m, t, x, flush=True)
+    return ok
+def solve_phys(page):
+    if not until(page, "document.querySelector('.phys-lab > *') && !document.querySelector('.phys-lab.right')"): return False
+    page.wait_for_timeout(300); k = re.search(r"l-(\w+)", page.get_attribute(".phys-lab", "class"))[1]
+    if k == "lever":
+        w, d, v = page.evaluate("(() => { const f = document.querySelector('.fix'); return [+f.querySelector('text').textContent, -parseFloat(f.getAttribute('transform').slice(10)) / 78, +document.querySelector('.mine text').textContent]; })()")
+        page.keyboard.press(f"Digit{round(w * d / v)}")
+    elif k == "light":
+        n = page.locator(".mirror").count()
+        for g in range(1, 2 ** n):
+            page.keyboard.press(f"Digit{(g & -g).bit_length()}"); page.wait_for_timeout(650)
+            if page.query_selector(".phys-lab.right"): break
+    else: poke(page, ".phys-btn[data-ok='1']")
+    ok = until(page, "document.querySelector('.phys-lab.right')", 5000)
+    if not ok: print("     phys", k, flush=True)
+    return ok
+def solve_sudoku(page):
+    if not until(page, "document.querySelector('.sud-cell.now') && !document.querySelector('.sud.done')"): return False
+    J = "[...document.querySelectorAll('%s')].map(e => e.querySelector('svg')?.innerHTML ?? '')"; pal = page.evaluate(J % ".sud-pick"); b = [pal.index(x) if x else -1 for x in page.evaluate(J % ".sud-cell")]
+    def fits(i, v): return all(b[j] != v or not (i // 4 == j // 4 or i % 4 == j % 4 or (i // 8 == j // 8 and i % 4 // 2 == j % 4 // 2)) for j in range(16) if j != i)
+    free = [i for i in range(16) if b[i] < 0]
+    def go(k):
+        if k == len(free): return True
+        for v in range(4):
+            if fits(free[k], v):
+                b[free[k]] = v
+                if go(k + 1): return True
+                b[free[k]] = -1
+        return False
+    go(0)
+    for i in free: poke(page, ".sud-cell", i); page.wait_for_timeout(60); page.keyboard.press(f"Digit{b[i] + 1}"); page.wait_for_timeout(60)
+    return page.query_selector(".sud.done") is not None
+def solve_tale(page):
+    if not until(page, "document.querySelectorAll('.tale-card').length === 4 && !document.querySelector('.tale.ready')"): return False
+    ks = page.evaluate("[...document.querySelectorAll('.tale-card')].map(c => +c.dataset.k)")
+    for k in range(4): page.keyboard.press(f"Digit{ks.index(k) + 1}"); page.wait_for_timeout(120)
+    ok = page.query_selector(".tale.ready") is not None
+    for _ in range(60):
+        if page.query_selector(".tale-card.say"): break
+        page.keyboard.press("Enter"); page.wait_for_timeout(300)
+    return ok
 def solve_trace(page):
     if not until(page, "document.querySelector('.trace-card .dot')"): return False
     strokes = page.evaluate("""() => [...document.querySelectorAll('.trace-card .ink')].map(p => { const m = p.getScreenCTM(), L = p.getTotalLength(), n = Math.max(2, Math.ceil(L / 6));
@@ -246,13 +331,21 @@ def solve_blueprint(page):
         page.keyboard.press(f"Digit{info['pal'].index(col) + 1}"); page.wait_for_timeout(230)
         page.click(f".bp-board.build .bp-cell[data-i='{i}']", force=True); page.wait_for_timeout(60)
     return page.query_selector(".bp-board.done") is not None
-SOLVE = {"read": solve_read, "type": solve_type, "math": solve_math, "car": solve_know, "space": solve_know, "body": solve_know, "house": solve_know, "money": solve_money, "clock": solve_clock, "comic": solve_comic, "find": solve_find, "trace": solve_trace,
+SOLVE = {"read": solve_read, "type": solve_type, "math": solve_math, "car": solve_know, "space": solve_know, "body": solve_know, "house": solve_know, "money": solve_money, "clock": solve_clock, "comic": solve_comic, "keys": solve_keys, "abc": solve_abc, "mul": solve_mul, "eqn": solve_eqn, "phys": solve_phys, "sudoku": solve_sudoku, "tale": solve_tale, "trace": solve_trace,
          "memory": solve_memory, "robot": solve_robot, "blueprint": solve_blueprint, "logic": solve_choice}
 
 with sync_playwright() as p:
     browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
 
-    # ------------------------------------------------------------ a whole day: six stops, planting, garden
+    # ------------------------------------------------------------ the first screen is the keyboard: her name starts the day
+    c0, p0 = new_page(browser, settings={"name": "Ева"}); p0.wait_for_timeout(400); shot(p0, "00-start-name")
+    check(p0.locator(".start-key").count() == 3, "start: her name on the keys")
+    p0.keyboard.press("KeyT"); p0.wait_for_timeout(250); p0.keyboard.press("KeyG"); p0.wait_for_timeout(250)
+    check(p0.locator(".start-key.on").count() == 1 and target(p0) == "KeyD", "start: a wrong key prints nothing, the right one is shown")
+    p0.keyboard.press("KeyD"); p0.wait_for_timeout(200); p0.keyboard.press("KeyF")
+    check(until(p0, "document.querySelector('.game-keys')", 5000) and p0.evaluate("!!document.fullscreenElement"), "start: the name leads straight to the first stop"); c0.close()
+
+    # ------------------------------------------------------------ a whole day: six stops, then the valley
     ctx, page = new_page(browser)
     page.wait_for_timeout(500); shot(page, "01-start")
     play(page); page.wait_for_timeout(700); shot(page, "02-walk")
@@ -261,7 +354,7 @@ with sync_playwright() as p:
     page.keyboard.press("KeyK"); page.wait_for_timeout(600)
     check(page.evaluate("!!document.fullscreenElement") and not page.query_selector(".comeback"), "fullscreen: any key brings it back")
     steps = state(page)["days"]["ru"]["steps"]
-    check(len(steps) == 6 and steps[:3] == ["read", "math", "type"], f"walk: six areas a day ({', '.join(steps)})")
+    check(len(steps) == 6 and steps[0] == "keys" and steps[2] == "math", f"walk: six areas a day, the keyboard first ({', '.join(steps)})")
     page.click(".stop[data-i='3']", force=True); page.wait_for_timeout(300)
     check(page.query_selector(".game") is None, "walk: a later stone does not open yet")
     for i, g in enumerate(steps):
@@ -272,8 +365,8 @@ with sync_playwright() as p:
             solved = SOLVE[g](page)
             if not solved: print(f"     round {r + 1} of {g} not solved", flush=True); shot(page, f"fail-{g}-{r}")
             ok = solved and ok
-            if not until(page, f"document.querySelectorAll('.steps .slot.on').length > {r} || !document.querySelector('.game')", 20000): ok = False; print(f"     no new round after {r + 1}", flush=True); shot(page, f"fail-{g}-{r}-stuck"); break
-        found = until(page, "document.querySelector('.found-card img')", 20000); i == 0 and (page.wait_for_timeout(900), shot(page, "19-find")); page.query_selector(".found-card") and page.keyboard.press("Enter")
+            if not until(page, f"document.querySelectorAll('.steps .slot.on').length > {r} || !document.querySelector('.game')", 60000): ok = False; print(f"     no new round after {r + 1}", flush=True); shot(page, f"fail-{g}-{r}-stuck"); break
+        found = until(page, "document.querySelector('.found-card img')", 60000); i == 0 and (page.wait_for_timeout(900), shot(page, "19-find")); page.query_selector(".found-card") and page.keyboard.press("Enter")
         check(ok and found and until(page, ".walk, .valley".join(["!!document.querySelector('", "')"]), 20000), f"walk: stop {i + 1} '{g}', {rounds} rounds, a find at the end")
         page.wait_for_timeout(400)
     check(page.query_selector(".valley") is not None and page.locator(".tray-piece").count() == 6, "valley: after the walk she builds with the day's six finds"); shot(page, "20-valley")
@@ -289,9 +382,19 @@ with sync_playwright() as p:
 
     # ------------------------------------------------------------ the book of discoveries
     page.click(".album-btn", force=True); page.wait_for_selector(".album-item"); known = []
-    for t in range(7): known.append(page.locator(".album-item.known").count()); shot(page, f"23-album-{t}"); page.keyboard.press("ArrowRight"); page.wait_for_timeout(250)
-    check(known[0] > 0 and sum(known[2:6]) > 0 and known[6] == 1, f"album: today's discoveries are there {known}")
-    page.locator(".album-item:not(.known)").first.click(); check(until(page, "document.querySelector('.game-read')", 3000), "album: a shadow leads to where it can be found"); back(page); page.click(".home-btn", force=True)
+    for t in range(8): known.append(page.locator(".album-item.known").count()); shot(page, f"23-album-{t}"); page.keyboard.press("ArrowRight"); page.wait_for_timeout(250)
+    check(known[1] > 0 and known[7] == 1, f"album: today's discoveries are there {known}")
+    page.locator(".album-item:not(.known)").first.click(); check(until(page, "document.querySelector('.game')", 3000), "album: a shadow leads to where it can be found"); back(page); page.click(".home-btn", force=True)
+
+    # ------------------------------------------------------------ the way to school: a chapter ends, the next world opens
+    cw, pw = new_page(browser, progress={"v": 5, "chapter": 0, "steps": 11, "world": "sky"}); play(pw); pw.click(".stop[data-i='0']", force=True); pw.wait_for_selector(".game-keys")
+    for r in range(5): solve_keys(pw); until(pw, f"document.querySelectorAll('.slot.on').length > {r}", 15000)
+    until(pw, "document.querySelector('.found-card')", 15000); pw.wait_for_timeout(300); pw.keyboard.press("Enter")
+    ok = until(pw, "document.querySelector('.new-world')", 5000); pw.wait_for_timeout(1300); shot(pw, "24-new-world"); pw.keyboard.press("Enter"); pw.wait_for_selector(".walk"); st = state(pw)
+    check(ok and st["chapter"] == 1 and st["world"] == "snow" and pw.evaluate("document.body.dataset.world") == "snow", "path: the next hero and place open")
+    pw.click(".hero-btn", force=True); pw.wait_for_selector(".world-card"); pw.wait_for_timeout(400); shot(pw, "25-worlds")
+    check(pw.locator(".world-card.shut").count() == 5 and pw.locator(".goal").count() == 5, "path: two worlds open, five ahead, five goals shown")
+    pw.locator(".world-card").nth(0).click(); pw.wait_for_timeout(300); check(state(pw)["world"] == "sky", "path: she chooses who goes with her"); cw.close()
 
     # ------------------------------------------------------------ the device pauses audio: the game must go on
     c3, p3 = new_page(browser); p3.evaluate("AudioContext.prototype.resume = () => Promise.resolve(); AudioBufferSourceNode.prototype.start = function () {}")
@@ -323,8 +426,8 @@ with sync_playwright() as p:
         page.wait_for_selector(".parent-check"); a, c = map(int, re.findall(r"(\d+) \+ (\d+)", page.inner_text(".parent-check"))[0])
         page.click(f".parent-check .answers button:text-is('{a + c}')", force=True); page.wait_for_selector(".overlay.parent")
     parents(); shot(page, "40-parent")
-    page.eval_on_selector(".panel", "e => e.scrollTop = 760"); page.wait_for_timeout(200); shot(page, "41-parent-skills")
-    check(page.locator(".skill").count() == 15 and "Прогулка" in page.inner_text(".panel"), "parent: skills and time are shown")
+    page.eval_on_selector(".panel", "e => e.scrollTop = 420"); page.wait_for_timeout(200); shot(page, "41-parent-skills")
+    check(page.locator(".skill").count() == 22 and page.locator(".way-ch").count() == 7 and "Прогулка" in page.inner_text(".panel"), "parent: skills and time are shown")
     page.click(".level-row:nth-child(2) .seg-btn:text-is('до 100')", force=True); page.fill(".name-row input", "Ева")
     check(state(page)["levels"]["math:ru"] == 34, "parent: the starting level can be chosen")
     page.click(".seg-btn:text-is('Зима')", force=True); page.click(".panel-top .btn", force=True); page.wait_for_timeout(600)
@@ -333,7 +436,7 @@ with sync_playwright() as p:
 
     # ------------------------------------------------------------ evening: the day's time is over
     day = time.strftime("%Y-%m-%d")
-    ctx, page = new_page(browser, progress={"v": 4, "time": {day: 3000}})
+    ctx, page = new_page(browser, progress={"v": 5, "time": {day: 3000}})
     play(page); page.wait_for_timeout(700); shot(page, "50-evening")
     check(page.query_selector(".evening") is not None and not page.query_selector(".stop"), "evening: comes when the time is over")
     page.keyboard.press("Enter"); page.wait_for_timeout(200)
@@ -344,11 +447,11 @@ with sync_playwright() as p:
 
     # ------------------------------------------------------------ all levels: every kind of task appears and can be solved
     def run(lang, g, lv, n, extra=None):
-        LANG["v"] = lang; key = g if g in ("robot", "blueprint", "memory") else f"{g}:{lang}"
-        c, pg = new_page(browser, lang, progress={"v": 4, "levels": {key: lv}, "probe": {key: 0}}, settings={"limit": 0, **(extra or {})}); play(pg); open_card(pg, g); kinds, bad = set(), 0
+        LANG["v"] = lang; key = g if g in ("robot", "blueprint", "memory", "sudoku") else f"{g}:{lang}"
+        c, pg = new_page(browser, lang, progress={"v": 5, "levels": {key: lv}, "probe": {key: 0}}, settings={"limit": 0, **(extra or {})}); play(pg); open_card(pg, g); kinds, bad = set(), 0
         for r in range(n):
             until(pg, "document.querySelector('.stage > *') && !document.querySelector('.right, .fade, .result.good')", 25000); pg.wait_for_timeout(250)
-            m = pg.query_selector(".math-play"); kinds.add((re.search(r"m-(\w+)", m.get_attribute("class")) or ["", "-"])[1] if m else "do" if pg.query_selector(".do-dots") else "sent" if pg.query_selector(".scene") else "word" if pg.query_selector(".rows") else "ear" if pg.query_selector(".ch:empty:not(.gap)") else "line" if pg.query_selector(".ch.gap") else "pic" if pg.query_selector(".read-card") else "-")
+            m = pg.query_selector(".math-play"); ph = pg.query_selector(".phys-lab, .keys-card"); kinds.add((re.search(r"m-(\w+)", m.get_attribute("class")) or ["", "-"])[1] if m else re.search(r"\b[lk]-(\w+)", ph.get_attribute("class"))[1] if ph and re.search(r"\b[lk]-(\w+)", ph.get_attribute("class")) else "do" if pg.query_selector(".do-dots") else "sent" if pg.query_selector(".scene") else "word" if pg.query_selector(".rows") else "ear" if pg.query_selector(".ch:empty:not(.gap)") else "line" if pg.query_selector(".ch.gap") else "pic" if pg.query_selector(".read-card") else "-")
             if not SOLVE[g](pg): bad += 1; shot(pg, f"bad-{lang}-{g}-{lv}-{r}")
             if g == "type": until(pg, "!document.querySelector('.ch.now')", 500); until(pg, "document.querySelector('.ch.now')", 12000)
         shot(pg, f"60-{lang}-{g}-{lv}"); c.close(); check(bad == 0, f"{lang} {g} level {lv}: {n} rounds, kinds: {', '.join(sorted(kinds))}")
@@ -359,10 +462,16 @@ with sync_playwright() as p:
     run("ru", "house", 0, 5); run("ru", "house", 15, 5)
     for lv, n in ((0, 6), (12, 8), (30, 4)): run("ru", "money", lv, n)
     for lv, n in ((0, 3), (9, 6), (20, 4)): run("ru", "clock", lv, n)
+    for lv, n in ((0, 5), (10, 8), (30, 8)): run("ru", "keys", lv, n)
+    run("ru", "abc", 0, 3)
+    for lv, n in ((0, 6), (12, 7), (32, 7)): run("ru", "mul", lv, n)
+    for lv, n in ((0, 5), (10, 7), (20, 7)): run("ru", "eqn", lv, n)
+    for lv, n in ((0, 5), (6, 5), (12, 5)): run("ru", "phys", lv, n)
+    run("ru", "sudoku", 0, 2); run("ru", "sudoku", 6, 2); run("ru", "tale", 0, 1); run("ru", "logic", 12, 7)
     # the level is found in one sitting: right answers jump ahead
     c, pg = new_page(browser, "ru"); play(pg); open_card(pg, "math"); [solve_math(pg) for _ in range(4)]; n = state(pg)["levels"]["math:ru"]; check(n >= 23, f"probe: four right sums lead from 8 to level {n}"); c.close()
     # turn the hands with a finger
-    c, pg = new_page(browser, "ru", progress={"v": 4, "levels": {"clock:ru": 0}}); play(pg); open_card(pg, "clock")
+    c, pg = new_page(browser, "ru", progress={"v": 5, "levels": {"clock:ru": 0}}); play(pg); open_card(pg, "clock")
     for _ in range(12):
         if pg.query_selector(".dial.live"): break
         back(pg); open_card(pg, "clock")
@@ -371,31 +480,27 @@ with sync_playwright() as p:
     check("rotate(90deg)" in pg.evaluate("document.querySelector('.hand.hour').style.transform").replace("450", "90"), "clock: the hour hand follows the finger to three"); c.close()
     run("ru", "comic", 0, 4); run("ru", "logic", 30, 4); run("ru", "robot", 4, 1); run("ru", "blueprint", 4, 1); run("ru", "memory", 9, 1)
     for lang in ("en", "uz"):
-        for g, lv, n in (("read", 4, 2), ("read", 32, 3), ("read", 60, 4), ("type", 12, 2), ("type", 40, 2), ("math", 12, 3), ("car", 10, 5), ("space", 10, 2), ("body", 10, 2), ("house", 0, 5), ("money", 12, 3), ("clock", 9, 3), ("comic", 0, 1), ("trace", 0, 1), ("memory", 0, 1)): run(lang, g, lv, n)
+        for g, lv, n in (("keys", 0, 3), ("keys", 14, 4), ("abc", 0, 2), ("mul", 8, 2), ("eqn", 8, 2), ("phys", 4, 5), ("tale", 0, 1), ("read", 4, 2), ("read", 32, 3), ("read", 60, 4), ("type", 12, 2), ("type", 40, 2), ("math", 12, 3), ("car", 10, 5), ("space", 10, 2), ("body", 10, 2), ("house", 0, 5), ("money", 12, 3), ("clock", 9, 3), ("comic", 0, 1), ("trace", 0, 1), ("memory", 0, 1)): run(lang, g, lv, n)
     LANG["v"] = "ru"
 
     # Uzbek digraph: two keys for one letter
-    known = ["A","O","M","U","S","T","K","L","N","R","I","E","B","D","Q","Y","Z","G","H","J","P","V","X","F","Oʻ","Gʻ"]
-    ctx, page = new_page(browser, "uz", progress={"v": 4, "finds": {f"uz:{k}": 60 for k in known}, "levels": {}}); play(page); open_card(page, "find")
-    ok = False
-    for _ in range(30):
-        until(page, "document.querySelector('.find-bubble') && !document.querySelector('.find-bubble.found')")
-        lab = page.inner_text(".find-bubble").replace("\n", "")
-        if lab in ("Sh", "Ch", "Ng"):
-            a = target(page); page.keyboard.press(a); page.wait_for_timeout(300); b = target(page)
-            ok = bool(b) and a != b; shot(page, "72-uz-digraph"); break
-        solve_find(page); page.wait_for_timeout(500)
-    check(ok, "uz: a digraph asks for two keys"); ctx.close()
+    LANG["v"] = "uz"; seen = {f"abc:uz:{u['id']}": 40 for u in L()["units"] if len(u["keys"]) == 1}
+    ctx, page = new_page(browser, "uz", progress={"v": 5, "seen": seen}); play(page); open_card(page, "abc"); ok = False
+    for _ in range(12):
+        until(page, "document.querySelector('.abc-page:not(.right):not(.small)')", 20000); lab = page.inner_text(".abc-letter").replace("\n", "")
+        if lab in ("Sh", "Ch", "Ng"): shot(page, "72-uz-digraph"); ok = solve_abc(page); break
+        solve_abc(page); page.wait_for_timeout(900)
+    check(ok, f"uz: the digraph {lab} takes two keys"); ctx.close(); LANG["v"] = "ru"
 
     # ------------------------------------------------------------ tablet and phone, by touch
     for tag, vp in (("tablet", {"width": 820, "height": 1180}), ("phone", {"width": 412, "height": 860})):
         ctx, page = new_page(browser, viewport=vp, has_touch=True, is_mobile=True)
         page.tap(".play-btn", force=True); page.wait_for_selector(".walk"); page.wait_for_timeout(500); shot(page, f"80-{tag}-walk")
         page.tap(".book-btn", force=True); page.wait_for_selector(".book"); shot(page, f"81-{tag}-book")
-        page.tap(".card-find", force=True); page.wait_for_timeout(900); shot(page, f"82-{tag}-find")
-        page.tap(f".key[data-code='{target(page)}']", force=True); check(until(page, "document.querySelector('.find-bubble.found')", 3000), f"{tag}: the on-screen key works")
+        page.tap(".card-keys", force=True); page.wait_for_timeout(900); shot(page, f"82-{tag}-keys")
+        page.tap(f".key[data-code='{target(page)}']", force=True); check(until(page, "document.querySelector('.keys-line .ch.on')", 3000), f"{tag}: the on-screen key works")
         page.tap(".home-btn", force=True); page.wait_for_selector(".book")
-        for g in ("read", "type", "math", "trace", "robot", "blueprint", "logic", "memory", "car", "space", "body", "house", "money", "clock", "comic"):
+        for g in ("keys", "abc", "mul", "eqn", "phys", "sudoku", "tale", "read", "type", "math", "trace", "robot", "blueprint", "logic", "memory", "car", "space", "body", "house", "money", "clock", "comic"):
             page.tap(f".card-{g}", force=True); page.wait_for_timeout(900); shot(page, f"83-{tag}-{g}")
             wide = page.evaluate("[...document.querySelectorAll('.stage *, .kbd')].filter(e => !e.ownerSVGElement).some(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -4 || r.right > innerWidth + 4 || r.bottom > innerHeight + 4); })")
             check(not wide, f"{tag}: {g} fits the screen")

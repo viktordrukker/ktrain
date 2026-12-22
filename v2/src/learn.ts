@@ -5,8 +5,9 @@
  *  3. difficulty follows the child: about four answers out of five should be right.
  */
 import type { Lang } from "./content";
-import { type GameId, type Place, PLACES, progress, save, settings } from "./store";
+import { type GameId, progress, save, settings } from "./store";
 import { pickLearning } from "./games/common";
+import { CHAPTERS, FROM, chapterNo, met } from "./path";
 
 // ------------------------------------------------------------------ days
 
@@ -18,29 +19,31 @@ export function today(d = new Date()): string {
 export function dayNo(d = new Date()): number {
   return Math.floor((d.getTime() - d.getTimezoneOffset() * 60000) / 86400000);
 }
-export const placeToday = (): Place => (settings.place === "auto" ? PLACES[dayNo() % PLACES.length] : settings.place);
 
 // ------------------------------------------------------------------ the daily walk
 
-/** One stop per area. Inside an area the activity practised longest ago comes first. */
+/** One stop per area: hands, words, numbers, how the world works, thinking, people. The first one is always the keyboard. */
 const WALK: GameId[][] = [
-  ["read"],
-  ["math"],
-  ["type"],
-  ["house", "car", "space", "body"], // how things work
-  ["clock", "money", "robot", "blueprint", "logic", "trace", "memory"], // time and money, planning, patterns, writing
-  ["comic"], // other people, safety
+  ["keys", "type"],
+  ["abc", "read"],
+  ["math", "eqn", "mul"],
+  ["phys", "house", "car", "space", "body"],
+  ["logic", "robot", "sudoku", "clock", "money", "blueprint", "trace", "memory"],
+  ["tale", "comic"],
 ];
 
-export const ROUNDS: Record<GameId, number> = { read: 6, math: 7, type: 4, car: 5, space: 5, body: 5, house: 5, money: 5, clock: 5, comic: 1, find: 6, trace: 3, robot: 2, blueprint: 2, logic: 4, memory: 1 };
+export const ROUNDS: Record<GameId, number> = { keys: 5, abc: 3, read: 6, type: 4, math: 7, mul: 6, eqn: 5, phys: 5, car: 5, space: 5, body: 5, house: 5, money: 5, clock: 5, comic: 1, tale: 1, sudoku: 1, trace: 3, robot: 2, blueprint: 2, logic: 4, memory: 1 };
 
 export function walk(lang: Lang) {
   let day = progress.days[lang];
   if (!day || day.date !== today()) {
-    const last = (g: GameId) => progress.last[`${lang}:${g}`] ?? -1;
-    day = { date: today(), done: 0, planted: false, steps: WALK.map((area) => area.reduce((a, b) => (last(b) < last(a) ? b : a))) };
+    // what the chapter still needs comes sooner, otherwise the activity practised longest ago
+    const goals = CHAPTERS[chapterNo()].goals;
+    const when = (g: GameId) => (progress.last[`${lang}:${g}`] ?? -1) - (goals.some((x) => x.g === g && !met(x, lang)) ? 1.5 : 0);
+    const steps = WALK.map((area) => area.filter((g) => (FROM[g] ?? 0) <= chapterNo()).reduce((a, b) => (when(b) < when(a) ? b : a)));
+    day = { date: today(), done: 0, planted: false, steps };
     // letters first while they are still being learned
-    if (progress.levels[`letters:${lang}`]) day.steps[0] = "find";
+    if (progress.levels[`letters:${lang}`]) day.steps.splice(0, 2, "keys", "abc");
     progress.days[lang] = day;
     save();
   }
@@ -49,17 +52,17 @@ export function walk(lang: Lang) {
 
 // ------------------------------------------------------------------ level
 
-const VERSION = 4;
+const VERSION = 5;
 /** Start: reads syllables, adds within ten, plans the robot's way. From here the probe finds her own level in the first sitting. */
-const START: [string, number][] = [["read", 4], ["type", 4], ["math", 8], ["logic", 10], ["car", 0], ["space", 0], ["body", 0], ["house", 0], ["money", 4], ["clock", 3]];
-const START_ANY: [string, number][] = [["robot", 3], ["blueprint", 3], ["memory", 3]];
+const START: [string, number][] = [["read", 4], ["type", 4], ["math", 8], ["logic", 10], ["keys", 0], ["mul", 0], ["eqn", 0], ["phys", 0], ["car", 0], ["space", 0], ["body", 0], ["house", 0], ["money", 4], ["clock", 3]];
+const START_ANY: [string, number][] = [["robot", 3], ["blueprint", 3], ["memory", 3], ["sudoku", 0]];
 /** Where the hardest tasks of an activity begin, plus a little: higher numbers would only delay a step back. */
-const TOP: Partial<Record<string, number>> = { read: 46, type: 50, math: 42, logic: 30, money: 30, clock: 24 };
+const TOP: Partial<Record<string, number>> = { read: 46, type: 50, math: 42, logic: 30, money: 30, clock: 24, keys: 36, mul: 40, eqn: 24, sudoku: 6 };
 
 export function ensureLevels(lang: Lang) {
   if (progress.v < VERSION) {
     // plans and levels of the earlier, easier curriculum
-    if (progress.v < 3) progress.days = {};
+    progress.days = {}; // other activities, another order
     progress.v = VERSION;
     for (const [g, v] of START_ANY) progress.levels[g] = Math.max(progress.levels[g] ?? 0, v);
     for (const l of ["ru", "en", "uz"]) for (const [g, v] of START) if (`${g}:${l}` in progress.levels) progress.levels[`${g}:${l}`] = Math.max(progress.levels[`${g}:${l}`], v);
@@ -72,6 +75,9 @@ export function ensureLevels(lang: Lang) {
 export const STAGES: Partial<Record<GameId, [number, string][]>> = {
   read: [[0, "слоги"], [6, "короткие слова"], [14, "слова и правописание"], [26, "предложения"], [40, "читает и выполняет"]],
   type: [[0, "короткие слова"], [8, "слова на слух"], [18, "строчки с пробелом"], [32, "предложения"]],
+  keys: [[0, "средний ряд"], [10, "верхний ряд"], [20, "нижний ряд"], [30, "вся клавиатура"]],
+  mul: [[0, "на 2 и 10"], [8, "на 5 и 3"], [16, "на 4, 6 и 9"], [28, "вся таблица"]],
+  eqn: [[0, "весы"], [6, "две неизвестные"], [16, "до 20"]],
   math: [[0, "до 10"], [8, "примеры до 10, десяток"], [20, "до 20"], [34, "до 100"]],
   money: [[0, "монеты до 10"], [10, "покупки до 20, сдача"]],
   clock: [[0, "целые часы"], [8, "половина часа"], [18, "сколько будет потом"]],
@@ -107,7 +113,7 @@ export function levelUpKey(key: string, right: boolean) {
 }
 export const levelUp = (g: GameId, lang: Lang, right: boolean) => levelUpKey(levelKey(g, lang), right);
 
-const levelKey = (g: GameId, lang: Lang) => (["memory", "robot", "blueprint"].includes(g) ? g : `${g}:${lang}`);
+const levelKey = (g: GameId, lang: Lang) => (["memory", "robot", "blueprint", "sudoku"].includes(g) ? g : `${g}:${lang}`);
 const STEP_BACK: Partial<Record<GameId, number>> = { robot: 1, blueprint: 1, memory: 1 };
 
 /** After an activity: write it down; if it was too hard, step back so the next time goes well. */

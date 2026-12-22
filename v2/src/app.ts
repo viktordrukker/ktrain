@@ -13,7 +13,13 @@ import { MoneyGame } from "./games/money";
 import { ClockGame } from "./games/clock";
 import { KnowGame } from "./games/know";
 import { ComicGame } from "./games/comic";
-import { FindGame } from "./games/find";
+import { KeysGame } from "./games/keys";
+import { AbcGame } from "./games/abc";
+import { MulGame } from "./games/mul";
+import { EqnGame } from "./games/eqn";
+import { PhysGame } from "./games/phys";
+import { SudokuGame } from "./games/sudoku";
+import { TaleGame } from "./games/tale";
 import { TraceGame } from "./games/trace";
 import { LogicGame } from "./games/choice";
 import { MemoryGame } from "./games/memory";
@@ -22,9 +28,12 @@ import { BlueprintGame } from "./games/blueprint";
 import { makeGear } from "./parent";
 import { find, pieceEl, renderValley } from "./valley";
 import { renderAlbum } from "./album";
-import { foxPic, moodPic, scene, type FoxMood } from "./art";
+import { foxPic, scene, type FoxMood } from "./art";
+import { heroBadge, heroMood, heroPic, isPainted, renderWorlds, world, worldScene } from "./worlds";
+import { CHAPTERS, advance, type Chapter } from "./path";
+import { StartScreen } from "./start";
 
-type Screen = "start" | "home" | "games" | "game" | "garden" | "album" | "evening";
+type Screen = "start" | "home" | "games" | "game" | "garden" | "album" | "worlds" | "evening";
 
 /** One stop of today's walk being played. */
 interface Session {
@@ -43,7 +52,13 @@ const GAMES: Record<GameId, () => Game> = {
   money: () => new MoneyGame(),
   clock: () => new ClockGame(),
   comic: () => new ComicGame(),
-  find: () => new FindGame(),
+  keys: () => new KeysGame(),
+  abc: () => new AbcGame(),
+  mul: () => new MulGame(),
+  eqn: () => new EqnGame(),
+  phys: () => new PhysGame(),
+  sudoku: () => new SudokuGame(),
+  tale: () => new TaleGame(),
   trace: () => new TraceGame(),
   robot: () => new RobotGame(),
   blueprint: () => new BlueprintGame(),
@@ -51,13 +66,20 @@ const GAMES: Record<GameId, () => Game> = {
   memory: () => new MemoryGame(),
 };
 /** Order in the book: letters and numbers, how things work, thinking. */
-const BOOK: GameId[] = ["read", "type", "math", "money", "clock", "trace", "house", "car", "space", "body", "comic", "find", "robot", "blueprint", "logic", "memory"];
+const BOOK: GameId[] = ["keys", "type", "abc", "read", "trace", "tale", "comic", "math", "mul", "eqn", "money", "clock", "logic", "sudoku", "robot", "blueprint", "memory", "phys", "house", "car", "space", "body"];
 
 function foxImg(m: FoxMood, cls: string) {
   const i = el("img", `pic ${cls}`);
   i.src = foxPic(m);
   i.alt = "";
   i.draggable = false;
+  return i;
+}
+
+/** The guide she has chosen. */
+function heroImg(m: FoxMood, cls: string) {
+  const i = foxImg(m, cls);
+  i.src = heroPic(m);
   return i;
 }
 
@@ -76,10 +98,39 @@ function icon(g: GameId, lang: Lang): HTMLElement {
     }
     case "type":
       return word([pack(lang).order[0]], "caret");
-    case "find": {
-      const k = el("div", "key icon-key");
-      k.append(letterEl("", pack(lang).order[2]));
-      return k;
+    case "keys": {
+      const t = el("div", "icon-keys");
+      for (const id of pack(lang).order.slice(0, 2)) t.append(letterEl("key icon-key", id));
+      return t;
+    }
+    case "abc": {
+      const w = word([pack(lang).order[0]], "big");
+      const low = pack(lang).order[0].toLowerCase();
+      w.append(el("span", "syl small", low));
+      return w;
+    }
+    case "mul":
+      return el("div", "icon-word sign", "3×4");
+    case "eqn":
+      return el("div", "icon-word sign", "x+2");
+    case "phys": {
+      const d = el("div", "icon-planet");
+      d.innerHTML = '<svg viewBox="0 0 100 80"><path d="M50 42 L30 76 H70 Z" fill="#c79a6c" stroke="#5a4642" stroke-width="4" stroke-linejoin="round"/><path d="M8 52 L92 32" stroke="#8a6a50" stroke-width="8" stroke-linecap="round"/><rect x="8" y="26" width="22" height="22" rx="4" fill="#5e8fa7" stroke="#5a4642" stroke-width="3" transform="rotate(-13 19 37)"/><circle cx="82" cy="22" r="8" fill="#b4533f" stroke="#5a4642" stroke-width="3"/></svg>';
+      return d;
+    }
+    case "sudoku": {
+      const t = el("div", "icon-sud");
+      for (const id of ["red", "blue", "", "red"]) {
+        const b = el("i");
+        if (id) b.style.background = colour(id);
+        t.append(b);
+      }
+      return t;
+    }
+    case "tale": {
+      const t = el("div", "icon-tale");
+      for (const n of [2, 1, 3]) t.append(el("i", "", String(n)));
+      return t;
     }
     case "math":
       return el("div", "icon-word sign", "2+3");
@@ -163,6 +214,7 @@ export class App {
   private kbd: OnScreenKeyboard | null = null;
   private guard = new KeyGuard();
   private foxEl!: HTMLImageElement;
+  private startScreen: StartScreen | null = null;
   private stepsEl!: HTMLElement;
   private homeBtn!: HTMLElement;
   private bg!: HTMLElement;
@@ -191,6 +243,10 @@ export class App {
     this.guard.active = true;
     document.addEventListener("fullscreenchange", () => this.onFullscreenChange());
     addEventListener("resize", () => this.paintBg());
+    addEventListener("world", () => {
+      this.paintBg();
+      this.fox("calm");
+    });
     setInterval(() => this.tick(), 5000);
     this.show("start");
   }
@@ -225,8 +281,9 @@ export class App {
   }
 
   private paintBg() {
-    const name = this.screen === "evening" ? "evening" : this.screen === "garden" ? "yard" : learn.placeToday();
-    this.bg.style.backgroundImage = `url(${scene(name)})`;
+    const name = this.screen === "evening" ? "evening" : this.screen === "garden" ? "yard" : settings.place !== "auto" ? settings.place : "";
+    this.bg.style.backgroundImage = `url(${name ? scene(name) : worldScene()})`;
+    document.body.dataset.world = world();
   }
 
   /**
@@ -259,6 +316,8 @@ export class App {
 
   private show(s: Screen, game?: GameId) {
     this.closeGame();
+    this.startScreen?.stop();
+    this.startScreen = null;
     this.valley = null;
     if (s !== "game") this.session = null;
     if ((s === "home" || s === "games" || s === "album") && learn.timeLeft() <= 0 && !this.toValley()) s = "evening";
@@ -276,6 +335,7 @@ export class App {
     if (s === "home") this.renderHome();
     if (s === "games") this.renderBook();
     if (s === "garden") this.openValley();
+    if (s === "worlds") this.valley = renderWorlds(this.screenEl, (g) => icon(g, settings.lang), () => this.show("home"));
     if (s === "album") this.valley = renderAlbum(this.screenEl, (g) => icon(g, settings.lang), (g) => this.show("game", g));
     if (s === "evening") this.renderEvening();
     if (s === "game" && game) this.startGame(game);
@@ -290,21 +350,22 @@ export class App {
     this.tally = { ok: 0, miss: 0 };
   }
 
+  /** The day starts with the keyboard: her name, letter by letter, and then the first stop of the walk. */
   private renderStart() {
-    const wrap = el("div", "start");
-    const btn = el("button", "play-btn");
-    btn.setAttribute("aria-label", "Играть");
-    btn.append(foxImg("calm", "play-fox"), el("span", "play-tri"));
-    btn.addEventListener("pointerdown", (e) => {
-      e.preventDefault();
-      void this.begin();
-    });
-    wrap.append(btn);
-    this.screenEl.append(wrap);
+    this.startScreen = new StartScreen(
+      this.screenEl,
+      () => {
+        applyVolume();
+        this.prepareLang();
+      },
+      () => void this.begin(true),
+      () => void this.begin(false),
+    );
   }
 
   /** First gesture: audio on, fullscreen + keyboard lock, guard on. */
-  private async begin() {
+  private async begin(typed: boolean) {
+    if (this.screen !== "start") return;
     unlockAudio();
     applyVolume();
     this.exited = false;
@@ -314,7 +375,11 @@ export class App {
     this.prepareLang();
     setMusic(settings.music);
     this.show("home");
-    if (this.screen === "home") say(settings.lang, learn.walk(settings.lang).done ? [voice.hello] : [voice.hello, voice.game("walkStart")], { gap: 250 });
+    if ((this.screen as Screen) !== "home") return;
+    const day = learn.walk(settings.lang);
+    // she has just been typing: go straight on with the keyboard
+    if (typed && !day.done) return this.openStop(0);
+    say(settings.lang, day.done ? [voice.hello] : [voice.hello, voice.game("walkStart")], { gap: 250 });
   }
 
   private prepareLang() {
@@ -360,7 +425,7 @@ export class App {
       b.append(stone);
       if (i < day.done) b.append(day.finds?.[i] ? pieceEl(day.finds[i], "pic stop-done") : picture("1f331", "pic stop-done"));
       if (gate && progress.bag.length) b.append(el("span", "bag-n", String(progress.bag.length)));
-      if (state === "now") b.append(foxImg(gate ? "cheer" : "calm", "stop-fox"));
+      if (state === "now") b.append(heroImg(gate ? "cheer" : "calm", "stop-fox"));
       this.tapped(b, () => this.openStop(i));
       this.hoverTitle(b, gate ? "garden" : day.steps[i]);
       wrap.append(b);
@@ -379,7 +444,12 @@ export class App {
       this.show("album");
     });
     this.hoverTitle(album, "album");
-    wrap.append(book, album);
+    const hero = heroBadge(lang);
+    this.tapped(hero, () => {
+      sfx.pop();
+      this.show("worlds");
+    });
+    wrap.append(book, album, hero);
     this.screenEl.append(wrap);
     this.armIdle();
   }
@@ -475,6 +545,27 @@ export class App {
   }
   private skipFind: (() => void) | null = null;
 
+  /** A chapter is over: the next hero comes in with a place and a colour of their own. */
+  private async showWorld(c: Chapter) {
+    dispatchEvent(new Event("world"));
+    const w = pack(settings.lang).worlds[c.id];
+    const o = el("div", "overlay new-world");
+    o.style.backgroundImage = `url(${worldScene(c.id)})`;
+    const card = el("div", "paper new-world-card");
+    if (isPainted()) card.append(el("b", "", w.name), el("span", "", w.hello));
+    else card.append(el("b", "", String(CHAPTERS.indexOf(c) + 1)));
+    o.append(heroImg("cheer", "new-world-hero"), card);
+    document.body.append(o);
+    sfx.done();
+    const tap = new Promise<void>((res) => {
+      this.skipFind = res;
+      this.tapped(o, res);
+    });
+    await Promise.race([tap, Promise.all([say(settings.lang, [voice.game("newWorld"), ...(isPainted() ? [voice.world(c.id)] : [])], { gap: 300 }).then(() => sleep(1500)), sleep(5000)])]);
+    this.skipFind = null;
+    o.remove();
+  }
+
   /** Enough for today. No locks and no counters for the child: the sun goes down and the fox sleeps. */
   private renderEvening() {
     const wrap = el("div", "evening");
@@ -499,7 +590,7 @@ export class App {
 
   private startGame(id: GameId) {
     this.gameId = id;
-    document.body.classList.toggle("wide", ["car", "space", "body", "house", "comic"].includes(id));
+    document.body.classList.toggle("wide", ["car", "space", "body", "house", "comic", "phys", "tale"].includes(id));
     this.tally = { ok: 0, miss: 0 };
     this.fox("calm");
     const g = GAMES[id]();
@@ -574,6 +665,11 @@ export class App {
       save();
       if (this.session !== ses || (this.screen as Screen) !== "game") return;
     }
+    const next = advance(settings.lang);
+    if (next) {
+      await this.showWorld(next);
+      if (this.session !== ses || (this.screen as Screen) !== "game") return;
+    }
     if (this.toValley()) return this.show("garden");
     this.show("home");
     if ((this.screen as Screen) === "home") say(settings.lang, [voice.game("walkNext")]);
@@ -614,13 +710,13 @@ export class App {
     if (this.comeback) return void this.resume();
     if (!this.exited && browserGuard.playing && !isFullscreen() && document.fullscreenEnabled) enterFullscreen();
     this.checkLayout(h);
-    if (this.screen === "start") return void this.begin();
+    if (this.screen === "start") return this.startScreen?.key(h);
     this.dispatch(h);
   }
 
   private dispatch(h: KeyHit) {
     if (this.skipFind) return /^(Enter|NumpadEnter|Space)$/.test(h.code) ? this.skipFind() : undefined;
-    if (this.screen === "album") return this.valley?.key(h.code as never);
+    if (this.screen === "album" || this.screen === "worlds") return this.valley?.key(h.code as never);
     if (this.screen === "garden") {
       const m = /^(?:Digit|Numpad)([1-9])$/.exec(h.code);
       return m ? this.valley?.key(Number(m[1]) as never) : undefined;
@@ -719,12 +815,12 @@ export class App {
   // ------------------------------------------------------------------ the fox
 
   private fox(m: FoxMood) {
-    this.foxEl.src = foxPic(m);
+    this.foxEl.src = heroPic(m);
   }
 
   /** The fox reacts and then sits still again. */
   private mood(m: Mood) {
-    this.foxEl.src = moodPic(m);
+    this.foxEl.src = heroMood(m);
     clearTimeout(this.moodTimer);
     if (m !== "idle") this.moodTimer = window.setTimeout(() => this.fox("calm"), 2600);
   }
