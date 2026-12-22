@@ -48,5 +48,45 @@
 "cer": 0.059,
 "semitones": -1.2,
 "reason": "words"
+},
+{
+"lang": "en",
+"clip": "lw_5a",
+"text": "Z! zebra!",
+"heard": "Zebra.",
+"heard2": null,
+"cer": 0.286,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "en",
+"clip": "rw_42-45-45",
+"text": "Bee.",
+"heard": "B.",
+"heard2": null,
+"cer": 0.667,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "en",
+"clip": "rw_44-41-44",
+"text": "Dad.",
+"heard": "Dead.",
+"heard2": null,
+"cer": 0.333,
+"semitones": 0.0,
+"reason": "words"
+},
+{
+"lang": "en",
+"clip": "rw_50-45-41-52",
+"text": "Pear.",
+"heard": "Peer.",
+"heard2": null,
+"cer": 0.25,
+"semitones": 0.0,
+"reason": "words"
 }
 ]
