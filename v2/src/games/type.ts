@@ -70,7 +70,7 @@ export class TypeGame extends BaseGame {
     if (k === "sentence") {
       const all = L.sentences.flatMap((g, a) => g.map((_, b) => [a, b] as const)).filter(([a, b]) => L.sentences[a][b].length < (lv < 44 ? 26 : 40));
       const [a, b] = pickNext(all, ([x, y]) => `${lang}:ts:${x}.${y}`, ([x, y]) => progress.seen[`ts:${x}.${y}`] ?? 0);
-      return { text: L.sentences[a][b].toUpperCase(), prompt: [voice.game("typePhrase")], after: [voice.sentence(a, b)], key: `ts:${a}.${b}` };
+      return { text: L.sentences[a][b].replace(/,/g, "").toUpperCase(), prompt: [voice.game("typePhrase")], after: [voice.sentence(a, b)], key: `ts:${a}.${b}` };
     }
     const max = lv < 4 ? 4 : lv < 14 ? 6 : 9;
     const w = (this.last = pickNext(L.read.filter((x) => x.w.length <= max && x.w.length >= (lv < 14 ? 3 : 4)), (x) => `${lang}:tw:${x.w}`, (x) => progress.seen[`tw:${x.w}`] ?? 0, this.last));
@@ -167,7 +167,7 @@ export class TypeGame extends BaseGame {
     this.ctx.mascot("happy");
     await say(lang, [...this.line.after, ...somePraise(lang)], { gap: 180 });
     if (!(await this.wait(350))) return;
-    await this.ctx.reward(x, y);
+    await this.ctx.reward(x, y, this.line.pic ? picture(this.line.pic) : el("span", "tok", this.line.text.split(" ")[0]));
     if (this.alive) this.next();
   }
 }

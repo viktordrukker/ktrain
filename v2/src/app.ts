@@ -1,11 +1,11 @@
-import { type Lang, content, pack, voice, wordFor, scriptOf } from "./content";
+import { type Lang, content, pack, voice, scriptOf } from "./content";
 import { type GameId, settings, progress, save } from "./store";
 import { KeyGuard, browserGuard, enterFullscreen, exitFullscreen, isFullscreen, type KeyHit } from "./input";
 import { OnScreenKeyboard } from "./keyboard";
 import { unlockAudio, say, sfx, stopVoice, preload, prefetchVoice, applyVolume, voiceIdle, setMusic } from "./audio";
 import * as fx from "./fx";
 import * as learn from "./learn";
-import { el, picture, letterEl, sleep, shuffle, type Game, type Ctx, type Mood } from "./games/common";
+import { el, picture, letterEl, sleep, type Game, type Ctx, type Mood } from "./games/common";
 import { ReadGame, wordEl } from "./games/read";
 import { TypeGame } from "./games/type";
 import { MathGame } from "./games/math";
@@ -20,9 +20,11 @@ import { MemoryGame } from "./games/memory";
 import { RobotGame } from "./games/robot";
 import { BlueprintGame } from "./games/blueprint";
 import { makeGear } from "./parent";
+import { find, pieceEl, renderValley } from "./valley";
+import { renderAlbum } from "./album";
 import { foxPic, moodPic, scene, type FoxMood } from "./art";
 
-type Screen = "start" | "home" | "games" | "game" | "garden" | "evening";
+type Screen = "start" | "home" | "games" | "game" | "garden" | "album" | "evening";
 
 /** One stop of today's walk being played. */
 interface Session {
@@ -143,7 +145,10 @@ function icon(g: GameId, lang: Lang): HTMLElement {
   }
 }
 
-/** Where the six stones and the garden gate stand, in % of the screen: across the meadow, or up the path on a phone. */
+/** In free play every eighth answer brings a piece for the valley, as a stop of the walk does. */
+const FREE_FIND = 8;
+
+/** Where the six stones and the gate of the valley stand, in % of the screen: across the meadow, or up the path on a phone. */
 const SPOTS = {
   land: [[13, 80], [27, 69], [41, 77], [54, 66], [67, 74], [79, 63], [92, 57]],
   port: [[24, 87], [55, 80], [27, 72], [60, 65], [30, 57], [64, 51], [30, 43]],
@@ -220,21 +225,43 @@ export class App {
   }
 
   private paintBg() {
-    const name = this.screen === "evening" ? "evening" : this.screen === "garden" ? "garden" : learn.placeToday();
+    const name = this.screen === "evening" ? "evening" : this.screen === "garden" ? "yard" : learn.placeToday();
     this.bg.style.backgroundImage = `url(${scene(name)})`;
   }
 
-  /** Small stones on top: how many rounds of this activity are done. Only on the walk, so the child sees the end. */
-  private updateSteps(done = 0) {
-    this.stepsEl.replaceChildren(...Array.from({ length: this.session?.rounds ?? 0 }, (_, i) => el("i", i < done ? "on" : "")));
+  /**
+   * The row on top: not dots but what she has made herself, word by word and sum by sum.
+   * On the walk the empty places show how much is left; in free play it is a shelf of the last eight.
+   */
+  private updateSteps() {
+    this.stepsEl.replaceChildren(...Array.from({ length: this.session?.rounds ?? 0 }, () => el("div", "slot")));
+    this.stepsEl.classList.toggle("shelf", !this.session);
+  }
+  private addToken(x: number, y: number, token?: Element) {
+    let slot = this.stepsEl.querySelector<HTMLElement>(".slot:not(.on)");
+    if (!this.session) {
+      slot = this.stepsEl.appendChild(el("div", "slot"));
+      while (this.stepsEl.children.length > FREE_FIND) this.stepsEl.firstElementChild!.remove();
+    }
+    if (!slot) return;
+    slot.classList.add("on");
+    const t = token ?? picture("1f33f");
+    slot.append(t);
+    const n = t.classList.contains("tok") ? (t.textContent ?? "").length : 0;
+    slot.classList.toggle("text", n > 0);
+    slot.style.setProperty("--n", String(Math.max(2, n)));
+    // it flies up from the place where she made it
+    const b = slot.getBoundingClientRect();
+    t.animate([{ transform: `translate(${x - b.left - b.width / 2}px, ${y - b.top - b.height / 2}px) scale(2.2)`, opacity: 0.2 }, { opacity: 1, offset: 0.35 }, { transform: "none", opacity: 1 }], { duration: 750, easing: "cubic-bezier(.4,0,.2,1)" });
   }
 
   // ------------------------------------------------------------------ screens
 
   private show(s: Screen, game?: GameId) {
     this.closeGame();
+    this.valley = null;
     if (s !== "game") this.session = null;
-    if ((s === "home" || s === "games") && learn.timeLeft() <= 0 && !this.toPlant()) s = "evening";
+    if ((s === "home" || s === "games" || s === "album") && learn.timeLeft() <= 0 && !this.toValley()) s = "evening";
     stopVoice();
     this.screen = s;
     document.body.classList.remove("wide");
@@ -248,7 +275,8 @@ export class App {
     if (s === "start") this.renderStart();
     if (s === "home") this.renderHome();
     if (s === "games") this.renderBook();
-    if (s === "garden") this.renderGarden();
+    if (s === "garden") this.openValley();
+    if (s === "album") this.valley = renderAlbum(this.screenEl, (g) => icon(g, settings.lang), (g) => this.show("game", g));
     if (s === "evening") this.renderEvening();
     if (s === "game" && game) this.startGame(game);
   }
@@ -302,7 +330,7 @@ export class App {
     });
   }
 
-  /** Today's walk: six stones and the garden at the end. One clear next step. */
+  /** Today's walk: six stones and the valley at the end. One clear next step. */
   private renderHome() {
     const lang = settings.lang;
     const day = learn.walk(lang);
@@ -328,9 +356,10 @@ export class App {
       b.style.left = `${x}%`;
       b.style.top = `${y}%`;
       const stone = el("div", "stone");
-      stone.append(gate ? picture("1f33b", "pic icon-pic") : icon(day.steps[i], lang));
+      stone.append(gate ? picture("1f3e1", "pic icon-pic") : icon(day.steps[i], lang));
       b.append(stone);
-      if (i < day.done) b.append(picture("1f331", "pic stop-done"));
+      if (i < day.done) b.append(day.finds?.[i] ? pieceEl(day.finds[i], "pic stop-done") : picture("1f331", "pic stop-done"));
+      if (gate && progress.bag.length) b.append(el("span", "bag-n", String(progress.bag.length)));
       if (state === "now") b.append(foxImg(gate ? "cheer" : "calm", "stop-fox"));
       this.tapped(b, () => this.openStop(i));
       this.hoverTitle(b, gate ? "garden" : day.steps[i]);
@@ -343,7 +372,14 @@ export class App {
       this.show("games");
     });
     this.hoverTitle(book, "all");
-    wrap.append(book);
+    const album = el("button", "book-btn album-btn paper");
+    album.append(picture("1f50d"));
+    this.tapped(album, () => {
+      sfx.pop();
+      this.show("album");
+    });
+    this.hoverTitle(album, "album");
+    wrap.append(book, album);
     this.screenEl.append(wrap);
     this.armIdle();
   }
@@ -352,7 +388,7 @@ export class App {
     const day = learn.walk(settings.lang);
     if (i === day.steps.length) {
       sfx.pop();
-      return this.toPlant() ? void this.plant() : this.show("garden");
+      return this.show("garden");
     }
     if (i > day.done) {
       // not yet: the next stone shows itself
@@ -387,70 +423,57 @@ export class App {
     this.screenEl.append(grid);
   }
 
-  // ------------------------------------------------------------------ garden and evening
+  // ------------------------------------------------------------------ the valley and the evening
 
-  private toPlant() {
+  private toValley() {
     const day = learn.walk(settings.lang);
     return day.done >= day.steps.length && !day.planted;
   }
-
-  /** The walk is over: the child chooses what to plant. */
-  private async plant() {
-    this.show("garden");
-    const o = el("div", "overlay choose-plant");
-    const row = el("div", "plant-row");
-    const picked = await new Promise<string>((res) => {
-      const three = shuffle(content.plants).slice(0, 3);
-      three.forEach((cp, i) => {
-        const b = el("button", "paper plant-card");
-        b.append(picture(cp), el("span", "badge", String(i + 1)));
-        this.tapped(b, () => res(cp));
-        row.append(b);
-      });
-      this.pickKey = (n) => three[n - 1] && res(three[n - 1]);
-      o.append(row);
-      document.body.append(o);
-      say(settings.lang, [voice.game("plant")]);
-    });
-    this.pickKey = null;
-    o.remove();
-    progress.garden.push(picked);
-    learn.walk(settings.lang).planted = true;
-    save();
-    this.show("garden");
-    const last = this.screenEl.querySelector(".plant:last-child");
-    last?.classList.add("grow");
-    sfx.done();
-    this.fox("happy");
-    await say(settings.lang, [voice.game("planted")]);
-    if (this.screen !== "garden") return;
-    await sleep(900);
-    if (this.screen === "garden") say(settings.lang, [this.mission()]);
-  }
-  private pickKey: ((n: number) => void) | null = null;
 
   /** One small thing to do away from the screen; the same all day long. */
   private mission() {
     return voice.mission(learn.dayNo() % pack(settings.lang).missions.length);
   }
 
-  private renderGarden() {
-    const wrap = el("div", "garden");
-    progress.garden.slice(-28).forEach((cp, i) => {
-      const p = el("button", "plant");
-      p.append(picture(cp));
-      p.style.left = `${14 + (i % 7) * 12 + (Math.floor(i / 7) % 2) * 1.5}%`;
-      p.style.top = `${50.5 + Math.floor(i / 7) * 13.5}%`;
-      const word = wordFor(settings.lang, cp);
-      this.tapped(p, () => {
-        this.nudge(p);
-        if (word) say(settings.lang, [voice.word(word.w)]);
-        else sfx.note(i);
-      });
-      wrap.append(p);
+  /** What takes keys on the screens that are not activities: the valley and the album. */
+  private valley: { key(n: never): void } | null = null;
+
+  private openValley() {
+    const day = learn.walk(settings.lang);
+    const done = this.toValley();
+    if (done) {
+      day.planted = true;
+      progress.walks++;
+      save();
+    }
+    this.valley = renderValley(this.screenEl, () => {
+      // everything has found its place
+      sfx.done();
+      if (day.planted) void voiceIdle().then(() => sleep(900)).then(() => this.screen === "garden" && say(settings.lang, [this.mission()]));
     });
-    this.screenEl.append(wrap);
+    if (progress.bag.length || done) say(settings.lang, [voice.game("valley")]);
   }
+
+  /** A find: shown for a moment, then it waits in the bag for the valley. */
+  private async showFind(g: GameId): Promise<string> {
+    const p = find(g);
+    const o = el("div", "overlay found");
+    const card = el("div", "found-card");
+    card.append(pieceEl(p));
+    o.append(card);
+    document.body.append(o);
+    sfx.done();
+    this.mood("happy");
+    const tap = new Promise<void>((res) => {
+      this.skipFind = res;
+      this.tapped(o, res);
+    });
+    await Promise.race([tap, Promise.all([say(settings.lang, [voice.game("found")]).then(() => sleep(900)), sleep(2600)])]);
+    this.skipFind = null;
+    o.remove();
+    return p;
+  }
+  private skipFind: (() => void) | null = null;
 
   /** Enough for today. No locks and no counters for the child: the sun goes down and the fox sleeps. */
   private renderEvening() {
@@ -504,7 +527,7 @@ export class App {
       lang: settings.lang,
       stage,
       kbd: this.kbd,
-      reward: () => (this.game === g ? this.roundDone() : Promise.resolve()),
+      reward: (x = innerWidth / 2, y = innerHeight / 2, token) => (this.game === g ? this.roundDone(x, y, token) : Promise.resolve()),
       mascot: (m) => this.game === g && this.mood(m),
       celebrate: (x = innerWidth / 2, y = innerHeight / 2) => {
         sfx.done();
@@ -518,16 +541,22 @@ export class App {
   }
 
   /** A round is over. The last round of a stop (or of the day) never resolves: the screen changes instead. */
-  private async roundDone(): Promise<void> {
+  private async roundDone(x: number, y: number, token?: Element): Promise<void> {
     this.tally.ok++;
+    this.addToken(x, y, token);
     const never = new Promise<void>(() => {});
     const ses = this.session;
     if (!ses) {
+      if (this.tally.ok % FREE_FIND === 0) {
+        const g = this.game;
+        await voiceIdle();
+        await this.showFind(this.gameId);
+        if (this.game !== g) return never;
+      }
       if (learn.timeLeft() > 0) return;
       void voiceIdle().then(() => this.screen === "game" && this.show("home"));
       return never;
     }
-    this.updateSteps(this.tally.ok);
     if (this.tally.ok < ses.rounds) return;
     void this.finishStop(ses);
     return never;
@@ -538,9 +567,14 @@ export class App {
     await sleep(500);
     if (this.session !== ses || this.screen !== "game") return;
     const day = learn.walk(settings.lang);
-    if (ses.step === day.done) day.done++;
-    save();
-    if (this.toPlant()) return void this.plant();
+    if (ses.step === day.done) {
+      const p = await this.showFind(this.gameId);
+      (day.finds ??= [])[ses.step] = p;
+      day.done++;
+      save();
+      if (this.session !== ses || (this.screen as Screen) !== "game") return;
+    }
+    if (this.toValley()) return this.show("garden");
     this.show("home");
     if ((this.screen as Screen) === "home") say(settings.lang, [voice.game("walkNext")]);
   }
@@ -585,9 +619,11 @@ export class App {
   }
 
   private dispatch(h: KeyHit) {
-    if (this.pickKey) {
-      const m = /^(?:Digit|Numpad)([1-3])$/.exec(h.code);
-      return m ? this.pickKey(Number(m[1])) : undefined;
+    if (this.skipFind) return /^(Enter|NumpadEnter|Space)$/.test(h.code) ? this.skipFind() : undefined;
+    if (this.screen === "album") return this.valley?.key(h.code as never);
+    if (this.screen === "garden") {
+      const m = /^(?:Digit|Numpad)([1-9])$/.exec(h.code);
+      return m ? this.valley?.key(Number(m[1]) as never) : undefined;
     }
     if (this.screen === "game" && this.game) return this.game.key(h);
     if (this.screen === "home") this.pickByKeys(h, ".stop:not(.later)", ".stop.now");

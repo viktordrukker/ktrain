@@ -105,7 +105,7 @@ export class MemoryGame extends BaseGame {
     const [x, y] = center(this.grid);
     this.ctx.celebrate(x, y);
     this.ctx.mascot("dance");
-    const rewarded = this.ctx.reward(x, y);
+    const rewarded = this.ctx.reward(x, y, picture(this.cards[0].item.emoji));
     await say(this.ctx.lang, [praiseClip(this.ctx.lang)]);
     if (!this.alive) return;
     await rewarded;

@@ -8,10 +8,17 @@ description: Design rules for ktrain v2, a learning game for a four-year-old. Us
 Adapted from the `frontend-design` skill (ground the design in the subject, spend boldness in one place, move only with a reason) for one reader: a girl of four who talks well, builds with blocks and looks through books on how cars work. Her father asked for useful skills, not extra sensory load; a kind, hand-painted, anime-countryside feeling; nothing pop.
 
 ## Do not underestimate her
-Her father has corrected this three times. Calm does not mean babyish. No naming of animals, no "find the frog", no counting to three. The default is reading syllables and words, sums within ten and then twenty, typing words and lines, cutaway pictures of real things with their real names (gearbox, radiator, gullet), stories with a real choice. If a task has nothing to work out, raise the level or drop it. Let her act on things: drive, weigh, build, take apart. Text on the screen is welcome: it is what she is learning to read.
+Her father has corrected this four times ("she knew what stairs are a year ago"). Calm does not mean babyish. No naming of animals, no "find the frog", no counting to three. The default is reading syllables and words, sums within ten and then twenty, typing words and lines, cutaway pictures of real things with their real names (gearbox, radiator, gullet), stories with a real choice. Never ask where a thing is or what it is called; ask why, what broke, what comes first, and give a hint she can check herself. If a task has nothing to work out, raise the level or drop it. A right answer must move the level fast: she should meet something new within a few minutes. Let her act on things: drive, weigh, build, take apart. Text on the screen is welcome: it is what she is learning to read.
 
 ## The one memorable thing
 The painted place (`tools/art-paint/paint.js`): meadow, forest, sea, winter, evening, garden. Everything else stays quiet so the place can breathe. During an activity the place is blurred and veiled: attention belongs to the task.
+
+## A game at every step, without points
+- A round leaves a thing: the word she read, the sum she solved, the part she found goes to the row on top.
+- A stop leaves a find for "My valley", which she builds herself over months.
+- The book of discoveries shows the known in colour and the rest as shadows.
+- No coins, scores, streaks, ranks or random prizes, nothing that can be lost.
+- A mistake tells something: what was chosen, which way to look, how to check it. The checklist per activity is `v2/PEDAGOGY.md`.
 
 ## Before adding anything, answer
 1. What does she learn from it? No answer: leave it out.

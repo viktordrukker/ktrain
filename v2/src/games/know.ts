@@ -1,27 +1,29 @@
 /**
- * The encyclopedia: a picture that explains how something works (car, planets, body).
- *  where – hear the name and what it does, find it       label – read the name, find it
- *  ask   – a riddle about what a part does               fix   – something happened: which part?
- *  chain – show the way in order, or build it step by step from cards; then the picture comes to life
- * A wrong tap is a small lesson too: the voice tells what was tapped.
+ * The encyclopedia: a picture that explains how something works (car, planets, body, house).
+ *  fix   – something happened: which part?               why   – a question about the reason, three possible answers
+ *  ask   – a riddle about what a part does               label – read the name, find it
+ *  chain – follow the power, the water, the air in order, or build step by step from cards; then the picture comes to life
+ * Nothing is asked by name alone: she knows what a wheel is. A wrong tap is a small lesson: the voice tells what was tapped,
+ * and a wrong reason gets something to think about, not "no".
  */
 import type { KeyHit } from "../input";
 import { BaseGame, el, center, shuffle } from "./common";
-import { content, pack, voice, type TopicId } from "../content";
-import { DRAWINGS } from "../topics";
+import { content, pack, voice, type TopicId, type WhyKey } from "../content";
+import { DRAWINGS, partIcon } from "../topics";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save } from "../store";
 import { levelUp, pickNext, review } from "../learn";
 import { wordEl } from "./read";
 
-type Kind = "where" | "label" | "ask" | "fix" | "chain";
+type Kind = "why" | "label" | "ask" | "fix" | "chain";
 
 export class KnowGame extends BaseGame {
   kbdMode = null;
   private head!: HTMLElement;
   private svg!: SVGSVGElement;
-  private kind: Kind = "where";
+  private kind: Kind = "fix";
+  private i = 0; // which chain, puzzle or question
   private want: string[] = [];
   private prompt: string[] = [];
   private key_ = "";
@@ -69,7 +71,7 @@ export class KnowGame extends BaseGame {
 
   private next() {
     const lv = progress.levels[`${this.topic}:${this.ctx.lang}`] ?? 0;
-    const plan: Kind[] = lv < 6 ? ["where", "where", "label", "ask", "chain"] : lv < 14 ? ["label", "ask", "label", "fix", "chain"] : ["ask", "label", "fix", "ask", "chain"];
+    const plan: Kind[] = lv < 10 ? ["fix", "why", "chain", "ask", "why", "label"] : ["why", "fix", "chain", "why", "fix", "ask"];
     this.kind = plan[this.n % plan.length];
     this.n++;
     this.misses = 0;
@@ -77,17 +79,28 @@ export class KnowGame extends BaseGame {
     this.svg.classList.remove("run", "assemble");
     this.svg.querySelectorAll(".built").forEach((x) => x.classList.remove("built"));
     this.tray.replaceChildren();
-    this.svg.querySelectorAll(".hint, .tapped, .focus, .num").forEach((x) => (x.classList.contains("num") ? x.remove() : x.classList.remove("hint", "tapped", "focus")));
+    this.svg.querySelectorAll(".hint, .tapped, .focus, .num, .about").forEach((x) => (x.classList.contains("num") ? x.remove() : x.classList.remove("hint", "tapped", "focus", "about")));
     const { lang } = this.ctx;
     const t = this.topic;
     const all = content.topics[t].parts;
     const score = (id: string) => progress.seen[`kn:${t}:${id}`] ?? 0;
     if (this.kind === "chain") {
-      this.want = [...content.topics[t].chain];
-      this.prompt = [voice.chainAsk(t)];
-      this.head.replaceChildren(el("div", "read-line", this.T.ask));
-      this.key_ = "";
-      if (content.topics[t].assemble) this.cards();
+      const C = content.topics[t].chains;
+      const i = (this.i = pickNext([...C.keys()], (k) => `${lang}:ch:${t}:${k}`, (k) => progress.seen[`ch:${t}:${k}`] ?? 0));
+      this.want = [...C[i]];
+      this.prompt = [voice.chainAsk(t, i)];
+      this.head.replaceChildren(el("div", "read-line", this.T.chains[i].ask));
+      this.key_ = `ch:${t}:${i}`;
+      if (content.topics[t].assemble && i === 0) this.cards();
+    } else if (this.kind === "why") {
+      const W = content.topics[t].why;
+      const i = (this.i = pickNext([...W.keys()], (k) => `${lang}:why:${t}:${k}`, (k) => progress.seen[`why:${t}:${k}`] ?? 0));
+      this.want = [W[i]];
+      this.head.replaceChildren(el("div", "read-line", this.T.why[i].q));
+      this.key_ = `why:${t}:${i}`;
+      const order = this.reasons();
+      this.prompt = [voice.why(t, i), ...order.map((k) => voice.whyOption(t, i, k))];
+      this.parts(W[i]).forEach((p) => p.classList.add("about"));
     } else if (this.kind === "fix") {
       const F = content.topics[t].fix;
       const i = pickNext([...F.keys()], (k) => `${lang}:fix:${t}:${k}`, (k) => progress.seen[`fix:${t}:${k}`] ?? 0);
@@ -100,18 +113,74 @@ export class KnowGame extends BaseGame {
       this.want = [id];
       this.key_ = `kn:${t}:${id}`;
       const p = this.T.parts[id];
-      this.prompt = this.kind === "where" ? [voice.partWhere(t, id)] : this.kind === "ask" ? [voice.partAsk(t, id)] : [voice.game("partHere")];
+      this.prompt = this.kind === "ask" ? [voice.partAsk(t, id)] : [voice.game("partHere")];
       this.head.replaceChildren(this.kind === "ask" ? el("div", "read-line", p.ask) : wordEl({ syl: [p.label] }));
     }
     this.busy = false;
-    say(lang, this.prompt);
+    say(lang, this.prompt, this.kind === "why" ? { gap: 350 } : undefined);
     this.arm();
+  }
+
+  /** Three possible reasons to read or to listen to. */
+  private reasons(): WhyKey[] {
+    const order = shuffle<WhyKey>(["a", "b", "c"]);
+    order.forEach((k, n) => {
+      const b = el("button", "paper why-card");
+      b.dataset.k = k;
+      b.append(el("span", "badge", String(n + 1)), el("span", "", this.T.why[this.i][k]));
+      b.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        void this.reason(k, b);
+      });
+      this.tray.append(b);
+    });
+    return order;
+  }
+
+  private async reason(k: WhyKey, card: HTMLElement) {
+    if (this.busy || card.classList.contains("used")) return;
+    this.arm();
+    const { lang } = this.ctx;
+    const [t, i] = [this.topic, this.i];
+    if (k !== "a") {
+      this.misses++;
+      this.ctx.miss();
+      sfx.boop();
+      this.ctx.mascot("think");
+      card.classList.add("used");
+      return void say(lang, [voice.whyHint(t, i)]);
+    }
+    this.busy = true;
+    clearTimeout(this.idle);
+    card.classList.add("right");
+    this.tray.querySelectorAll(".why-card:not(.right)").forEach((x) => x.classList.add("used"));
+    const [x, y] = center(card);
+    fx.ring(x, y);
+    this.head.replaceChildren(el("div", "read-line", this.T.why[i].because));
+    this.score();
+    await say(lang, [voice.because(t, i)]);
+    if (!(await this.wait(700))) return;
+    await this.ctx.reward(x, y, partIcon(t, this.want[0]));
+    if (this.alive) this.next();
+  }
+
+  /** Solved: joy, memory and level. */
+  private score() {
+    stopVoice();
+    sfx.chime();
+    this.ctx.mascot("happy");
+    this.head.classList.add("right");
+    const right = this.misses === 0;
+    if (right) progress.seen[this.key_] = (progress.seen[this.key_] ?? 0) + 1;
+    review(`${this.ctx.lang}:${this.key_}`, right);
+    levelUp(this.topic, this.ctx.lang, right);
+    save();
   }
 
   /** Building from cards: the picture starts empty, every right card adds its part. */
   private cards() {
     this.svg.classList.add("assemble");
-    shuffle(content.topics[this.topic].chain).forEach((id, i) => {
+    shuffle(content.topics[this.topic].chains[0]).forEach((id, i) => {
       const b = el("button", "paper step-card");
       b.dataset.step = id;
       b.append(wordEl({ syl: [this.T.parts[id].label] }), el("span", "badge", String(i + 1)));
@@ -145,6 +214,12 @@ export class KnowGame extends BaseGame {
     this.arm();
     const { lang } = this.ctx;
     const t = this.topic;
+    if (this.kind === "why") {
+      // looking around while thinking is welcome
+      this.flash(id, "tapped");
+      this.later(() => this.parts(id).forEach((p) => p.classList.remove("tapped")), 1600);
+      return void say(lang, [voice.part(t, id)]);
+    }
     const building = this.svg.classList.contains("assemble");
     const card = this.tray.querySelector<HTMLElement>(`[data-step="${id}"]`);
     if (building && (!card || card.classList.contains("used"))) return void say(lang, [voice.part(t, id)]);
@@ -168,6 +243,7 @@ export class KnowGame extends BaseGame {
       return;
     }
     this.parts(id).forEach((p) => p.classList.remove("hint"));
+    progress.seen[`pt:${t}:${id}`] = (progress.seen[`pt:${t}:${id}`] ?? 0) + 1;
     if (building) {
       this.parts(id).forEach((p) => p.classList.add("built"));
       card!.classList.add("used");
@@ -179,8 +255,9 @@ export class KnowGame extends BaseGame {
     fx.ring(x, y);
     if (this.kind === "chain") {
       this.want.shift();
-      if (!building) this.number(id, content.topics[t].chain.length - this.want.length);
-      sfx.note(content.topics[t].chain.length - this.want.length);
+      const n = content.topics[t].chains[this.i].length - this.want.length;
+      if (!building) this.number(id, n);
+      sfx.note(n);
       if (this.want.length) {
         void say(lang, [voice.part(t, id)]);
         return;
@@ -188,28 +265,19 @@ export class KnowGame extends BaseGame {
     }
     this.busy = true;
     clearTimeout(this.idle);
-    stopVoice();
-    sfx.chime();
-    this.ctx.mascot("happy");
-    this.head.classList.add("right");
-    const right = this.misses === 0;
-    if (this.key_) {
-      if (right) progress.seen[this.key_] = (progress.seen[this.key_] ?? 0) + 1;
-      review(`${lang}:${this.key_}`, right);
-    }
-    levelUp(this.topic, lang, right);
-    save();
+    this.score();
     if (this.kind === "chain") {
       this.svg.classList.remove("assemble");
       this.tray.replaceChildren();
       this.svg.classList.add("run");
-      await say(lang, [voice.chainEnd(t)]);
+      this.head.replaceChildren(el("div", "read-line", this.T.chains[this.i].end));
+      await say(lang, [voice.chainEnd(t, this.i)]);
       if (!(await this.wait(1500))) return;
     } else {
       await say(lang, [voice.part(t, id)]);
       if (!(await this.wait(450))) return;
     }
-    await this.ctx.reward(x, y);
+    await this.ctx.reward(x, y, partIcon(t, id));
     if (this.alive) this.next();
   }
 
@@ -226,7 +294,7 @@ export class KnowGame extends BaseGame {
     if (this.busy) return;
     const n = /^(?:Digit|Numpad)([1-9])$/.exec(hit.code);
     const step = n && (this.tray.children[Number(n[1]) - 1] as HTMLElement | undefined);
-    if (step) return void this.tap(step.dataset.step!);
+    if (step) return void step.dispatchEvent(new PointerEvent("pointerdown", { cancelable: true }));
     const ids = content.topics[this.topic].parts;
     if (hit.code.startsWith("Arrow")) {
       this.focus = (this.focus + (/Right|Down/.test(hit.code) ? 1 : -1) + ids.length) % ids.length;

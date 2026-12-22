@@ -53,6 +53,11 @@ self.addEventListener("fetch", (e) => {
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const url = new URL(req.url);
+    // the page itself comes fresh from the network, so a new version is seen at once; without a network, from the cache
+    if (req.mode === "navigate") {
+      const fresh = await Promise.race([fetch(req).catch(() => null), new Promise((r) => setTimeout(r, 3000, null))]);
+      if (fresh && fresh.ok) return fresh;
+    }
     const key = req.mode === "navigate" ? "./" : req;
     const hit = await c.match(key, { ignoreSearch: url.pathname.endsWith("/") });
     if (hit) return hit;
@@ -74,6 +79,7 @@ self.addEventListener("fetch", (e) => {
 }
 
 export default defineConfig({
+  define: { __BUILT__: JSON.stringify(new Date().toISOString().slice(0, 16)) },
   base: "./",
   build: { target: "es2022", assetsInlineLimit: 0, chunkSizeWarningLimit: 800 },
   plugins: [offlinePrecache()],

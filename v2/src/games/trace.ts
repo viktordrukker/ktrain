@@ -1,12 +1,12 @@
 /** "Trace the letter": follow each stroke in writing order. A dot shows the way once, then the child leads it.
  *  A finger, a pen or a mouse all work; with a mouse no button has to be held. No mistakes: off the line it just waits. */
 import type { KeyHit } from "../input";
-import { BaseGame, el, picture, center } from "./common";
+import { BaseGame, el, picture, center, letterEl } from "./common";
 import { type Unit, letterKind, pack, voice } from "../content";
 import { say, sfx } from "../audio";
 import { STROKES } from "../strokes";
 import * as fx from "../fx";
-import { progress, save } from "../store";
+import { progress, save, settings } from "../store";
 import { pickNext, review } from "../learn";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -46,7 +46,12 @@ export class TraceGame extends BaseGame {
   private pool(): Unit[] {
     const L = pack(this.ctx.lang);
     const open = Math.max(4, progress.levels[`find:${this.ctx.lang}:letters`] ?? 0);
-    return L.order.slice(0, open).map((id) => L.units.find((u) => u.id === id)!).filter((u) => STROKES[u.label]);
+    const known = L.order.slice(0, open).map((id) => L.units.find((u) => u.id === id)!);
+    // the letters of her own name come first: they are the ones she will need
+    const name = settings.name.toUpperCase();
+    const own = L.units.filter((u) => name.includes(u.label.toUpperCase()));
+    const fresh = own.filter((u) => !progress.seen[this.key_(u)]);
+    return (fresh.length ? fresh : [...new Set([...own, ...known])]).filter((u) => STROKES[u.label]);
   }
   private key_ = (u: Unit) => `trace:${this.ctx.lang}:${u.id}`;
 
@@ -151,7 +156,7 @@ export class TraceGame extends BaseGame {
     }
     await say(lang, [voice.letterWord(u)]);
     if (!(await this.wait(500))) return;
-    await this.ctx.reward(x, y);
+    await this.ctx.reward(x, y, letterEl("tok", u.label));
     if (this.alive) this.next();
   }
 

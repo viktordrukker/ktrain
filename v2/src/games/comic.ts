@@ -16,7 +16,7 @@ const sprite = (id: string): HTMLImageElement => {
   return i;
 };
 
-function draw(sc: Scene, bg?: string): HTMLElement {
+export function draw(sc: Scene, bg?: string): HTMLElement {
   const d = el("div", bg ? "strip-pic" : "opt-pic");
   if (bg) d.style.backgroundImage = `url(./assets/art/${bg}-land.webp)`;
   for (const [id, x, y, w] of sc) {
@@ -114,7 +114,7 @@ export class ComicGame extends BaseGame {
     const id = `cm:${content.comics[this.i].id}`;
     progress.seen[id] = (progress.seen[id] ?? 0) + 1;
     save();
-    await this.ctx.reward(...center(res));
+    await this.ctx.reward(...center(res), draw([o.icon]));
     if (this.alive) void this.play();
   }
 

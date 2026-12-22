@@ -49,18 +49,20 @@ export function walk(lang: Lang) {
 
 // ------------------------------------------------------------------ level
 
-const VERSION = 3;
-/** Start: reads syllables, adds within ten, plans the robot's way. Parents can move every start in their panel. */
-const START: [string, number][] = [["read", 4], ["type", 2], ["math", 5], ["logic", 4], ["car", 0], ["space", 0], ["body", 0], ["house", 0], ["money", 0], ["clock", 0]];
-const START_ANY: [string, number][] = [["robot", 2], ["blueprint", 2], ["memory", 0]];
+const VERSION = 4;
+/** Start: reads syllables, adds within ten, plans the robot's way. From here the probe finds her own level in the first sitting. */
+const START: [string, number][] = [["read", 4], ["type", 4], ["math", 8], ["logic", 10], ["car", 0], ["space", 0], ["body", 0], ["house", 0], ["money", 4], ["clock", 3]];
+const START_ANY: [string, number][] = [["robot", 3], ["blueprint", 3], ["memory", 3]];
+/** Where the hardest tasks of an activity begin, plus a little: higher numbers would only delay a step back. */
+const TOP: Partial<Record<string, number>> = { read: 46, type: 50, math: 42, logic: 30, money: 30, clock: 24 };
 
 export function ensureLevels(lang: Lang) {
   if (progress.v < VERSION) {
-    // plans and levels of the earlier, much easier curriculum
-    progress.days = {};
+    // plans and levels of the earlier, easier curriculum
+    if (progress.v < 3) progress.days = {};
     progress.v = VERSION;
     for (const [g, v] of START_ANY) progress.levels[g] = Math.max(progress.levels[g] ?? 0, v);
-    for (const l of ["ru", "en", "uz"]) delete progress.levels[`logic:${l}`];
+    for (const l of ["ru", "en", "uz"]) for (const [g, v] of START) if (`${g}:${l}` in progress.levels) progress.levels[`${g}:${l}`] = Math.max(progress.levels[`${g}:${l}`], v);
   }
   for (const [g, v] of START) progress.levels[`${g}:${lang}`] ??= v;
   save();
@@ -80,14 +82,28 @@ export function stage(g: GameId, lang: Lang): string {
 }
 export function setStage(g: GameId, lang: Lang, min: number) {
   progress.levels[levelKey(g, lang)] = min;
+  progress.probe[levelKey(g, lang)] = 2;
   save();
 }
 
-/** Up by one for a clean answer, faster when it is clearly too easy. */
+/**
+ * First the level is looked for: +5 after every clean answer; a miss takes one jump back and makes the next jumps smaller.
+ * So a child who knows it all meets something new within a few minutes. After that: up by one, faster when it is clearly too easy.
+ */
+const PROBE = 5;
 const streak: Record<string, number> = {};
 export function levelUpKey(key: string, right: boolean) {
-  streak[key] = right ? (streak[key] ?? 0) + 1 : 0;
-  if (right) progress.levels[key] = (progress.levels[key] ?? 0) + (streak[key] >= 6 ? 3 : streak[key] >= 3 ? 2 : 1);
+  const now = progress.levels[key] ?? 0;
+  const p = progress.probe[key] ?? PROBE;
+  let up = 0;
+  if (p > 0) {
+    up = right ? p : -p;
+    if (!right) progress.probe[key] = p >> 1;
+  } else {
+    streak[key] = right ? (streak[key] ?? 0) + 1 : 0;
+    if (right) up = streak[key] >= 6 ? 3 : streak[key] >= 3 ? 2 : 1;
+  }
+  progress.levels[key] = Math.max(0, Math.min(TOP[key.split(":")[0]] ?? 20, now + up));
 }
 export const levelUp = (g: GameId, lang: Lang, right: boolean) => levelUpKey(levelKey(g, lang), right);
 

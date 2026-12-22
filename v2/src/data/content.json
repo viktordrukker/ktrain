@@ -711,7 +711,6 @@
     "tryAgain": "Попробуй ещё раз."
    },
    "game": {
-    "where": "Где {X}?",
     "firstLetter": "{W}! С какой буквы начинается?",
     "next": "Что будет дальше?",
     "missing": "Что здесь пропущено?",
@@ -726,8 +725,12 @@
     "bpAlmost": "Почти! Посмотри внимательно.",
     "walkStart": "Пойдём! Нажми на первый камешек.",
     "walkNext": "Идём дальше.",
-    "plant": "Прогулка окончена. Что посадим в саду?",
-    "planted": "Посадили. Пусть растёт!",
+    "found": "Находка для твоей долины!",
+    "valley": "Это твоя долина. Поставь находки, куда захочешь.",
+    "tooMany": "Это многовато. Попробуй меньше.",
+    "tooFew": "Этого мало. Попробуй больше.",
+    "tipNext": "Назови узор вслух по порядку. Что повторяется?",
+    "tipTable": "Посмотри на строчку, а потом на столбик. Чего в них ещё не было?",
     "evening": "Солнышко садится. Пора отдохнуть. До завтра!",
     "slow": "Потихоньку. Одним пальчиком.",
     "trace": "Обведи букву. Начни с жёлтой точки.",
@@ -779,7 +782,8 @@
     "blueprint": "Строим по схеме",
     "logic": "Подумай",
     "memory": "Слово и картинка",
-    "garden": "Мой сад",
+    "garden": "Моя долина",
+    "album": "Книга открытий",
     "all": "Все занятия"
    },
    "missions": [
@@ -854,9 +858,9 @@
      "Лев едет на поезде"
     ],
     [
-     "Идёт дождь и у ёжика есть зонт",
-     "Идёт дождь а зонта нет",
-     "Светит солнце а у ёжика зонт"
+     "Идёт дождь, и у ёжика есть зонт",
+     "Идёт дождь, а зонта нет",
+     "Светит солнце, а у ёжика зонт"
     ],
     [
      "Три мяча и звезда",
@@ -998,7 +1002,7 @@
        "name": "Колесо",
        "label": "КОЛЕСО",
        "does": "Оно катится и держится за дорогу.",
-       "ask": "Что катится по дороге?"
+       "ask": "Что держится за дорогу, чтобы машину не занесло?"
       },
       "brake": {
        "name": "Тормоз",
@@ -1010,13 +1014,13 @@
        "name": "Руль",
        "label": "РУЛЬ",
        "does": "Он поворачивает передние колёса.",
-       "ask": "Чем поворачивают колёса?"
+       "ask": "От чего зависит, куда повернут передние колёса?"
       },
       "light": {
        "name": "Фара",
        "label": "ФАРА",
        "does": "Она освещает дорогу в темноте.",
-       "ask": "Что освещает дорогу?"
+       "ask": "Без чего нельзя ехать ночью?"
       },
       "spring": {
        "name": "Пружина",
@@ -1025,8 +1029,58 @@
        "ask": "Что смягчает толчки?"
       }
      },
-     "ask": "Как едет машина? Покажи по порядку, откуда берётся сила и как она доходит до колёс. Начни с бензина.",
-     "end": "Бензин сгорает в моторе. Мотор через коробку крутит вал, а вал крутит колёса. Поехали!",
+     "chains": [
+      {
+       "ask": "Как едет машина? Покажи по порядку, откуда берётся сила и как она доходит до колёс. Начни с бензина.",
+       "end": "Бензин сгорает в моторе. Мотор через коробку крутит вал, а вал крутит колёса. Поехали!"
+      },
+      {
+       "ask": "Проследи за бензином. Где он ждёт, где сгорает и откуда выходит дым?",
+       "end": "Бензин ждал в баке, сгорел в моторе, а газы вышли через трубу."
+      }
+     ],
+     "why": [
+      {
+       "q": "Почему шины делают из резины, а не из железа?",
+       "a": "Резина цепляется за дорогу",
+       "b": "Железо слишком громкое",
+       "c": "Резина не боится огня",
+       "hint": "Представь железные сапоги на льду. Что с ними будет?",
+       "because": "Резина мягкая и шершавая, она цепляется за дорогу. А железо бы скользило."
+      },
+      {
+       "q": "Почему в гору машина едет на первой передаче?",
+       "a": "Так у колёс больше силы",
+       "b": "Так быстрее",
+       "c": "Так меньше шума",
+       "hint": "На велосипеде в гору выбирают лёгкую передачу. Едешь медленно, зато не тяжело.",
+       "because": "На первой передаче колёса крутятся медленно, но очень сильно. Для горы важна сила."
+      },
+      {
+       "q": "Почему на мокрой дороге машина останавливается дольше?",
+       "a": "Вода мешает шинам цепляться",
+       "b": "Мокрая машина тяжелее",
+       "c": "Мотор любит воду",
+       "hint": "Вспомни мокрый пол в ванной. Какой он?",
+       "because": "Между шиной и дорогой вода, и колесо скользит. Поэтому в дождь едут медленнее."
+      },
+      {
+       "q": "Почему аккумулятор не садится, пока машина едет?",
+       "a": "Мотор его заряжает",
+       "b": "Он никогда не кончается",
+       "c": "Его греет солнце",
+       "hint": "Что в машине всё время крутится и может делать электричество?",
+       "because": "Мотор крутит генератор, а генератор делает электричество и заряжает аккумулятор."
+      },
+      {
+       "q": "Почему мотор тёплый даже после поездки?",
+       "a": "Внутри горел бензин",
+       "b": "Его нагрела дорога",
+       "c": "Он устал",
+       "hint": "Что происходит внутри мотора с бензином?",
+       "because": "Бензин сгорал внутри много раз в секунду, и железо нагрелось. Поэтому мотор остывает не сразу."
+      }
+     ],
      "early": {},
      "fix": [
       "Фары не горят, и мотор молчит. Что проверим?",
@@ -1035,7 +1089,10 @@
       "Мотор чихнул и заглох: бензин кончился. Куда его наливают?",
       "Машина плохо останавливается. Что проверим?",
       "Машина громко рычит, и пахнет дымом. Что проверим?",
-      "Машину тянет в сторону, что-то спустило. Что проверим?"
+      "Машину тянет в сторону, что-то спустило. Что проверим?",
+      "Фары горят ярко, стартёр крутит, а мотор не заводится. Стрелка бензина на нуле. Что проверим?",
+      "Мотор работает, коробка крутится, а задние колёса стоят. Что сломалось между ними?",
+      "Колёса целы, тормоза в порядке, а машина не поворачивает. Что проверим?"
      ]
     },
     "space": {
@@ -1101,15 +1158,67 @@
        "ask": "Какая планета дальше всех от Солнца?"
       }
      },
-     "ask": "Покажи планеты по порядку, от самой близкой к Солнцу до самой далёкой.",
-     "end": "Меркурий, Венера, Земля, Марс, Юпитер, Сатурн, Уран, Нептун. Все планеты летят вокруг Солнца.",
+     "chains": [
+      {
+       "ask": "Покажи планеты по порядку, от самой близкой к Солнцу до самой далёкой.",
+       "end": "Меркурий, Венера, Земля, Марс, Юпитер, Сатурн, Уран, Нептун. Все планеты летят вокруг Солнца."
+      },
+      {
+       "ask": "Юпитер, Сатурн, Земля и Луна. Покажи их от самого большого к самому маленькому.",
+       "end": "Юпитер больше всех, потом Сатурн, потом Земля, а Луна самая маленькая."
+      }
+     ],
+     "why": [
+      {
+       "q": "Почему бывает день и ночь?",
+       "a": "Земля крутится",
+       "b": "Солнце выключается",
+       "c": "Солнце закрывают тучи",
+       "hint": "Покрути мяч рядом с лампой. Вся ли сторона светлая?",
+       "because": "Земля крутится, как волчок. Где видно Солнце, там день, а с другой стороны ночь."
+      },
+      {
+       "q": "Луна не горит. Почему же она светится?",
+       "a": "Её освещает Солнце",
+       "b": "На ней зажигают лампы",
+       "c": "Она очень горячая",
+       "hint": "Посвети фонариком на белый мяч в темноте.",
+       "because": "Луна как белый мяч: на неё светит Солнце, а мы видим этот свет."
+      },
+      {
+       "q": "Звёзды такие же большие, как Солнце. Почему они кажутся точками?",
+       "a": "До них очень далеко",
+       "b": "Они ещё не выросли",
+       "c": "Они холодные",
+       "hint": "Самолёт высоко в небе. Он и правда крошечный?",
+       "because": "Звёзды огромные, но до них так далеко, что мы видим только точку."
+      },
+      {
+       "q": "Почему на Луне космонавт прыгает выше, чем дома?",
+       "a": "Луна тянет слабее Земли",
+       "b": "В сапогах пружины",
+       "c": "Его поднимает ветер",
+       "hint": "Земля тянет нас вниз. А Луна намного меньше Земли.",
+       "because": "Луна маленькая и тянет слабо. Поэтому прыжок получается высоким и медленным."
+      },
+      {
+       "q": "Почему на Нептуне так холодно?",
+       "a": "Он дальше всех от Солнца",
+       "b": "Там всегда зима",
+       "c": "Он самый маленький",
+       "hint": "Где теплее: рядом с костром или далеко от него?",
+       "because": "До Нептуна доходит совсем мало света и тепла, он очень далеко от Солнца."
+      }
+     ],
      "early": {},
      "fix": [
       "Ракета летит туда три дня. Там люди оставили следы на пыли. Куда летим?",
       "Туда лететь нельзя: ракета расплавится. Куда?",
       "Мы отправили марсоход искать воду в красном песке. На какую планету?",
       "Космонавт соскучился по дому, по деревьям и морю. Куда вернётся корабль?",
-      "Корабль пролетает мимо колец изо льда. Возле какой планеты?"
+      "Корабль пролетает мимо колец изо льда. Возле какой планеты?",
+      "Меркурий ближе к Солнцу, но здесь ещё жарче: облака не выпускают тепло. Где мы?",
+      "Буря здесь дует уже сотни лет, и в неё поместилась бы вся Земля. Что это за планета?"
      ]
     },
     "body": {
@@ -1169,15 +1278,71 @@
        "ask": "Что двигает кости?"
       }
      },
-     "ask": "Ты съела яблоко. Покажи по порядку, какой путь оно пройдёт.",
-     "end": "Изо рта по пищеводу в желудок, потом в кишечник. А силы из еды разносит кровь.",
+     "chains": [
+      {
+       "ask": "Ты съела яблоко. Покажи по порядку, какой путь оно пройдёт.",
+       "end": "Изо рта по пищеводу в желудок, потом в кишечник. А силы из еды разносит кровь."
+      },
+      {
+       "ask": "Ты вдохнула воздух. Как кислород доберётся до мышц в руке?",
+       "end": "Лёгкие взяли кислород, сердце погнало кровь, и кровь принесла его мышцам."
+      },
+      {
+       "ask": "Ты решила поднять руку. Кто командует, кто тянет и что поднимается?",
+       "end": "Мозг дал команду, мышца потянула, и кость поднялась. Всё это быстрее, чем моргнуть."
+      }
+     ],
+     "why": [
+      {
+       "q": "Почему, когда бежишь, сердце стучит чаще?",
+       "a": "Мышцам нужно больше кислорода",
+       "b": "Сердцу страшно",
+       "c": "Так сердце отдыхает",
+       "hint": "Кровь несёт мышцам кислород. А кто гонит кровь?",
+       "because": "Ноги работают сильнее и просят кислорода. Сердце быстрее гонит к ним кровь."
+      },
+      {
+       "q": "Почему еду надо хорошо жевать?",
+       "a": "Маленькие кусочки легче переварить",
+       "b": "Так еда остывает",
+       "c": "От этого растут зубы",
+       "hint": "Что быстрее растает в чае: кусок сахара или сахарный песок?",
+       "because": "Желудку легче справиться с маленькими кусочками, как чаю с сахарным песком."
+      },
+      {
+       "q": "Как сломанная кость снова становится целой?",
+       "a": "Она сама срастается",
+       "b": "Её склеивают клеем",
+       "c": "Её меняют на новую",
+       "hint": "Вспомни царапину. Куда она делась?",
+       "because": "Кость живая и медленно срастается сама. А гипс держит её ровно."
+      },
+      {
+       "q": "Почему под водой нам нужна трубка, а рыбе нет?",
+       "a": "Рыба берёт кислород из воды",
+       "b": "Рыба не дышит",
+       "c": "Рыба запаслась воздухом",
+       "hint": "У рыбы по бокам головы есть жабры. Зачем они ей?",
+       "because": "Жабры берут кислород прямо из воды. А наши лёгкие умеют брать его только из воздуха."
+      },
+      {
+       "q": "Зачем мозгу нужен сон?",
+       "a": "Он запоминает то, что узнал",
+       "b": "Ночью он выключается",
+       "c": "Чтобы не видеть темноту",
+       "hint": "Утром легче вспомнить то, что учила вечером. Кто работал ночью?",
+       "because": "Ночью мозг раскладывает по местам всё, что узнал за день. А тело растёт."
+      }
+     ],
      "early": {},
      "fix": [
       "Ты быстро побежала, и в груди застучало чаще. Что там работает?",
       "Ты надула шарик. Откуда взялся воздух?",
       "На руку наложили гипс, чтобы она срослась. Что сломалось?",
       "На велосипеде мы надеваем шлем. Что он бережёт?",
-      "Ты сгибаешь руку, и она становится твёрдой. Что там напряглось?"
+      "Ты сгибаешь руку, и она становится твёрдой. Что там напряглось?",
+      "Ты проглотила кусочек хлеба, стоя на голове, и он всё равно пришёл куда надо. Что его протолкнуло?",
+      "Желудок уже всё размешал. Где тело заберёт из еды силы?"
      ]
     },
     "house": {
@@ -1186,13 +1351,13 @@
        "name": "Экскаватор",
        "label": "ЭКСКАВАТОР",
        "does": "Он роет землю большим ковшом.",
-       "ask": "Кто роет яму для дома?"
+       "ask": "Кто переносит землю ковшом, когда нужна яма?"
       },
       "crane": {
        "name": "Кран",
        "label": "КРАН",
        "does": "Он поднимает тяжёлые плиты и кирпичи на высоту.",
-       "ask": "Что поднимает тяжёлое наверх?"
+       "ask": "Что поднимет плиту, которую не поднимут и сто человек?"
       },
       "pit": {
        "name": "Котлован",
@@ -1210,7 +1375,7 @@
        "name": "Стена",
        "label": "СТЕНА",
        "does": "Кирпичи кладут со сдвигом и скрепляют раствором, поэтому стена крепкая.",
-       "ask": "Что складывают из кирпичей?"
+       "ask": "Что держит на себе плиту и крышу?"
       },
       "slab": {
        "name": "Плита",
@@ -1230,17 +1395,35 @@
        "does": "Оно пропускает свет, а двойное стекло держит тепло.",
        "ask": "Что пропускает свет и держит тепло?"
       },
-      "stairs": {
-       "name": "Лестница",
-       "label": "ЛЕСТНИЦА",
-       "does": "По ней поднимаются на второй этаж.",
-       "ask": "По чему поднимаются на второй этаж?"
+      "boiler": {
+       "name": "Котёл",
+       "label": "КОТЁЛ",
+       "does": "Он греет воду для крана и для батарей.",
+       "ask": "Что греет воду и батареи?"
+      },
+      "panel": {
+       "name": "Щиток",
+       "label": "ЩИТОК",
+       "does": "Если провода перегружены, он сам отключает свет, чтобы не было пожара.",
+       "ask": "Что само отключает свет, чтобы не было пожара?"
+      },
+      "insul": {
+       "name": "Утеплитель",
+       "label": "УТЕПЛИТЕЛЬ",
+       "does": "Он мягкий, внутри много воздуха, поэтому тепло остаётся дома.",
+       "ask": "Что в стене работает как тёплая куртка?"
+      },
+      "drain": {
+       "name": "Канализация",
+       "label": "КАНАЛИЗАЦИЯ",
+       "does": "По этой толстой трубе грязная вода уходит на очистку.",
+       "ask": "Куда уходит грязная вода?"
       },
       "pipe": {
        "name": "Труба",
        "label": "ТРУБА",
        "does": "По ней течёт вода на кухню и в ванную.",
-       "ask": "По чему течёт вода?"
+       "ask": "По чему чистая вода поднимается на второй этаж?"
       },
       "wire": {
        "name": "Провод",
@@ -1249,8 +1432,58 @@
        "ask": "По чему электричество идёт к лампам?"
       }
      },
-     "ask": "Построй дом. Что делают сначала, а что потом?",
-     "end": "Яма, фундамент, стены, плита, крыша, окна. Дом готов, и в окнах зажёгся свет!",
+     "chains": [
+      {
+       "ask": "Построй дом. Что делают сначала, а что потом?",
+       "end": "Яма, фундамент, стены, плита, крыша, окна. Дом готов, и в окнах зажёгся свет!"
+      },
+      {
+       "ask": "Проследи за водой. Откуда она приходит, где нагревается и куда уходит из ванны?",
+       "end": "По трубе вода пришла в дом, в котле нагрелась, а потом ушла в канализацию."
+      }
+     ],
+     "why": [
+      {
+       "q": "Почему кирпичи кладут со сдвигом, а не ровными столбиками?",
+       "a": "Так стена не разъедется",
+       "b": "Так нужно меньше кирпичей",
+       "c": "Так быстрее",
+       "hint": "Построй из кубиков два столбика и одну стенку со сдвигом. Что крепче?",
+       "because": "Каждый кирпич держит сразу два соседних внизу, и стена не разъезжается."
+      },
+      {
+       "q": "Почему там, где много снега, крыши наклонные?",
+       "a": "Снег сам съезжает",
+       "b": "Так ближе к солнцу",
+       "c": "Так легче лазить",
+       "hint": "Что делает снег на крутой горке?",
+       "because": "Снег очень тяжёлый. С наклонной крыши он съезжает и не продавит её."
+      },
+      {
+       "q": "Почему в окне два стекла, а не одно?",
+       "a": "Воздух между ними держит тепло",
+       "b": "Второе стекло запасное",
+       "c": "Чтобы было темнее",
+       "hint": "Что теплее: тонкая куртка или пуховик, где внутри много воздуха?",
+       "because": "Между стёклами спрятан воздух. Он плохо пропускает холод, как пух в куртке."
+      },
+      {
+       "q": "Почему фундамент делают глубоко в земле?",
+       "a": "Глубоко земля не замерзает",
+       "b": "Чтобы дом был ниже",
+       "c": "Чтобы его не украли",
+       "hint": "Замёрзшая вода распирает бутылку. А в земле тоже есть вода.",
+       "because": "Сверху земля зимой замерзает, пухнет и толкает дом. А глубоко она спокойная."
+      },
+      {
+       "q": "Зачем крану сзади тяжёлый груз?",
+       "a": "Чтобы кран не упал",
+       "b": "Это запасная плита",
+       "c": "Чтобы его не сдуло ветром",
+       "hint": "Если на качелях сидит только один, что будет?",
+       "because": "Впереди тяжёлая плита, сзади груз. Они уравновешивают друг друга, как двое на качелях."
+      }
+     ],
      "early": {
       "base": "Фундамент заливают в яму. Её ещё нет.",
       "wall": "Стены пока не на что поставить. Что должно быть под ними?",
@@ -1263,7 +1496,11 @@
       "Лампы не горят. Что проверит электрик?",
       "После дождя на потолке мокрое пятно. Что чинить?",
       "В комнате холодно и дует. Через что уходит тепло?",
-      "По стене пошла трещина: дом немного просел. Что под ним слабое?"
+      "По стене пошла трещина: дом немного просел. Что под ним слабое?",
+      "Включили сразу чайник, утюг и печку, и свет погас во всём доме. Куда идти?",
+      "Холодная вода течёт, а горячей нет, и батареи остыли. Что проверим?",
+      "Вода в раковину течёт, а из раковины не уходит. Что засорилось?",
+      "Окна закрыты, котёл греет, а стены всё равно холодные. Чего не хватает в стене?"
      ]
     }
    },
@@ -2687,7 +2924,6 @@
     "tryAgain": "Try once more."
    },
    "game": {
-    "where": "Where is the {X}?",
     "firstLetter": "{W}! What letter does it start with?",
     "next": "What comes next?",
     "missing": "What is missing?",
@@ -2702,8 +2938,12 @@
     "bpAlmost": "Almost! Look carefully.",
     "walkStart": "Let's go! Tap the first stone.",
     "walkNext": "Let's go on.",
-    "plant": "The walk is over. What shall we plant?",
-    "planted": "It is planted. Let it grow!",
+    "found": "A find for your valley!",
+    "valley": "This is your valley. Put your finds wherever you like.",
+    "tooMany": "That is too many. Try a smaller number.",
+    "tooFew": "That is not enough. Try a bigger number.",
+    "tipNext": "Say the pattern out loud. What repeats?",
+    "tipTable": "Look along the row, then down the column. What is not there yet?",
     "evening": "The sun is setting. Time to rest. See you tomorrow!",
     "slow": "Slowly. With one finger.",
     "trace": "Trace the letter. Start at the yellow dot.",
@@ -2755,7 +2995,8 @@
     "blueprint": "Build by the plan",
     "logic": "Think",
     "memory": "Word and picture",
-    "garden": "My garden",
+    "garden": "My valley",
+    "album": "The book of discoveries",
     "all": "All activities"
    },
    "missions": [
@@ -2974,7 +3215,7 @@
        "name": "Wheel",
        "label": "WHEEL",
        "does": "It rolls and holds on to the road.",
-       "ask": "What rolls on the road?"
+       "ask": "What holds on to the road so that the car does not slide?"
       },
       "brake": {
        "name": "Brake",
@@ -2986,13 +3227,13 @@
        "name": "Steering wheel",
        "label": "STEERING",
        "does": "It turns the front wheels.",
-       "ask": "What do we steer with?"
+       "ask": "What decides where the front wheels turn?"
       },
       "light": {
        "name": "Headlight",
        "label": "LIGHT",
        "does": "It lights the road in the dark.",
-       "ask": "What lights the road?"
+       "ask": "What do we need to drive at night?"
       },
       "spring": {
        "name": "Spring",
@@ -3001,8 +3242,58 @@
        "ask": "What softens the bumps?"
       }
      },
-     "ask": "How does a car move? Show in order where the power comes from and how it gets to the wheels. Start with the fuel.",
-     "end": "Fuel burns in the engine. The engine turns the shaft through the gearbox, and the shaft turns the wheels. Off we go!",
+     "chains": [
+      {
+       "ask": "How does a car move? Show in order where the power comes from and how it gets to the wheels. Start with the fuel.",
+       "end": "Fuel burns in the engine. The engine turns the shaft through the gearbox, and the shaft turns the wheels. Off we go!"
+      },
+      {
+       "ask": "Follow the fuel. Where does it wait, where does it burn and where does the smoke come out?",
+       "end": "The fuel waited in the tank, burned in the engine, and the gases left through the pipe."
+      }
+     ],
+     "why": [
+      {
+       "q": "Why are tyres made of rubber and not of iron?",
+       "a": "Rubber grips the road",
+       "b": "Iron is too loud",
+       "c": "Rubber is not afraid of fire",
+       "hint": "Imagine iron boots on ice. What would they do?",
+       "because": "Rubber is soft and rough, so it grips the road. Iron would slide."
+      },
+      {
+       "q": "Why does a car climb a hill in first gear?",
+       "a": "The wheels get more force",
+       "b": "It is faster",
+       "c": "It is quieter",
+       "hint": "On a bicycle you choose an easy gear uphill. You go slowly, but it is not hard.",
+       "because": "In first gear the wheels turn slowly but with great force. A hill needs force."
+      },
+      {
+       "q": "Why does a car need longer to stop on a wet road?",
+       "a": "Water stops the tyres from gripping",
+       "b": "A wet car is heavier",
+       "c": "The engine likes water",
+       "hint": "Remember a wet bathroom floor. What is it like?",
+       "because": "There is water between the tyre and the road, and the wheel slides. That is why we drive slower in the rain."
+      },
+      {
+       "q": "Why does the battery not run out while the car is driving?",
+       "a": "The engine charges it",
+       "b": "It never runs out",
+       "c": "The sun warms it",
+       "hint": "What keeps turning in the car and could make electricity?",
+       "because": "The engine turns a generator, and the generator makes electricity and charges the battery."
+      },
+      {
+       "q": "Why is the engine warm even after the ride?",
+       "a": "Fuel was burning inside",
+       "b": "The road warmed it",
+       "c": "It is tired",
+       "hint": "What happens to the fuel inside the engine?",
+       "because": "Fuel burned inside many times a second and the iron got hot. That is why it cools down slowly."
+      }
+     ],
      "early": {},
      "fix": [
       "The lights are off and the engine is silent. What shall we check?",
@@ -3011,7 +3302,10 @@
       "The engine coughed and stopped: no fuel. Where do we pour it?",
       "The car does not stop well. What shall we check?",
       "The car roars and smells of smoke. What shall we check?",
-      "The car pulls to one side, something is flat. What shall we check?"
+      "The car pulls to one side, something is flat. What shall we check?",
+      "The lights are bright, the starter turns, but the engine will not start. The fuel needle is at zero. What shall we check?",
+      "The engine runs, the gearbox turns, but the back wheels stand still. What broke between them?",
+      "The wheels are fine, the brakes work, but the car does not turn. What shall we check?"
      ]
     },
     "space": {
@@ -3077,15 +3371,67 @@
        "ask": "Which planet is the farthest from the Sun?"
       }
      },
-     "ask": "Show the planets in order, from the closest to the Sun to the farthest.",
-     "end": "Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune. All the planets fly around the Sun.",
+     "chains": [
+      {
+       "ask": "Show the planets in order, from the closest to the Sun to the farthest.",
+       "end": "Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune. All the planets fly around the Sun."
+      },
+      {
+       "ask": "Jupiter, Saturn, the Earth and the Moon. Show them from the biggest to the smallest.",
+       "end": "Jupiter is the biggest, then Saturn, then the Earth, and the Moon is the smallest."
+      }
+     ],
+     "why": [
+      {
+       "q": "Why are there day and night?",
+       "a": "The Earth spins",
+       "b": "The Sun switches off",
+       "c": "Clouds cover the Sun",
+       "hint": "Turn a ball next to a lamp. Is all of it bright?",
+       "because": "The Earth spins like a top. The side that sees the Sun has day, and the other side has night."
+      },
+      {
+       "q": "The Moon does not burn. So why does it shine?",
+       "a": "The Sun lights it",
+       "b": "There are lamps on it",
+       "c": "It is very hot",
+       "hint": "Shine a torch on a white ball in the dark.",
+       "because": "The Moon is like a white ball: the Sun shines on it, and we see that light."
+      },
+      {
+       "q": "Stars are as big as the Sun. Why do they look like dots?",
+       "a": "They are very far away",
+       "b": "They have not grown yet",
+       "c": "They are cold",
+       "hint": "A plane is high in the sky. Is it really tiny?",
+       "because": "Stars are huge, but so far away that we only see a dot."
+      },
+      {
+       "q": "Why does an astronaut jump higher on the Moon than at home?",
+       "a": "The Moon pulls less than the Earth",
+       "b": "There are springs in the boots",
+       "c": "The wind lifts him",
+       "hint": "The Earth pulls us down. And the Moon is much smaller.",
+       "because": "The Moon is small and pulls weakly. So a jump is high and slow."
+      },
+      {
+       "q": "Why is it so cold on Neptune?",
+       "a": "It is the farthest from the Sun",
+       "b": "It is always winter there",
+       "c": "It is the smallest",
+       "hint": "Where is it warmer: near a fire or far from it?",
+       "because": "Very little light and warmth reach Neptune, it is so far from the Sun."
+      }
+     ],
      "early": {},
      "fix": [
       "The rocket flies there for three days. People left footprints in the dust. Where are we going?",
       "We cannot fly there: the rocket would melt. Where?",
       "We sent a rover to look for water in the red sand. To which planet?",
       "The astronaut misses home, trees and the sea. Where will the ship return?",
-      "The ship flies past rings of ice. Near which planet?"
+      "The ship flies past rings of ice. Near which planet?",
+      "Mercury is closer to the Sun, but it is even hotter here: the clouds keep the heat in. Where are we?",
+      "A storm has been blowing here for hundreds of years, and the whole Earth would fit into it. Which planet is it?"
      ]
     },
     "body": {
@@ -3145,15 +3491,71 @@
        "ask": "What moves the bones?"
       }
      },
-     "ask": "You ate an apple. Show the way it goes, step by step.",
-     "end": "From the mouth down the food pipe to the stomach, then to the intestine. Blood carries the energy around.",
+     "chains": [
+      {
+       "ask": "You ate an apple. Show the way it goes, step by step.",
+       "end": "From the mouth down the food pipe to the stomach, then to the intestine. Blood carries the energy around."
+      },
+      {
+       "ask": "You breathed in. How does the oxygen get to the muscles of your arm?",
+       "end": "The lungs took the oxygen, the heart pumped the blood, and the blood brought it to the muscles."
+      },
+      {
+       "ask": "You decide to raise your arm. Who gives the order, who pulls and what goes up?",
+       "end": "The brain gave the order, the muscle pulled and the bone went up. All faster than a blink."
+      }
+     ],
+     "why": [
+      {
+       "q": "Why does the heart beat faster when you run?",
+       "a": "Muscles need more oxygen",
+       "b": "The heart is scared",
+       "c": "The heart is resting",
+       "hint": "Blood brings oxygen to the muscles. And what pushes the blood?",
+       "because": "Your legs work harder and ask for oxygen. The heart sends blood to them faster."
+      },
+      {
+       "q": "Why should we chew food well?",
+       "a": "Small pieces are easier to digest",
+       "b": "The food cools down",
+       "c": "It makes teeth grow",
+       "hint": "What melts faster in tea: a sugar cube or loose sugar?",
+       "because": "The stomach copes with small pieces more easily, just like tea with loose sugar."
+      },
+      {
+       "q": "How does a broken bone become whole again?",
+       "a": "It grows together by itself",
+       "b": "It is glued",
+       "c": "It is changed for a new one",
+       "hint": "Remember a scratch. Where did it go?",
+       "because": "A bone is alive and slowly grows together. The cast keeps it straight."
+      },
+      {
+       "q": "Why do we need a tube under water, but a fish does not?",
+       "a": "A fish takes oxygen from water",
+       "b": "A fish does not breathe",
+       "c": "A fish has stored some air",
+       "hint": "A fish has gills on the sides of its head. What are they for?",
+       "because": "Gills take oxygen right from the water. Our lungs can only take it from the air."
+      },
+      {
+       "q": "Why does the brain need sleep?",
+       "a": "It stores what it has learned",
+       "b": "It switches off at night",
+       "c": "So as not to see the dark",
+       "hint": "In the morning it is easier to remember what you learned. Who was working at night?",
+       "because": "At night the brain puts everything it learned in its place. And the body grows."
+      }
+     ],
      "early": {},
      "fix": [
       "You ran fast and something in your chest beats faster. What is it?",
       "You blew up a balloon. Where did the air come from?",
       "The arm is in a cast so that it can heal. What was broken?",
       "We wear a helmet on a bicycle. What does it protect?",
-      "You bend your arm and it gets hard. What has tightened?"
+      "You bend your arm and it gets hard. What has tightened?",
+      "You swallowed bread standing on your head, and it still got where it should. What pushed it?",
+      "The stomach has mixed everything. Where will the body take the energy from the food?"
      ]
     },
     "house": {
@@ -3162,13 +3564,13 @@
        "name": "Digger",
        "label": "DIGGER",
        "does": "It digs the ground with a big bucket.",
-       "ask": "What digs the hole for a house?"
+       "ask": "What carries soil in a bucket when we need a pit?"
       },
       "crane": {
        "name": "Crane",
        "label": "CRANE",
        "does": "It lifts heavy slabs and bricks high up.",
-       "ask": "What lifts heavy things up?"
+       "ask": "What lifts a slab that a hundred people cannot lift?"
       },
       "pit": {
        "name": "Pit",
@@ -3186,7 +3588,7 @@
        "name": "Wall",
        "label": "WALL",
        "does": "Bricks are laid with a shift and joined with mortar, so the wall is strong.",
-       "ask": "What is made of bricks?"
+       "ask": "What holds up the slab and the roof?"
       },
       "slab": {
        "name": "Slab",
@@ -3206,17 +3608,35 @@
        "does": "It lets the light in, and double glass keeps the warmth.",
        "ask": "What lets light in and keeps warmth?"
       },
-      "stairs": {
-       "name": "Stairs",
-       "label": "STAIRS",
-       "does": "We climb them to the second floor.",
-       "ask": "What do we climb to the second floor?"
+      "boiler": {
+       "name": "Boiler",
+       "label": "BOILER",
+       "does": "It heats water for the taps and the radiators.",
+       "ask": "What heats the water and the radiators?"
+      },
+      "panel": {
+       "name": "Fuse box",
+       "label": "FUSES",
+       "does": "If the wires are overloaded, it switches the light off to prevent a fire.",
+       "ask": "What switches the light off by itself to prevent a fire?"
+      },
+      "insul": {
+       "name": "Insulation",
+       "label": "INSULATION",
+       "does": "It is soft and full of air, so the warmth stays at home.",
+       "ask": "What works in the wall like a warm jacket?"
+      },
+      "drain": {
+       "name": "Drain",
+       "label": "DRAIN",
+       "does": "Dirty water leaves through this thick pipe to be cleaned.",
+       "ask": "Where does the dirty water go?"
       },
       "pipe": {
        "name": "Pipe",
        "label": "PIPE",
        "does": "Water runs through it to the kitchen and the bathroom.",
-       "ask": "What does water run through?"
+       "ask": "How does clean water get up to the second floor?"
       },
       "wire": {
        "name": "Wire",
@@ -3225,8 +3645,58 @@
        "ask": "What brings electricity to the lamps?"
       }
      },
-     "ask": "Build a house. What comes first and what comes next?",
-     "end": "Pit, foundation, walls, slab, roof, windows. The house is ready and the lights are on!",
+     "chains": [
+      {
+       "ask": "Build a house. What comes first and what comes next?",
+       "end": "Pit, foundation, walls, slab, roof, windows. The house is ready and the lights are on!"
+      },
+      {
+       "ask": "Follow the water. Where does it come from, where does it get hot and where does it go?",
+       "end": "The water came through the pipe, got hot in the boiler, and then left through the drain."
+      }
+     ],
+     "why": [
+      {
+       "q": "Why are bricks laid with a shift and not in even columns?",
+       "a": "The wall does not come apart",
+       "b": "It takes fewer bricks",
+       "c": "It is faster",
+       "hint": "Build two columns from blocks and one wall with a shift. Which is stronger?",
+       "because": "Every brick holds two bricks below it, so the wall does not come apart."
+      },
+      {
+       "q": "Why are roofs sloped where there is a lot of snow?",
+       "a": "Snow slides off by itself",
+       "b": "It is closer to the sun",
+       "c": "It is easier to climb",
+       "hint": "What does snow do on a steep hill?",
+       "because": "Snow is very heavy. It slides off a sloped roof and does not break it."
+      },
+      {
+       "q": "Why does a window have two panes and not one?",
+       "a": "The air between them keeps warmth",
+       "b": "The second is a spare",
+       "c": "To make it darker",
+       "hint": "Which is warmer: a thin jacket or a puffy one full of air?",
+       "because": "There is air hidden between the panes. It does not let the cold in, like down in a jacket."
+      },
+      {
+       "q": "Why is the foundation made deep in the ground?",
+       "a": "Deep soil does not freeze",
+       "b": "To make the house lower",
+       "c": "So that nobody steals it",
+       "hint": "Frozen water can burst a bottle. There is water in the soil too.",
+       "because": "In winter the top soil freezes, swells and pushes the house. Deep down it stays calm."
+      },
+      {
+       "q": "Why does a crane have a heavy block at the back?",
+       "a": "So that the crane does not fall",
+       "b": "It is a spare slab",
+       "c": "So that the wind does not blow it away",
+       "hint": "If only one child sits on a seesaw, what happens?",
+       "because": "A heavy slab is in front and a block is behind. They balance each other like two on a seesaw."
+      }
+     ],
      "early": {
       "base": "The foundation is poured into the pit. There is no pit yet.",
       "wall": "There is nothing to put the walls on. What should be under them?",
@@ -3239,7 +3709,11 @@
       "The lamps are off. What will the electrician check?",
       "After the rain there is a wet spot on the ceiling. What needs repair?",
       "The room is cold and draughty. Where does the warmth escape?",
-      "There is a crack in the wall: the house has sunk a little. What is weak under it?"
+      "There is a crack in the wall: the house has sunk a little. What is weak under it?",
+      "The kettle, the iron and the oven were on together, and the light went off in the whole house. Where do we go?",
+      "Cold water runs, but there is no hot water, and the radiators are cold. What shall we check?",
+      "Water runs into the sink but does not leave it. What is blocked?",
+      "The windows are shut and the boiler is on, but the walls are still cold. What is missing in the wall?"
      ]
     }
    },
@@ -4566,7 +5040,6 @@
     "tryAgain": "Yana bir bor urinib koʻr."
    },
    "game": {
-    "where": "{X} qayerda?",
     "firstLetter": "{W}! Qaysi harf bilan boshlanadi?",
     "next": "Keyingisi qaysi?",
     "missing": "Bu yerda nima yetishmayapti?",
@@ -4581,8 +5054,12 @@
     "bpAlmost": "Oz qoldi! Diqqat bilan qara.",
     "walkStart": "Ketdik! Birinchi toshni bos.",
     "walkNext": "Yana yuramiz.",
-    "plant": "Sayr tugadi. Bogʻga nima ekamiz?",
-    "planted": "Ekdik. Oʻsaversin!",
+    "found": "Voding uchun topildiq!",
+    "valley": "Bu sening voding. Topilgan narsalarni xohlagan joyingga qoʻy.",
+    "tooMany": "Bu koʻp. Kichikroq son ayt.",
+    "tooFew": "Bu kam. Kattaroq son ayt.",
+    "tipNext": "Naqshni ovoz chiqarib ayt. Nima takrorlanyapti?",
+    "tipTable": "Avval qatorga, keyin ustunga qara. Ularda hali nima yoʻq?",
     "evening": "Quyosh botyapti. Dam olish vaqti. Ertagacha!",
     "slow": "Sekin. Bitta barmoq bilan.",
     "trace": "Harfni chiz. Sariq nuqtadan boshla.",
@@ -4634,7 +5111,8 @@
     "blueprint": "Chizma boʻyicha qur",
     "logic": "Oʻylab koʻr",
     "memory": "Soʻz va rasm",
-    "garden": "Mening bogʻim",
+    "garden": "Mening vodim",
+    "album": "Kashfiyotlar kitobi",
     "all": "Hamma mashgʻulotlar"
    },
    "missions": [
@@ -4710,7 +5188,7 @@
     ],
     [
      "Yomgʻir yogʻyapti va tipratikanda soyabon bor",
-     "Yomgʻir yogʻyapti ammo soyabon yoʻq",
+     "Yomgʻir yogʻyapti, ammo soyabon yoʻq",
      "Quyosh chiqqan va tipratikanda soyabon bor"
     ],
     [
@@ -4851,7 +5329,7 @@
        "name": "Gʻildirak",
        "label": "GʻILDIRAK",
        "does": "U yoʻlda dumalaydi.",
-       "ask": "Yoʻlda nima dumalaydi?"
+       "ask": "Mashina sirgʻanmasligi uchun yoʻlni nima ushlaydi?"
       },
       "brake": {
        "name": "Tormoz",
@@ -4863,13 +5341,13 @@
        "name": "Rul",
        "label": "RUL",
        "does": "U oldingi gʻildiraklarni buradi.",
-       "ask": "Gʻildiraklarni nima bilan buramiz?"
+       "ask": "Oldingi gʻildiraklar qayoqqa burilishini nima hal qiladi?"
       },
       "light": {
        "name": "Fara",
        "label": "FARA",
        "does": "U qorongʻida yoʻlni yoritadi.",
-       "ask": "Yoʻlni nima yoritadi?"
+       "ask": "Kechasi nimasiz yurib boʻlmaydi?"
       },
       "spring": {
        "name": "Prujina",
@@ -4878,8 +5356,58 @@
        "ask": "Zarbani nima yumshatadi?"
       }
      },
-     "ask": "Mashina qanday yuradi? Kuch qayerdan kelib, gʻildirakka qanday yetishini tartib bilan koʻrsat. Benzindan boshla.",
-     "end": "Benzin motorda yonadi. Motor quti orqali valni, val esa gʻildiraklarni aylantiradi. Ketdik!",
+     "chains": [
+      {
+       "ask": "Mashina qanday yuradi? Kuch qayerdan kelib, gʻildirakka qanday yetishini tartib bilan koʻrsat. Benzindan boshla.",
+       "end": "Benzin motorda yonadi. Motor quti orqali valni, val esa gʻildiraklarni aylantiradi. Ketdik!"
+      },
+      {
+       "ask": "Benzinni kuzat. U qayerda turadi, qayerda yonadi va tutun qayerdan chiqadi?",
+       "end": "Benzin bakda turdi, motorda yondi, gazlar esa quvurdan chiqdi."
+      }
+     ],
+     "why": [
+      {
+       "q": "Nega shina temirdan emas, rezinadan qilinadi?",
+       "a": "Rezina yoʻlga yopishadi",
+       "b": "Temir juda shovqinli",
+       "c": "Rezina olovdan qoʻrqmaydi",
+       "hint": "Muz ustida temir etikni tasavvur qil. U nima qiladi?",
+       "because": "Rezina yumshoq va gʻadir-budur, u yoʻlni ushlaydi. Temir esa sirgʻanib ketardi."
+      },
+      {
+       "q": "Nega mashina tepalikka birinchi uzatmada chiqadi?",
+       "a": "Gʻildirak kuchliroq boʻladi",
+       "b": "Shunda tezroq",
+       "c": "Shunda jimroq",
+       "hint": "Velosipedda tepalikka yengil uzatmada chiqamiz. Sekin, lekin ogʻir emas.",
+       "because": "Birinchi uzatmada gʻildirak sekin, lekin juda kuchli aylanadi. Tepalikka kuch kerak."
+      },
+      {
+       "q": "Nega hoʻl yoʻlda mashina uzoqroq toʻxtaydi?",
+       "a": "Suv shinaga xalaqit beradi",
+       "b": "Hoʻl mashina ogʻirroq",
+       "c": "Motor suvni yaxshi koʻradi",
+       "hint": "Hammomdagi hoʻl polni esla. U qanday?",
+       "because": "Shina va yoʻl orasida suv bor, gʻildirak sirgʻanadi. Shuning uchun yomgʻirda sekinroq yurishadi."
+      },
+      {
+       "q": "Nega mashina yurganda akkumulyator tugamaydi?",
+       "a": "Motor uni zaryadlaydi",
+       "b": "U hech qachon tugamaydi",
+       "c": "Uni quyosh isitadi",
+       "hint": "Mashinada nima doim aylanadi va elektr hosil qila oladi?",
+       "because": "Motor generatorni aylantiradi, generator esa elektr hosil qilib, akkumulyatorni zaryadlaydi."
+      },
+      {
+       "q": "Nega motor safardan keyin ham issiq?",
+       "a": "Ichida benzin yongan",
+       "b": "Uni yoʻl isitgan",
+       "c": "U charchagan",
+       "hint": "Motor ichida benzin nima boʻladi?",
+       "because": "Benzin ichida sekundiga koʻp marta yongan va temir qizigan. Shuning uchun motor sekin soviydi."
+      }
+     ],
      "early": {},
      "fix": [
       "Faralar yonmayapti, motor ham jim. Nimani tekshiramiz?",
@@ -4888,7 +5416,10 @@
       "Motor oʻchib qoldi: benzin tugadi. Uni qayerga quyamiz?",
       "Mashina yaxshi toʻxtamayapti. Nimani tekshiramiz?",
       "Mashina qattiq guvullayapti va tutun hidi keldi. Nimani tekshiramiz?",
-      "Mashina bir tomonga tortyapti, nimadir yel chiqargan. Nimani tekshiramiz?"
+      "Mashina bir tomonga tortyapti, nimadir yel chiqargan. Nimani tekshiramiz?",
+      "Faralar yorugʻ, starter aylanyapti, lekin motor ishga tushmayapti. Benzin koʻrsatkichi nolda. Nimani tekshiramiz?",
+      "Motor ishlayapti, quti aylanyapti, orqa gʻildiraklar esa turibdi. Orasida nima buzildi?",
+      "Gʻildiraklar butun, tormoz joyida, lekin mashina burilmayapti. Nimani tekshiramiz?"
      ]
     },
     "space": {
@@ -4954,15 +5485,67 @@
        "ask": "Quyoshdan eng uzoq sayyora qaysi?"
       }
      },
-     "ask": "Sayyoralarni tartib bilan koʻrsat, Quyoshga eng yaqinidan eng uzogʻigacha.",
-     "end": "Merkuriy, Venera, Yer, Mars, Yupiter, Saturn, Uran, Neptun. Hamma sayyoralar Quyosh atrofida uchadi.",
+     "chains": [
+      {
+       "ask": "Sayyoralarni tartib bilan koʻrsat, Quyoshga eng yaqinidan eng uzogʻigacha.",
+       "end": "Merkuriy, Venera, Yer, Mars, Yupiter, Saturn, Uran, Neptun. Hamma sayyoralar Quyosh atrofida uchadi."
+      },
+      {
+       "ask": "Yupiter, Saturn, Yer va Oy. Ularni eng kattasidan eng kichigigacha koʻrsat.",
+       "end": "Eng kattasi Yupiter, keyin Saturn, keyin Yer, Oy esa eng kichik."
+      }
+     ],
+     "why": [
+      {
+       "q": "Nega kun va tun boʻladi?",
+       "a": "Yer aylanadi",
+       "b": "Quyosh oʻchadi",
+       "c": "Quyoshni bulut yopadi",
+       "hint": "Toʻpni chiroq yonida aylantir. Hamma tomoni yorugʻmi?",
+       "because": "Yer pildiroq kabi aylanadi. Quyoshni koʻrgan tomonda kun, boshqa tomonda tun."
+      },
+      {
+       "q": "Oy yonmaydi. Unda nega u yorugʻ?",
+       "a": "Uni Quyosh yoritadi",
+       "b": "Unda chiroqlar bor",
+       "c": "U juda issiq",
+       "hint": "Qorongʻida oq toʻpga fonar tut.",
+       "because": "Oy oq toʻpga oʻxshaydi: unga Quyosh nur sochadi, biz esa shu nurni koʻramiz."
+      },
+      {
+       "q": "Yulduzlar Quyoshdek katta. Nega ular nuqtaga oʻxshaydi?",
+       "a": "Ular juda uzoqda",
+       "b": "Ular hali oʻsmagan",
+       "c": "Ular sovuq",
+       "hint": "Samolyot osmonda baland. U rostdan ham mittimi?",
+       "because": "Yulduzlar ulkan, lekin juda uzoqda, shuning uchun biz faqat nuqta koʻramiz."
+      },
+      {
+       "q": "Nega kosmonavt Oyda uydagidan balandroq sakraydi?",
+       "a": "Oy Yerdan kuchsizroq tortadi",
+       "b": "Etigida prujina bor",
+       "c": "Uni shamol koʻtaradi",
+       "hint": "Yer bizni pastga tortadi. Oy esa Yerdan ancha kichik.",
+       "because": "Oy kichik va kuchsiz tortadi. Shuning uchun sakrash baland va sekin boʻladi."
+      },
+      {
+       "q": "Nega Neptun shunchalik sovuq?",
+       "a": "U Quyoshdan eng uzoqda",
+       "b": "U yerda doim qish",
+       "c": "U eng kichik",
+       "hint": "Qayer issiqroq: gulxan yonidami yoki uzoqdami?",
+       "because": "Neptunga juda kam yorugʻlik va issiqlik yetib boradi, u Quyoshdan juda uzoqda."
+      }
+     ],
      "early": {},
      "fix": [
       "Raketa u yerga uch kun uchadi. Odamlar changda iz qoldirishgan. Qayerga uchyapmiz?",
       "U yerga uchib boʻlmaydi: raketa erib ketadi. Qayerga?",
       "Qizil qumdan suv izlash uchun robot yubordik. Qaysi sayyoraga?",
       "Kosmonavt uyini, daraxtlar va dengizni sogʻindi. Kema qayerga qaytadi?",
-      "Kema muz halqalar yonidan uchyapti. Qaysi sayyora yonida?"
+      "Kema muz halqalar yonidan uchyapti. Qaysi sayyora yonida?",
+      "Merkuriy Quyoshga yaqinroq, lekin bu yer undan ham issiq: bulutlar issiqni chiqarmaydi. Biz qayerdamiz?",
+      "Bu yerda boʻron yuzlab yildan beri esadi va unga butun Yer sigʻadi. Bu qaysi sayyora?"
      ]
     },
     "body": {
@@ -5022,15 +5605,71 @@
        "ask": "Suyaklarni nima harakatlantiradi?"
       }
      },
-     "ask": "Sen olma yeding. U qanday yoʻldan oʻtishini tartib bilan koʻrsat.",
-     "end": "Ogʻizdan qiziloʻngach orqali oshqozonga, keyin ichakka. Ovqatdagi kuchni esa qon tashiydi.",
+     "chains": [
+      {
+       "ask": "Sen olma yeding. U qanday yoʻldan oʻtishini tartib bilan koʻrsat.",
+       "end": "Ogʻizdan qiziloʻngach orqali oshqozonga, keyin ichakka. Ovqatdagi kuchni esa qon tashiydi."
+      },
+      {
+       "ask": "Sen nafas olding. Kislorod qoʻlingdagi mushakka qanday yetadi?",
+       "end": "Oʻpka kislorodni oldi, yurak qonni haydadi, qon esa uni mushaklarga yetkazdi."
+      },
+      {
+       "ask": "Sen qoʻlingni koʻtarmoqchisan. Kim buyuradi, kim tortadi va nima koʻtariladi?",
+       "end": "Miya buyurdi, mushak tortdi va suyak koʻtarildi. Hammasi koʻz ochib yumguncha."
+      }
+     ],
+     "why": [
+      {
+       "q": "Nega yugurganda yurak tezroq uradi?",
+       "a": "Mushaklarga koʻproq kislorod kerak",
+       "b": "Yurak qoʻrqadi",
+       "c": "Yurak dam oladi",
+       "hint": "Qon mushaklarga kislorod olib boradi. Qonni kim haydaydi?",
+       "because": "Oyoqlar kuchliroq ishlaydi va kislorod soʻraydi. Yurak ularga qonni tezroq haydaydi."
+      },
+      {
+       "q": "Nega ovqatni yaxshi chaynash kerak?",
+       "a": "Mayda boʻlaklar oson hazm boʻladi",
+       "b": "Shunda ovqat soviydi",
+       "c": "Bundan tish oʻsadi",
+       "hint": "Choyda nima tezroq eriydi: qand boʻlagimi yoki shakarmi?",
+       "because": "Oshqozonga mayda boʻlaklar osonroq, xuddi choyga shakar kabi."
+      },
+      {
+       "q": "Singan suyak qanday qilib yana butun boʻladi?",
+       "a": "U oʻzi bitib ketadi",
+       "b": "Uni yelimlashadi",
+       "c": "Uni yangisiga almashtirishadi",
+       "hint": "Tirnalgan joyni esla. U qayerga ketdi?",
+       "because": "Suyak tirik va asta-sekin oʻzi bitadi. Gips esa uni toʻgʻri ushlab turadi."
+      },
+      {
+       "q": "Nega suv ostida bizga naycha kerak, baliqqa esa yoʻq?",
+       "a": "Baliq kislorodni suvdan oladi",
+       "b": "Baliq nafas olmaydi",
+       "c": "Baliq havo gʻamlab olgan",
+       "hint": "Baliqning boshi yonida jabralari bor. Ular nimaga kerak?",
+       "because": "Jabra kislorodni suvdan oladi. Bizning oʻpkamiz esa faqat havodan ola oladi."
+      },
+      {
+       "q": "Miyaga uyqu nega kerak?",
+       "a": "U oʻrganganini eslab qoladi",
+       "b": "Kechasi u oʻchadi",
+       "c": "Qorongʻini koʻrmaslik uchun",
+       "hint": "Kechqurun oʻrganganingni ertalab eslash oson. Kechasi kim ishlagan?",
+       "because": "Kechasi miya kun davomida oʻrganganini joy-joyiga qoʻyadi. Tana esa oʻsadi."
+      }
+     ],
      "early": {},
      "fix": [
       "Sen tez yugurding va koʻkragingda nimadir tezroq urdi. Bu nima?",
       "Sen shar puflading. Havo qayerdan keldi?",
       "Qoʻl bitib ketishi uchun gips qoʻyishdi. Nima sindi?",
       "Velosipedda shlem kiyamiz. U nimani asraydi?",
-      "Qoʻlingni bukkaningda u qattiq boʻladi. Nima taranglashdi?"
+      "Qoʻlingni bukkaningda u qattiq boʻladi. Nima taranglashdi?",
+      "Boshing bilan turib non yutding va u baribir kerakli joyga yetdi. Uni nima itardi?",
+      "Oshqozon hammasini aralashtirdi. Tana ovqatdan kuchni qayerda oladi?"
      ]
     },
     "house": {
@@ -5039,13 +5678,13 @@
        "name": "Ekskavator",
        "label": "EKSKAVATOR",
        "does": "U katta choʻmichi bilan yer qaziydi.",
-       "ask": "Uy uchun chuqurni nima qaziydi?"
+       "ask": "Chuqur kerak boʻlsa, yerni choʻmichda kim tashiydi?"
       },
       "crane": {
        "name": "Kran",
        "label": "KRAN",
        "does": "U ogʻir plitalar va gʻishtlarni balandga koʻtaradi.",
-       "ask": "Ogʻir narsalarni nima koʻtaradi?"
+       "ask": "Yuz kishi koʻtara olmaydigan plitani nima koʻtaradi?"
       },
       "pit": {
        "name": "Chuqur",
@@ -5063,7 +5702,7 @@
        "name": "Devor",
        "label": "DEVOR",
        "does": "Gʻishtlarni surib terib, qorishma bilan yopishtirishadi, shuning uchun devor mustahkam.",
-       "ask": "Gʻishtlardan nima quriladi?"
+       "ask": "Plita va tomni nima ushlab turadi?"
       },
       "slab": {
        "name": "Plita",
@@ -5083,17 +5722,35 @@
        "does": "U yorugʻlik kiritadi, qoʻsh oyna esa issiqni saqlaydi.",
        "ask": "Nima yorugʻlik kiritadi va issiqni saqlaydi?"
       },
-      "stairs": {
-       "name": "Zina",
-       "label": "ZINA",
-       "does": "Undan ikkinchi qavatga chiqishadi.",
-       "ask": "Ikkinchi qavatga nima orqali chiqamiz?"
+      "boiler": {
+       "name": "Qozon",
+       "label": "QOZON",
+       "does": "U kran va batareyalar uchun suvni isitadi.",
+       "ask": "Suv va batareyalarni nima isitadi?"
+      },
+      "panel": {
+       "name": "Elektr qutisi",
+       "label": "QUTI",
+       "does": "Simlarga ogʻir boʻlsa, yongʻin chiqmasin deb chiroqni oʻzi oʻchiradi.",
+       "ask": "Yongʻin chiqmasin deb chiroqni nima oʻzi oʻchiradi?"
+      },
+      "insul": {
+       "name": "Isitgich qatlam",
+       "label": "QATLAM",
+       "does": "U yumshoq, ichida havo koʻp, shuning uchun issiqlik uyda qoladi.",
+       "ask": "Devorda nima issiq kurtka kabi ishlaydi?"
+      },
+      "drain": {
+       "name": "Kanalizatsiya",
+       "label": "KANALIZATSIYA",
+       "does": "Shu yoʻgʻon quvurdan iflos suv tozalashga ketadi.",
+       "ask": "Iflos suv qayerga ketadi?"
       },
       "pipe": {
        "name": "Quvur",
        "label": "QUVUR",
        "does": "Undan oshxona va hammomga suv oqadi.",
-       "ask": "Suv nimadan oqadi?"
+       "ask": "Toza suv ikkinchi qavatga nimadan chiqadi?"
       },
       "wire": {
        "name": "Sim",
@@ -5102,8 +5759,58 @@
        "ask": "Chiroqlarga elektr nima orqali boradi?"
       }
      },
-     "ask": "Uy qur. Avval nima qilinadi, keyin nima?",
-     "end": "Chuqur, poydevor, devor, plita, tom, derazalar. Uy tayyor, derazalarda chiroq yondi!",
+     "chains": [
+      {
+       "ask": "Uy qur. Avval nima qilinadi, keyin nima?",
+       "end": "Chuqur, poydevor, devor, plita, tom, derazalar. Uy tayyor, derazalarda chiroq yondi!"
+      },
+      {
+       "ask": "Suvni kuzat. U qayerdan keladi, qayerda isiydi va qayerga ketadi?",
+       "end": "Suv quvurdan keldi, qozonda isidi, keyin esa kanalizatsiyaga ketdi."
+      }
+     ],
+     "why": [
+      {
+       "q": "Nega gʻishtlar tik ustun emas, surib teriladi?",
+       "a": "Shunda devor ajralib ketmaydi",
+       "b": "Kamroq gʻisht ketadi",
+       "c": "Shunda tezroq",
+       "hint": "Kubiklardan ikkita ustun va bitta surma devor qur. Qaysi biri mustahkam?",
+       "because": "Har bir gʻisht pastdagi ikkitasini ushlab turadi va devor ajralmaydi."
+      },
+      {
+       "q": "Nega qor koʻp joyda tomlar qiya boʻladi?",
+       "a": "Qor oʻzi sirgʻalib tushadi",
+       "b": "Quyoshga yaqinroq",
+       "c": "Chiqish osonroq",
+       "hint": "Tik tepalikda qor nima qiladi?",
+       "because": "Qor juda ogʻir. Qiya tomdan u sirgʻalib tushadi va tomni bosib qoʻymaydi."
+      },
+      {
+       "q": "Nega derazada bitta emas, ikkita oyna bor?",
+       "a": "Orasidagi havo issiqni saqlaydi",
+       "b": "Ikkinchisi zaxira",
+       "c": "Qorongʻiroq boʻlishi uchun",
+       "hint": "Qaysi biri issiqroq: yupqa kurtkami yoki ichi havoga toʻla puxovikmi?",
+       "because": "Oynalar orasida havo bor. U sovuqni oʻtkazmaydi, xuddi kurtkadagi par kabi."
+      },
+      {
+       "q": "Nega poydevor yer ichiga chuqur quriladi?",
+       "a": "Chuqurda yer muzlamaydi",
+       "b": "Uy pastroq boʻlishi uchun",
+       "c": "Uni oʻgʻirlashmasin deb",
+       "hint": "Muzlagan suv idishni yorib yuboradi. Yerda ham suv bor.",
+       "because": "Qishda yerning usti muzlab shishadi va uyni itaradi. Chuqurda esa u tinch turadi."
+      },
+      {
+       "q": "Kranning orqasida nega ogʻir yuk bor?",
+       "a": "Kran yiqilmasligi uchun",
+       "b": "Bu zaxira plita",
+       "c": "Shamol uchirmasligi uchun",
+       "hint": "Tebranma taxtada faqat bir kishi oʻtirsa, nima boʻladi?",
+       "because": "Oldinda ogʻir plita, orqada yuk. Ular bir-birini tenglashtiradi, xuddi tebranma taxtadagi ikki bola kabi."
+      }
+     ],
      "early": {
       "base": "Poydevor chuqurga quyiladi. Chuqur hali yoʻq.",
       "wall": "Devorni qoʻyish uchun joy yoʻq. Uning tagida nima boʻlishi kerak?",
@@ -5116,7 +5823,11 @@
       "Chiroqlar yonmayapti. Elektrik nimani tekshiradi?",
       "Yomgʻirdan keyin shiftda hoʻl dogʻ bor. Nimani tuzatamiz?",
       "Xona sovuq, shamol kiryapti. Issiqlik qayerdan chiqib ketyapti?",
-      "Devor yorildi: uy biroz choʻkdi. Uning tagida nima boʻsh?"
+      "Devor yorildi: uy biroz choʻkdi. Uning tagida nima boʻsh?",
+      "Choynak, dazmol va pech birga yoqildi va butun uyda chiroq oʻchdi. Qayerga boramiz?",
+      "Sovuq suv oqyapti, issiq suv esa yoʻq, batareyalar ham sovidi. Nimani tekshiramiz?",
+      "Suv rakovinaga oqyapti, lekin undan ketmayapti. Nima tiqilib qoldi?",
+      "Derazalar yopiq, qozon isityapti, devorlar esa baribir sovuq. Devorda nima yetishmayapti?"
      ]
     }
    },
@@ -6418,6 +7129,7 @@
   "1f4d6",
   "270f",
   "1faa8",
+  "1f50d",
   "1f33b",
   "1f337",
   "1f33c",
@@ -6427,7 +7139,53 @@
   "1f33d",
   "1fabb",
   "1f347",
-  "1f33f"
+  "1f33f",
+  "1f332",
+  "1f333",
+  "1f337",
+  "1f339",
+  "1f33b",
+  "1f33c",
+  "1f33e",
+  "1f33f",
+  "1f344",
+  "1f388",
+  "1f3a0",
+  "1f3d5",
+  "1f3e0",
+  "1f3e1",
+  "1f404",
+  "1f407",
+  "1f408",
+  "1f40c",
+  "1f40e",
+  "1f411",
+  "1f413",
+  "1f415",
+  "1f41e",
+  "1f43f",
+  "1f54a",
+  "1f680",
+  "1f682",
+  "1f697",
+  "1f69c",
+  "1f6b2",
+  "1f6d6",
+  "1f6dd",
+  "1f986",
+  "1f989",
+  "1f98b",
+  "1f98c",
+  "1f994",
+  "1f9fa",
+  "1fa81",
+  "1fa91",
+  "1fab5",
+  "1fabb",
+  "26bd",
+  "26f2",
+  "26f5",
+  "26fa"
  ],
  "plants": [
   "1f33b",
@@ -7197,12 +7955,19 @@
     "light",
     "spring"
    ],
-   "chain": [
-    "tank",
-    "engine",
-    "gearbox",
-    "shaft",
-    "wheel"
+   "chains": [
+    [
+     "tank",
+     "engine",
+     "gearbox",
+     "shaft",
+     "wheel"
+    ],
+    [
+     "tank",
+     "engine",
+     "exhaust"
+    ]
    ],
    "assemble": false,
    "fix": [
@@ -7212,7 +7977,17 @@
     "tank",
     "brake",
     "exhaust",
-    "wheel"
+    "wheel",
+    "tank",
+    "shaft",
+    "steer"
+   ],
+   "why": [
+    "wheel",
+    "gearbox",
+    "brake",
+    "battery",
+    "engine"
    ]
   },
   "space": {
@@ -7228,15 +8003,23 @@
     "uranus",
     "neptune"
    ],
-   "chain": [
-    "mercury",
-    "venus",
-    "earth",
-    "mars",
-    "jupiter",
-    "saturn",
-    "uranus",
-    "neptune"
+   "chains": [
+    [
+     "mercury",
+     "venus",
+     "earth",
+     "mars",
+     "jupiter",
+     "saturn",
+     "uranus",
+     "neptune"
+    ],
+    [
+     "jupiter",
+     "saturn",
+     "earth",
+     "moon"
+    ]
    ],
    "assemble": false,
    "fix": [
@@ -7244,7 +8027,16 @@
     "sun",
     "mars",
     "earth",
-    "saturn"
+    "saturn",
+    "venus",
+    "jupiter"
+   ],
+   "why": [
+    "earth",
+    "moon",
+    "sun",
+    "moon",
+    "neptune"
    ]
   },
   "body": {
@@ -7259,11 +8051,23 @@
     "bone",
     "muscle"
    ],
-   "chain": [
-    "mouth",
-    "gullet",
-    "stomach",
-    "gut"
+   "chains": [
+    [
+     "mouth",
+     "gullet",
+     "stomach",
+     "gut"
+    ],
+    [
+     "lungs",
+     "heart",
+     "muscle"
+    ],
+    [
+     "brain",
+     "muscle",
+     "bone"
+    ]
    ],
    "assemble": false,
    "fix": [
@@ -7271,7 +8075,16 @@
     "lungs",
     "bone",
     "brain",
-    "muscle"
+    "muscle",
+    "gullet",
+    "gut"
+   ],
+   "why": [
+    "heart",
+    "mouth",
+    "bone",
+    "lungs",
+    "brain"
    ]
   },
   "house": {
@@ -7284,17 +8097,27 @@
     "slab",
     "roof",
     "window",
-    "stairs",
+    "boiler",
+    "panel",
+    "insul",
+    "drain",
     "pipe",
     "wire"
    ],
-   "chain": [
-    "pit",
-    "base",
-    "wall",
-    "slab",
-    "roof",
-    "window"
+   "chains": [
+    [
+     "pit",
+     "base",
+     "wall",
+     "slab",
+     "roof",
+     "window"
+    ],
+    [
+     "pipe",
+     "boiler",
+     "drain"
+    ]
    ],
    "assemble": true,
    "fix": [
@@ -7302,7 +8125,18 @@
     "wire",
     "roof",
     "window",
-    "base"
+    "base",
+    "panel",
+    "boiler",
+    "drain",
+    "insul"
+   ],
+   "why": [
+    "wall",
+    "roof",
+    "window",
+    "base",
+    "crane"
    ]
   }
  },

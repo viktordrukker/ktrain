@@ -58,6 +58,7 @@ export class MoneyGame extends AnswerGame {
     this.eq.classList.add("hide");
     this.prompt = [voice.game("pay")];
     this.after = sayNum(price);
+    this.token = () => picture(cp);
     const plate = el("div", "plate");
     const total = el("div", "total");
     const draw = () => {
@@ -159,6 +160,7 @@ export class MoneyGame extends AnswerGame {
     this.eq.classList.add("hide");
     this.prompt = [voice.game("enough")];
     this.after = sayNum(have);
+    this.token = () => picture(cp);
     const ctl = el("div", "m-ctl");
     const btns = pack(this.ctx.lang).clock.yes.map((t, i) => {
       const b = this.button(t, "word", () => ((i === 0) === yes ? void this.solved(b) : this.wrong()));

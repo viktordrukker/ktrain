@@ -8,6 +8,7 @@
 import type { KeyHit } from "../input";
 import { BaseGame, el, picture, shuffle, center, praiseClip } from "./common";
 import { voice } from "../content";
+import { shapeEl } from "./choice";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save } from "../store";
@@ -366,10 +367,13 @@ export class RobotGame extends BaseGame {
     if (this.fails === 0) {
       const w = (progress.levels["robot:wins"] ?? 0) + 1;
       progress.levels["robot:wins"] = w;
-      if (w >= 3 * (this.tier + 1) && this.tier < TIERS.length - 1) progress.levels["robot"] = this.tier + 1;
+      if (w >= 2 && this.tier < TIERS.length - 1) {
+        progress.levels["robot"] = this.tier + 1;
+        progress.levels["robot:wins"] = 0;
+      }
     }
     save();
-    const rewarded = this.ctx.reward(x, y);
+    const rewarded = this.ctx.reward(x, y, shapeEl("star", "#e0a93f"));
     await say(this.ctx.lang, [praiseClip(this.ctx.lang)]);
     if (!this.alive) return;
     await rewarded;

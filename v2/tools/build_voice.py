@@ -38,9 +38,13 @@ def clips(lang, L):
     for t, T in L["topics"].items():
         for k, p in T["parts"].items():
             c[f"ca_{t}_{k}"] = f"{p['name']}. {p['does']}"
-            c[f"cw_{t}_{k}"] = fill(G["where"], X=p["name"] if t == "space" else p["name"].lower()) + " " + p["does"]
             c[f"cq_{t}_{k}"] = p["ask"]
-        c[f"cc_{t}"] = T["ask"]; c[f"ce_{t}"] = T["end"]
+        for i, x in enumerate(T["chains"]):  # the first one keeps its short name
+            n = f"{t}_{i}" if i else t
+            c[f"cc_{n}"] = x["ask"]; c[f"ce_{n}"] = x["end"]
+        for i, x in enumerate(T["why"]):
+            c[f"wq_{t}_{i}"] = x["q"]; c[f"wh_{t}_{i}"] = x["hint"]; c[f"wb_{t}_{i}"] = x["because"]
+            for k in "abc": c[f"w{k}o_{t}_{i}"] = x[k] + "."
         for k, x in T["early"].items(): c[f"cn_{t}_{k}"] = x
         for i, f in enumerate(T["fix"]): c[f"cd_{t}_{i}"] = f
     for i, x in enumerate(L["clock"]["hour"]): c[f"ck_{i + 1}"] = x
@@ -64,9 +68,10 @@ async def gen(text, voice, rate, path, sem):
     async with sem:
         for attempt in range(4):
             try:
-                await edge_tts.Communicate(text, voice, rate=rate, pitch="+4Hz").save(path); return
+                await edge_tts.Communicate(text, voice, rate=rate, pitch="+4Hz").save(path); return True
             except Exception as e:
-                if attempt == 3: print("FAIL", path, text, e)
+                if os.path.exists(path): os.remove(path)
+                if attempt == 3: print("FAIL", path, text, type(e).__name__, flush=True)
                 await asyncio.sleep(1 + attempt * 2)
 
 async def main():
@@ -82,7 +87,11 @@ async def main():
             key = f"{L['voice']}|{L.get('rate','')}|{text}"
             have = os.path.exists(p) and os.path.getsize(p) > 0
             if have and (old.get(name) == key or (old.get(name, "").startswith("local:") and old[name].endswith("|" + text))): continue
-            jobs.append(gen(text, L["voice"], L.get("rate", "+0%"), p, sem)); old[name] = key
+            async def one(name=name, text=text, p=p, key=key):
+                if await gen(text, L["voice"], L.get("rate", "+0%"), p, sem):
+                    old[name] = key
+                    json.dump(old, open(idx_path, "w"), ensure_ascii=False, indent=0)
+            old.pop(name, None); jobs.append(one())
         print(lang, len(want), "clips,", len(jobs), "to generate", flush=True)
         await asyncio.gather(*jobs)
         for f in os.listdir(d):  # drop clips no longer used
@@ -92,7 +101,7 @@ async def main():
                 if f.endswith(".mp3") and f[:-4] in want:
                     shutil.copyfile(os.path.join(custom, lang, f), os.path.join(d, f)); old[f[:-4]] = "custom"
                     print("custom:", lang, f)
-        json.dump({k: v for k, v in old.items() if k in want}, open(idx_path, "w"), ensure_ascii=False, indent=0)
+        json.dump({k: v for k, v in old.items() if k in want and os.path.exists(os.path.join(d, k + ".mp3"))}, open(idx_path, "w"), ensure_ascii=False, indent=0)
 if __name__ == "__main__":
     content = json.load(open(sys.argv[1])); out = sys.argv[2]
     custom = sys.argv[3] if len(sys.argv) > 3 else None

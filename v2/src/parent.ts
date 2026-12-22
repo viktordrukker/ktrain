@@ -282,7 +282,7 @@ function openPanel(hooks: ParentHooks) {
     const lang = settings.lang;
     const L = pack(lang);
     const day = walk(lang);
-    prog.replaceChildren(el("p", "tip", `Сегодня пройдено занятий: ${day.done} из ${day.steps.length}. Всего прогулок: ${progress.garden.length}.`));
+    prog.replaceChildren(el("p", "tip", `Сегодня пройдено занятий: ${day.done} из ${day.steps.length}. Всего прогулок: ${progress.walks}.`));
     const grid = el("div", "prog-grid");
     for (const id of L.order) {
       const b = box(findKey(lang, id));
@@ -352,7 +352,7 @@ function openPanel(hooks: ParentHooks) {
   };
   danger.append(reset, exit);
   p.append(danger);
-  p.append(el("p", "tip credits", "Пейзажи и лисёнок нарисованы для этой игры. Предметы: Noto Emoji (Google, Apache 2.0), перерисованные под гуашь. Шрифт: Andika (SIL, OFL), сделан для тех, кто учится читать. Голос: синтез Microsoft Edge."));
+  p.append(el("p", "tip credits", "Пейзажи и лисёнок нарисованы для этой игры. Предметы: Noto Emoji (Google, Apache 2.0), перерисованные под гуашь. Шрифт: Andika (SIL, OFL), сделан для тех, кто учится читать. Голос: синтез Microsoft Edge."), el("p", "tip credits", `Версия от ${new Date(`${__BUILT__}:00Z`).toLocaleString("ru", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" })}. Новая версия открывается сама при следующем входе.`));
   o.append(p);
 }
 

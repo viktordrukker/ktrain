@@ -25,6 +25,8 @@ export interface ReadWord {
 /** Pictures placed in a square: [picture, x %, y %, width %]. */
 export type Scene = [string, number, number, number][];
 export type TopicId = "car" | "space" | "body" | "house";
+/** Answers to a "why" question; "a" is the right one. */
+export type WhyKey = "a" | "b" | "c";
 export interface LangPack {
   name: string;
   flag: string;
@@ -42,7 +44,7 @@ export interface LangPack {
   sentences: string[][]; // by group; same order as content.scenes
   doIt: Record<"digit" | "letter" | "word" | "sum" | "space", string>;
   typePhrases: string[];
-  topics: Record<TopicId, { parts: Record<string, { name: string; label: string; does: string; ask: string }>; ask: string; end: string; early: Record<string, string>; fix: string[] }>;
+  topics: Record<TopicId, { parts: Record<string, { name: string; label: string; does: string; ask: string }>; chains: { ask: string; end: string }[]; why: Record<WhyKey | "q" | "hint" | "because", string>[]; early: Record<string, string>; fix: string[] }>;
   clock: { hour: string[]; half: string[]; later: string[]; yes: [string, string] };
   comics: { frames: string[]; options: { do: string; then: string }[] }[];
 }
@@ -74,7 +76,7 @@ interface Content {
   plants: string[];
   scenes: Scene[][];
   stories: ({ pic: string; n: number } & Record<Lang, string>)[];
-  topics: Record<TopicId, { parts: string[]; chain: string[]; assemble: boolean; fix: string[] }>;
+  topics: Record<TopicId, { parts: string[]; chains: string[][]; assemble: boolean; fix: string[]; why: string[] }>;
   shop: [string, number][]; // picture, price
   comics: { id: string; frames: { bg: string; s: Scene }[]; options: { icon: Scene[number]; good: boolean; s: Scene }[] }[];
   ui: { home: string; point: string };
@@ -91,7 +93,7 @@ export const fid = (s: string) => [...s].map((c) => c.codePointAt(0)!.toString(1
 
 export type GamePhrase =
   | "next" | "missing" | "pairs" | "robotGo" | "robotPlan" | "robotBump" | "robotStars" | "robotFix" | "bpCopy" | "bpMirror" | "bpAlmost"
-  | "walkStart" | "walkNext" | "plant" | "planted" | "evening" | "slow" | "trace" | "again"
+  | "walkStart" | "walkNext" | "found" | "valley" | "tooMany" | "tooFew" | "tipNext" | "tipTable" | "evening" | "slow" | "trace" | "again"
   | "readFind" | "readPic" | "readWord" | "readSent" | "readDo" | "typeCopy" | "typeEar" | "typePhrase" | "typeName"
   | "line" | "ten" | "scale" | "build" | "which" | "seq" | "cmp" | "solve" | "plus" | "minus" | "equals" | "partHere"
   | "pay" | "coins" | "enough" | "change" | "both" | "clockRead" | "clockSet" | "clockHelp";
@@ -109,11 +111,14 @@ export const voice = {
   phrase: (i: number) => `tp_${i}`,
   story: (i: number) => `sm_${i}`,
   part: (t: TopicId, id: string) => `ca_${t}_${id}`,
-  partWhere: (t: TopicId, id: string) => `cw_${t}_${id}`,
   partAsk: (t: TopicId, id: string) => `cq_${t}_${id}`,
   fix: (t: TopicId, i: number) => `cd_${t}_${i}`,
-  chainAsk: (t: TopicId) => `cc_${t}`,
-  chainEnd: (t: TopicId) => `ce_${t}`,
+  chainAsk: (t: TopicId, i: number) => `cc_${t}${i ? `_${i}` : ""}`,
+  chainEnd: (t: TopicId, i: number) => `ce_${t}${i ? `_${i}` : ""}`,
+  why: (t: TopicId, i: number) => `wq_${t}_${i}`,
+  whyOption: (t: TopicId, i: number, k: WhyKey) => `w${k}o_${t}_${i}`,
+  whyHint: (t: TopicId, i: number) => `wh_${t}_${i}`,
+  because: (t: TopicId, i: number) => `wb_${t}_${i}`,
   tooEarly: (t: TopicId, id: string) => `cn_${t}_${id}`,
   /** full hour, half past, "what time in n hours" */
   hour: (h: number) => `ck_${h}`,

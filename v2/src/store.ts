@@ -31,13 +31,17 @@ export interface Progress {
   finds: Record<string, number>; // "ru:А" -> times found
   seen: Record<string, number>; // tasks solved without a miss
   levels: Record<string, number>; // per game difficulty
+  probe: Record<string, number>; // how big the jumps are while the right level is being looked for; 0 = found
   srs: Record<string, { b: number; d: number }>; // spaced repetition: box and the day number when it is due
   last: Record<string, number>; // "ru:count" -> day number of the last practice
   log: LogEntry[];
   time: Record<string, number>; // "2026-12-21" -> seconds played
   bonus: Record<string, number>; // extra seconds allowed by a parent that day
-  days: Partial<Record<Lang, { date: string; steps: GameId[]; done: number; planted: boolean }>>;
-  garden: string[]; // plants, one for every finished walk
+  days: Partial<Record<Lang, { date: string; steps: GameId[]; done: number; planted: boolean; finds?: string[] }>>;
+  garden: string[]; // plants of the earlier version, moved into the valley
+  valley: { p: string; x: number; y: number }[]; // her own place: piece and where it stands, in %
+  bag: string[]; // found, not placed yet
+  walks: number; // finished walks
 }
 
 const SKEY = "ktrain2.settings";
@@ -45,7 +49,7 @@ const PKEY = "ktrain2.progress";
 
 const defaults: Settings = { lang: "ru", sfx: 0.5, voice: true, lowercase: false, music: false, place: "auto", limit: 20, name: "" };
 const emptyProgress = (): Progress => ({
-  v: 0, finds: {}, seen: {}, levels: {}, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [],
+  v: 0, finds: {}, seen: {}, levels: {}, probe: {}, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [], valley: [], bag: [], walks: 0,
 });
 
 function load<T>(key: string, fallback: T): T {
@@ -60,6 +64,11 @@ function load<T>(key: string, fallback: T): T {
 export const settings: Settings = load(SKEY, defaults);
 export const progress: Progress = load(PKEY, emptyProgress());
 
+if (progress.garden.length) {
+  progress.walks = progress.garden.length;
+  progress.valley.push(...progress.garden.slice(-28).map((p, i) => ({ p, x: 14 + (i % 7) * 11, y: 56 + Math.floor(i / 7) * 11 })));
+  progress.garden = [];
+}
 if (!["ru", "en", "uz"].includes(settings.lang)) settings.lang = "ru";
 if (settings.place !== "auto" && !PLACES.includes(settings.place)) settings.place = "auto";
 

@@ -20,6 +20,9 @@ export interface Round {
   praise?: boolean; // false: the "after" line already says enough
   header?: HTMLElement;
   rows?: boolean; // wide cards for written words
+  wrong?: (i: number) => string[]; // what she has chosen instead: "this says NA"
+  tip?: string[]; // said after the first miss: where to look
+  token?: Element; // for the row on top; by default the right card
 }
 
 const SHAPE_SVG: Record<string, string> = {
@@ -34,6 +37,13 @@ export function shapeEl(id: string, color: string): HTMLElement {
   const d = el("div", "shape");
   d.innerHTML = `<svg viewBox="0 0 100 100" fill="${color}" stroke="rgba(0,0,0,.18)" stroke-width="3">${SHAPE_SVG[id]}</svg>`;
   return d;
+}
+
+/** The right card for the row on top; written words keep their colours. */
+function small(o?: HTMLElement): Element | undefined {
+  const c = o?.cloneNode(true) as HTMLElement | undefined;
+  c?.classList.toggle("tok", c.classList.contains("read-word"));
+  return c;
 }
 
 export abstract class ChoiceGame extends BaseGame {
@@ -144,7 +154,10 @@ export abstract class ChoiceGame extends BaseGame {
       void card.offsetWidth;
       card.classList.add("shake");
       if (this.misses >= 2) this.cards()[r.correct].classList.add("glow");
-      if (this.misses % 2 === 1) say(this.ctx.lang, r.prompt);
+      const told = r.wrong?.(i) ?? [];
+      if (told.length) say(this.ctx.lang, told);
+      else if (this.misses === 1) say(this.ctx.lang, r.tip ?? r.prompt);
+      else if (this.misses % 2 === 1) say(this.ctx.lang, r.prompt);
       return;
     }
     card.classList.add("right");
@@ -169,7 +182,7 @@ export abstract class ChoiceGame extends BaseGame {
     save();
     await say(this.ctx.lang, after, { gap: 180 });
     if (!(await this.wait(350))) return;
-    await this.ctx.reward(x, y);
+    await this.ctx.reward(x, y, r.token ?? small(r.options[r.correct]));
     if (this.alive) this.next();
   }
 }
@@ -202,7 +215,7 @@ export class LogicGame extends ChoiceGame {
     const opts = shuffle([0, 1, 2]);
     return {
       id: `next:${pat.join("")}`, prompt: [voice.game("next")], header,
-      options: opts.map((k) => shapeEl(items[k][0].id, items[k][1].hex)), correct: opts.indexOf(want), after: [voice.shapeName(items[want][0])],
+      options: opts.map((k) => shapeEl(items[k][0].id, items[k][1].hex)), correct: opts.indexOf(want), after: [voice.shapeName(items[want][0])], tip: [voice.game("tipNext")],
     };
   }
 
@@ -234,6 +247,6 @@ export class LogicGame extends ChoiceGame {
     const wrong: (typeof t)[] = [];
     for (const o of shuffle(all).sort((a, b) => Number(b.s === t.s || b.c === t.c) - Number(a.s === t.s || a.c === t.c))) if (wrong.length < 3 && !wrong.some((w) => same(w, o))) wrong.push(o);
     const opts = shuffle([t, ...wrong]);
-    return { id: `table${n}`, prompt: [voice.game("missing")], header, options: opts.map((o) => shapeEl(o.s.id, o.c.hex)), correct: opts.indexOf(t), after: [voice.shapeName(t.s), voice.colorName(t.c)] };
+    return { id: `table${n}`, prompt: [voice.game("missing")], header, options: opts.map((o) => shapeEl(o.s.id, o.c.hex)), correct: opts.indexOf(t), after: [voice.shapeName(t.s), voice.colorName(t.c)], tip: [voice.game("tipTable")] };
   }
 }

@@ -9,8 +9,9 @@ export interface Ctx {
   lang: Lang;
   stage: HTMLElement;
   kbd: OnScreenKeyboard | null;
-  /** one round done; on the daily walk the last one ends the activity (then it never resolves) */
-  reward(x?: number, y?: number): Promise<void>;
+  /** one round done; on the daily walk the last one ends the activity (then it never resolves).
+   *  The token is what she has just made, small: it goes to the row on top. */
+  reward(x?: number, y?: number, token?: Element): Promise<void>;
   mascot(m: Mood): void;
   celebrate(x?: number, y?: number, big?: boolean): void;
   /** a wrong try: used to choose the next level, never shown to the child */

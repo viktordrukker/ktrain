@@ -1,7 +1,9 @@
 """The encyclopedia: pictures whose parts can be named, read, explained and put in order. Same shape for every topic:
 parts {id: (name, label to read, what it does, riddle)}, chain (order, question, story at the end), fix (part, puzzle).
+More chains, harder puzzles and the "why" questions are in why.py. No part is here only to be named: she knows what stairs are.
 The drawings live in src/topics/*.ts with the same part ids."""
 from curriculum import CAR, CAR_CHAIN, CAR_FIX, SAY
+from why import CHAINS, FIX, WHY
 
 SPACE = {
  "ru": {
@@ -78,42 +80,51 @@ BODY = {
 }
 HOUSE = {
  "ru": {
-  "digger":("Экскаватор","ЭКСКАВАТОР","Он роет землю большим ковшом.","Кто роет яму для дома?"),
-  "crane":("Кран","КРАН","Он поднимает тяжёлые плиты и кирпичи на высоту.","Что поднимает тяжёлое наверх?"),
+  "digger":("Экскаватор","ЭКСКАВАТОР","Он роет землю большим ковшом.","Кто переносит землю ковшом, когда нужна яма?"),
+  "crane":("Кран","КРАН","Он поднимает тяжёлые плиты и кирпичи на высоту.","Что поднимет плиту, которую не поднимут и сто человек?"),
   "pit":("Котлован","КОТЛОВАН","Это яма под домом. В ней делают фундамент.","С какой ямы начинают строить дом?"),
   "base":("Фундамент","ФУНДАМЕНТ","Он из бетона и стали. На нём стоит весь дом.","На чём стоит весь дом?"),
-  "wall":("Стена","СТЕНА","Кирпичи кладут со сдвигом и скрепляют раствором, поэтому стена крепкая.","Что складывают из кирпичей?"),
+  "wall":("Стена","СТЕНА","Кирпичи кладут со сдвигом и скрепляют раствором, поэтому стена крепкая.","Что держит на себе плиту и крышу?"),
   "slab":("Плита","ПЛИТА","Она сразу и потолок первого этажа, и пол второго.","Что сразу и пол, и потолок?"),
   "roof":("Крыша","КРЫША","Она наклонная, чтобы дождь и снег скатывались.","По чему скатываются дождь и снег?"),
   "window":("Окно","ОКНО","Оно пропускает свет, а двойное стекло держит тепло.","Что пропускает свет и держит тепло?"),
-  "stairs":("Лестница","ЛЕСТНИЦА","По ней поднимаются на второй этаж.","По чему поднимаются на второй этаж?"),
-  "pipe":("Труба","ТРУБА","По ней течёт вода на кухню и в ванную.","По чему течёт вода?"),
+  "boiler":("Котёл","КОТЁЛ","Он греет воду для крана и для батарей.","Что греет воду и батареи?"),
+  "panel":("Щиток","ЩИТОК","Если провода перегружены, он сам отключает свет, чтобы не было пожара.","Что само отключает свет, чтобы не было пожара?"),
+  "insul":("Утеплитель","УТЕПЛИТЕЛЬ","Он мягкий, внутри много воздуха, поэтому тепло остаётся дома.","Что в стене работает как тёплая куртка?"),
+  "drain":("Канализация","КАНАЛИЗАЦИЯ","По этой толстой трубе грязная вода уходит на очистку.","Куда уходит грязная вода?"),
+  "pipe":("Труба","ТРУБА","По ней течёт вода на кухню и в ванную.","По чему чистая вода поднимается на второй этаж?"),
   "wire":("Провод","ПРОВОД","По нему электричество идёт к лампам.","По чему электричество идёт к лампам?"),
  },
  "en": {
-  "digger":("Digger","DIGGER","It digs the ground with a big bucket.","What digs the hole for a house?"),
-  "crane":("Crane","CRANE","It lifts heavy slabs and bricks high up.","What lifts heavy things up?"),
+  "digger":("Digger","DIGGER","It digs the ground with a big bucket.","What carries soil in a bucket when we need a pit?"),
+  "crane":("Crane","CRANE","It lifts heavy slabs and bricks high up.","What lifts a slab that a hundred people cannot lift?"),
   "pit":("Pit","PIT","It is the hole under the house. The foundation goes in it.","Which hole does a house start with?"),
   "base":("Foundation","FOUNDATION","It is made of concrete and steel. The whole house stands on it.","What does the whole house stand on?"),
-  "wall":("Wall","WALL","Bricks are laid with a shift and joined with mortar, so the wall is strong.","What is made of bricks?"),
+  "wall":("Wall","WALL","Bricks are laid with a shift and joined with mortar, so the wall is strong.","What holds up the slab and the roof?"),
   "slab":("Slab","SLAB","It is the ceiling of the first floor and the floor of the second.","What is a floor and a ceiling at once?"),
   "roof":("Roof","ROOF","It is sloped so that rain and snow slide off.","What do rain and snow slide off?"),
   "window":("Window","WINDOW","It lets the light in, and double glass keeps the warmth.","What lets light in and keeps warmth?"),
-  "stairs":("Stairs","STAIRS","We climb them to the second floor.","What do we climb to the second floor?"),
-  "pipe":("Pipe","PIPE","Water runs through it to the kitchen and the bathroom.","What does water run through?"),
+  "boiler":("Boiler","BOILER","It heats water for the taps and the radiators.","What heats the water and the radiators?"),
+  "panel":("Fuse box","FUSES","If the wires are overloaded, it switches the light off to prevent a fire.","What switches the light off by itself to prevent a fire?"),
+  "insul":("Insulation","INSULATION","It is soft and full of air, so the warmth stays at home.","What works in the wall like a warm jacket?"),
+  "drain":("Drain","DRAIN","Dirty water leaves through this thick pipe to be cleaned.","Where does the dirty water go?"),
+  "pipe":("Pipe","PIPE","Water runs through it to the kitchen and the bathroom.","How does clean water get up to the second floor?"),
   "wire":("Wire","WIRE","Electricity goes along it to the lamps.","What brings electricity to the lamps?"),
  },
  "uz": {
-  "digger":("Ekskavator","EKSKAVATOR","U katta choʻmichi bilan yer qaziydi.","Uy uchun chuqurni nima qaziydi?"),
-  "crane":("Kran","KRAN","U ogʻir plitalar va gʻishtlarni balandga koʻtaradi.","Ogʻir narsalarni nima koʻtaradi?"),
+  "digger":("Ekskavator","EKSKAVATOR","U katta choʻmichi bilan yer qaziydi.","Chuqur kerak boʻlsa, yerni choʻmichda kim tashiydi?"),
+  "crane":("Kran","KRAN","U ogʻir plitalar va gʻishtlarni balandga koʻtaradi.","Yuz kishi koʻtara olmaydigan plitani nima koʻtaradi?"),
   "pit":("Chuqur","CHUQUR","Bu uy ostidagi chuqur. Unda poydevor quriladi.","Uy qurish qanday joydan boshlanadi?"),
   "base":("Poydevor","POYDEVOR","U beton va temirdan. Butun uy uning ustida turadi.","Butun uy nimaning ustida turadi?"),
-  "wall":("Devor","DEVOR","Gʻishtlarni surib terib, qorishma bilan yopishtirishadi, shuning uchun devor mustahkam.","Gʻishtlardan nima quriladi?"),
+  "wall":("Devor","DEVOR","Gʻishtlarni surib terib, qorishma bilan yopishtirishadi, shuning uchun devor mustahkam.","Plita va tomni nima ushlab turadi?"),
   "slab":("Plita","PLITA","U birinchi qavatning shifti va ikkinchi qavatning poli.","Nima ham pol, ham shift boʻladi?"),
   "roof":("Tom","TOM","U qiya, yomgʻir va qor sirgʻalib tushadi.","Yomgʻir va qor nimadan sirgʻalib tushadi?"),
   "window":("Deraza","DERAZA","U yorugʻlik kiritadi, qoʻsh oyna esa issiqni saqlaydi.","Nima yorugʻlik kiritadi va issiqni saqlaydi?"),
-  "stairs":("Zina","ZINA","Undan ikkinchi qavatga chiqishadi.","Ikkinchi qavatga nima orqali chiqamiz?"),
-  "pipe":("Quvur","QUVUR","Undan oshxona va hammomga suv oqadi.","Suv nimadan oqadi?"),
+  "boiler":("Qozon","QOZON","U kran va batareyalar uchun suvni isitadi.","Suv va batareyalarni nima isitadi?"),
+  "panel":("Elektr qutisi","QUTI","Simlarga ogʻir boʻlsa, yongʻin chiqmasin deb chiroqni oʻzi oʻchiradi.","Yongʻin chiqmasin deb chiroqni nima oʻzi oʻchiradi?"),
+  "insul":("Isitgich qatlam","QATLAM","U yumshoq, ichida havo koʻp, shuning uchun issiqlik uyda qoladi.","Devorda nima issiq kurtka kabi ishlaydi?"),
+  "drain":("Kanalizatsiya","KANALIZATSIYA","Shu yoʻgʻon quvurdan iflos suv tozalashga ketadi.","Iflos suv qayerga ketadi?"),
+  "pipe":("Quvur","QUVUR","Undan oshxona va hammomga suv oqadi.","Toza suv ikkinchi qavatga nimadan chiqadi?"),
   "wire":("Sim","SIM","U orqali chiroqlarga elektr boradi.","Chiroqlarga elektr nima orqali boradi?"),
  },
 }
@@ -152,3 +163,7 @@ TOPICS = {
    ("window","В комнате холодно и дует. Через что уходит тепло?","The room is cold and draughty. Where does the warmth escape?","Xona sovuq, shamol kiryapti. Issiqlik qayerdan chiqib ketyapti?"),
    ("base","По стене пошла трещина: дом немного просел. Что под ним слабое?","There is a crack in the wall: the house has sunk a little. What is weak under it?","Devor yorildi: uy biroz choʻkdi. Uning tagida nima boʻsh?")]},
 }
+for t, T in TOPICS.items():
+    T["fix"] = T["fix"] + FIX.get(t, [])
+    T["why"] = WHY[t]
+    T["chains"] = [(T["chain"], {l: (T["ask"][l], T["end"][l]) for l in ("ru", "en", "uz")})] + CHAINS.get(t, [])

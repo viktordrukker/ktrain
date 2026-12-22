@@ -51,6 +51,8 @@ export abstract class AnswerGame extends BaseGame {
   protected own: (code: string, digit: number | null) => boolean = () => false;
   protected onTyped: (n: number) => void = () => {};
   protected onWrong: () => void = () => {};
+  /** what goes to the row on top; by default the solved sum */
+  protected token: (() => Element) | null = null;
 
   /** Build one task: fill eq and play, set answer, prompt, after, help. */
   protected abstract make(): void;
@@ -96,6 +98,7 @@ export abstract class AnswerGame extends BaseGame {
     this.own = () => false;
     this.onTyped = () => {};
     this.after = [];
+    this.token = null;
     this.play.replaceChildren();
     this.play.className = "math-play";
     this.eq.className = "paper eq";
@@ -163,10 +166,11 @@ export abstract class AnswerGame extends BaseGame {
 
   protected check(n: number) {
     if (n === this.answer) void this.solved();
-    else this.wrong();
+    else this.wrong(this.game === "clock" ? undefined : n);
   }
 
-  protected wrong() {
+  /** The first miss says which way to look, the second shows how to work it out. */
+  protected wrong(n?: number) {
     this.misses++;
     this.ctx.miss();
     sfx.boop();
@@ -176,7 +180,7 @@ export abstract class AnswerGame extends BaseGame {
     this.eq.classList.add("shake");
     this.setBox("");
     this.onWrong();
-    if (this.misses === 1) say(this.ctx.lang, [voice.tryAgain]);
+    if (this.misses === 1) say(this.ctx.lang, [n === undefined ? voice.tryAgain : voice.game(n > this.answer ? "tooMany" : "tooFew")]);
     else {
       this.help();
       say(this.ctx.lang, this.prompt, { gap: 60 });
@@ -198,7 +202,17 @@ export abstract class AnswerGame extends BaseGame {
     save();
     await say(this.ctx.lang, [...this.after, ...somePraise(this.ctx.lang, 0.25)], { gap: 40 });
     if (!(await this.wait(400))) return;
-    await this.ctx.reward(x, y);
+    await this.ctx.reward(x, y, this.token?.() ?? this.sumToken());
     if (this.alive) this.next();
+  }
+
+  /** "3 + 4 = 7", or only the answer where the task was a picture. */
+  private sumToken() {
+    const t = el("span", "tok");
+    const parts = this.eq.matches(".hide, .text, .seq") ? [] : [...this.eq.children].map((c) => c.textContent ?? "");
+    const at = [...this.eq.children].findIndex((c) => c.classList.contains("box"));
+    if (parts.length && at === parts.length - 1) t.append(el("span", "tok-more", parts.slice(0, -1).join("")), el("b", "", parts[at]));
+    else t.append(el("b", "", parts.length && parts.length < 4 ? parts.join("") : this.shown()));
+    return t;
   }
 }

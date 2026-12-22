@@ -239,10 +239,15 @@ export class BlueprintGame extends BaseGame {
     if (this.tries === 0) {
       const w = (progress.levels["blueprint:wins"] ?? 0) + 1;
       progress.levels["blueprint:wins"] = w;
-      if (w >= 3 * (this.tier + 1) && this.tier < TIERS.length - 1) progress.levels["blueprint"] = this.tier + 1;
+      if (w >= 2 && this.tier < TIERS.length - 1) {
+        progress.levels["blueprint"] = this.tier + 1;
+        progress.levels["blueprint:wins"] = 0;
+      }
     }
     save();
-    const rewarded = this.ctx.reward(x, y);
+    const small = this.buildEl.cloneNode(true) as HTMLElement;
+    small.classList.add("tok-board");
+    const rewarded = this.ctx.reward(x, y, small);
     await say(this.ctx.lang, [praiseClip(this.ctx.lang)]);
     if (!this.alive) return;
     await rewarded;

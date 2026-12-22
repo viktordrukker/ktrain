@@ -15,5 +15,11 @@ if ("serviceWorker" in navigator && location.protocol !== "file:" && !import.met
     navigator.serviceWorker.register("./sw.js").catch(() => {});
   };
   addEventListener("voice-ready", register);
+  // a new version took over while nobody was playing yet: show it
+  let had = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (had && document.body.dataset.screen === "start") location.reload();
+    had = true;
+  });
   addEventListener("load", () => setTimeout(register, navigator.serviceWorker.controller ? 3000 : 90000));
 }

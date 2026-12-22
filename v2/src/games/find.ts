@@ -172,7 +172,7 @@ export class FindGame extends BaseGame {
       this.reveal.append(p);
       if (t.unit.word) this.reveal.append(el("div", "word-caption", t.unit.word));
     }
-    const rewarded = this.ctx.reward(x, y);
+    const rewarded = this.ctx.reward(x, y, letterEl("tok", t.label));
     await say(lang, [...t.after, ...somePraise(lang, 0.25)], { gap: 180 });
     if (!this.alive) return;
     await rewarded;

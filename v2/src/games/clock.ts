@@ -27,6 +27,7 @@ export class ClockGame extends AnswerGame {
     const words = half ? pack(lang).clock.half[h - 1] : pack(lang).clock.hour[h - 1];
     const clip = half ? voice.half(h) : voice.hour(h);
     this.ctx.kbd?.el.classList.toggle("still", k === "set");
+    this.token = () => el("span", "tok", k === "later" ? `${this.typedHour}:00` : `${h}:${half ? "30" : "00"}`);
     if (k === "read") {
       this.t = (h % 12) * 60 + (half ? 30 : 0);
       this.answer = h;

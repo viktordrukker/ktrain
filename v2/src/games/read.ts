@@ -107,7 +107,7 @@ export class ReadGame extends ChoiceGame {
       const pool = L.read.filter((w) => w.w.length === 3);
       const t = pickNext(pool, (w) => `en:rd:${w.w}`, (w) => seen(`rd:${w.w}`));
       const list = shuffle([t, ...lookAlikes(t, pool, 2)]);
-      return { id: `rd:${t.w}`, prompt: [voice.game("readFind"), voice.word(t.w)], options: list.map((w) => wordEl({ syl: [w.w] })), correct: list.indexOf(t), after: [voice.word(t.w)] };
+      return { id: `rd:${t.w}`, prompt: [voice.game("readFind"), voice.word(t.w)], options: list.map((w) => wordEl({ syl: [w.w] })), correct: list.indexOf(t), after: [voice.word(t.w)], wrong: (i) => [voice.word(list[i].w)] };
     }
     // МА / АМ / МУ / НА: order and every letter matter
     const c = pick([...L.cons.slice(0, level < 3 ? 5 : L.cons.length)]);
@@ -118,7 +118,7 @@ export class ReadGame extends ChoiceGame {
     const c2 = pick([...L.cons.slice(0, 6)].filter((x) => x !== c));
     const wrong = shuffle([back ? c + v : v + c, back ? v2 + c : c + v2, back ? v + c2 : c2 + v]).slice(0, level < 3 ? 2 : 3);
     const list = shuffle([s, ...wrong]);
-    return { id: `rd:${s}`, prompt: [voice.game("readFind"), voice.syl(s)], options: list.map((x) => wordEl({ syl: [x] })), correct: list.indexOf(s), after: [voice.syl(s)] };
+    return { id: `rd:${s}`, prompt: [voice.game("readFind"), voice.syl(s)], options: list.map((x) => wordEl({ syl: [x] })), correct: list.indexOf(s), after: [voice.syl(s)], wrong: (i) => (L.cons.slice(0, 6).includes(list[i][1]) || L.vows.includes(list[i][1]) ? [voice.syl(list[i])] : []) };
   }
 
   private header(node: HTMLElement) {
@@ -134,7 +134,7 @@ export class ReadGame extends ChoiceGame {
     const spoken = this.ctx.lang !== "en" && t.syl.length > 1;
     return {
       id: `rd:${t.w}`, prompt: [voice.game("readPic")], header: this.header(wordEl(t, spoken ? (s) => void say(this.ctx.lang, [voice.syl(s)]) : undefined)),
-      options: list.map((w) => picture(w.emoji, "pic choice-pic")), correct: list.indexOf(t), after: [voice.word(t.w)],
+      options: list.map((w) => picture(w.emoji, "pic choice-pic")), correct: list.indexOf(t), after: [voice.word(t.w)], wrong: (i) => [voice.word(list[i].w)], token: el("span", "tok", t.w),
     };
   }
 
@@ -156,7 +156,7 @@ export class ReadGame extends ChoiceGame {
     const order = shuffle([0, 1, 2]);
     return {
       id: `st:${g}.${i}`, prompt: [voice.game("readSent")], header: this.header(el("div", "read-line", S[g][i])),
-      options: order.map((k) => sceneEl(content.scenes[g][k])), correct: order.indexOf(i), after: [voice.sentence(g, i)],
+      options: order.map((k) => sceneEl(content.scenes[g][k])), correct: order.indexOf(i), after: [voice.sentence(g, i)], wrong: (k) => [voice.sentence(g, order[k])],
     };
   }
 
@@ -192,7 +192,7 @@ export class ReadGame extends ChoiceGame {
     const dots = el("div", "do-dots");
     want.forEach(() => dots.append(el("i")));
     h.append(dots);
-    return { id: `do:${kind}`, prompt: [voice.game("readDo")], header: h, options: [], correct: -1, after: [] };
+    return { id: `do:${kind}`, prompt: [voice.game("readDo")], header: h, options: [], correct: -1, after: [], token: el("span", "tok", kind === "word" ? text.split(/[\s:]+/).at(-1) : kind === "space" ? "␣" : want.map((c) => c.replace("Digit", "")).length === 1 && kind !== "letter" ? want[0].replace("Digit", "") : (L.units.find((x) => x.keys[0] === want[0])?.label ?? "✓")) };
   }
 
   key(hit: KeyHit) {
