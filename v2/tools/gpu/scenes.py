@@ -18,10 +18,10 @@ def drift(im, t, sec=5.5, z=(1.03, 1.09), a=(.5, .5), b=(.5, .5)):
     k = .5 - .5 * math.cos(math.pi * min(1, t / sec)); return camera(im, z[0] + (z[1] - z[0]) * k, a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
 
 @once
-def sprite(n):
-    """a figure from a white sheet: the white that touches the border goes away"""
+def sprite(n, holes=()):
+    """a figure from a white sheet: the white that touches the border goes away, and the closed white spots listed in holes too"""
     im = Image.open(f"{P}/{n}.webp").convert("RGB"); b = Image.new("RGB", (im.width + 4, im.height + 4), "white"); b.paste(im, (2, 2))
-    ImageDraw.floodfill(b, (0, 0), (255, 0, 255), thresh=60); a = np.asarray(b); m = ~((a[..., 0] == 255) & (a[..., 1] == 0) & (a[..., 2] == 255))
+    [ImageDraw.floodfill(b, q, (255, 0, 255), thresh=60) for q in ((0, 0), *holes)]; a = np.asarray(b); m = ~((a[..., 0] == 255) & (a[..., 1] == 0) & (a[..., 2] == 255))
     m = Image.fromarray((m * 255).astype("uint8")).filter(ImageFilter.MinFilter(3)).filter(ImageFilter.GaussianBlur(.8)); o = Image.new("RGBA", b.size); o.paste(im, (2, 2)); o.putalpha(m); return o.crop(m.getbbox())
 
 def fit(im, h): return im.resize((round(im.width * h / im.height), round(h)), Image.LANCZOS)
