@@ -3,6 +3,7 @@
  *  - Passed levels show the piece they brought and can be played again; the present one glows and fills up; the rest wait as pale clouds.
  *  - At some levels the hero of the season gets new clothes. They are listed here and worn from the page of the heroes.
  */
+import { enliven } from "./figure";
 import { type Lang, content, pack } from "./content";
 import type { GameId } from "./store";
 import { el, picture } from "./games/common";
@@ -81,6 +82,7 @@ export function renderLevels(host: HTMLElement, g: GameId, lang: Lang, icon: HTM
         h.src = heroPic("happy");
         h.alt = "";
         b.append(h);
+        setTimeout(() => void enliven(h));
       }
       if (state === "past") b.append(prize(g, lv));
       else if (dressAt(g, lv)) {
@@ -137,6 +139,7 @@ export function levelCard(g: GameId, level: number, lang: Lang): HTMLElement {
   hero.src = heroPic("cheer");
   hero.alt = "";
   o.append(hero, card);
+  setTimeout(() => void enliven(hero));
   return o;
 }
 

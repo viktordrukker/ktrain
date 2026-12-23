@@ -1317,3 +1317,6 @@ body.on-sky:has(.c-find) .bubble { top: auto; bottom: 3vh; }
 .climb.alive .cloud { z-index: 3; opacity: 1; filter: none; }
 .climb.alive .cloud:not(.on) { opacity: 0; }
 .climb.alive .cloud img { animation: none; }
+
+/* a living figure stands in the place of its picture (figure.ts) */
+img.has-life { display: none !important; }

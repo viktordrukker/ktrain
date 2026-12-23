@@ -249,7 +249,7 @@ content["art"]["stages"] = {d: sorted(f[:-5] for f in os.listdir(f"{_dir}/{d}") 
 content["art"]["mama"] = all(os.path.exists(f"{_pub}/mama/{m}.webp") for m in ("1-calm", "2-hint", "3-smile"))
 content["art"]["wind"] = sorted(f[:-5] for f in os.listdir(f"{_pub}/wind")) if os.path.isdir(f"{_pub}/wind") else []
 content["art"]["blink"] = [w for w in cur.WORLDS if all(os.path.exists(f"{_pub}/heroes/{w}-calm-{k}.webp") for k in ("half", "shut"))]
-content["art"]["scarf"] = [w for w in cur.WORLDS if os.path.exists(f"{_pub}/wind/{w}-scarf.webp") and all(os.path.exists(f"{_pub}/heroes/{w}-{m}-bare.webp") for m in ("calm", "happy", "cheer", "calm-half", "calm-shut"))]
+content["art"]["scarf"] = [w for w in cur.WORLDS if os.path.exists(f"{_pub}/wind/{w}-scarf.webp") and all(os.path.exists(f"{_pub}/heroes/{w}-{m}-bare.webp") for m in ("calm", "happy", "cheer", "think", "calm-half", "calm-shut"))]
 content["art"]["music"] = sorted(f[:-4] for f in os.listdir(f"{_pub}/music") if f.endswith(".mp3")) if os.path.isdir(f"{_pub}/music") else []
 # films that are finished (tools/gpu on the branch v2-media makes them): the words of every shot and where it begins
 _film = os.path.join(_pub, "film"); content["films"] = {}

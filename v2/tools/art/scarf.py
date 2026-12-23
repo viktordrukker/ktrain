@@ -122,7 +122,7 @@ def front(path):
 if __name__ == "__main__":
     h = "sky"
     scarf(f"{PUB}/heroes/{h}-calm.webp", f"{PUB}/wind/{h}-scarf.webp")
-    for mood in ("calm", "happy", "cheer", "calm-half", "calm-shut"):
+    for mood in ("calm", "happy", "cheer", "think", "calm-half", "calm-shut"):
         bare(f"{PUB}/heroes/{h}-{mood}.webp", f"{PUB}/heroes/{h}-{mood}-bare.webp")
     for mood in ("calm", "happy", "cheer", "think"):
         if os.path.exists(f"{PUB}/wind/{h}-{mood}.webp"):

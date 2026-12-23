@@ -3,8 +3,8 @@ start: shown before the first level; mid: one line after some of the levels; end
 EPISODES = {
  "count": {
   "start": [("Библиотека застряла в облаках. Моста впереди нет.", "The library is stuck in the clouds. There is no bridge ahead.", "Kutubxona bulutlarda qolib ketdi. Oldinda koʻprik yoʻq."),
-            ("Но под облаками лежат камни, и они слышат счёт.", "But there are stones under the clouds, and they can hear counting.", "Lekin bulutlar ostida toshlar bor, ular sanashni eshitadi."),
-            ("Сосчитай, и камень всплывёт. Поможешь Айе?", "Count, and a stone comes up. Will you help Aya?", "Sanasang, tosh koʻtariladi. Ayaga yordam berasanmi?")],
+            ("Но маленькие облака слышат, когда считают.", "But the small clouds can hear counting.", "Lekin kichik bulutlar sanashni eshitadi."),
+            ("Сосчитай, и облако поднимется. Поможешь Айе?", "Count, and a cloud comes up. Will you help Aya?", "Sanasang, bulut koʻtariladi. Ayaga yordam berasanmi?")],
   "mid": [("Там было окно.", "There was a window.", "U yerda deraza bor edi."), ("В окне горел свет.", "A light was on in the window.", "Derazada chiroq yonib turardi."),
           ("К двери вели ступеньки.", "Steps led up to the door.", "Eshikka zinalar olib borardi."),
           ("Пахло хлебом.", "It smelled of bread.", "Non hidi kelardi."),
@@ -13,7 +13,7 @@ EPISODES = {
           ("Вечером там зажигали фонарь.", "In the evening they lit a lantern.", "Kechqurun u yerda fonar yoqishardi."), ("Кто-то пел тихую песню.", "Someone sang a quiet song.", "Kimdir sekin qoʻshiq aytardi."),
           ("Меня звали ужинать.", "I was called to supper.", "Meni kechki ovqatga chaqirishardi."), ("Кто-то стоял у двери и ждал.", "Someone stood at the door and waited.", "Kimdir eshik oldida kutib turardi."),
           ("Это мой дом. Я найду его!", "It is my home. I will find it!", "Bu mening uyim. Men uni topaman!")],
-  "end": [("Десять камней всплыли, и мост готов!", "Ten stones are up, and the bridge is ready!", "Oʻnta tosh koʻtarildi, koʻprik tayyor!"),
+  "end": [("Десять облаков поднялись, и мост готов!", "Ten clouds are up, and the bridge is ready!", "Oʻnta bulut koʻtarildi, koʻprik tayyor!"),
           ("Бумажный журавлик ожил и летит впереди.", "The paper crane has come alive and flies ahead.", "Qogʻoz turna jonlandi va oldinda uchyapti.")]},
  "digit": {
   "start": [("В библиотеке десять дверей, и все закрыты.", "There are ten doors in the library, and all of them are shut.", "Kutubxonada oʻnta eshik bor, hammasi yopiq."),

@@ -6,9 +6,10 @@
  */
 import type * as T from "three";
 import { content } from "./content";
+import { Figure } from "./figure";
 import { heroPic, world, worldPath } from "./worlds";
 import { sfx } from "./audio";
-import { BODY, GRAVITY, Ground, JUMPS, Loose, windAt } from "./wind";
+import { BODY, GRAVITY, Ground, JUMPS, windAt } from "./wind";
 
 /** Hop frames, painted: which picture for which moment. Without them the four moods are squeezed and stretched. */
 const FRAMES = { stand: "01", blink: "02", look: "03", crouch: "04", push: "05", rise: "06", top: "07", fall: "08", land: "09", both: "10", up: "11", joy: "12" } as const;
@@ -99,63 +100,11 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
 
   // ---------------------------------------------------------------- the hero
   const hopping = content.art.hop.includes(who);
-  const pics = new Map<string, T.Texture>();
-  const need = hopping ? Object.values(FRAMES).map((f) => `./assets/hop/${who}/${f}.webp`) : ["calm", "happy", "cheer"].map((m) => heroPic(m as "calm", who));
-  // eyes that close: painted over the calm face
-  const lids = !hopping && content.art.blink.includes(who) && /\/heroes\//.test(heroPic("calm", who)) ? ["half", "shut"].map((k) => heroPic("calm", who).replace(".webp", `-${k}.webp`)) : [];
-  need.push(...lids);
-  // the hanging end of the scarf is a layer of its own where it is painted: then the figure under it is the one without it
-  const tail = !hopping && content.art.scarf.includes(who) && need.every((x) => /\/heroes\//.test(x)) ? await tex(`./assets/wind/${who}-scarf.webp`, true) : null;
-  await Promise.all(need.map(async (src) => pics.set(src, await tex(tail ? src.replace(".webp", "-bare.webp") : src, true))));
-  if (!host.isConnected) return (gl.dispose(), null);
   const srcOf = (p: Pose) => (hopping ? `./assets/hop/${who}/${FRAMES[p]}.webp` : heroPic(p === "joy" || p === "top" || p === "rise" ? "cheer" : p === "land" || p === "both" ? "happy" : "calm", who));
-  // how freely the cloth of a picture moves: painted maps beside the heroes
-  const maps = new Map<string, T.Texture>();
-  const mapOf = (src: string) => /\/heroes\/(\w+-\w+)\.webp$/.exec(src)?.[1] ?? "";
-  await Promise.all([...pics.keys()].filter((x) => content.art.wind.includes(mapOf(x))).map(async (x) => {
-    const m = await loader.loadAsync(`./assets/wind/${mapOf(x)}.webp`);
-    m.generateMipmaps = false;
-    m.minFilter = THREE.LinearFilter;
-    maps.set(x, m);
-  }));
-  const paint = (src: string) => {
-    const u = (body.material as T.ShaderMaterial).uniforms;
-    u.map.value = pics.get(src);
-    const m = maps.get(src) ?? maps.get(src.replace(/-(half|shut)\.webp$/, ".webp"));
-    u.free.value = m ?? null;
-    u.live.value = m ? 1 : 0;
-  };
-  const first = pics.get(srcOf("stand"))!;
-  const ratio = (first.image as HTMLImageElement).width / (first.image as HTMLImageElement).height;
-  const body = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), new THREE.ShaderMaterial({
-    transparent: true, depthTest: false,
-    uniforms: { map: { value: first }, free: { value: null }, live: { value: 0 }, time: { value: 0 }, tail: { value: tail }, bend: { value: 0 }, hair: { value: new THREE.Vector2() }, hem: { value: new THREE.Vector2() } },
-    vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    // map of freedom: green hair and strap, blue hems, the brighter the freer; red stays in front of the scarf.
-    // The scarf turns round its knot, the farther from it the more: its length stays the same, so nothing stretches or tears
-    fragmentShader: `uniform sampler2D map, free, tail; uniform float live, time, bend; uniform vec2 hair, hem; varying vec2 v;
-      const vec2 KNOT = vec2(0.511, 0.712); const float SIDE = ${ratio.toFixed(4)}; const float LONG = 0.275;
-      vec2 push(vec2 u) {
-        vec3 f = texture2D(free, u).rgb * live;
-        return f.g * f.g * (hair * vec2(0.075, 0.03) + vec2(sin(time * 5.0 + u.y * 26.0) * 0.0022 * (0.3 + abs(hair.x)), 0.0)) + f.b * f.b * hem * vec2(0.045, 0.012);
-      }
-      void main() {
-        vec2 d = push(v); d = push(v - d); d = push(v - d);
-        gl_FragColor = texture2D(map, v - d);
-        ${tail ? `vec2 q = (v - KNOT) * vec2(SIDE, 1.0);
-        float r = length(q) / LONG;
-        if (r < 1.12) {
-          float a = bend * pow(r, 1.35) + sin(time * 6.5 - r * 5.5) * 0.09 * r * r * (0.25 + abs(bend));
-          q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
-          vec4 s = texture2D(tail, q / vec2(SIDE, 1.0) + KNOT);
-          s.a *= 1.0 - texture2D(free, v).r * live;
-          float over = s.a + gl_FragColor.a * (1.0 - s.a);
-          gl_FragColor = vec4((s.rgb * s.a + gl_FragColor.rgb * gl_FragColor.a * (1.0 - s.a)) / max(over, 0.001), over);
-        }` : ""}
-        if (gl_FragColor.a < 0.004) discard;
-        #include <colorspace_fragment>
-      }`,
-  }));
+  const fig = await Figure.load(THREE, (Object.keys(FRAMES) as Pose[]).map(srcOf));
+  if (!host.isConnected) return (gl.dispose(), null);
+  const body = fig.mesh;
+  const ratio = fig.ratio;
   body.renderOrder = 50;
   const shade = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.ShaderMaterial({
     // darkest right under the soles, and gone before it has an edge
@@ -167,11 +116,12 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
   }));
   shade.renderOrder = 49;
   scene.add(shade, body);
-  (body.material as T.ShaderMaterial).uniforms.live.value = 0;
 
   // ---------------------------------------------------------------- what she stands on: it gives way right under the foot
+  const clouds: T.Texture[] = [];
   const pads = await Promise.all((own?.pads ?? []).map(async (p, i) => {
-    const map = pics.get(p.src) ?? (pics.set(p.src, await tex(p.src)), pics.get(p.src)!);
+    const map = await tex(p.src);
+    clouds.push(map);
     const im = map.image as HTMLImageElement;
     const mat = new THREE.ShaderMaterial({
       transparent: true, depthTest: false,
@@ -224,15 +174,11 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
   let lift = 0;
   let lean = 0;
   let turned = 1;
-  let lid = 0; // 1 half closed, 2 closed
-  const cloth = { scarf: new Loose("scarf"), hair: new Loose("hair"), hem: new Loose("hem") };
   const was = { x: 0, y: 0, t: 0 };
   let standing = -1; // the pad under her feet
   const show = (p: Pose) => {
-    if (pose === p && !lid) return;
     pose = p;
-    lid = 0;
-    paint(srcOf(p));
+    fig.show(srcOf(p));
   };
 
   // ---------------------------------------------------------------- time
@@ -269,14 +215,7 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
       if (hopping && t > nextBlink) {
         show("blink");
         if (t > nextBlink + 0.14) (show("stand"), (nextBlink = t + 2.5 + Math.random() * 3));
-      } else if (lids.length && t > nextBlink) {
-        // 50 ms down, 100 closed, 90 up; sometimes twice, as people do
-        const b = t - nextBlink;
-        const want = b < 0.05 ? 1 : b < 0.15 ? 2 : b < 0.24 ? 1 : 0;
-        if (want !== lid) paint(want ? lids[want - 1] : srcOf(pose));
-        lid = want;
-        if (b >= 0.24) nextBlink = t + (Math.random() < 0.18 ? 0.16 : 2.2 + Math.random() * 3.4);
-      }
+      } else if (!hopping) fig.blink(t);
     }
     const h = size((here.y / H) * 100);
     const metre = h / BODY;
@@ -316,17 +255,7 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
     const top = here.y - lift + under;
     const [bx, by] = was.t ? [(here.x - was.x) / dt / h, -(top - was.y) / dt / h] : [0, 0];
     Object.assign(was, { x: here.x, y: top, t });
-    const air = windAt(t, here.x / W);
-    const mat = (body.material as T.ShaderMaterial).uniforms;
-    cloth.scarf.step(dt, air, bx, by);
-    // aside with the wind; when she falls the end flies up behind her
-    mat.bend.value = Math.max(-1.75, Math.min(1.1, cloth.scarf.x * turned * 0.5 - Math.max(0, cloth.scarf.y) * 0.8));
-    for (const k of ["hair", "hem"] as const) {
-      cloth[k].step(dt, air, bx, by);
-      const calm = k === "hem" ? 0.55 : 1; // trousers are no flag
-      mat[k].value.set(cloth[k].x * turned * calm, cloth[k].y * calm);
-    }
-    mat.time.value = t;
+    fig.step(t, dt, here.x / W, bx, by, turned);
     body.position.set(here.x, -here.y - H * 0.004 + lift - under, 20);
     body.scale.set(h * ratio * turned * (2 - squash) ** 0.8, h * squash, 1);
     body.rotation.z = lean;
@@ -455,10 +384,9 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
       cancelAnimationFrame(raf);
       removeEventListener("pointermove", onMove);
       removeEventListener("deviceorientation", onTilt);
-      pics.forEach((x) => x.dispose());
+      fig.dispose();
+      clouds.forEach((x) => x.dispose());
       shreds.forEach((x) => x.dispose());
-      tail?.dispose();
-      maps.forEach((x) => x.dispose());
       pads.forEach((p) => (p.mesh.geometry.dispose(), p.mat.dispose()));
       bits.forEach((b) => (b.m.geometry.dispose(), b.m.material.dispose()));
       layers.forEach((l) => (l.mesh.geometry.dispose(), (l.mat.uniforms.map.value as T.Texture).dispose(), l.mat.dispose()));

@@ -10,6 +10,7 @@ import { CHAPTERS, type WorldId, met, seasonOf } from "./path";
 import { heroPic, worldScene } from "./worlds";
 import { setTheme, sfx, type Theme } from "./audio";
 import { standing } from "./learn";
+import { enliven } from "./figure";
 
 const key = (g: GameId, part: "start" | "end") => `ep:${g}:${part}`;
 const story = (g: GameId, lang: Lang) => pack(lang).story[g];
@@ -70,6 +71,7 @@ export function playEpisode(g: GameId, part: "start" | "end", lang: Lang, after:
   const skip = el("button", "paper episode-skip", "✕");
   o.append(place, crane, cast, words, skip);
   document.body.append(o);
+  cast.querySelectorAll("img").forEach((h) => void enliven(h));
   void setTheme("film");
   return new Promise((resolve) => {
     let k = -1;
@@ -90,11 +92,13 @@ export function playEpisode(g: GameId, part: "start" | "end", lang: Lang, after:
       words.replaceChildren(p, next);
       // everything takes a small step nearer with every line
       place.style.setProperty("--k", String(k));
-      cast.querySelectorAll(".episode-hero").forEach((h, i) => {
-        h.classList.remove("steps-in");
-        void (h as HTMLElement).offsetWidth;
-        if (k ? i === k % cast.children.length : true) h.classList.add("steps-in");
-      });
+      const heroes = [...cast.querySelectorAll<HTMLElement>("img")];
+      heroes.forEach((h, i) => [h, h.nextElementSibling as HTMLElement | null].forEach((x) => {
+        if (!x || (x !== h && !x.classList.contains("life"))) return;
+        x.classList.remove("steps-in");
+        void x.offsetWidth;
+        if (k ? i === k % heroes.length : true) x.classList.add("steps-in");
+      }));
       if (k) sfx.pop();
       timer = window.setTimeout(turn, 4500 + lines[k].length * 60);
     };

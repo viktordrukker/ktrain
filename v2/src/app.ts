@@ -1,3 +1,4 @@
+import { enliven } from "./figure";
 import { type Lang, content, pack, voice, scriptOf } from "./content";
 import { type GameId, settings, progress, save, freeze, thaw, isFree } from "./store";
 import { KeyGuard, browserGuard, enterFullscreen, exitFullscreen, isFullscreen, type KeyHit } from "./input";
@@ -1099,6 +1100,7 @@ export class App {
   private fox(m: FoxMood) {
     this.foxEl.src = heroPic(m);
     this.foxEl.classList.toggle("tall", isPainted());
+    void enliven(this.foxEl, true);
   }
 
   /** The fox reacts and then sits still again. */

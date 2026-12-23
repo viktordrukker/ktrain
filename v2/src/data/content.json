@@ -1120,8 +1120,8 @@
     "count": {
      "start": [
       "Библиотека застряла в облаках. Моста впереди нет.",
-      "Но под облаками лежат камни, и они слышат счёт.",
-      "Сосчитай, и камень всплывёт. Поможешь Айе?"
+      "Но маленькие облака слышат, когда считают.",
+      "Сосчитай, и облако поднимется. Поможешь Айе?"
      ],
      "mid": [
       "Там было окно.",
@@ -1138,7 +1138,7 @@
       "Это мой дом. Я найду его!"
      ],
      "end": [
-      "Десять камней всплыли, и мост готов!",
+      "Десять облаков поднялись, и мост готов!",
       "Бумажный журавлик ожил и летит впереди."
      ]
     },
@@ -4107,8 +4107,8 @@
     "count": {
      "start": [
       "The library is stuck in the clouds. There is no bridge ahead.",
-      "But there are stones under the clouds, and they can hear counting.",
-      "Count, and a stone comes up. Will you help Aya?"
+      "But the small clouds can hear counting.",
+      "Count, and a cloud comes up. Will you help Aya?"
      ],
      "mid": [
       "There was a window.",
@@ -4125,7 +4125,7 @@
       "It is my home. I will find it!"
      ],
      "end": [
-      "Ten stones are up, and the bridge is ready!",
+      "Ten clouds are up, and the bridge is ready!",
       "The paper crane has come alive and flies ahead."
      ]
     },
@@ -6997,8 +6997,8 @@
     "count": {
      "start": [
       "Kutubxona bulutlarda qolib ketdi. Oldinda koʻprik yoʻq.",
-      "Lekin bulutlar ostida toshlar bor, ular sanashni eshitadi.",
-      "Sanasang, tosh koʻtariladi. Ayaga yordam berasanmi?"
+      "Lekin kichik bulutlar sanashni eshitadi.",
+      "Sanasang, bulut koʻtariladi. Ayaga yordam berasanmi?"
      ],
      "mid": [
       "U yerda deraza bor edi.",
@@ -7015,7 +7015,7 @@
       "Bu mening uyim. Men uni topaman!"
      ],
      "end": [
-      "Oʻnta tosh koʻtarildi, koʻprik tayyor!",
+      "Oʻnta bulut koʻtarildi, koʻprik tayyor!",
       "Qogʻoz turna jonlandi va oldinda uchyapti."
      ]
     },
