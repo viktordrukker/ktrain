@@ -3110,6 +3110,16 @@
       "И прозвучала вторая нота.",
       "Внизу ночной город. С вывесок сыплются буквы."
      ]
+    },
+    "story-3-open": {
+     "title": "Город без букв",
+     "shots": [
+      "Вывески пусты. Никто не найдёт свою дверь.",
+      "Мио, Дана и Соль не знают, что играть.",
+      "Айя подняла букву. Она тёплая!",
+      "Это буква А. Вот её место.",
+      "Дверь узнала хозяйку. Вернём все буквы?"
+     ]
     }
    }
   },
@@ -6027,6 +6037,16 @@
       "Aya remembered her mother's hands.",
       "And a second note rang out.",
       "Below is a city at night. Letters are falling from the signs."
+     ]
+    },
+    "story-3-open": {
+     "title": "The city without letters",
+     "shots": [
+      "The signs are empty. No one can find their door.",
+      "Mio, Dana and Sol do not know what to play.",
+      "Aya picked up a letter. It is warm!",
+      "This is the letter A. Here is its place.",
+      "The door knows its owner. Shall we return every letter?"
      ]
     }
    }
@@ -9009,6 +9029,16 @@
       "Aya onasining qoʻllarini esladi.",
       "Va ikkinchi nota yangradi.",
       "Pastda tungi shahar. Lavhalardan harflar toʻkilyapti."
+     ]
+    },
+    "story-3-open": {
+     "title": "Harfsiz shahar",
+     "shots": [
+      "Lavhalar boʻsh. Hech kim eshigini topolmaydi.",
+      "Mio, Dana va Sol nima chalishni bilmaydi.",
+      "Aya harfni koʻtardi. U iliq ekan!",
+      "Bu A harfi. Mana uning joyi.",
+      "Eshik egasini tanidi. Hamma harfni qaytaramizmi?"
      ]
     }
    }
@@ -13571,6 +13601,13 @@
    17.75,
    26.75,
    31.75
+  ],
+  "story-3-open": [
+   0,
+   8.25,
+   16.25,
+   23.75,
+   30.75
   ]
  }
 }

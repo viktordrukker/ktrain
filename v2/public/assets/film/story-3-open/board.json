@@ -1,0 +1,53 @@
+{
+  "id": "story-3-open",
+  "title": {
+    "ru": "Город без букв",
+    "en": "The city without letters",
+    "uz": "Harfsiz shahar"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "street",
+      "sec": 8,
+      "ru": "Вывески пусты. Никто не найдёт свою дверь.",
+      "en": "The signs are empty. No one can find their door.",
+      "uz": "Lavhalar boʻsh. Hech kim eshigini topolmaydi.",
+      "at": 0
+    },
+    {
+      "id": "band",
+      "sec": 8,
+      "ru": "Мио, Дана и Соль не знают, что играть.",
+      "en": "Mio, Dana and Sol do not know what to play.",
+      "uz": "Mio, Dana va Sol nima chalishni bilmaydi.",
+      "at": 8.25
+    },
+    {
+      "id": "pick",
+      "sec": 7.5,
+      "ru": "Айя подняла букву. Она тёплая!",
+      "en": "Aya picked up a letter. It is warm!",
+      "uz": "Aya harfni koʻtardi. U iliq ekan!",
+      "at": 16.25
+    },
+    {
+      "id": "place",
+      "sec": 7,
+      "ru": "Это буква А. Вот её место.",
+      "en": "This is the letter A. Here is its place.",
+      "uz": "Bu A harfi. Mana uning joyi.",
+      "at": 23.75
+    },
+    {
+      "id": "door",
+      "sec": 8.5,
+      "ru": "Дверь узнала хозяйку. Вернём все буквы?",
+      "en": "The door knows its owner. Shall we return every letter?",
+      "uz": "Eshik egasini tanidi. Hamma harfni qaytaramizmi?",
+      "at": 30.75
+    }
+  ],
+  "sec": 39.0
+}
