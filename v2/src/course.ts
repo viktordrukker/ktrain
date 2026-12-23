@@ -85,7 +85,8 @@ export function answered(numbers: number[], slips: Set<number>, right: boolean) 
   c.total++;
   for (const n of numbers) {
     c.weak[n] = Math.max(0, Math.min(3, (c.weak[n] ?? 0) + (slips.has(n) ? 1.5 : -1)));
-    review(numKey(n), !slips.has(n));
+    // one press beside it is not forgetting: the number only comes more often
+    review(numKey(n), right || !slips.has(n));
   }
   if (again) again.at++;
   else {

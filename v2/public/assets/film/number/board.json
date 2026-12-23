@@ -10,7 +10,7 @@
   "shots": [
     {
       "id": "apples",
-      "sec": 5,
+      "sec": 6.5,
       "ru": "Одно яблоко, два яблока, три яблока.",
       "en": "One apple, two apples, three apples.",
       "uz": "Bitta olma, ikkita olma, uchta olma.",
@@ -18,43 +18,43 @@
     },
     {
       "id": "birds",
-      "sec": 5,
+      "sec": 5.5,
       "ru": "И птиц тоже три.",
       "en": "There are three birds too.",
       "uz": "Qushlar ham uchta.",
-      "at": 5.25
+      "at": 6.75
     },
     {
       "id": "stones",
-      "sec": 4.5,
+      "sec": 5.5,
       "ru": "И камней три.",
       "en": "And three stones.",
       "uz": "Toshlar ham uchta.",
-      "at": 10.25
+      "at": 12.25
     },
     {
       "id": "differ",
-      "sec": 5,
+      "sec": 6.5,
       "ru": "Они совсем разные: яблоко едят, птица летает, камень лежит.",
       "en": "They are quite different: an apple is eaten, a bird flies, a stone lies still.",
       "uz": "Ular butunlay har xil: olma yeyiladi, qush uchadi, tosh yotadi.",
-      "at": 14.75
+      "at": 17.75
     },
     {
       "id": "pairs",
-      "sec": 6,
+      "sec": 7,
       "ru": "Но у каждого яблока есть своя птица и свой камень. Их поровну.",
       "en": "But every apple has a bird and a stone of its own. There are equally many.",
       "uz": "Lekin har bir olmaning oʻz qushi va oʻz toshi bor. Ular teng.",
-      "at": 19.75
+      "at": 24.25
     },
     {
       "id": "digit",
-      "sec": 6,
+      "sec": 6.5,
       "ru": "Это «поровну» и есть число три. Пишут его так.",
       "en": "What they share is the number three. This is how we write it.",
       "uz": "Ular orasidagi shu tenglik uch sonidir. U shunday yoziladi.",
-      "at": 25.75
+      "at": 31.25
     },
     {
       "id": "cubs",
@@ -62,8 +62,8 @@
       "ru": "Следопытов тоже три. А чего ещё бывает три?",
       "en": "There are three trackers too. What else comes in threes?",
       "uz": "Izquvarlar ham uchta. Yana nima uchta boʻladi?",
-      "at": 31.75
+      "at": 37.75
     }
   ],
-  "sec": 36.5
+  "sec": 42.5
 }

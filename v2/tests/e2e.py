@@ -487,7 +487,7 @@ with sync_playwright() as p:
         pw.evaluate("new MutationObserver(() => document.querySelector('.new-world') && (window.__world = 1)).observe(document.body, {childList: true})")
         for r in range(20):
             if pw.query_selector(".level-up"): break
-            solve_count(pw); until(pw, "document.querySelector('.level-up') || !document.querySelector('.many-wrap .right, .stairs .say')", 15000)
+            solve_count(pw); until(pw, "document.querySelector('.level-up, .found-card') || document.querySelector('.many-wrap[data-want]') && !document.querySelector('.many-wrap .right')", 20000)
         check(until(pw, "document.querySelector('.level-card')", 9000), "levels: the last level of counting is passed"); pw.wait_for_timeout(700); shot(pw, "24-level"); pw.keyboard.press("Enter")
         for r in range(40):  # the stop goes on to its end: tasks, a find, then the next season or the walk
             if pw.query_selector(".new-world") or pw.query_selector(".walk"): break
