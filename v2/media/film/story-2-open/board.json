@@ -1,0 +1,53 @@
+{
+  "id": "story-2-open",
+  "title": {
+    "ru": "Фонари на перевале",
+    "en": "Lanterns on the pass",
+    "uz": "Dovondagi fonarlar"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "pass",
+      "sec": 7,
+      "ru": "На перевале метель.",
+      "en": "There is a snowstorm on the pass.",
+      "uz": "Dovonda qor boʻroni.",
+      "at": 0
+    },
+    {
+      "id": "dark",
+      "sec": 7.5,
+      "ru": "Все фонари погасли.",
+      "en": "All the lanterns have gone out.",
+      "uz": "Hamma fonarlar oʻchib qoldi.",
+      "at": 7.25
+    },
+    {
+      "id": "share",
+      "sec": 8,
+      "ru": "Это Руна. Она ищет брата.",
+      "en": "This is Runa. She is looking for her brother.",
+      "uz": "Bu Runa. U akasini qidiryapti.",
+      "at": 14.75
+    },
+    {
+      "id": "organ",
+      "sec": 8.5,
+      "ru": "Под снегом поёт ледяной орган.",
+      "en": "An ice organ sings under the snow.",
+      "uz": "Qor ostida muz organ kuylayapti.",
+      "at": 22.75
+    },
+    {
+      "id": "note",
+      "sec": 9,
+      "ru": "Нажми верную букву, и фонарь загорится. Поможешь?",
+      "en": "Press the right letter and a lantern will light up. Will you help?",
+      "uz": "Toʻgʻri harfni bossang, fonar yonadi. Yordam berasanmi?",
+      "at": 31.25
+    }
+  ],
+  "sec": 40.0
+}

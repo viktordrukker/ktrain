@@ -10,3 +10,4 @@ ship
 winter
 story-1-open
 story-1-end
+story-2-open

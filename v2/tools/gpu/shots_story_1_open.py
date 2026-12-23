@@ -34,19 +34,19 @@ def fog(im, t, k, front=None, c=FOG, low=0., v=46):
     if front is not None: m = m * (lambda q: q * q * (3 - 2 * q))(np.clip((front - x + 520 * (a - .5)) / 420, 0, 1))
     m = Image.fromarray((m.clip(0, 1) * k * 255).astype("float32")).resize((W, H), Image.BICUBIC); m = np.asarray(m)[..., None].clip(0, 255) / 255
     o = np.asarray(im.convert("RGB"), "float32"); return Image.fromarray((o * (1 - m) + np.asarray(c) * m + .5).clip(0, 255).astype("uint8")).convert("RGBA")
-def veil(im, t, q, out=False):
+def veil(im, t, q, out=False, fc=None):
     """a wave of Fog that the wind carries from left to right: q from 0 to 1 it covers the picture, with out=True it goes away"""
     if q <= 0 and not out or q >= 1 and out: return im
     a = roll(tile(3), t * 30, 0) * .58 + roll(tile(8), t * 17 + 90, 0) * .42; a = a[:180]; x = np.mgrid[0:180, 0:320][1] * 4.; g = lambda f: (lambda s: s * s * (3 - 2 * s))(np.clip((f * (W + 1500) - x - 300 * (a - .5) - 150) / 1050, 0, 1)); m = g(q) if not out else 1 - g(q)
-    big = lambda v: np.asarray(Image.fromarray(v.astype("float32")).resize((W, H), Image.BICUBIC))[..., None]; m = big(m).clip(0, 1); c = FOG + big((a - .5) * 14); o = np.asarray(im.convert("RGB"), "float32"); return Image.fromarray((o * (1 - m) + c * m + .5).clip(0, 255).astype("uint8")).convert("RGBA")
-def veiled(film, shots):
+    big = lambda v: np.asarray(Image.fromarray(v.astype("float32")).resize((W, H), Image.BICUBIC))[..., None]; m = big(m).clip(0, 1); c = (FOG if fc is None else np.array(fc, "float32")) + big((a - .5) * 14); o = np.asarray(im.convert("RGB"), "float32"); return Image.fromarray((o * (1 - m) + c * m + .5).clip(0, 255).astype("uint8")).convert("RGBA")
+def veiled(film, shots, fc=None):
     """between two shots there is a wave of Fog and never two Ayas: the first shot is fully covered before the next one is seen"""
     L = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../media/film", film, "board.json")))["shots"]
     def one(f, sec, at0, first, last):
         def draw(t):
             im = f(t)
-            if not first and t < 1.05: im = veil(im, at0 + t, max(0, (t - .30) / .75), True)
-            if not last and sec - .60 < t < sec + .6: im = veil(im, at0 + t, min(1, (t - sec + .60) / .75))
+            if not first and t < 1.05: im = veil(im, at0 + t, max(0, (t - .30) / .75), True, fc)
+            if not last and sec - .60 < t < sec + .6: im = veil(im, at0 + t, min(1, (t - sec + .60) / .75), fc=fc)
             return im
         return draw
     r, at0 = {}, 0
