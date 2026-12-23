@@ -201,18 +201,19 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
     scene.add(mesh);
     return { mesh, mat, x: (p.x / 100) * W, y: (p.y / 100) * H + (p.w * im.height) / im.width * 0.38, h: (p.w * im.height) / im.width, on: 0, want: 0, up: 0, vup: 0, ground: new Ground("cloud") };
   }));
-  // small pieces that fly from under the sole, low and to the sides
-  const bits: { m: T.Mesh; x: number; y: number; vx: number; vy: number; t: number; life: number }[] = [];
+  // shreds that fly from under the sole: six painted moments, shown as in a drawn film
+  const shreds = own?.pads?.length ? await Promise.all([1, 2, 3, 4, 5, 6].map((i) => tex(`./assets/puff/${i}.webp`, true))) : [];
+  if (!host.isConnected) return (gl.dispose(), null);
+  const bits: { m: T.Mesh<T.PlaneGeometry, T.MeshBasicMaterial>; t: number }[] = [];
   const puff = (x: number, y: number, hard: number) => {
-    const src = own?.pads?.[0]?.src;
-    if (!src) return;
-    for (let i = 0; i < 5; i++) {
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 0.7), new THREE.MeshBasicMaterial({ map: pics.get(src), transparent: true, depthTest: false }));
-      m.renderOrder = 51;
-      scene.add(m);
-      const side = i % 2 ? 1 : -1;
-      bits.push({ m, x: x + side * 6, y, vx: side * (50 + Math.random() * 90) * hard, vy: (40 + Math.random() * 60) * hard, t: 0, life: 0.42 + Math.random() * 0.22 });
-    }
+    if (!shreds.length) return;
+    const w = size((y / H) * 100) * 0.62 * hard;
+    // the boot stands in the middle of the lower edge of the picture; the shreds stay behind it
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w / 2).translate(0, w / 2 * 0.42, 0), new THREE.MeshBasicMaterial({ map: shreds[0], transparent: true, depthTest: false }));
+    m.position.set(x, -y - H * 0.004, 15);
+    m.renderOrder = 48;
+    scene.add(m);
+    bits.push({ m, t: 0 });
   };
   const size = (y: number) => own ? Math.min(W, H) * own.size : Math.min(W, H) * (H > W ? 0.2 : 0.26) * (0.86 + ((y - 66) / 30) * 0.2);
   // she stands at the back of the stone: what is carved into it stays in sight
@@ -300,18 +301,13 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
     for (let i = bits.length - 1; i >= 0; i--) {
       const b = bits[i];
       b.t += dt;
-      b.vx *= 1 - 3.2 * dt;
-      b.vy -= 170 * dt;
-      b.x += b.vx * dt;
-      b.y -= b.vy * dt;
-      const k = b.t / b.life;
-      b.m.position.set(b.x, -b.y, 21);
-      b.m.scale.setScalar(h * (0.09 + 0.1 * k));
-      (b.m.material as T.MeshBasicMaterial).opacity = 0.85 * (1 - k) ** 1.3;
+      const k = b.t / 0.46;
+      b.m.material.map = shreds[Math.min(5, Math.floor(k * 6))];
+      b.m.material.opacity = Math.min(1, (1 - k) * 2.2);
       if (k >= 1) {
         scene.remove(b.m);
         b.m.geometry.dispose();
-        (b.m.material as T.Material).dispose();
+        b.m.material.dispose();
         bits.splice(i, 1);
       }
     }
@@ -460,9 +456,11 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
       removeEventListener("pointermove", onMove);
       removeEventListener("deviceorientation", onTilt);
       pics.forEach((x) => x.dispose());
+      shreds.forEach((x) => x.dispose());
+      tail?.dispose();
       maps.forEach((x) => x.dispose());
       pads.forEach((p) => (p.mesh.geometry.dispose(), p.mat.dispose()));
-      bits.forEach((b) => (b.m.geometry.dispose(), (b.m.material as T.Material).dispose()));
+      bits.forEach((b) => (b.m.geometry.dispose(), b.m.material.dispose()));
       layers.forEach((l) => (l.mesh.geometry.dispose(), (l.mat.uniforms.map.value as T.Texture).dispose(), l.mat.dispose()));
       gl.dispose();
       gl.forceContextLoss();
