@@ -1,8 +1,9 @@
 """The sky girl runs up the stairs (two steps, eight frames) and comes down again (two steps, eight frames).
-python run.py <raw>  > jobs.json      ids up-01..08, down-01..08, made from <raw>/base/hop.png"""
+python run.py <raw>  > jobs.json      ids up-01..08, down-01..08, made from <raw>/ns/01.png (the standing girl without the loose end of the scarf)"""
 import json, os, sys
-from hop import KEEP
-SC = " The scarf has only one long end and it streams behind her to the left; nothing of the scarf hangs down in front, the front of the ochre jacket is free. Both legs and both boots are clearly visible and separate. No stairs and no ground in the picture."
+from hop import KEEP as K0
+KEEP = K0.replace("same rust-red knitted scarf", "same rust-red knitted scarf wound as one closed ring round her neck without any loose end")
+SC = " The scarf is only a closed ring round the neck, no end hangs down or flies. The girl has exactly two arms and two legs; both legs and both boots are clearly visible and separate. No stairs and no ground in the picture."
 A, B = "the leg nearer to us", "the leg farther from us"
 def up(f, o, fa, oa):
     return [f"New pose, running up a staircase to the right: {f} has just touched a higher step in front of her with the front of the boot, knee bent at a right angle; {o} is stretched behind and below her on the toes. Upper body leaning forward, elbows bent, {oa} swings forward, {fa} swings back. She looks ahead and up.",
@@ -16,6 +17,7 @@ def down(f, o):
             f"New pose, coming down a staircase to the right: {f} stands under her with a slightly bent knee and lifted heel; {o} swings forward in front of her with the boot in the air, toe pointing down. The back upright, arms out to the sides for balance. She looks down at her feet, eyes lowered."]
 na, fr = "the arm nearer to us", "the arm farther from us"
 POSE = {f"up-{i:02}": t for i, t in enumerate(up(A, B, na, fr) + up(B, A, fr, na), 1)} | {f"down-{i:02}": t for i, t in enumerate(down(A, B) + down(B, A), 1)}
+POSE["land-10"] = "New pose: she has just landed on both feet and springs softly: knees bent, both boots flat on the ground close together, hips a little lower and back, the upper body leaning a little forward, both arms a little out to the sides with open hands. She stands, she does not walk."
 SEED = {}
 if __name__ == "__main__":
-    print(json.dumps([dict(id=k, prompt=KEEP + p + SC, w=832, h=1024, seed=SEED.get(k, 21), ref=[os.path.abspath(f"{sys.argv[1]}/base/hop.png")]) for k, p in POSE.items()], indent=1))
+    print(json.dumps([dict(id=k, prompt=KEEP + p + SC, w=832, h=1024, seed=SEED.get(k, 21), ref=[os.path.abspath(f"{sys.argv[1]}/ns/01.png")]) for k, p in POSE.items()], indent=1))
