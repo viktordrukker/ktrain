@@ -186,9 +186,9 @@ def solve_clock(page):
     else:
         w = page.inner_text(".eq .read-line") + "."; C = L()["clock"]; half = w in C["half"]
         want = ((C["half"] if half else C["hour"]).index(w) + 1) % 12 * 60 + (30 if half else 0)
-        for _ in range(30):
+        for _ in range(60):
             if now() == want: break
-            page.keyboard.press("ArrowRight"); page.wait_for_timeout(50)
+            page.keyboard.press("ArrowRight"); page.wait_for_timeout(110)
         page.keyboard.press("Enter")
     ok = until(page, "document.querySelector('.right')", 2500)
     if not ok: print("     clock", m, eq_text(page), flush=True)
@@ -313,7 +313,7 @@ def solve_sudoku(page):
                 b[free[k]] = -1
         return False
     go(0)
-    for i in free: poke(page, ".sud-cell", i); page.wait_for_timeout(60); page.keyboard.press(f"Digit{b[i] + 1}"); page.wait_for_timeout(60)
+    for i in free: poke(page, ".sud-cell", i); page.wait_for_timeout(90); page.keyboard.press(f"Digit{b[i] + 1}"); page.wait_for_timeout(90)
     return page.query_selector(".sud.done") is not None
 def solve_count(page):
     until(page, "!document.querySelector('.level-up')", 9000)
