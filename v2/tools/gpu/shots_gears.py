@@ -17,7 +17,7 @@ def s_two(t):
 def s_three(t):
     a = .75 * max(0, t - .5); im = back(); r = 128; k = Ink(im); t2 = mesh(a, 14, 14, 0); k.gear(384, 380, r, 14, a, BRASS, RED).gear(640, 380, r, 14, t2, STEEL, (59, 107, 136)).gear(896, 380, r, 14, mesh(t2, 14, 14, 0), BRASS, RED).done()
     k = Ink(im, ease(t, 1.4, 2.4)); arc(k, 384, 380, 172, 1); arc(k, 640, 380, 172, -1); arc(k, 896, 380, 172, 1); k.done(); return camera(im, 1.03)
-def s_fast(t): return camera(two(back(), 553, 370, 210, 24, 10, .5 * max(0, t - .4), ang=0), 1.03)
+def s_fast(t): return camera(two(back(), 553, 370, 210, 24, 10, .5 * max(0, t - .4), ang=0, m2=(59, 107, 136)), 1.03)
 def s_strong(t):
     a = 1.5 * max(0, t - .5); im = back(); x, y, r1 = 440, 250, 66; r2 = r1 * 24 / 10; X = x + r1 + r2; t2 = mesh(a, 10, 24, 0); up = -(t2 - mesh(0, 10, 24, 0)); drum = 42   # the big gear winds the rope on a drum
     lift = up * drum; k = Ink(im); wy = 640 - lift; k.line([(X + drum, y), (X + drum, wy - 52)], (92, 74, 60), 5).box(X + drum - 62, wy - 52, X + drum + 62, wy + 34, (122, 126, 134), 10).circle(X + drum, wy - 54, 11, None, w=4).done()
