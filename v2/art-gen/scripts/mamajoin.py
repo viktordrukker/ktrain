@@ -30,4 +30,7 @@ if __name__ == "__main__":
         (dx, dy), _ = cv2.phaseCorrelate(g(o), g(n), cv2.createHanningWindow((x1 - x0, y1 - y0), cv2.CV_32F)); print("smile shift", round(dx, 1), round(dy, 1)); n = cv2.warpAffine(n, np.float32([[1, 0, -dx], [0, 1, -dy]]), (x1 - x0, y1 - y0), borderMode=cv2.BORDER_REPLICATE)
         m = np.zeros(o.shape[:2], np.float32); cv2.ellipse(m, (355 - x0, 315 - y0), (112, 92), 0, 0, 360, 1, -1); n += np.median((o - n)[(m > 0) & (o.min(2) > 150)], 0); m = cv2.GaussianBlur(m, (0, 0), 5)[..., None]; f = base.copy(); f[y0:y1, x0:x1] = np.clip(o * (1 - m) + n * m, 0, 255); save(f, "3-smile")
     p = f"{raw}/mama/hint.png"
-    if os.path.exists(p): a = cut(p, girl=False); Image.fromarray(a).save(f"{out}/2-hint.webp", quality=90, method=6)
+    if os.path.exists(p):
+        a = cut(p, girl=False); g = lambda i: cv2.cvtColor(np.ascontiguousarray(i[..., :3]), cv2.COLOR_RGB2GRAY); full = np.array(Image.open(p).convert("RGB"))
+        t = g(base)[90:330, 270:520]; r = cv2.matchTemplate(g(full)[40:390, 200:600], t, cv2.TM_CCOEFF_NORMED); _, v, _, (x, y) = cv2.minMaxLoc(r); dx, dy = x + 200 - 270, y + 40 - 90; print("hint head", round(v, 2), dx, dy)
+        h, w = a.shape[:2]; b = cv2.copyMakeBorder(a, 0, 60, 0, 0, cv2.BORDER_REPLICATE); M = np.float32([[1, 0, -dx], [0, 1, -dy]]); a = cv2.warpAffine(b, M, (w, h)); save(a[..., :3], "2-hint", a)
