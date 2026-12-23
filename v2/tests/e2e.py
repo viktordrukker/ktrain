@@ -503,6 +503,17 @@ with sync_playwright() as p:
         check(pw.locator(".world-card.shut").count() == 5 and pw.locator(".goal").count() == 3, "season: two worlds open, five ahead")
         pw.locator(".world-card").nth(0).click(); pw.wait_for_timeout(300); check(state(pw)["world"] == "sky", "season: she chooses who goes with her"); cw.close()
 
+    # ------------------------------------------------------------ the season ends with its film, then the next hero comes
+    if "story-1-end" in CONTENT["films"]:
+        cw, pw = new_page(browser, progress={**ready, "shown": {**{f"ep:{g}:{q}": 1 for g in L0["story"] for q in ("start", "end")}, "film:story-1-open": 1}}, settings={**SEASON, "auto": True}, story=True); play(pw); pw.click(".stop[data-i='0']", force=True); pw.wait_for_selector(".game-count")
+        for r in range(160):
+            if pw.query_selector(".cinema") or pw.query_selector(".new-world"): break
+            if pw.query_selector(".level-card"): pw.wait_for_timeout(500); pw.keyboard.press("Enter"); pw.wait_for_timeout(600)
+            elif pw.query_selector(".found-card"): pw.wait_for_timeout(300); pw.keyboard.press("Enter"); pw.wait_for_timeout(500)
+            elif pw.query_selector(".many-wrap[data-want]"): solve_count(pw); pw.wait_for_timeout(400)
+            else: pw.wait_for_timeout(250)
+        check(pw.query_selector(".cinema.story") is not None and not pw.query_selector(".new-world"), "story: the season ends with its film"); pw.keyboard.press("Enter"); check(until(pw, "document.querySelector('.new-world')", 5000), "story: then the next hero comes"); cw.close()
+
     # ------------------------------------------------------------ the story: every skill opens with its episode
     ce, pe = new_page(browser, settings={**SEASON, "place": "auto"}, story=True); play(pe); pe.wait_for_timeout(600); pe.click(".stop.now", force=True); check(until(pe, "document.querySelector('.cinema')", 4000) and until(pe, "document.querySelector('.cinema-pic').currentTime > 0.4", 9000) and pe.inner_text(".cinema-line") == L0["films"]["story-1-open"]["shots"][0], "story: it begins with the film about the library in the clouds"); pe.wait_for_timeout(1500); shot(pe, "27-film")
     [(poke(pe, ".cinema-btn.on"), pe.wait_for_timeout(350)) for _ in L0["films"]["story-1-open"]["shots"][1:]]; pe.wait_for_timeout(500); check(pe.inner_text(".cinema-line") == L0["films"]["story-1-open"]["shots"][-1], "story: the last words call her to count"); poke(pe, ".cinema-btn.on")

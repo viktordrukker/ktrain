@@ -3080,6 +3080,16 @@
       "Но один листок ожил.",
       "Облака слышат, когда считают. Идём?"
      ]
+    },
+    "story-1-end": {
+     "title": "Крыльцо и окно",
+     "shots": [
+      "Последнее облако, и Айя на той стороне.",
+      "Все десять дверей открылись.",
+      "Айя вспомнила крыльцо и окно.",
+      "И тихо прозвучала одна нота.",
+      "Кто-то машет фонарём. Там тоже нужна помощь."
+     ]
     }
    }
   },
@@ -5967,6 +5977,16 @@
       "Only the warm scarf was left.",
       "But one page came to life.",
       "The clouds can hear when someone counts. Shall we go?"
+     ]
+    },
+    "story-1-end": {
+     "title": "The porch and the window",
+     "shots": [
+      "The last cloud, and Aya is across.",
+      "All ten doors have opened.",
+      "Aya remembered the porch and the window.",
+      "And one note rang out softly.",
+      "Someone is waving a lantern. Help is needed there too."
      ]
     }
    }
@@ -8919,6 +8939,16 @@
       "Faqat iliq sharf qoldi.",
       "Lekin bitta varaq jonlandi.",
       "Bulutlar sanashni eshitadi. Ketdikmi?"
+     ]
+    },
+    "story-1-end": {
+     "title": "Ostona va deraza",
+     "shots": [
+      "Oxirgi bulut, va Aya narigi tomonda.",
+      "Oʻnta eshikning hammasi ochildi.",
+      "Aya ostona va derazani esladi.",
+      "Va bitta nota ohista yangradi.",
+      "Kimdir fonar silkityapti. U yerda ham yordam kerak."
      ]
     }
    }
@@ -12801,6 +12831,13 @@
    19.25,
    25.75,
    32.75
+  ],
+  "story-1-end": [
+   0,
+   7.25,
+   15.75,
+   24.75,
+   30.25
   ]
  }
 }

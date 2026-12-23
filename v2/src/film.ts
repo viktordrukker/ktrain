@@ -114,7 +114,12 @@ export function playFilm(id: FilmId, lang: Lang, after: Theme = "focus", broken?
     let seen = false;
     ctl.append(btn("back", "◀", () => go(shot() - 1)), dots, btn("on", "▶", () => (shot() >= F.length - 1 ? close() : go(shot() + 1))), btn("out", "✕", close));
     stage.addEventListener("pointerdown", (e) => (e.preventDefault(), toggle()));
-    v.addEventListener("timeupdate", () => show(shot()));
+    let rung = false;
+    v.addEventListener("timeupdate", () => {
+      show(shot());
+      // the first note of the lullaby
+      if (id === "story-1-end" && at === 3 && !rung && v.currentTime > F[3] + 1.2) (rung = true), sfx.bell();
+    });
     v.addEventListener("pause", () => o.classList.add("still"));
     v.addEventListener("play", () => o.classList.remove("still", "over"));
     v.addEventListener("ended", () => {

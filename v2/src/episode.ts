@@ -61,6 +61,16 @@ export async function playEpisode(g: GameId, part: "start" | "end", lang: Lang, 
   return painted(g, part, lang, after);
 }
 
+const FINALES: (FilmId | undefined)[] = ["story-1-end"];
+/** The film at the end of a season, once. */
+export async function playFinale(season: number, lang: Lang): Promise<void> {
+  const film = FINALES[season];
+  if (!film || !hasFilm(film) || !navigator.onLine || progress.shown[`film:${film}`]) return;
+  progress.shown[`film:${film}`] = 1;
+  save();
+  await playFilm(film, lang, "path");
+}
+
 /** The same told with the painted place and the friends: for all other parts, and where the film cannot come. */
 function painted(g: GameId, part: "start" | "end", lang: Lang, after: Theme): Promise<void> {
   const lines = story(g, lang)?.[part] ?? [];

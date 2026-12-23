@@ -1,0 +1,53 @@
+{
+  "id": "story-1-end",
+  "title": {
+    "ru": "Крыльцо и окно",
+    "en": "The porch and the window",
+    "uz": "Ostona va deraza"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "run",
+      "sec": 7,
+      "ru": "Последнее облако, и Айя на той стороне.",
+      "en": "The last cloud, and Aya is across.",
+      "uz": "Oxirgi bulut, va Aya narigi tomonda.",
+      "at": 0
+    },
+    {
+      "id": "doors",
+      "sec": 8.5,
+      "ru": "Все десять дверей открылись.",
+      "en": "All ten doors have opened.",
+      "uz": "Oʻnta eshikning hammasi ochildi.",
+      "at": 7.25
+    },
+    {
+      "id": "picture",
+      "sec": 9,
+      "ru": "Айя вспомнила крыльцо и окно.",
+      "en": "Aya remembered the porch and the window.",
+      "uz": "Aya ostona va derazani esladi.",
+      "at": 15.75
+    },
+    {
+      "id": "note",
+      "sec": 5.5,
+      "ru": "И тихо прозвучала одна нота.",
+      "en": "And one note rang out softly.",
+      "uz": "Va bitta nota ohista yangradi.",
+      "at": 24.75
+    },
+    {
+      "id": "lantern",
+      "sec": 9,
+      "ru": "Кто-то машет фонарём. Там тоже нужна помощь.",
+      "en": "Someone is waving a lantern. Help is needed there too.",
+      "uz": "Kimdir fonar silkityapti. U yerda ham yordam kerak.",
+      "at": 30.25
+    }
+  ],
+  "sec": 39.0
+}

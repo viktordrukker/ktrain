@@ -41,7 +41,7 @@ import { heroBadge, heroMood, heroPic, isPainted, renderWorlds, world, worldPath
 import { CHAPTERS, KNOWS, SKILLS, advance, inTurn, isOpen, mainNow, type Chapter } from "./path";
 import { PenGame } from "./games/pen";
 import { NumWordGame } from "./games/numword";
-import { episodeKey, hasStory, isNew, isOver, playEpisode } from "./episode";
+import { episodeKey, hasStory, isNew, isOver, playEpisode, playFinale } from "./episode";
 import { bar, levelCard, renderLevels, wardrobe } from "./levels";
 import { playAgain } from "./course";
 import { hideHand, showHand } from "./hand";
@@ -762,6 +762,8 @@ export class App {
 
   /** A chapter is over: the next hero comes in with a place and a colour of their own. */
   private async showWorld(c: Chapter) {
+    // the season ends with its film: what she has remembered, and who is waiting ahead
+    await playFinale(CHAPTERS.indexOf(c) - 1, settings.lang);
     dispatchEvent(new Event("world"));
     const w = pack(settings.lang).worlds[c.id];
     const o = el("div", "overlay new-world");

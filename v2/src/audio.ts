@@ -420,6 +420,13 @@ export const sfx = {
     s.connect(low).connect(g).connect(sfxGain);
     s.start(t);
   },
+  /** one clear note that hangs in the air: the lullaby comes back a note at a time */
+  bell() {
+    const t = audio().currentTime;
+    tone(659.3, "sine", t, 3.2, 0.24);
+    tone(1318.5, "sine", t, 1.9, 0.07);
+    tone(1978, "sine", t, 0.9, 0.03);
+  },
   /** right */
   chime() {
     const t = audio().currentTime;
