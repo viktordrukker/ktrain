@@ -16,12 +16,14 @@ def earth(D, spin, lean, light, home=True, axis=True):
     if axis: d.line((c, c - D * .64, c, c - D * .495), fill=(236, 214, 150, 255), width=max(3, D // 80))
     if home:
         x, y, z = globe.place(69, 41, spin)
-        if z > .05: h = sc.fit(sprite("house/parts/front"), max(10, D // 9)); o.alpha_composite(h, (round(c + x * D / 2 - h.width / 2), round(c - y * D / 2 - h.height + 3)))
+        if z > .05: 
+            h = sc.fit(sprite("house/parts/front"), max(10, D // 9)); q = np.array(L, float); q /= np.linalg.norm(q); v = min(1, max(0, float(x * q[0] + y * q[1] + z * q[2]) / .34 + .5))
+            h = Image.merge("RGBA", [*ImageChops.multiply(h.convert("RGB"), Image.new("RGB", h.size, tuple(round(c * v + n * (1 - v)) for c, n in ((255, 120), (255, 130), (255, 175))))).split(), h.getchannel("A")]); o.alpha_composite(h, (round(c + x * D / 2 - h.width / 2), round(c - y * D / 2 - h.height + 3)))
     return o.rotate(-lean, Image.BICUBIC)
 def sun(im, x, y, r): glow(im, x, y, r * 1.9, (255, 206, 110), .55); Ink(im).circle(x, y, r, (250, 206, 104), (186, 120, 48), 3).circle(x - r * .12, y - r * .1, r * .72, (254, 224, 140), None).done(); return im
 def w_runa(t):
     im = world("snow").copy(); return drift(stand(im, hero("snow-calm", 470), 640, 690, .16), t, z=(1.03, 1.08), b=(.5, .55))
-def w_tilt(t): im = space(); return drift(put(im, earth(430, 69 + 60 - 26 * t, TILT, (-1, 0, .16)), 740, 360), t, z=(1.03, 1.05))
+def w_tilt(t): im = space(); return drift(put(im, earth(430, 69 + 52 - 17 * t, TILT, (-1, 0, .16)), 740, 360), t, z=(1.03, 1.05))
 def w_orbit(t):
     """seen from the side and a little from above. The north end always leans to the right"""
     im = stars().copy(); u = min(1, max(0, (t - .5) / 6.0)); q = math.pi + 2 * math.pi * u; cx, cy, rx, ry = 640, 360, 440, 216; x, y = cx + rx * math.cos(q), cy - ry * math.sin(q); near = -math.sin(q); D = round(150 + 34 * near)
@@ -37,7 +39,7 @@ def face(t, side):
     for y in range(190, 540, 56):
         end = EX - math.sqrt(max(0, (ED / 2) ** 2 - (y - EY) ** 2)) - 8
         for i in range(3):
-            a = 330 + (end - 330) * ((t * .28 + i / 3) % 1); b = min(end, a + 70)
+            a = 260 + (end - 260) * ((t * .28 + i / 3) % 1); a, b = max(330, a), min(end, a + 70)
             if b - a > 4: k.line([(X(a), y), (X(b), y)], (255, 224, 130), 4)
     k.done(); return camera(im, 1.03)
 def w_summer(t): return face(t, 1)                                                                         # the north end leans to the Sun

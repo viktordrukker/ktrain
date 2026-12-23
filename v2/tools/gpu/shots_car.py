@@ -24,7 +24,7 @@ def engine(k, P, s, x0, th, step=36, w=28, throw=13, rod=46):
     for i in range(4):
         x = x0 + i * step; c = throw * math.cos(th + ph[i]); py = CR + c + rod; k.box(*P(x - w / 2, top), *P(x + w / 2, CR + throw + 4), (246, 240, 224), 2)
         q = (th - FIRE[i] * math.pi) % (4 * math.pi)
-        if th > .02 and q < math.pi: v = 1 - q / math.pi; col = (round(250 * v + 246 * (1 - v)), round(160 * v + 240 * (1 - v)), round(60 * v + 224 * (1 - v))); k.box(*P(x - w / 2, top), *P(x + w / 2, py + 8), col, 2)
+        if th > .02 and q < math.pi: v = min(1, q / .4) * (1 - q / math.pi); col = (round(250 * v + 246 * (1 - v)), round(160 * v + 240 * (1 - v)), round(60 * v + 224 * (1 - v))); k.box(*P(x - w / 2, top), *P(x + w / 2, py + 8), col, 2)
         k.box(*P(x - w / 2 + 1, py + 10), *P(x + w / 2 - 1, py - 8), STEEL, 2 * s); ax += [P(x - 10, CR), P(x - 10, CR + c), P(x + 10, CR + c), P(x + 10, CR)]
     ax.append(P(x0 + step * 3.8, CR)); k.line(ax, INK, 9 * s).line(ax, (150, 120, 92), 5.5 * s)
     for i in range(4): x = x0 + i * step; c = throw * math.cos(th + ph[i]); k.line([P(x, CR + c), P(x, CR + c + rod)], INK, 8 * s).line([P(x, CR + c), P(x, CR + c + rod)], (196, 190, 180), 5 * s)
@@ -41,7 +41,7 @@ def inside(im, x, y, s, th, turn, show=("tank", "engine", "box", "shaft"), flow=
     for w in (-WX, WX): wheel(k, P, s, w, turn)
     pale = Ink(im, .30); K = lambda n: k if n in show else pale
     for q in (pale, k):
-        if K("shaft") is q: shaft(q, P(66, CR - 4), P(-WX + 30, R + 12), 9 * s, turn * 4); q.circle(*P(-WX, R), 34 * s, STEEL).circle(*P(-WX, R), 14 * s, (120, 116, 116))
+        if K("shaft") is q: shaft(q, P(66, CR - 4), P(-WX + 30, R + 12), 9 * s, turn * 2); q.circle(*P(-WX, R), 34 * s, STEEL).circle(*P(-WX, R), 14 * s, (120, 116, 116))
         if K("engine") is q: engine(q, P, s, 236, th)
         if K("box") is q: q.poly([P(*p) for p in ((66, CR + 26), (140, CR + 26), (206, CR + 42), (206, CR - 34), (140, CR - 30), (66, CR - 30))], BRASS)
         if K("tank") is q: tank(q, P, s); q.tube([P(*p) for p in PIPE], (236, 222, 186), 11 * s)
@@ -72,9 +72,9 @@ def c_gearbox(t):
     """small turns big: slow and strong, uphill. Big turns small: fast, on the flat"""
     one = hill(pair(bg(), min(t, 3.1), 12, 26, 1.5), min(t, 3.1), 130, 95); q = ease(t, 2.6, 3.1)
     return camera(one if q <= 0 else Image.blend(one, hill(pair(bg(), max(0, t - 2.6), 26, 12, 1.5), max(0, t - 2.6), 0, 330), q), 1.02)
-def c_shaft(t): a = 1.5 * max(0, t - .4); return camera(inside(ground(bg()), 900, 600, 1.75, a * 4, a, ("shaft", "box")), 1.02)
+def c_shaft(t): a = 1.5 * max(0, t - .4); return camera(inside(ground(bg()), 900, 600, 1.75, a * 2, a, ("shaft", "box")), 1.02)
 def c_drive(t):
-    s = .74; x = 380 + 95 * max(0, t - .4); a = (x - 380) / (R * s); im = inside(road(), x, G, s, a * 4 + .01, a, flow=t * .16, a=.7); q = ease(t, 3.6, 4.6)
+    s = .74; x = 380 + 95 * max(0, t - .4); a = (x - 380) / (R * s); im = inside(road(), x, G, s, a * 2 + .01, a, flow=t * .16, a=.7); q = ease(t, 3.6, 4.6)
     return camera(im if q <= 0 else Image.blend(im, solid(road(), x, G, s, a), q), 1.02)
 SHOTS = {f"car/{k}": v for k, v in dict(look=c_look, tank=c_tank, engine=c_engine, gearbox=c_gearbox, shaft=c_shaft, drive=c_drive).items()}
 POSTER = {"car": "tank"}
