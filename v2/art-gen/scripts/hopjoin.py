@@ -10,10 +10,11 @@ def cut(path, t=13):
     # pencil shadow on the floor: grey, no colour, lighter than the ink and near the bottom of the figure
     fig = ~wall; ys = np.where(fig.sum(1) > 12)[0]; low = int(ys.max() - 0.16 * h) if len(ys) else h
     sat = s.max(2) - s.min(2); shade = (sat < 13) & (s.mean(2) > 92); shade[:low] = False
+    legs = (sat < 15) & (s.mean(2) > 165) & (d < 34); legs[:int(h * .52)] = False; wall = wall | legs   # the wall seen between the legs is darker
     free = (wall | shade).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(free, connectivity=4); out = np.zeros((h, w), bool)
     for i in range(1, n):
         x, y, a, b, area = st[i]; edge = x == 0 or y == 0 or x + a == w or y + b == h
-        if edge or (area > 130 and d[l == i].mean() < t): out |= l == i   # also the closed gaps, e.g. between arm and bag
+        if edge or (area > 130 and not (190 < y < 300 and 380 < x < 520)): out |= l == i   # also the closed gaps, e.g. between arm and bag, but not the white collar
     m = (~out).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); n, l, st, _ = cv2.connectedComponentsWithStats(m)
     k = 1 + int(np.argmax(st[1:, 4])); m = (l == k).astype(np.uint8)
     a = np.clip(cv2.GaussianBlur(cv2.erode(m, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), .8), 0, 1)[..., None]
