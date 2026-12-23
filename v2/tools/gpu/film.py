@@ -10,7 +10,7 @@
 A clip accepted in ai_shots.json ("film" and "accepted") is always taken instead of the layers.
 Building steps and the turning ball are always drawn by scenes.py: there the order and the direction must be exact.
 """
-import argparse, glob, json, math, os, subprocess, sys, time, traceback
+import argparse, glob, json, math, os, shutil, subprocess, sys, time, traceback
 import hashlib
 import numpy as np
 from PIL import Image, ImageFilter
