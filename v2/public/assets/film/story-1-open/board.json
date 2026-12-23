@@ -1,0 +1,61 @@
+{
+  "id": "story-1-open",
+  "title": {
+    "ru": "Дорога домой",
+    "en": "The way home",
+    "uz": "Uyga yoʻl"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "home",
+      "sec": 6,
+      "ru": "Айя живёт в летающей библиотеке.",
+      "en": "Aya lives in a flying library.",
+      "uz": "Aya uchar kutubxonada yashaydi.",
+      "at": 0
+    },
+    {
+      "id": "fog",
+      "sec": 6.5,
+      "ru": "Однажды библиотека прошла сквозь Туман Забвения.",
+      "en": "One day the library passed through the Fog of Forgetting.",
+      "uz": "Bir kuni kutubxona Unutish Tumani ichidan oʻtdi.",
+      "at": 6.25
+    },
+    {
+      "id": "blank",
+      "sec": 6.5,
+      "ru": "И Айя забыла, где её дом.",
+      "en": "And Aya forgot where her home is.",
+      "uz": "Va Aya uyi qayerdaligini unutdi.",
+      "at": 12.75
+    },
+    {
+      "id": "scarf",
+      "sec": 6.5,
+      "ru": "Остался только тёплый шарф.",
+      "en": "Only the warm scarf was left.",
+      "uz": "Faqat iliq sharf qoldi.",
+      "at": 19.25
+    },
+    {
+      "id": "crane",
+      "sec": 7,
+      "ru": "Но один листок ожил.",
+      "en": "But one page came to life.",
+      "uz": "Lekin bitta varaq jonlandi.",
+      "at": 25.75
+    },
+    {
+      "id": "step",
+      "sec": 7.5,
+      "ru": "Облака слышат, когда считают. Идём?",
+      "en": "The clouds can hear when someone counts. Shall we go?",
+      "uz": "Bulutlar sanashni eshitadi. Ketdikmi?",
+      "at": 32.75
+    }
+  ],
+  "sec": 40.0
+}

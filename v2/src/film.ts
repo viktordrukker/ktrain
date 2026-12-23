@@ -7,7 +7,8 @@ import { el } from "./games/common";
 import { setTheme, sfx, type Theme } from "./audio";
 import { progress, save } from "./store";
 
-export const films = () => Object.keys(content.films) as FilmId[];
+/** The shelf: a film of the story comes to it after it has been met on the way. */
+export const films = () => (Object.keys(content.films) as FilmId[]).filter((id) => !id.startsWith("story-") || progress.shown[`film:${id}`]);
 export const hasFilm = (id: FilmId) => id in content.films;
 export const poster = (id: FilmId) => `./assets/film/${id}/poster.webp`;
 /** The film that belongs to a page or an experiment. */
@@ -36,12 +37,14 @@ let live: { close(): void; key(code: string): void } | null = null;
 export const filmKey = (code: string) => (live ? (live.key(code), true) : false);
 export const closeFilm = () => live?.close();
 
-/** Resolves with true when it was seen to the end. */
-export function playFilm(id: FilmId, lang: Lang, after: Theme = "focus"): Promise<boolean> {
+/** Resolves with true when it was seen to the end. broken: it could not be shown at all. */
+export function playFilm(id: FilmId, lang: Lang, after: Theme = "focus", broken?: () => void): Promise<boolean> {
   live?.close();
   const F = content.films[id];
   const text = pack(lang).films[id];
-  const o = el("div", "overlay cinema");
+  // the story fills the whole screen; when it ends, the way begins
+  const story = id.startsWith("story-");
+  const o = el("div", `overlay cinema${story ? " story" : ""}`);
   const v = el("video", "cinema-pic");
   v.muted = true;
   v.playsInline = true;
@@ -119,11 +122,13 @@ export function playFilm(id: FilmId, lang: Lang, after: Theme = "focus"): Promis
       o.classList.add("over");
       progress.seen[`film:${id}`] = (progress.seen[`film:${id}`] ?? 0) + 1;
       save();
+      if (story) return void setTimeout(close, 700);
       sfx.chime();
     });
     // no network, or a format the device does not know: the page goes on without the film
-    v.lastElementChild!.addEventListener("error", close);
-    v.addEventListener("error", close);
+    const fail = () => (broken?.(), close());
+    v.lastElementChild!.addEventListener("error", fail);
+    v.addEventListener("error", fail);
     live = {
       close,
       key: (code) => {

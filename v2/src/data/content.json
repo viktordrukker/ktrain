@@ -3069,6 +3069,17 @@
       "Летом свет падает прямо и греет сильно. Зимой он падает косо и греет слабо.",
       "У нас снег. А на другой половине Земли сейчас лето."
      ]
+    },
+    "story-1-open": {
+     "title": "Дорога домой",
+     "shots": [
+      "Айя живёт в летающей библиотеке.",
+      "Однажды библиотека прошла сквозь Туман Забвения.",
+      "И Айя забыла, где её дом.",
+      "Остался только тёплый шарф.",
+      "Но один листок ожил.",
+      "Облака слышат, когда считают. Идём?"
+     ]
     }
    }
   },
@@ -5945,6 +5956,17 @@
       "Our half leans away from the Sun: it is winter here.",
       "In summer the light falls straight and warms well. In winter it falls at a slant and warms little.",
       "We have snow. And the other half of the Earth has summer now."
+     ]
+    },
+    "story-1-open": {
+     "title": "The way home",
+     "shots": [
+      "Aya lives in a flying library.",
+      "One day the library passed through the Fog of Forgetting.",
+      "And Aya forgot where her home is.",
+      "Only the warm scarf was left.",
+      "But one page came to life.",
+      "The clouds can hear when someone counts. Shall we go?"
      ]
     }
    }
@@ -8886,6 +8908,17 @@
       "Bizning yarmimiz Quyoshdan ogʻdi: bizda qish.",
       "Yozda nur tik tushib, qattiq isitadi. Qishda qiya tushib, kam isitadi.",
       "Bizda qor. Yerning boshqa yarmida esa hozir yoz."
+     ]
+    },
+    "story-1-open": {
+     "title": "Uyga yoʻl",
+     "shots": [
+      "Aya uchar kutubxonada yashaydi.",
+      "Bir kuni kutubxona Unutish Tumani ichidan oʻtdi.",
+      "Va Aya uyi qayerdaligini unutdi.",
+      "Faqat iliq sharf qoldi.",
+      "Lekin bitta varaq jonlandi.",
+      "Bulutlar sanashni eshitadi. Ketdikmi?"
      ]
     }
    }
@@ -12760,6 +12793,14 @@
    22.75,
    28.25,
    34.75
+  ],
+  "story-1-open": [
+   0,
+   6.25,
+   12.75,
+   19.25,
+   25.75,
+   32.75
   ]
  }
 }

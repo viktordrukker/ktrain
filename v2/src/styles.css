@@ -1350,3 +1350,19 @@ img.has-life { display: none !important; }
   body:not(.on-sky) .helper-pic { height: 34vh; mask-image: linear-gradient(#000 78%, transparent); }
   body:not(.on-sky) .helper-words { bottom: 33vh; }
 }
+
+/* a film of the story: the picture is everything, the words lie in it, the buttons wait in the corners */
+.cinema.story { background: #f3e7dc; padding: 0; gap: 0; }
+.story .cinema-ctl { position: absolute; inset: auto 2vh 2vh auto; gap: 1vh; z-index: 2; }
+.story .cinema-dots, .story .cinema-btn.back { display: none; }
+.story .cinema-btn { min-width: 8vh; height: 7vh; opacity: 0.82; }
+.story .cinema-line { background: none; border: 0; box-shadow: none; font-size: min(4.6vh, 5.4vw); color: #4a3a46; text-shadow: 0 0 1.2vh #fff6ea, 0 0 0.5vh #fff6ea, 0 0 2.4vh #fff6ea; }
+@media (orientation: landscape) {
+  .story .cinema-stage { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; border-radius: 0; }
+  .story .cinema-pic { object-fit: cover; }
+  .story .cinema-line { position: absolute; left: 50%; bottom: 3vh; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 48vh); min-height: 0; padding: 0.9vh 3vh; border-radius: 4vh; background: rgba(255, 247, 236, 0.78); text-shadow: none; z-index: 1; pointer-events: none; }
+}
+@media (orientation: portrait) {
+  .story .cinema-stage { width: 100vw; border-radius: 0; }
+  .story .cinema-line { margin-top: 3vh; }
+}

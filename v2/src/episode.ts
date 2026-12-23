@@ -3,7 +3,8 @@
  * The place is painted, the friends hop in, the paper crane flies across, the words come line by line. A tap goes on, ✕ skips;
  * the first part can be seen again from the map of levels.
  */
-import { type Lang, content, pack } from "./content";
+import { type FilmId, type Lang, content, pack } from "./content";
+import { hasFilm, playFilm } from "./film";
 import { type GameId, progress, save } from "./store";
 import { el } from "./games/common";
 import { CHAPTERS, type WorldId, met, seasonOf } from "./path";
@@ -42,7 +43,23 @@ function company(g: GameId, part: "start" | "end"): WorldId[] {
   return [...new Set<WorldId>(["sky", ...list])].slice(0, 1).concat([...new Set(list)].filter((w) => w !== "sky").slice(-2)).filter((w) => content.art.heroes.includes(w));
 }
 
-export function playEpisode(g: GameId, part: "start" | "end", lang: Lang, after: Theme): Promise<void> {
+/** Parts of the story that are a real film. */
+const FILMED: Partial<Record<string, FilmId>> = { "count:start": "story-1-open" };
+
+export async function playEpisode(g: GameId, part: "start" | "end", lang: Lang, after: Theme): Promise<void> {
+  const film = FILMED[`${g}:${part}`];
+  if (film && hasFilm(film) && navigator.onLine) {
+    progress.shown[key(g, part)] = progress.shown[`film:${film}`] = 1;
+    save();
+    let broken = false;
+    await playFilm(film, lang, after, () => (broken = true));
+    if (!broken) return;
+  }
+  return painted(g, part, lang, after);
+}
+
+/** The same told with the painted place and the friends: for all other parts, and where the film cannot come. */
+function painted(g: GameId, part: "start" | "end", lang: Lang, after: Theme): Promise<void> {
   const lines = story(g, lang)?.[part] ?? [];
   if (!lines.length) return Promise.resolve();
   progress.shown[key(g, part)] = 1;
