@@ -8,6 +8,8 @@ Z = 2; INK = (38, 30, 32); GREEN, GREEN2, OCHRE, OCHRE2, BOOT, BOOT2, SKIN = (92
 # degrees from straight down, + is forward (right): thigh, shin, toe of the leading leg, then of the other; upper arm and forearm of the leading side, then of the other; lean, sink
 UP = [((68, -2, 4), (-8, -38, 48), (-48, 28), (38, 118), 7, 0), ((56, -26, 2), (8, -78, 60), (-30, 45), (24, 108), 9, 26), ((26, -10, 6), (52, -52, 22), (-4, 66), (-4, 72), 7, 4), ((0, -7, 32), (86, -14, 8), (34, 116), (-46, 30), 5, -16)]
 DOWN = [((24, 2, 24), (40, -42, 6), (-34, 2), (30, 74), -3, 6), ((34, -30, 2), (30, -66, 18), (-26, 8), (24, 66), -2, 30), ((14, -12, 3), (46, -42, 14), (-14, 20), (8, 48), -2, 8), ((4, -8, 12), (44, -8, 30), (18, 60), (-28, 6), -3, -6)]
+# the other leg again: feet drawn well apart, else the model paints a third leg or changes the carrying one
+DOWN2 = {"down-07b": ((10, -8, 3), (62, -62, 24), (-14, 20), (8, 48), -2, 4), "down-08b": ((0, -12, 14), (58, 6, 26), (18, 60), (-28, 6), -3, -6)}
 
 def rot(p, l, a): t = np.deg2rad(a); return p[0] + l * np.sin(t), p[1] + l * np.cos(t)
 def limb(d, p, q, w0, w1, c):
@@ -39,4 +41,5 @@ if __name__ == "__main__":
     raw = sys.argv[1]; os.makedirs(f"{raw}/run-in", exist_ok=True); head = Image.fromarray(head_patch(cut(f"{raw}/base/hop.png"))); J = []
     for n, S in (("up", UP), ("down", DOWN)):
         for i in range(8): k = f"{n}-{i + 1:02d}"; p = f"{raw}/run-in/{k}.png"; draw(S[i % 4], i > 3, head).save(p); J.append(dict(id=k, prompt=PROMPT, w=832, h=1024, seed=91, ref=[os.path.abspath(p), os.path.abspath(f"{raw}/ns/01.png")]))
+    for k, P in DOWN2.items(): p = f"{raw}/run-in/{k}.png"; draw(P, True, head).save(p); J.append(dict(id=k, prompt=PROMPT, w=832, h=1024, seed=92, ref=[os.path.abspath(p), os.path.abspath(f"{raw}/ns/01.png")]))
     print(json.dumps(J, indent=1))

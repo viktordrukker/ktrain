@@ -3,7 +3,8 @@ import sys
 import cv2, numpy as np
 from PIL import Image
 raw = sys.argv[1]
-GONE = {"up-06": [(510, 498), (545, 498), (553, 522), (564, 550), (562, 582), (548, 588), (528, 583), (519, 566), (516, 560), (515, 540), (513, 518)]}   # a third hand
+GONE = {"down-04": [(376, 695), (379, 712), (379, 740), (377, 790), (373, 822), (368, 842), (320, 905), (228, 905), (222, 745), (300, 720), (370, 695)],   # a third leg
+        "up-06": [(510, 498), (545, 498), (553, 522), (564, 550), (562, 582), (548, 588), (528, 583), (519, 566), (516, 560), (515, 540), (513, 518)]}   # a third hand
 MEND = {"up-02": [(481, 328), (503, 328), (500, 346), (480, 392), (430, 476), (418, 482), (415, 466), (424, 444), (464, 374), (478, 348)]}   # a second strap
 def tones(f):
     q = cv2.medianBlur(f, 7).astype(np.int16); r, g, b = q[..., 0], q[..., 1], q[..., 2]; h = f.shape[0]; yy = np.mgrid[0:h, 0:f.shape[1]][0]; o = {}
@@ -18,7 +19,7 @@ for k in sys.argv[2:]:
     if k in MEND:
         m = np.zeros(f.shape[:2], np.uint8); cv2.fillPoly(m, [np.array(MEND[k])], 1); m = cv2.dilate(m, np.ones((3, 3), np.uint8)); q = f.astype(np.float32); ok = ((q[..., 0] - q[..., 2] > 72) & (q[..., 0] > 165) & (m == 0)).astype(np.float32)[..., None]; g = cv2.GaussianBlur(q * ok, (0, 0), 9) / np.maximum(cv2.GaussianBlur(ok, (0, 0), 9), 1e-3)[..., None]; rng = np.random.default_rng(2); g += cv2.GaussianBlur(rng.standard_normal(m.shape).astype(np.float32), (0, 0), .8)[..., None] * 12 * m[..., None]; w = cv2.GaussianBlur(m.astype(np.float32), (0, 0), .8)[..., None]; f = np.clip(f * (1 - w) + g * w, 0, 255).astype(np.uint8)
     # pencil shadow on the ground: whatever has no colour and does not touch the boots
-    q = cv2.medianBlur(f, 5).astype(np.int16); col = ((q[..., 0] - q[..., 2] > 20) | (q[..., 1] - q[..., 0] > 6)).astype(np.uint8); low = 908; col = cv2.morphologyEx(cv2.morphologyEx(col, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)), cv2.MORPH_CLOSE, np.ones((13, 13), np.uint8)); col = cv2.dilate(col, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))); col[:low] = 1; f = np.where(col[..., None] > 0, f, wall).astype(np.uint8)
+    q = cv2.medianBlur(f, 5).astype(np.int16); col = ((q[..., 0] - q[..., 2] > 20) | (q[..., 1] - q[..., 0] > 6)).astype(np.uint8); low = 908; col = cv2.morphologyEx(cv2.morphologyEx(col, cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)), cv2.MORPH_CLOSE, np.ones((13, 13), np.uint8)); col = cv2.dilate(col, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))); col[:low] = 1; n, l = cv2.connectedComponents((col == 0).astype(np.uint8)); rim = np.unique(np.r_[l[-1], l[low:, 0], l[low:, -1]]); col[(l > 0) & ~np.isin(l, rim)] = 1; f = np.where(col[..., None] > 0, f, wall).astype(np.uint8)
     t = tones(f); lut = np.zeros((256, 3), np.float32); keys = ("green", "boot", "jacket", "wall"); g = f.astype(np.float32); o = np.zeros_like(g)
     for c in range(3):
         p = np.polyfit([0] + [t[n][c] for n in keys] + [255], [0] + [want[n][c] for n in keys] + [255], 2, w=[2, 1, 1, 1, 1.5, 2]); o[..., c] = np.polyval(p, g[..., c])
