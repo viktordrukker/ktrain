@@ -1115,16 +1115,18 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
 .cinema-dot.on { background: var(--honey); }
 .cinema-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(30vh, 26vw), 38vh)); justify-content: center; align-content: center; gap: 2vh; width: 100%; height: 100%; padding: 1vh 2vw 2vh; }
 .film-card { position: relative; overflow: hidden; padding: 0; display: flex; flex-direction: column; }
-.film-card .film-poster { height: auto; aspect-ratio: 16 / 9; }
+.film-card .film-poster { flex: none; height: auto; aspect-ratio: 16 / 9; }
 .film-card .film-play { top: 38%; width: 22%; }
-.film-title { padding: 0.8vh 1vh; font-size: min(2.6vh, 2vw); line-height: 1.15; text-align: center; margin: auto; }
+.film-title { flex: none; padding: 0.8vh 1vh; font-size: min(2.6vh, 2vw); line-height: 1.15; text-align: center; margin: auto; }
 .film-card.known { border-color: var(--leaf); }
 @media (orientation: portrait) {
-  .cinema-grid { grid-template-columns: repeat(2, 44vw); gap: 2.4vw; }
-  .film-title { font-size: min(2.2vh, 3.8vw); }
+  .cinema-grid { grid-template-columns: repeat(2, min(44vw, 21vh)); gap: 1.1vh 2.4vw; padding: 0 2vw 1vh; }
+  .abc-word { font-size: min(5.4vh, 9vw); }
+  .film-title { font-size: min(1.75vh, 3.6vw); padding: 0.5vh 1vw; }
   .film-btn { height: 8vh; }
   .cinema-ctl { gap: 1.6vw; }
   .cinema-btn { min-width: 12vw; }
   .cinema-dots { gap: 1vw; }
   .cinema-dot { width: 4.4vw; height: 4.4vw; }
 }
+@media (orientation: portrait) and (min-width: 600px) { .cinema-grid { grid-template-columns: repeat(3, 29vw); gap: 2vh 2.4vw; } }

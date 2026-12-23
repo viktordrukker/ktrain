@@ -585,6 +585,8 @@ with sync_playwright() as p:
         page.tap(".home-btn", force=True); page.wait_for_selector(".book")
         for g in ("count", "digit", "order", "keys", "abc", "mul", "eqn", "phys", "sudoku", "tale", "read", "type", "math", "trace", "robot", "blueprint", "logic", "memory", "car", "space", "body", "house", "farm", "forest", "sea", "africa", "food", "money", "clock", "comic", *(["film"] if CONTENT["films"] else [])):
             page.tap(f".card-{g}", force=True); page.wait_for_timeout(900); shot(page, f"83-{tag}-{g}")
+            if page.query_selector(".cinema"):  # an experiment begins with its film
+                check(page.evaluate("(() => { const r = document.querySelector('.cinema-btn.out').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })()"), f"{tag}: the film before {g} can be closed"); page.tap(".cinema-btn.out", force=True); page.wait_for_timeout(300)
             wide = page.evaluate("[...document.querySelectorAll('.stage *, .kbd')].filter(e => !e.ownerSVGElement).some(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -4 || r.right > innerWidth + 4 || r.bottom > innerHeight + 4); })")
             check(not wide, f"{tag}: {g} fits the screen")
             page.tap(".home-btn", force=True); page.wait_for_selector(".book")

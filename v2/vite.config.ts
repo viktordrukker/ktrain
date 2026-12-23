@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
+import { Script } from "node:vm";
 
 /**
  * Writes dist/sw.js: a tiny service worker that precaches every built file
@@ -51,7 +52,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
   // films are long and are asked for in pieces: the browser does that better by itself
-  if (/\/assets\/film\/.*\.(mp4|webm)$/.test(new URL(req.url).pathname)) return;
+  if (/\\/assets\\/film\\/.*\\.(mp4|webm)$/.test(new URL(req.url).pathname)) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const url = new URL(req.url);
@@ -74,6 +75,7 @@ self.addEventListener("fetch", (e) => {
   })());
 });
 `;
+      new Script(sw); // a slip in this text would quietly take the offline mode away
       writeFileSync(join(dist, "sw.js"), sw);
       console.log(`[offline-precache] ${list.length} files, cache ${version}`);
     },
