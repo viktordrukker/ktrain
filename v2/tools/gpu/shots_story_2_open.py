@@ -179,12 +179,12 @@ PIPES = [(96, 60), (152, 120), (206, 185), (258, 250), (1022, 250), (1074, 185),
 def pipes(im, cam, sing=0., t=0.):
     """pipes of clear ice with snow on their heads; when a note sounds a warm light goes up inside"""
     k = Paper(im); z = cam.z; f = lambda x, y: cam(x, y)
-    for x, y in PIPES:
-        w = 24; k.poly([f(x - w, 660), f(x - w, y + 14), f(x - w + 8, y), f(x + w - 8, y), f(x + w, y + 14), f(x + w, 660)], (176, 206, 234), w=2.4 * z); k.poly([f(x - w + 5, 660), f(x - w + 5, y + 18), f(x - w + 13, y + 18), f(x - w + 13, 660)], (226, 242, 252), None); k.poly([f(x + w - 12, 660), f(x + w - 12, y + 18), f(x + w - 4, y + 18), f(x + w - 4, 660)], (138, 172, 212), None); k.poly([f(x - 11, y + 96), f(x, y + 82), f(x + 11, y + 96), f(x + 9, y + 112), f(x - 9, y + 112)], tuple(int(p + (q - p) * min(1, sing * 1.7)) for p, q in zip((104, 140, 188), (255, 216, 140))), w=1.6 * z); k.line([f(x - 2, y + 130), f(x + 4, y + 170), f(x, y + 214)], (206, 228, 246), 1.6 * z)
+    for i, (x, y) in enumerate(PIPES):
+        w, s_ = 24, sing(i) if callable(sing) else sing; k.poly([f(x - w, 660), f(x - w, y + 14), f(x - w + 8, y), f(x + w - 8, y), f(x + w, y + 14), f(x + w, 660)], (176, 206, 234), w=2.4 * z); k.poly([f(x - w + 5, 660), f(x - w + 5, y + 18), f(x - w + 13, y + 18), f(x - w + 13, 660)], (226, 242, 252), None); k.poly([f(x + w - 12, 660), f(x + w - 12, y + 18), f(x + w - 4, y + 18), f(x + w - 4, 660)], (138, 172, 212), None); k.poly([f(x - 11, y + 96), f(x, y + 82), f(x + 11, y + 96), f(x + 9, y + 112), f(x - 9, y + 112)], tuple(int(p + (q - p) * min(1, s_ * 1.7)) for p, q in zip((104, 140, 188), (255, 216, 140))), w=1.6 * z); k.line([f(x - 2, y + 130), f(x + 4, y + 170), f(x, y + 214)], (206, 228, 246), 1.6 * z)
         k.poly([f(x - w - 5, y + 13), f(x - w - 3, y), f(x - w * .4, y - 14), f(x + w * .4, y - 13), f(x + w + 3, y), f(x + w + 5, y + 13), f(x + w * .5, y + 8), f(x, y + 16), f(x - w * .5, y + 9)], (244, 248, 255), w=1.8 * z)
     k.done()
-    if sing > 0:
-        for i, (x, y) in enumerate(PIPES): v = sing * (1 + .08 * math.sin(t * 5 + i)); glow(im, *f(x, y + 97), 60 * z, (255, 226, 160), .55 * v)
+    if callable(sing) or sing > 0:
+        for i, (x, y) in enumerate(PIPES): v = (sing(i) if callable(sing) else sing) * (1 + .08 * math.sin(t * 5 + i)); glow(im, *f(x, y + 97), 60 * z, (255, 226, 160), .55 * v)
     return im
 def keys(im, cam, down=-1, press=0., lit=0., frost=None):
     """the keyboard: blocks of ice with letters; frost(i) = how much snow dust still hides the letter"""

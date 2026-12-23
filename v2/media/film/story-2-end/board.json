@@ -1,0 +1,53 @@
+{
+  "id": "story-2-end",
+  "title": {
+    "ru": "Мамины руки",
+    "en": "Mother's hands",
+    "uz": "Onaning qoʻllari"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "chain",
+      "sec": 9,
+      "ru": "Все фонари горят. Метель стихла.",
+      "en": "All the lanterns are lit. The snowstorm is over.",
+      "uz": "Hamma fonarlar yondi. Boʻron tindi.",
+      "at": 0
+    },
+    {
+      "id": "tracks",
+      "sec": 8.5,
+      "ru": "Брат прошёл здесь. Руна идёт с Айей.",
+      "en": "Her brother walked here. Runa goes with Aya.",
+      "uz": "Akasi shu yerdan oʻtgan. Runa Aya bilan boradi.",
+      "at": 9.25
+    },
+    {
+      "id": "mother",
+      "sec": 9,
+      "ru": "Айя вспомнила мамины руки.",
+      "en": "Aya remembered her mother's hands.",
+      "uz": "Aya onasining qoʻllarini esladi.",
+      "at": 17.75
+    },
+    {
+      "id": "note",
+      "sec": 5,
+      "ru": "И прозвучала вторая нота.",
+      "en": "And a second note rang out.",
+      "uz": "Va ikkinchi nota yangradi.",
+      "at": 26.75
+    },
+    {
+      "id": "city",
+      "sec": 8,
+      "ru": "Внизу ночной город. С вывесок сыплются буквы.",
+      "en": "Below is a city at night. Letters are falling from the signs.",
+      "uz": "Pastda tungi shahar. Lavhalardan harflar toʻkilyapti.",
+      "at": 31.75
+    }
+  ],
+  "sec": 39.5
+}

@@ -11,3 +11,4 @@ winter
 story-1-open
 story-1-end
 story-2-open
+story-2-end
