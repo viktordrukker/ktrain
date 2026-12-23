@@ -8,13 +8,13 @@ from noscarf import red
 from wind import girl
 # frame: painted pose, centre of the painted head, turn of the head, hair up, hair back
 F = {"01": ("01", None), "02": ("01", "blink"), "03": ("01", (-7, 330, 600)), "04": ("04", (433, 151), 6, 0, 0), "05": ("05", (444, 151), 0, 0, .25), "06": ("06", (458, 152), 0, .1, .7), "07": ("07", (444, 152), 0, .55, .6),
-     "08": ("08", (438, 151), 0, 1, .2), "09": ("09", (442, 154), -3, .8, 0), "10": ("10", (432, 150), 0, .3, 0), "11": ("01", (16, 560, 900)), "12": ("12", None)}
+     "08": ("08", (438, 151), 0, 1, .2), "09": ("09", (442, 154), -3, .8, 0), "10": ("10", (440, 157), 0, .25, 0), "11": ("01", (16, 560, 900)), "12": ("12", None)}
 ARC = {"01": 0, "02": 0, "03": 0, "04": 0, "05": 0, "06": .6, "07": 1, "08": .5, "09": 0, "10": 0, "11": 0, "12": 0}
 # soles, seen by eye on the canvas: heel and toe of the near leg (the side with the bag), then of the far one
 FEET = {"01": ((362, 1022), (466, 1032), (479, 1000), (601, 1004)), "04": ((275, 938), (345, 1038), (434, 922), (552, 948)), "05": ((202, 866), (245, 940), (452, 976), (562, 1038)), "06": ((240, 966), (298, 1040), (434, 882), (466, 957)),
-        "07": ((312, 916), (318, 1000), (474, 970), (545, 1038)), "08": ((284, 916), (325, 1002), (543, 1040), (647, 990)), "09": ((298, 835), (320, 935), (405, 1022), (540, 1034)), "10": ((362, 1022), (466, 1032), (479, 1000), (601, 1004)), "12": ((378, 1022), (482, 1033), (478, 1012), (600, 1016))}
+        "07": ((312, 916), (318, 1000), (474, 970), (545, 1038)), "08": ((284, 916), (325, 1002), (543, 1040), (647, 990)), "09": ((298, 835), (320, 935), (405, 1022), (540, 1034)), "10": ((346, 1002), (498, 1032), (453, 978), (597, 996)), "12": ((378, 1022), (482, 1033), (478, 1012), (600, 1016))}
 KNOT = (455, 316)   # on the standing girl: the end comes out from under the ring here
-ARM = {"05": [(425, 375), (480, 395), (545, 440), (640, 440), (670, 400), (750, 400), (750, 465), (690, 490), (610, 505), (540, 500), (470, 455), (420, 420)]}   # an arm in front of the scarf, on the canvas
+ARM = {"05": [(425, 375), (480, 395), (545, 440), (640, 440), (670, 400), (750, 400), (750, 465), (690, 490), (610, 505), (540, 500), (470, 455), (420, 420)], "10": [(395, 560), (450, 620), (500, 680), (560, 735), (574, 800), (530, 792), (470, 725), (400, 660)]}   # an arm in front of the scarf, on the canvas
 
 def tails(a, dx=0, dy=0):
     """ends of the scarf that fly over the empty wall behind her go away; the ring stays"""
@@ -28,11 +28,21 @@ def knot(k, dy):
     elif k in ("03", "11"): y += at[0]
     return x + X0, y + dy
 
-def motion(o, k):
+def motion(o, k, dy=0):
     """green and blue as in wind.py; red = stays in front of the loose end: the ring of the scarf and an arm that crosses it"""
     m = np.array(girl(Image.fromarray(o))); r = red(o); r[620:] = 0; n, l, st, _ = cv2.connectedComponentsWithStats(r); r = cv2.dilate((l == 1 + st[1:, 4].argmax()).astype(np.uint8), np.ones((5, 5), np.uint8)) * 255
     if k in ARM: cv2.fillPoly(r, [np.array(ARM[k])], 255)
-    m[..., 0] = cv2.GaussianBlur(r, (0, 0), 1.2); m[..., 1:][r > 0] = 0; return Image.fromarray(m)
+    # quieter along the face: a strong shift there made ripples
+    at = F[k][1]; x, y = at if at and len(at) == 2 else (432, 150 + (at[0] if at and at != "blink" and k in ("03", "11") else 0)); z = np.zeros(r.shape, np.uint8); cv2.ellipse(z, (int(x + 27 + X0), int(y + 40 + dy)), (56, 64), 0, 0, 360, 1, -1); d = np.clip(cv2.distanceTransform(1 - z, cv2.DIST_L2, 5) / 34, 0, 1)
+    m[..., 1] = m[..., 1] * (.2 + .8 * d * d * (3 - 2 * d)); m[..., 0] = cv2.GaussianBlur(r, (0, 0), 1.2); m[..., 1:][r > 0] = 0; return Image.fromarray(m)
+
+HALF = {"01": (0,), "03": (-7,)}   # lids half way: between open eyes and the blink
+def half(o, dy):
+    from lids import lid
+    f = o.copy()
+    for x, y, a, b, side in ((441, 168, 22, 20, -1), (492, 171, 14.5, 19, 1)):
+        t = f.copy(); lid(t, (x + X0, y + dy, a, b, side, 0), "half"); w = (t != f).any(2); w[:, X0 + 507:] = False; f[w] = t[w]
+    return Image.fromarray(f)
 
 def build(raw, k):
     src, at, *p = F[k]; f = f"{raw}/ns/{src}.png"
@@ -55,5 +65,5 @@ if __name__ == "__main__":
         a = build(raw, k)
         if a is None: print("no", k); continue
         o, dy = place(a); Image.fromarray(o).save(f"{out}/{k}.webp", quality=90, method=6); fr = lambda q: [round(q[0] / W, 4), round(q[1] / H, 4)]; f = FEET[k if k in FEET else "01"]; mk = marks(o)
-        pts[k] = dict(foot=fr(mk["foot"]), body=fr(mk["body"]), knot=fr(knot(k, dy)), near=dict(heel=fr(f[0]), toe=fr(f[1])), far=dict(heel=fr(f[2]), toe=fr(f[3])), air=ARC[k]); motion(o, k).save(f"{out}/{k}-wind.png", optimize=True); print(k, dy, pts[k], os.path.getsize(f"{out}/{k}.webp") // 1000, "KB")
+        pts[k] = dict(foot=fr(mk["foot"]), body=fr(mk["body"]), knot=fr(knot(k, dy)), near=dict(heel=fr(f[0]), toe=fr(f[1])), far=dict(heel=fr(f[2]), toe=fr(f[3])), air=ARC[k]); HALF.get(k) and half(o, dy + HALF[k][0]).save(f"{out}/{k}-half.webp", quality=90, method=6); motion(o, k, dy).save(f"{out}/{k}-wind.png", optimize=True); print(k, dy, pts[k], os.path.getsize(f"{out}/{k}.webp") // 1000, "KB")
     for k in pts: json.dump(pts[k], open(f"{raw}/hop-auto-{k}.json", "w"))
