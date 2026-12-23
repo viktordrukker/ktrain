@@ -7,6 +7,7 @@
   python film.py --music              puts media/music/film.mp3 under the film; without it the film has no sound track
   python film.py --boards             only the story boards, v2/media/film/<film>/board.webp
   python film.py --dry-run            as --no-ai, but small, fast and into ./work-dry
+A clip accepted in ai_shots.json ("film" and "accepted") is always taken instead of the layers.
 Building steps and the turning ball are always drawn by scenes.py: there the order and the direction must be exact.
 """
 import argparse, glob, json, math, os, subprocess, sys, time, traceback
@@ -85,14 +86,18 @@ def board(n):
     for i, s in enumerate(S): im.paste(scenes.SHOTS[f"{n}/{s['id']}"](s["sec"] * .68).convert("RGB").resize((480, 270), Image.LANCZOS), (4 + i % c * 484, 4 + i // c * 274))
     im.save(f"{DEST}/{n}/board.webp", quality=84); print(f"{DEST}/{n}/board.webp")
 
+def accepted():
+    """clips of the video model that a person has accepted: in ai_shots.json a shot has "film": "house/tilt" and "accepted": "house-tilt-try0.mp4" (a file in media/clips)"""
+    o = {s["film"]: f"{DEST}/../clips/{s['accepted']}" for s in json.load(open(f"{HERE}/ai_shots.json", encoding="utf-8"))["shots"] if s.get("film") and s.get("accepted")}; return {k: os.path.abspath(f) for k, f in o.items() if os.path.exists(f)}
+
 def film(name, a, work, dest, wan):
     b = json.load(open(f"{DEST}/{name}/board.json", encoding="utf-8")); os.makedirs(work, exist_ok=True); os.makedirs(dest, exist_ok=True)
     note_f = f"{work}/clips.json"; note = json.load(open(note_f)) if os.path.exists(note_f) else {}
     dry = a.dry_run; size = (640, 360) if dry else (W, H); used = []; S = b["shots"]
     for n, sh in enumerate(S):
         k = f"{name}/{sh['id']}"; sec = sh["sec"] + (XF if n < len(S) - 1 else 0); N = round(sec * FPS); draw = scenes.SHOTS[k]
-        plain = f"{work}/{sh['id']}-plain.mp4"; best = None
-        if k in AI and wan is not None:
+        plain = f"{work}/{sh['id']}-plain.mp4"; best = accepted().get(k)
+        if best is None and k in AI and wan is not None:
             r = note.setdefault(k, dict(tries={}))
             if k in a.reject: r["rejected"] = True
             if k in a.retry: r["rejected"] = False; r["skip"] = list(r["tries"])
@@ -115,7 +120,7 @@ def film(name, a, work, dest, wan):
     # montage: half-second dissolves, music quietly under it, soft start and end
     total = sum(s["sec"] for s in S); inp, fl, last, at = [], [], "v0", 0.
     for i, (f, sec) in enumerate(used):
-        inp += ["-i", f]; fl.append(f"[{i}:v]fps={FPS},scale={size[0]}:{size[1]}:flags=lanczos,setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=2,trim=duration={sec},setpts=PTS-STARTPTS,settb=1/{FPS}[v{i}]")
+        inp += ["-i", f]; fl.append(f"[{i}:v]fps={FPS},scale={size[0]}:{size[1]}:flags=lanczos:force_original_aspect_ratio=increase,crop={size[0]}:{size[1]},setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=2,trim=duration={sec},setpts=PTS-STARTPTS,settb=1/{FPS}[v{i}]")
         if i: at += S[i - 1]["sec"]; fl.append(f"[{last}][v{i}]xfade=transition=fade:duration={XF}:offset={at:.3f}[x{i}]"); last = f"x{i}"
     fl.append(f"[{last}]fade=t=in:d=0.6:color=white,fade=t=out:st={total-.8:.2f}:d=0.8:color=white[v]")
     mus = music() if a.music else None                                         # the game plays its own music, so the films are silent
@@ -157,6 +162,8 @@ def signature(n):
     h = hashlib.md5()
     for f in [f"{DEST}/{n}/board.json", *sorted(glob.glob(f"{DEST}/{n}/parts/*")), f"{HERE}/scenes.py", f"{HERE}/globe.py", f"{HERE}/kit.py", f"{HERE}/rig.py", f"{HERE}/alive.py", f"{HERE}/puppets.py", *glob.glob(f"{HERE}/shots_{n}.py")]:
         if os.path.exists(f): h.update(open(f, "rb").read().replace(b"\r\n", b"\n"))
+    for k, f in sorted(accepted().items()):
+        if k.startswith(n + "/"): h.update(k.encode() + open(f, "rb").read())
     return h.hexdigest()
 
 def awake():
