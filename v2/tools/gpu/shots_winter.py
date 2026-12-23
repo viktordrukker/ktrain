@@ -84,41 +84,25 @@ def face(t, side):
     k.done(); return zoom(im, t, (0, 1.03, .5, .5), (5.5, 1.13, .5 + .06 * side * -1, .42))
 def w_summer(t): return face(t, 1)                                                                         # the north end leans to the Sun
 def w_away(t): return face(t, -1)
-def lamp_on(im, x, y, L, a, spread):
-    """a beam of the same width falls on flat ground at angle a"""
-    d = (math.cos(a), math.sin(a)); n = (-d[1], d[0]); w = 44; g = 590; P = lambda s: (x + n[0] * w * s, y + n[1] * w * s); F = lambda s: (P(s)[0] + d[0] * (g - P(s)[1]) / d[1], g); f0, f1 = F(1), F(-1)
-    o = Image.new("RGBA", im.size); q = ImageDraw.Draw(o); q.polygon([P(1), P(-1), f1, f0], fill=(255, 214, 110, 110)); im.alpha_composite(o); return min(f0[0], f1[0]), max(f0[0], f1[0]), g
-def cub_rays(im, t, s):
+def cub_rays(im, t, s, x=190, foot=740, h=520):
     """in summer the cub warms its belly, in winter it hugs itself and shivers"""
-    x, foot, h = 1120, 640, 270; y = foot; a, b = resting(x, y, h, -1), resting(x, y, h, 1); up = key(t, (.5, 0), (1.0, 1)) * (1 - s); sh = 2.6 * math.sin(t * 34) * s * (t > 3.3); w = 5 * math.sin(t * 2.4)
+    y = foot; a, b = resting(x, y, h, -1), resting(x, y, h, 1); up = key(t, (.5, 0), (1.0, 1)) * (1 - s); sh = 2.6 * math.sin(t * 34) * s * (t > 3.3); w = 5 * math.sin(t * 2.4)
     l = go(go(a, (x - 84, y - 150 + w), up), (x + 16, y - 118), s); r_ = go(go(b, (x + 84, y - 150 - w), up), (x - 16, y - 104), s)
-    return cubby(im, x + sh, y, h * (1 - .03 * s), t, front="lr", left=l, right=r_, pose={"_turn": -.8, "_look": (-1, -.4), "_joy": .9 < t < 2.4, "_open": .7 * up + .22 * s, "_lid": max(blink(t, .5, 4.6), .25 * s), "head": .05 * s})
-@once
-def field(snow):
-    """an open meadow under the hills, green or under the snow"""
-    im = part("house/parts/plate").convert("RGB").crop((200, 0, 1080, 495)).resize((W, H), Image.LANCZOS)
-    if not snow: return im.convert("RGBA")
-    a = np.asarray(im, "float32"); g = a @ np.array([.3, .59, .11], "float32"); y = np.arange(H)[:, None]; k = np.clip((y - 200) / 60, 0, 1)[..., None]; s = 255 - (255 - g[..., None]) * np.array([.62, .50, .36], "float32"); return Image.fromarray((a * (1 - k) + s * k).clip(0, 255).astype("uint8")).convert("RGBA")
+    return cubby(im, x + sh, y, h * (1 - .03 * s), t, front="lr", left=l, right=r_, shade=False, pose={"_turn": .8, "_look": (1, .5), "_joy": .9 < t < 2.4, "_open": .7 * up + .22 * s, "_lid": max(blink(t, .5, 4.6), .06 * s), "head": .05 * s})
 def w_rays(t):
-    """the same beam: straight down it makes a small hot spot, slanting it spreads over a long one"""
-    s = ease(t, 2.6, 3.4); on = key(t, (.2, 0), (1.0, 1))
-    def base(sn): return alive.shade(field(sn).copy(), t, .06, top=420)
-    im = None
-    if s < 1:
-        im = base(0); a0, a1, g = lamp_on(im, 400, 190, 1, math.pi / 2, 0); glow(im, (a0 + a1) / 2, g, 120 + 10 * math.sin(t * 3), (255, 170, 70), .5 * on); k = Ink(im); k.box(a0, g - 3, a1, g + 13, (240, 150, 50), 5)
-        for i in range(3): px = a0 + 16 + i * 28; k.line([(px + 5 * math.sin(v / 9 + t * 4 + i), g - 12 - v) for v in range(0, 44, 4)], (236, 140, 70), 3)
-        k.done(); motes(im, t, 400, 190, math.pi / 2); sun(im, 400, 150, 62 + 1.5 * math.sin(t * 2)); cub_rays(im, t, 0)
-    if s > 0:
-        j = base(1); b0, b1, g = lamp_on(j, 440, 350, 1, math.radians(30), 0); k = Ink(j); k.box(b0, g - 3, b1, g + 13, (244, 222, 170), 5).done(); motes(j, t, 440, 350, math.radians(30)); sun(j, 412, 334, 62 + 1.5 * math.sin(t * 2)); cub_rays(j, t, s); snowfall(j, t, 34, seed=5, k_=1.1); im = j if s >= 1 else Image.blend(im, j, s)
-    return zoom(im, t, (0, 1.03, .5, .5), (6.5, 1.06, .5, .54))
-def motes(im, t, x, y, a):
-    """light runs along the beam"""
-    d = (math.cos(a), math.sin(a)); n = (-d[1], d[0]); k = Ink(im, .9)
-    for w in (-26, 0, 26):
-        px, py = x + n[0] * w, y + n[1] * w; L = (586 - py) / d[1]
-        for i in range(4):
-            u = (t * 150 / L + i / 4 + w * .004) % 1; a0 = u * L; k.circle(px + d[0] * a0 + 4 * n[0] * math.sin(t * 2 + i + w), py + d[1] * a0 + 4 * n[1] * math.sin(t * 2 + i + w), 4.4, (255, 246, 206), None)
-    k.done(); return im
+    """Aya shines on the table: straight down the spot is small and bright; the same torch held aslant makes a long pale one"""
+    s = ease(t, 2.6, 3.5); on = key(t, (.5, 0), (.75, 1)); an = math.radians(90 + 60 * s); px, py = 690 + 6 * math.sin(t * 1.1) * (1 - s), 236 + 96 * s; d = (math.cos(an), math.sin(an)); n = (-d[1], d[0]); g = 586; w = 50; F = lambda q: px + n[0] * w * q + d[0] * (g - py - n[1] * w * q) / d[1]; x0, x1 = sorted((F(1), F(-1))); cx, rx = (x0 + x1) / 2, (x1 - x0) / 2
+    im = part("number/parts/table").copy(); top = part("number/parts/table").crop((0, 483, W, H)); warm = .9 < t < 2.6
+    cub_rays(im, t, s); im.paste(top, (0, 483)); P = lambda u, v: (px - d[0] * u + n[0] * v, py - d[1] * u + n[1] * v); hd = P(66, 0)
+    def hold(o):
+        o.paste(top, (0, 483)); k = Ink(o); k.poly([P(22, 24), P(118, 24), P(118, -24), P(22, -24)], (190, 84, 62), w=3).poly([P(-4, 47), P(24, 25), P(24, -25), P(-4, -47)], (214, 172, 88), w=3).poly([P(118, 20), P(128, 16), P(128, -16), P(118, -20)], (150, 62, 48), w=2.4).done()
+    missy(im, 920, 806, 770, t, left=(hd[0] + 4, hd[1] + 6), hold=hold, shade=False, pose={"_turn": -.9, "_look": (-.9, .7), "_open": .5 * key(t, (.8, 0), (1.1, 1), (2.2, 1), (2.6, 0)), "_joy": 1.3 < t < 2.3, "_oh": .6 * key(t, (3.4, 0), (3.7, 1), (4.6, 1), (5.0, 0)), "head": -.05}, lean=-.03 - .03 * s)
+    a = np.asarray(im.convert("RGB"), "float32"); yy, xx = np.mgrid[0:H, 0:W].astype("float32"); e = np.hypot((xx - cx) / rx, (yy - g) / 19); spot = np.clip((1.12 - e) / .24, 0, 1); halo = np.exp(-(np.hypot((xx - cx) / (rx * 2.6), (yy - g) / 74)) ** 2); pow_ = (50 / rx) ** 1.35                       # the same light on a longer spot: every bit of it gets less
+    al = (xx - px) * d[0] + (yy - py) * d[1]; ac = np.abs((xx - px) * n[0] + (yy - py) * n[1]); beam = np.clip((w - ac) / 9, 0, 1) * np.clip(al / 12, 0, 1) * (yy < g + 1 + 18 * np.sqrt(np.clip(1 - ((xx - cx) / rx) ** 2, 0, 1))) * (.34 - .10 * np.clip(al / 420, 0, 1))
+    dark = np.array([.50, .52, .66], "float32"); L = dark + on * ((spot * 1.05 * pow_ + halo * .42 * pow_)[..., None] * np.array([1.0, .90, .62], "float32")); room_ = np.clip(1 - np.hypot(xx - 640, yy - 420) / 900, 0, 1)[..., None] * .20 * on; a = a * (L + room_) + on * (beam * (.55 + .45 * pow_))[..., None] * np.array([255, 206, 112], "float32") + on * (spot * pow_ * 26)[..., None]
+    im = Image.fromarray(a.clip(0, 255).astype("uint8")).convert("RGBA"); k = Ink(im, .8 * on)
+    for i in range(12): u = (t * .10 + i * .618) % 1; v = ((i * .37) % 1 - .5) * 1.6; l = (g - py) / d[1] * u; k.circle(px + d[0] * l + n[0] * w * v * .9 + 5 * math.sin(t + i), py + d[1] * l + n[1] * w * v * .9, 2.2, (255, 244, 208), None)      # dust shines in the beam
+    k.done(); return zoom(im, t, (0, 1.03, .5, .5), (6.5, 1.07, .46, .56))
 def w_snow(t):
     """Aya holds out her hand, a snowflake comes down on it"""
     im = part("winter/parts/snow").copy(); snowfall(im, t, 46, seed=9, k_=.8); x, foot, h = 330, 716, 520; hold_ = key(t, (.4, 0), (1.0, 1)); hd = go(hands(x, foot, h, -1), (x - 172, foot - 332), hold_); u = min(1, max(0, (t - .4) / 2.0)); fx, fy = hd[0] - 4 + 40 * math.sin(u * 6) * (1 - u), 60 + (foot - 332 - 24 - 60) * u; near = key(t, (2.4, 0), (2.7, 1)); melt = 1 - key(t, (3.9, 0), (4.8, .5)); joy = 2.9 < t < 4.0

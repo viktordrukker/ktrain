@@ -10,7 +10,7 @@ BRASS, COPPER, STEEL, RED = (214, 172, 88), (198, 128, 86), (164, 176, 182), (19
 def mesh(t1, n1, n2, ang):
     """turn of gear 2 that touches gear 1 in direction ang, so that a tooth meets a gap"""
     return ang + math.pi - (t1 - ang) * n1 / n2 + math.pi / n2
-def back(): return sc.Image.blend(world("spark"), paper((236, 222, 196)), .80)
+def back(): return sc.Image.blend(world("spark"), paper((236, 222, 196)), .58)
 def two(im, x, y, r1, n1, n2, t, c1=BRASS, c2=COPPER, ang=0., m2=RED):
     r2 = r1 * n2 / n1; d = r1 + r2; Ink(im).gear(x, y, r1, n1, t, c1, RED).gear(x + d * math.cos(ang), y + d * math.sin(ang), r2, n2, mesh(t, n1, n2, ang), c2, m2).done(); return im
 def rider(k, x, y, r, a, way, t, s=1.):
@@ -59,8 +59,8 @@ N3 = (.8, 1.0, 5)
 def s_three(t):
     a = pushes(t, *N3); im = back(); r = 118; k = Ink(im); y = 356; X = [430 + 2 * r * i for i in range(3)]; t2 = mesh(a, 14, 14, 0); k.gear(X[0], y, r, 14, a, BRASS, RED).gear(X[1], y, r, 14, t2, STEEL, (59, 107, 136)).gear(X[2], y, r, 14, mesh(t2, 14, 14, 0), BRASS, RED).done()
     for i, x in enumerate(X): k = Ink(im); rider(k, x, y, r * .86, (a, t2, mesh(t2, 14, 14, 0))[i] - 2.2, 1 if i % 2 == 0 else -1, t, .9); k.done()
-    worker(im, "bolt", 172, 280, t, stroke(t, *N3), lambda u: tooth(X[0], y, r + 7, math.radians(150), STEP, u), flip=True); nod = math.sin(a * 6); s = key(t, (2.6, 0), (3.1, 1))
-    who(im, "pin", 1140, F, 420, {"_look": (-.85, .1), "_lid": blink(t, 1.5, 4.4), "_low": .25 * s}, [("far", (1140 - 100 - 28 * s, F - 130 - 178 * s + 8 * nod * s), 1)], F, lean=-.025 * s, sy=breath(t) - .012 * nod * s); return zoom(im, t, (0, 1.02, .5, .5), (5.5, 1.05, .5, .5))
+    worker(im, "bolt", 172, 280, t, stroke(t, *N3), lambda u: tooth(X[0], y, r + 7, math.radians(150), STEP, u), flip=True); nod = math.sin(a * 6); s = key(t, (2.2, 0), (2.7, 1)); g3 = a * 1.0 - 1.4                                    # his finger goes round the same way as the third gear
+    who(im, "pin", 1140, F, 420, {"_look": (-.85, .1), "_lid": blink(t, 1.5, 4.4), "_low": .25 * s}, [("far", go((1140 - 100, F - 130), (1140 - 116 + 30 * math.cos(g3), F - 250 + 30 * math.sin(g3)), s), 1)], F, lean=-.025 * s, sy=breath(t) - .012 * nod * s); return zoom(im, t, (0, 1.02, .5, .5), (5.5, 1.05, .5, .5))
 NF = (.7, .95, 5)
 def s_fast(t):
     """Pin turns the big gear slowly, the small one whirls; Bolt tries to follow it with his eyes and gets dizzy"""

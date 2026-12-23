@@ -7,8 +7,16 @@ from puppets import missy, hands, go, cubby, resting, miss, sleeve
 from shots_number import small, bitten, thing, A
 from shots_ship import tabletop, zoom as rig_zoom
 SKIN, COAT, PINK, DEEP, LIP, RED, GOLD = (248, 220, 194), (222, 172, 84), (232, 160, 146), (196, 104, 98), (206, 110, 100), (190, 60, 52), (246, 190, 70)
-FLESH, PEEL, MUSH = (250, 240, 200), (206, 66, 54), (222, 186, 120)
-def bg(): return paper((238, 240, 228)).copy()
+FLESH, PEEL, MUSH = (255, 241, 190), (206, 66, 54), (222, 186, 120)
+@once
+def room(): return part("number/parts/table").crop((0, 0, 858, 483)).resize((W, H), Image.LANCZOS).filter(ImageFilter.GaussianBlur(2.5))
+@once
+def belly():
+    """the warm soft inside: no empty paper"""
+    im = paper((244, 206, 186)).copy()
+    for i in range(26): glow(im, (i * 389) % W, (i * 233) % H, 120 + 30 * (i % 4), ((255, 232, 212), (232, 166, 150), (250, 216, 190))[i % 3], .42)
+    return im
+def bg(): return belly().copy()
 GUL = curve([(640, 178), (640, 210), (641, 300), (648, 356), (668, 392)], 10)
 STO = [(652, 380), (676, 360), (716, 366), (738, 404), (728, 452), (690, 482), (640, 486), (612, 474), (612, 456), (640, 456), (672, 440), (678, 410)]
 def coil():
@@ -18,49 +26,50 @@ def coil():
     return curve(p[:-1] + [(560, 612)], 8)
 SMALL = coil()
 BIG = curve([(556, 622), (546, 570), (548, 512), (572, 496), (640, 502), (712, 496), (734, 520), (736, 580), (724, 626), (672, 640), (640, 652), (640, 684)], 10)
-WIN = curve([(616, 246), (584, 300), (546, 352), (530, 460), (528, 600), (560, 690), (640, 706), (720, 690), (752, 600), (750, 460), (734, 352), (696, 300), (664, 246)], 8)
-def child(im, t, organs=("gullet", "stomach", "gut"), show=1., pose=None, left=None):
-    """Aya herself, close; a window opens in her jacket and shows what is inside"""
-    missy(im, 640, 1367, 1450, t, left=left, shade=False, pose=pose, legs=False); o = im.copy(); k = Ink(o); k.poly(WIN, (252, 232, 212), w=3)
-    if "gut" in organs: k.tube(BIG, (214, 146, 122), 24); k.tube(SMALL, PINK, 17, lw=2)
-    if "stomach" in organs: q = 1 + .012 * math.sin(t * 2.2); k.poly(closed([(676 + (x - 676) * q, 424 + (y - 424) * q) for x, y in STO], 6), PINK)
-    if "gullet" in organs: k.tube(GUL, PINK, 15, lw=2)
-    k.done(); return o if show >= 1 else Image.blend(im, o, show)
+WIN = curve([(610, 292), (580, 318), (546, 352), (530, 460), (528, 600), (560, 690), (640, 706), (720, 690), (752, 600), (750, 460), (734, 352), (700, 318), (670, 292)], 8)
+def child(im, t, organs=("gullet", "stomach", "gut"), show=1., pose=None, k=1., foot=1367):
+    """Aya herself; a soft light in the middle of her jacket lets us see the way of the food. Returns the picture and the map from the drawing of the organs to the frame"""
+    M = lambda p: [(640 + (x - 640) * k, foot - (1367 - y) * k) for x, y in p]; missy(im, 640, foot, 1450 * k, t, shade=False, pose=pose); o = im.copy(); m = Image.new("L", im.size); ImageDraw.Draw(m).polygon(M(WIN), fill=246); m = m.filter(ImageFilter.GaussianBlur(15 * k)); o.paste((255, 240, 220), (0, 0), m); q = Ink(o)
+    if "gut" in organs: q.tube(M(BIG), (226, 172, 146), 24 * k); q.tube(M(SMALL), PINK, 17 * k, lw=2)
+    if "stomach" in organs: v = 1 + .012 * math.sin(t * 2.2); q.poly(closed(M([(676 + (x - 676) * v, 424 + (y - 424) * v) for x, y in STO]), 6), PINK)
+    if "gullet" in organs: q.tube(M(GUL), PINK, 15 * k, lw=2)
+    q.done(); return im, o, m.point(lambda v: min(255, round(v * 1.9 * show))), M
 def bite(k, x, y, r, a=0., peel=True):
     p = [(x + r * q * math.cos(a + i * math.pi / 4), y + r * q * math.sin(a + i * math.pi / 4)) for i, q in enumerate((1, .84, 1.02, .8, .96, .9, 1.04, .82))]; k.poly(p, FLESH, w=max(1.4, r * .07))
     if peel: k.line([p[0], p[1], p[2]], PEEL, r * .28)
 def f_eat(t):
-    """she brings the apple to the mouth, bites, chews and swallows"""
-    im = part("number/parts/table").copy(); up = key(t, (.5, 0), (.75, -.06), (1.35, 1), (1.75, 1), (2.35, 0)); eaten = t > 1.55; bit = max(0, 1 - abs(t - 1.5) / .22); mouth = (686, 192); rest = (770, 452); ap = go(rest, mouth, up); ap = (ap[0] + 62 * math.sin(math.pi * max(0, min(1, up))), ap[1]); hand = (ap[0] + 26 + 26 * up, ap[1] + 36 - 4 * up); ch = (t - 1.75) * 8.5 if 1.75 < t < 4.0 else None; gulp = max(0, 1 - abs(t - 4.2) / .22)
-    def hold(o): o.paste(tabletop(), (0, 483))
-    im = missy(im, 640, 806, 770, t, left=(560, 470 + 5 * math.sin(t * 1.3)), right=hand, hold=hold, shade=False, pose={"_open": key(t, (1.0, 0), (1.35, 1), (1.5, 1), (1.6, .1), (1.75, 0)), "_look": (.5 * (1 - up), .7) if t < 1.7 else (0, .15), "_chew": ch, "_joy": 2.5 < t < 3.6 or t > 4.55, "head": .06 * up - .05 * bit + .012 * math.sin((t - 1.75) * 8.5) * (ch is not None) + .03 * gulp, "_lid": max(blink(t, .3), gulp), "body": (0, 0, 3 * gulp - 4 * bit, 1, 1)})
-    thing(im, bitten(104) if eaten else small(A, 104), ap[0], ap[1] + 50, .04 + .10 * up); k = Ink(im)
+    """the apple stands on the table; she takes it, brings it to the mouth and bites: the mark of the bite stays"""
+    im = part("number/parts/table").copy(); go1 = key(t, (.3, 0), (.9, 1)); up = key(t, (1.0, 0), (1.15, -.03), (1.8, 1), (2.2, 1), (2.85, 0)); B_ = 2.05; eaten = t > B_; bit = max(0, 1 - abs(t - B_) / .22); mouth = (694, 196); start = (812, 520); rest = (776, 420) if t > 2 else start; s = 124
+    ap = go(rest, mouth, up); ap = (ap[0] + 60 * math.sin(math.pi * max(0, min(1, up))), ap[1]); grip = (ap[0] + 34 + 14 * max(0, up), ap[1] + 22); hand = go(hands(640, 806, 770, 1), grip, go1); ch = (t - 2.3) * 8.5 if 2.3 < t < 4.1 else None; gulp = max(0, 1 - abs(t - 4.3) / .22); see = key(t, (.05, 0), (.3, 1), (1.0, 1), (1.5, 0))
+    def hold(o): o.paste(tabletop(), (0, 483)); a = max(0, 1 - max(0, 520 - ap[1]) / 60) * (t < 1.9); a > 0 and shadow(o, ap[0], 581, 50, 7, .28 * a)
+    missy(im, 640, 806, 770, t, left=(556, 520 + 3 * math.sin(t * 1.3)), right=hand, hold=hold, shade=False, pose={"_open": max(.35 * see, key(t, (1.4, 0), (1.8, 1), (B_ - .05, 1), (B_ + .06, .1), (B_ + .2, 0))), "_look": (.9 * see + .3 * key(t, (2.8, 0), (3.0, 1), (3.5, 1), (3.8, 0)), .9 * see + .5 * key(t, (2.8, 0), (3.0, 1), (3.5, 1), (3.8, 0))), "_turn": .7 * see, "_chew": ch, "_cheek": 5, "_joy": 3.55 < t < 4.1 or t > 4.6, "head": .07 * see + .06 * up - .05 * bit + .012 * math.sin((t - 2.3) * 8.5) * (ch is not None) + .03 * gulp, "_lid": max(blink(t, .15), gulp), "body": (0, 0, 3 * gulp - 4 * bit, 1, 1)}, lean=.03 * see)
+    thing(im, bitten(s) if eaten else small(A, s), ap[0], ap[1] + s / 2, .10 * max(0, up)); k = Ink(im); fx, fy = ap[0] + 30, ap[1] + 8
+    if go1 > .9:                                                                                                    # the fingers lie on the apple
+        for i in range(4): k.line([(fx + 16 - 2 * i, fy - 12 + 13 * i), (fx - 6 + 3 * abs(i - 1), fy - 16 + 13 * i)], INK, 14).line([(fx + 16 - 2 * i, fy - 12 + 13 * i), (fx - 6 + 3 * abs(i - 1), fy - 16 + 13 * i)], SKIN, 10)
     for i in range(5):                                                                                            # crumbs of juice fly off at the bite
-        u = t - 1.52
-        if 0 < u < .55: k.circle(652 + (i - 2) * 58 * u, 200 - (60 + 18 * (i % 3)) * u + 420 * u * u, 3.4, (252, 238, 196), None)
-    k.done(); return rig_zoom(im, t, (0, 1.05, .5, .5), (1.2, 1.34, .5, .30), (4.0, 1.38, .5, .30), (5.2, 1.38, .5, .32))
+        u = t - B_
+        if 0 < u < .55: k.circle(656 + (i - 2) * 58 * u, 204 - (60 + 18 * (i % 3)) * u + 420 * u * u, 3.4, (252, 238, 196), None)
+    k.done(); return rig_zoom(im, t, (0, 1.04, .5, .5), (.9, 1.06, .52, .52), (1.9, 1.26, .52, .30), (3.6, 1.26, .53, .34), (5.2, 1.24, .53, .34))
 def f_mouth(t):
-    """the upper teeth stay, the jaw goes up and down; with every bite the pieces are smaller"""
-    im = paper(SKIN).copy(); [glow(im, x, 300, 150, (240, 176, 156), .45) for x in (110, 1170)]; u = max(0, t - .5); j = 74 * (.5 + .5 * math.cos(2 * math.pi * u / 1.25)); n = int((u + 1.25 / 2) / 1.25); k = Ink(im)
-    k.line(curve([(560, 60), (590, 92), (640, 84), (690, 92), (720, 60)], 8), (196, 140, 116), 5)
-    yb = 338 + 1.35 * j; k.poly(curve([(300, 330), (400, 214), (560, 176), (640, 188), (720, 176), (880, 214), (980, 330), (900, yb + 74), (760, yb + 122), (640, yb + 130), (520, yb + 122), (380, yb + 74), (300, 330)], 8), LIP, w=3)
-    k.poly(curve([(346, 330), (440, 246), (640, 226), (840, 246), (934, 330), (860, yb + 40), (740, yb + 84), (640, yb + 90), (540, yb + 84), (420, yb + 40), (346, 330)], 8), (120, 46, 50), w=2)
-    k.circle(640, yb + 46, 156, (222, 120, 116), w=2, ry=34); W8 = [(-3.5 + i) for i in range(8)]
-    k.done(); k = Ink(im); num = (1, 3, 6, 12, 20)[min(n, 4)]; r = (54, 34, 25, 18, 14)[min(n, 4)]; yy = 316 + 1.35 * j / 2 - (num > 7) * r * .5; r = min(r, 16 + 1.35 * j / 2)
-    for i in range(num): c = i % 7; bite(k, 640 + ((c - (min(num, 7) - 1) / 2) * r * 1.9), yy - (i // 7) * r * 1.1 + 6 * math.sin(i * 2.1), r, i * 1.3, i % 2 == 0)
-    for q in W8: x = 640 + q * 58; h = 74 - abs(q) * 5; top = 240 + q * q * 2.4; k.box(x - 27, top, x + 27, top + h, (254, 252, 244), 13, w=2)
-    for q in W8: x = 640 + q * 54; h = 66 - abs(q) * 4; bot = yb + 46 - q * q * 2.6; k.box(x - 25, bot - h, x + 25, bot, (254, 252, 244), 12, w=2)
-    k.done(); return camera(im, 1.02)
+    """she chews with the mouth closed, the cheek moves; in the soft bubble beside her the piece of apple gets smaller with every bite"""
+    im = room().copy(); P = 1.0; ch = 2 * math.pi * t / P; press = max(0, -math.cos(ch)); missy(im, 420, 2150, 2030, t, shade=False, legs=False, pose={"_turn": 1, "_look": (.9, .25), "_chew": ch, "_cheek": 15, "_lid": blink(t, 1.2, 3.7), "_joy": 4.3 < t < 5.2, "head": .02 + .012 * math.sin(ch), "body": (0, 0, 3 * press, 1, 1)})
+    X, Y, R_ = 940, 330, 226; a = ease(t, .2, .9); m = Image.new("L", im.size); d = ImageDraw.Draw(m)
+    for i, (x, y, r) in enumerate(((706, 412, 15),)): d.ellipse((x - r, y - r + 3 * math.sin(t * 2 + i), x + r, y + r + 3 * math.sin(t * 2 + i)), fill=235)
+    for i in range(11): q = i * 2 * math.pi / 11; r = 70 + 5 * math.sin(t * 1.7 + i * 2); x, y = X + (R_ - 52) * math.cos(q), Y + (R_ - 66) * math.sin(q); d.ellipse((x - r, y - r, x + r, y + r), fill=235)
+    d.ellipse((X - R_ + 30, Y - R_ + 44, X + R_ - 30, Y + R_ - 44), fill=235); m = m.filter(ImageFilter.GaussianBlur(5)).point(lambda v: round(v * a)); im.paste((255, 253, 248), (0, 0), m.filter(ImageFilter.GaussianBlur(3)).filter(ImageFilter.MaxFilter(15))); im.paste((250, 214, 198), (0, 0), m)
+    st = max(0, t - .55) / P; n = min(4, int(st)); mv = ease(st - n, 0, .35) if n else 1; k = Ink(im, a); sq = 1 + .10 * press; cnt = 2 ** n; r = (84, 54, 36, 25, 17)[n]; r0 = (84, 84, 54, 36, 25)[n]; rr = r0 + (r - r0) * mv; g = lambda i, c: (0, 0) if c == 1 else (lambda q, l: (l * math.cos(q), l * .74 * math.sin(q)))(i * 2.39996 + .4, (54, 78, 100, 116)[int(math.log2(c)) - 1] * ((i + .6) / c) ** .5 * 1.15)
+    for i in range(cnt): p0, p1 = g(i // 2, max(1, cnt // 2)), g(i, cnt); x, y = X + (p0[0] + (p1[0] - p0[0]) * mv) * sq, Y + (p0[1] + (p1[1] - p0[1]) * mv) / sq; bite(k, x, y, rr, i * 1.3 + .3 * math.sin(ch * .5 + i), i % 2 == 0)
+    k.done(); return rig_zoom(im, t, (0, 1.02, .5, .5), (5.5, 1.06, .5, .46))
 def zoom(im, x, y, z):
     w, h = W / z, H / z; x = min(max(x, w / 2), W - w / 2); y = min(max(y, h / 2), H - h / 2); return im.resize((W, H), Image.LANCZOS, box=(x - w / 2, y - h / 2, x + w / 2, y + h / 2))
 def f_gullet(t):
-    """she swallows: a round piece slides down, the tube grows wide around it and closes behind it"""
-    show = ease(t, .5, 1.2); g = max(0, 1 - abs(t - 1.35) / .3); im = child(bg(), t, show=show, pose={"_chew": t * 8.5 if t < 1.1 else None, "_look": (0, .8 * key(t, (1.3, 0), (2.0, 1), (4.6, 1))), "head": .02 * g, "_lid": max(blink(t, 2.9), .9 * g), "_open": 0, "_joy": t > 4.4}); u = ease(t, 1.35, 4.3) * .96 + .02
+    """Aya stands calm and smiles; the piece slides down, the tube grows wide around it and closes behind it"""
+    K, Ft = .72, 1078; g = max(0, 1 - abs(t - 1.25) / .25); im, o, m, M = child(room().copy(), t, show=ease(t, .3, 1.0), k=K, foot=Ft, pose={"_look": (0, .25 * key(t, (1.3, 0), (2.0, 1), (4.0, 1), (4.3, 0))), "head": .02 * g, "_lid": blink(t, 1.2, 3.4), "_open": .25 * key(t, (4.2, 0), (4.5, 1)), "_joy": t > 4.3, "body": (0, 0, 2 * g, 1, 1)}); u = ease(t, 1.3, 4.2) * .96 + .02
     if t > 1.2:
-        k = Ink(im); L = [along(GUL, max(0, min(1, u + (i - 7) * .012))) for i in range(15)]; w = [7.5 + 9 * math.exp(-((i - 7) / 3.6) ** 2) for i in range(15)]
+        k = Ink(o); L = M([along(GUL, max(0, min(1, u + (i - 7) * .012))) for i in range(15)]); w = [(7.5 + 10 * math.exp(-((i - 7) / 3.6) ** 2)) * K for i in range(15)]
         for lw, c in ((2.2, INK), (0, PINK)): [k.circle(p[0], p[1], r + lw, c, None) for p, r in zip(L, w)]
-        x, y = along(GUL, u); bite(k, x, y, 9, 1 + t, False); k.done()
-    return rig_zoom(im, t, (0, 1.02, .5, .3), (1.6, 1.12, .5, .3), (4.4, 1.22, .5, .62), (5, 1.22, .5, .62))
+        x, y = L[7]; bite(k, x, y, 10 * K, 1 + t, False); k.done()
+    im.paste(o, (0, 0), m); return rig_zoom(im, t, (0, 1.0, .5, .5), (1.4, 1.02, .5, .45), (4.4, 1.12, .5, .44), (5, 1.12, .5, .44))
 def f_stomach(t):
     """a wave runs down the wall; the pieces become smaller and turn into mush"""
     im = bg(); z = 2.9; X, Y = 676, 424; base = closed(STO, 10); n = len(base); p = []
@@ -86,7 +95,7 @@ def f_gut(t):
         if s < .96: k.circle(x, y + 12 * math.sin(i * 3.1), 10, GOLD, (170, 110, 30), 2)
     k.done(); q = ease(t, 2.0, 2.9)
     if q >= 1: return camera(im, 1.02)
-    c = child(bg(), t, pose={"_look": (0, .8)}); k = Ink(c); l = cut(SMALL, min(1, .05 + t / 1.9)); k.line(l, GOLD, 6).done(); a = zoom(c, 640, 540, 1.3 + .4 * ease(t, .2, 2.2)); return camera(a if q <= 0 else Image.blend(a, im, q), 1.02)
+    c, o, m, _ = child(room().copy(), t, pose={"_look": (0, .8)}); k = Ink(o); l = cut(SMALL, min(1, .05 + t / 1.9)); k.line(l, GOLD, 6).done(); c.paste(o, (0, 0), m); a = zoom(c, 640, 540, 1.3 + .4 * ease(t, .2, 2.2)); return camera(a if q <= 0 else Image.blend(a, im, q), 1.02)
 def f_power(t):
     """so much power: Aya and the cub hop over the grass"""
     im = world("steppe").copy(); im = alive.sway(im, lambda x, y: (alive.blow(t, x, y), 0)); P = 1.05; run = lambda s: 470 + 46 * s
