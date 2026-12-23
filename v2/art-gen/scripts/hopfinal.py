@@ -44,6 +44,17 @@ def half(o, dy):
         t = f.copy(); lid(t, (x + X0, y + dy, a, b, side, 0), "half"); w = (t != f).any(2); w[:, X0 + 507:] = False; f[w] = t[w]
     return Image.fromarray(f)
 
+def neat(o, patch, at):
+    """nothing of the painted head and ring looks out from behind the known ones; no holes between ring and shoulder"""
+    H0, W0 = o.shape[:2]; yy, xx = np.mgrid[0:H0, 0:W0]; mine = cv2.dilate((patch[..., 3] > 60).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; q = cv2.medianBlur(np.ascontiguousarray(o[..., :3]), 5).astype(np.int16); lum = q.max(2)
+    och = cv2.morphologyEx(((q[..., 0] - q[..., 2] > 52) & (q[..., 1] - q[..., 2] > 26)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)); body = cv2.dilate(och, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
+    left = (xx < at[0] + 20) & (xx > at[0] - 170) & (yy > at[1] + 60) & (yy < at[1] + 172); out = left & (xx < at[0] - 35); top = out & (yy < at[1] + 118); rest = left & ~out & ~mine & (red(o) > 0) & (yy > at[1] + 112)
+    o[out & ~mine & ~body & (red(o) > 0), 3] = 0; o[top & ~mine, 3] = 0; o[out & ~mine & ~body & (lum < 95), 3] = 0; ringx = np.where(mine[at[1] + 112:at[1] + 172].any(0))[0].min(); big = cv2.dilate(cv2.morphologyEx(och, cv2.MORPH_OPEN, np.ones((13, 13), np.uint8)), np.ones((5, 5), np.uint8)) > 0; o[out & ~mine & ~big & (xx < ringx + 22), 3] = 0
+    dark = ((lum < 100) & (o[..., 3] > 0)).astype(np.uint8); fat = cv2.dilate(cv2.morphologyEx(dark, cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)), np.ones((7, 7), np.uint8)) > 0; ring = cv2.dilate(red(o), np.ones((5, 5), np.uint8)) > 0; bit = top & (dark > 0) & ~fat & ~ring; o[bit, 3] = 0
+    drop = np.zeros((33, 33), np.uint8); drop[16:, 14:19] = 1; rise_ = drop[::-1].copy(); under = cv2.dilate(mine.astype(np.uint8), rise_); over_ = cv2.dilate(((body | (~mine & (yy > at[1] + 150))) & (o[..., 3] > 90)).astype(np.uint8), drop)
+    a = (o[..., 3] > 90).astype(np.uint8); hole = (under > 0) & (over_ > 0) & (a == 0) & left & (yy > at[1] + 112) & (xx > ringx + 9) | rest; z = cv2.GaussianBlur(cv2.dilate(hole.astype(np.uint8), np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), .7)[..., None]
+    z = np.where(mine[..., None], 0, z); o[..., :3] = (o[..., :3] * (1 - z) + np.array([112, 76, 38]) * z).astype(np.uint8); o[..., 3] = np.maximum(o[..., 3], (z[..., 0] * 255).astype(np.uint8)); n, l, st, _ = cv2.connectedComponentsWithStats((o[..., 3] > 12).astype(np.uint8)); o[l != 1 + st[1:, 4].argmax(), 3] = 0; return o
+
 def build(raw, k):
     src, at, *p = F[k]; f = f"{raw}/ns/{src}.png"
     if not os.path.exists(f): return None

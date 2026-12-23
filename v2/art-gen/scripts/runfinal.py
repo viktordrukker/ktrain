@@ -18,7 +18,7 @@ if __name__ == "__main__":
         P = {k: json.load(open(f"{raw}/run-auto-{k}.json")) for k in SOLE if os.path.exists(f"{raw}/run-auto-{k}.json")}
         json.dump(dict(size=[900, 1100], note="as in aya-hop/points.json; on = the leg that carries her in this frame, null = in the air: put its toe and heel on the step; the red of the map stays in front of the loose end of the scarf", frames=P), open(f"{out}/points.json", "w"), indent=1); print(len(P)); sys.exit()
     for k in ks:
-        at, up, back = HEAD_AT[k]; Hf.F[k] = (k, at, 0, up, back); Hf.ARC[k] = 0; a = Hf.build(raw, k); o, dy = place(a); fr = lambda q: [round(float(q[0]) / W, 4), round(float(q[1]) / H, 4)]; f = [(x + X0, y + dy) for x, y in SOLE[k]]; mk = marks(o)
+        at, up, back = HEAD_AT[k]; Hf.F[k] = (k, at, 0, up, back); Hf.ARC[k] = 0; ref = cut(f"{raw}/base/hop.png"); a = cut(f"{raw}/ns/{k}.png", ground=False); a = Hf.neat(rehead(a, ref, at, 0, up, back), rehead(np.zeros_like(a), ref, at, 0, up, back), at); o, dy = place(a); fr = lambda q: [round(float(q[0]) / W, 4), round(float(q[1]) / H, 4)]; f = [(x + X0, y + dy) for x, y in SOLE[k]]; mk = marks(o)
         if k in ARM: Hf.ARM[k] = [(x + X0, y + dy) for x, y in ARM[k]]
         json.dump(dict(foot=fr(mk["foot"]), body=fr(mk["body"]), knot=fr(Hf.knot(k, dy)), near=dict(heel=fr(f[0]), toe=fr(f[1])), far=dict(heel=fr(f[2]), toe=fr(f[3])), on=ON[k]), open(f"{raw}/run-auto-{k}.json", "w"))
         Image.fromarray(o).save(f"{out}/{k}.webp", quality=90, method=6); m = np.array(Hf.motion(o, k, dy)); m[BAG.get(k, H):, :, 1] = 0; Image.fromarray(m).save(f"{out}/{k}-wind.png", optimize=True); print(k, dy)
