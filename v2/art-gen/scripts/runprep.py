@@ -3,7 +3,9 @@ import sys
 import cv2, numpy as np
 from PIL import Image
 raw = sys.argv[1]
-GONE = {"down-04": [(376, 695), (379, 712), (379, 740), (377, 790), (373, 822), (368, 842), (320, 905), (228, 905), (222, 745), (300, 720), (370, 695)],   # a third leg
+EDGE = {"down-08": [(391, 680), (396, 702), (399, 725), (400, 748), (397, 778), (393, 806), (388, 832)]}   # the outline that was hidden by it
+GONE = {"down-08": [(391, 681), (396, 702), (399, 725), (400, 748), (397, 778), (393, 806), (388, 833), (345, 830), (305, 905), (225, 905), (225, 750), (290, 725), (360, 690), (376, 676)],
+        "down-04": [(376, 695), (379, 712), (379, 740), (377, 790), (373, 822), (368, 842), (320, 905), (228, 905), (222, 745), (300, 720), (370, 695)],   # a third leg
         "up-06": [(510, 498), (545, 498), (553, 522), (564, 550), (562, 582), (548, 588), (528, 583), (519, 566), (516, 560), (515, 540), (513, 518)]}   # a third hand
 MEND = {"up-02": [(481, 328), (503, 328), (500, 346), (480, 392), (430, 476), (418, 482), (415, 466), (424, 444), (464, 374), (478, 348)]}   # a second strap
 def tones(f):
@@ -16,6 +18,7 @@ for k in sys.argv[2:]:
     f = np.array(Image.open(f"{raw}/runp/{k}.png").convert("RGB")); wall = np.median(f[:40].reshape(-1, 3), 0)
     if k in GONE:
         m = np.zeros(f.shape[:2], np.uint8); cv2.fillPoly(m, [np.array(GONE[k])], 1); f[m > 0] = wall.astype(np.uint8)
+        if k in EDGE: q = np.array(EDGE[k]) * 16; cv2.polylines(f, [q.reshape(-1, 1, 2)], False, (30, 32, 32), 2, cv2.LINE_AA, 4)
     if k in MEND:
         m = np.zeros(f.shape[:2], np.uint8); cv2.fillPoly(m, [np.array(MEND[k])], 1); m = cv2.dilate(m, np.ones((3, 3), np.uint8)); q = f.astype(np.float32); ok = ((q[..., 0] - q[..., 2] > 72) & (q[..., 0] > 165) & (m == 0)).astype(np.float32)[..., None]; g = cv2.GaussianBlur(q * ok, (0, 0), 9) / np.maximum(cv2.GaussianBlur(ok, (0, 0), 9), 1e-3)[..., None]; rng = np.random.default_rng(2); g += cv2.GaussianBlur(rng.standard_normal(m.shape).astype(np.float32), (0, 0), .8)[..., None] * 12 * m[..., None]; w = cv2.GaussianBlur(m.astype(np.float32), (0, 0), .8)[..., None]; f = np.clip(f * (1 - w) + g * w, 0, 255).astype(np.uint8)
     # pencil shadow on the ground: whatever has no colour and does not touch the boots

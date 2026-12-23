@@ -12,7 +12,7 @@ for c in range(2):
 for j, (k, p) in enumerate(pos):
     if p is None:
         a = pos[j - 1][1]; b = pos[j + 1][1] if j + 1 < len(pos) else a + (SX * .5, UP * SY * .7); q = (a + b) / 2 + (0, -14); pos[j] = (k, q)
-Z = .42; fr = []; size = (int((330 + SX * 5) * Z), int(1500 * Z)); off = np.array([0, 330 if UP < 0 else 330])
+Z = .42; fr = []; size = (int((330 + SX * 5) * Z), int(1500 * Z)); off = np.array([0, 330 if UP < 0 else 480])
 for k, p in pos:
     b = Image.new("RGBA", size, (214, 226, 222, 255)); d = ImageDraw.Draw(b)
     for i in range(-1, 6): x, y = (step(i) + off) * Z; d.rectangle((x - SX * Z * .5, y, x + SX * Z * .5, size[1]), fill=(206, 186, 156), outline=(120, 96, 74))
