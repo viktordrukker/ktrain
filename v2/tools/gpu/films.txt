@@ -8,3 +8,4 @@ gears
 lamp
 ship
 winter
+story-1-open

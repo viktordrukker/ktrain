@@ -32,6 +32,12 @@ class Part:
         ys, xs = np.where(a[..., 3] > .004); s.x, s.y = (int(xs.min()), int(ys.min())) if len(xs) else (0, 0); s.a = a[s.y:ys.max() + 1, s.x:xs.max() + 1] if len(xs) else a[:1, :1]; s.pivot, s.parent, s.lv = pivot, parent, {}
     def level(s, z, a=None):
         k = min([l for l in LEVEL if l >= z * .98] or [1.])
+        if z > 1.15 and s.a.shape[0] > 8:                                                                      # a close view: the lines are made smooth, not only large
+            if a is None and 3 in s.lv: return 3, s.lv[3]
+            q = s.a if a is None else a; h, w = q.shape[:2]; b = np.pad(q, ((2, 2), (2, 2), (0, 0))); b = np.stack([np.asarray(Image.fromarray(b[..., c]).resize((3 * w + 12, 3 * h + 12), Image.BICUBIC)) for c in range(4)], -1)
+            g = ndimage.gaussian_filter(b, (1.9, 1.9, 0)); b = (g + 1.5 * (g - ndimage.gaussian_filter(g, (2.6, 2.6, 0)))).clip(0, 1); al = ((b[..., 3] - .5) * 1.7 + .5).clip(0, 1); b[..., :3] = b[..., :3] / np.maximum(b[..., 3:], 1e-2) * al[..., None]; b[..., 3] = al; q = b.clip(0, 1)[6:-6, 6:-6].astype("float32")
+            if a is None: s.lv[3] = q
+            return 3, q
         if a is None and k in s.lv: return k, s.lv[k]
         q = s.a if a is None else a
         if k < 1: h, w = q.shape[:2]; n = (max(1, round(w * k)), max(1, round(h * k))); q = np.stack([np.asarray(Image.fromarray(q[..., c]).resize(n, Image.LANCZOS)) for c in range(4)], -1).clip(0, 1)
