@@ -12,6 +12,8 @@ import { firstTimes, showHand } from "../hand";
 import * as fx from "../fx";
 import { progress, save } from "../store";
 import { level, levelUp } from "../learn";
+import { FILMS_OF, filmButton, hasFilm, playFilm } from "../film";
+import type { FilmId } from "../content";
 import { int } from "./answer";
 
 type Kind = "lever" | "gears" | "wires" | "float" | "light";
@@ -66,10 +68,22 @@ export class PhysGame extends BaseGame {
     this.auto = null;
     this.busy = false;
     this[this.kind]();
+    const reel = (FILMS_OF[this.kind] ?? []).filter(hasFilm)[0];
+    if (reel) this.lab.append(filmButton(reel, () => void this.film(reel)));
     this.demo = firstTimes(`lesson:phys:${this.kind}`, 1);
-    if (this.demo) return void this.show();
+    // first the film explains, then the hand shows, then it is her turn
+    if (this.demo) return void (reel ? this.film(reel).then(() => (this.alive ? this.show() : undefined)) : this.show());
     say(this.ctx.lang, this.prompt);
     this.arm();
+  }
+
+  private async film(id: FilmId) {
+    clearTimeout(this.idle);
+    const was = this.busy;
+    this.busy = true;
+    await playFilm(id, this.ctx.lang);
+    this.busy = was;
+    if (this.alive && !this.demo) this.arm();
   }
 
   private async show() {

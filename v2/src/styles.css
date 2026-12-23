@@ -1089,3 +1089,42 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
   .bp-palette { gap: 3vw; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 0.01s !important; } }
+
+/* video comics */
+.film-play { position: absolute; left: 50%; top: 50%; width: 38%; max-width: 13vh; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(252, 250, 242, 0.88); box-shadow: 0 0.4vh 1vh rgba(40, 40, 50, 0.25); pointer-events: none; }
+.film-play::before { content: ""; position: absolute; left: 37%; top: 27%; width: 0; height: 0; border-style: solid; border-width: 0; background: var(--con); clip-path: polygon(0 0, 100% 50%, 0 100%); padding: 23% 0 23% 38%; }
+.film-btn { position: relative; overflow: hidden; height: 15vh; aspect-ratio: 16 / 9; padding: 0; }
+.film-poster { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.film-btn .film-play { width: 30%; }
+.enc-films { flex: none; display: flex; justify-content: center; gap: 1.4vh; }
+.phys-lab > .film-btn { position: absolute; right: 1.4vh; top: 1.4vh; height: 10vh; z-index: 5; }
+.icon-film { position: relative; width: 74%; aspect-ratio: 1.45; border-radius: 14%; background: #7f9fae; }
+.icon-film .film-play { width: 46%; box-shadow: none; }
+.cinema { background: #26303a; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh; padding: 2vh 2vw; z-index: 260; }
+.cinema-stage { position: relative; flex: 0 1 auto; min-height: 0; width: min(96vw, 128vh); aspect-ratio: 16 / 9; border-radius: 2vh; overflow: hidden; background: #1c242c; }
+.cinema-pic { width: 100%; height: 100%; display: block; object-fit: contain; }
+.cinema-stage .film-play { opacity: 0; transition: opacity 0.3s; width: 14%; }
+.cinema.still .film-play { opacity: 1; }
+.cinema-line { width: min(96vw, 128vh); min-height: 8.4vh; display: grid; place-items: center; padding: 0.8vh 2vh; text-align: center; font-size: min(3.6vh, 4.6vw); line-height: 1.25; }
+.cinema-ctl { display: flex; align-items: center; gap: 1.6vh; }
+.cinema-btn { min-width: 9vh; height: 7.4vh; font-size: 3.2vh; color: var(--con); }
+.cinema-btn.out { color: var(--ink); opacity: 0.75; }
+.over .cinema-btn.on { border-color: var(--honey); background: #f6dda0; }
+.cinema-dots { display: flex; gap: 1vh; }
+.cinema-dot { width: 2.6vh; height: 2.6vh; border-radius: 50%; background: rgba(252, 250, 242, 0.3); }
+.cinema-dot.on { background: var(--honey); }
+.cinema-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(30vh, 26vw), 38vh)); justify-content: center; align-content: center; gap: 2vh; width: 100%; height: 100%; padding: 1vh 2vw 2vh; }
+.film-card { position: relative; overflow: hidden; padding: 0; display: flex; flex-direction: column; }
+.film-card .film-poster { height: auto; aspect-ratio: 16 / 9; }
+.film-card .film-play { top: 38%; width: 22%; }
+.film-title { padding: 0.8vh 1vh; font-size: min(2.6vh, 2vw); line-height: 1.15; text-align: center; margin: auto; }
+.film-card.known { border-color: var(--leaf); }
+@media (orientation: portrait) {
+  .cinema-grid { grid-template-columns: repeat(2, 44vw); gap: 2.4vw; }
+  .film-title { font-size: min(2.2vh, 3.8vw); }
+  .film-btn { height: 8vh; }
+  .cinema-ctl { gap: 1.6vw; }
+  .cinema-btn { min-width: 12vw; }
+  .cinema-dots { gap: 1vw; }
+  .cinema-dot { width: 4.4vw; height: 4.4vw; }
+}

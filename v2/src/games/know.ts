@@ -8,13 +8,14 @@
  */
 import type { KeyHit } from "../input";
 import { BaseGame, center, el, picture, sleep } from "./common";
-import { content, pack, voice, type PageId, type TopicId } from "../content";
+import { content, pack, voice, type FilmId, type PageId, type TopicId } from "../content";
 import { DRAWINGS, partIcon } from "../topics";
 import { say, sfx, speaks, stopVoice } from "../audio";
 import { firstTimes, hideHand, showHand } from "../hand";
 import { progress, save } from "../store";
 import { scene } from "../art";
 import * as fx from "../fx";
+import { FILMS_OF, filmButton, hasFilm, playFilm } from "../film";
 
 interface Entry {
   id: string;
@@ -66,6 +67,13 @@ abstract class Encyclopedia extends BaseGame {
       this.leave();
     });
     this.card.append(el("b", "enc-title", pack(this.ctx.lang).titles[this.book]));
+    // the film stays on the first card and in the corner of the picture
+    const reel = (FILMS_OF[this.book] ?? []).filter(hasFilm);
+    if (reel.length) {
+      const row = el("div", "enc-films");
+      row.append(...reel.map((id) => filmButton(id, () => void this.film(id))));
+      side.append(row);
+    }
     side.append(this.card, this.index);
     wrap.append(this.scene, side);
     this.ctx.stage.append(wrap);
@@ -75,6 +83,13 @@ abstract class Encyclopedia extends BaseGame {
   stop() {
     clearTimeout(this.idle);
     super.stop();
+  }
+
+  private async film(id: FilmId) {
+    clearTimeout(this.idle);
+    hideHand();
+    await playFilm(id, this.ctx.lang);
+    if (this.alive) this.arm();
   }
 
   /** The hand shows something that has not been opened yet. It is an invitation, not an order. */

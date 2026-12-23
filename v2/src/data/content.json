@@ -850,7 +850,8 @@
     "forest": "Лес",
     "sea": "Море",
     "food": "Откуда еда",
-    "africa": "Жаркие страны"
+    "africa": "Жаркие страны",
+    "film": "Мультфильмы"
    },
    "pages": {
     "farm": {
@@ -2651,7 +2652,22 @@
      ],
      "emoji": "1f6b2"
     }
-   ]
+   ],
+   "films": {
+    "house": {
+     "title": "Как строят дом",
+     "shots": [
+      "На мягкой земле домик наклонился. Почему?",
+      "Сначала роют котлован: внизу земля твёрдая.",
+      "В яме делают фундамент. На нём будет стоять весь дом.",
+      "На фундаменте кладут стены.",
+      "Кран кладёт плиту. Стены её держат.",
+      "Потом крыша. Теперь дождь не попадёт внутрь.",
+      "Внутри сухо, можно ставить окна.",
+      "Каждая часть держит следующую. Дом стоит ровно."
+     ]
+    }
+   }
   },
   "en": {
    "name": "English",
@@ -3418,7 +3434,8 @@
     "forest": "The forest",
     "sea": "The sea",
     "food": "Where food comes from",
-    "africa": "Hot countries"
+    "africa": "Hot countries",
+    "film": "Films"
    },
    "pages": {
     "farm": {
@@ -5109,7 +5126,22 @@
      ],
      "emoji": "1f681"
     }
-   ]
+   ],
+   "films": {
+    "house": {
+     "title": "How a house is built",
+     "shots": [
+      "On soft ground the little house leaned over. Why?",
+      "First they dig a pit: deep down the ground is firm.",
+      "The foundation goes in the pit. The whole house will stand on it.",
+      "The walls stand on the foundation.",
+      "A crane lays the slab. The walls hold it up.",
+      "Then the roof. Now the rain stays outside.",
+      "It is dry inside, so the windows can go in.",
+      "Each part holds the next one. The house stands straight."
+     ]
+    }
+   }
   },
   "uz": {
    "name": "Oʻzbekcha",
@@ -5889,7 +5921,8 @@
     "forest": "Oʻrmon",
     "sea": "Dengiz",
     "food": "Ovqat qayerdan",
-    "africa": "Issiq oʻlkalar"
+    "africa": "Issiq oʻlkalar",
+    "film": "Multfilmlar"
    },
    "pages": {
     "farm": {
@@ -7631,7 +7664,22 @@
      ],
      "emoji": "1f33d"
     }
-   ]
+   ],
+   "films": {
+    "house": {
+     "title": "Uy qanday quriladi",
+     "shots": [
+      "Yumshoq yerda uycha qiyshayib qoldi. Nega?",
+      "Avval chuqur qaziladi: pastda yer qattiq.",
+      "Chuqurda poydevor quriladi. Butun uy uning ustida turadi.",
+      "Poydevor ustiga devorlar teriladi.",
+      "Kran plitani qoʻyadi. Uni devorlar ushlab turadi.",
+      "Keyin tom. Endi yomgʻir ichkariga tushmaydi.",
+      "Ichkari quruq, endi derazalarni oʻrnatish mumkin.",
+      "Har bir qism keyingisini ushlab turadi. Uy tik turibdi."
+     ]
+    }
+   }
   }
  },
  "ui": {
@@ -11197,6 +11245,18 @@
   "music": [
    "focus",
    "path"
+  ]
+ },
+ "films": {
+  "house": [
+   0,
+   5.25,
+   9.75,
+   14.25,
+   18.75,
+   23.75,
+   28.25,
+   32.75
   ]
  }
 }

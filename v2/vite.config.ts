@@ -22,7 +22,7 @@ function offlinePrecache(): Plugin {
         }
       };
       walk(dist);
-      const urls = files.filter((f) => f !== "sw.js" && !f.endsWith("index.json") && f !== "CREDITS.txt" && !f.startsWith("voice-test/")).sort();
+      const urls = files.filter((f) => f !== "sw.js" && !f.endsWith("index.json") && f !== "CREDITS.txt" && !f.startsWith("voice-test/") && !/^assets\/film\/.*\.(mp4|webm|json)$/.test(f)).sort();
       const hash = createHash("sha256");
       for (const f of urls) hash.update(f).update(readFileSync(join(dist, f)));
       const version = hash.digest("hex").slice(0, 12);
@@ -50,6 +50,8 @@ self.addEventListener("message", (e) => {
 self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
+  // films are long and are asked for in pieces: the browser does that better by itself
+  if (/\/assets\/film\/.*\.(mp4|webm)$/.test(new URL(req.url).pathname)) return;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const url = new URL(req.url);

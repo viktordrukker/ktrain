@@ -27,6 +27,7 @@ const PIECES: Record<GameId, string[]> = {
   sea: ["26f5", "1f986", "26f2"],
   africa: ["1f98b", "1f33e", "1f33b"],
   food: ["1f33e", "1f9fa", "1f33c"],
+  film: ["26f2", "1fa91", "1f3a0", "26fa"],
   order: ["1f33c", "26c4", "1f33f"],
   keys: ["1f3e1", "1f333", "1f411", "1f33b", "1f33f"],
   abc: ["1f337", "1f339", "1f40c", "1fabb"],

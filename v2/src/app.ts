@@ -15,6 +15,8 @@ import { MoneyGame } from "./games/money";
 import { ClockGame } from "./games/clock";
 import { KnowGame, PlaceGame } from "./games/know";
 import { ComicGame } from "./games/comic";
+import { CinemaGame } from "./games/cinema";
+import { closeFilm, filmKey } from "./film";
 import { CountGame } from "./games/count";
 import { DigitGame } from "./games/digit";
 import { OrderGame } from "./games/order";
@@ -54,6 +56,7 @@ const GAMES: Record<GameId, () => Game> = {
   space: () => new KnowGame("space"),
   body: () => new KnowGame("body"),
   house: () => new KnowGame("house"),
+  film: () => new CinemaGame(),
   farm: () => new PlaceGame("farm"),
   forest: () => new PlaceGame("forest"),
   sea: () => new PlaceGame("sea"),
@@ -172,6 +175,11 @@ function icon(g: GameId, lang: Lang): HTMLElement {
     case "body": {
       const d = el("div", "icon-planet");
       d.innerHTML = '<svg viewBox="0 0 100 90"><path d="M50 84 C8 54 6 18 30 12 C42 10 48 20 50 28 C52 20 58 10 70 12 C94 18 92 54 50 84 Z" fill="#c0463a"/><path d="M16 46 H36 L43 32 L53 62 L60 46 H84" fill="none" stroke="#fcfaf2" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+      return d;
+    }
+    case "film": {
+      const d = el("div", "icon-film");
+      d.append(el("i", "film-play"));
       return d;
     }
     case "farm":
@@ -428,12 +436,14 @@ export class App {
   /** The browser's "back", by a button or a swipe: one step back inside the game. False = let it leave. */
   private back(): boolean {
     if (this.exited) return false;
+    if (filmKey("Escape")) return true;
     if (this.parentOpen || this.comeback || this.skipFind || this.screen === "home" || this.screen === "evening") return true;
     this.show(this.screen === "game" && !this.session ? "games" : "home");
     return true;
   }
 
   private closeGame() {
+    closeFilm();
     if (!this.game) return;
     this.game.stop();
     this.game = null;
@@ -698,7 +708,7 @@ export class App {
 
   private startGame(id: GameId) {
     this.gameId = id;
-    document.body.classList.toggle("wide", ["car", "space", "body", "house", "farm", "forest", "sea", "africa", "food", "comic", "phys", "tale", "order", "memory", "count", "digit"].includes(id));
+    document.body.classList.toggle("wide", ["car", "space", "body", "house", "farm", "forest", "sea", "africa", "food", "film", "comic", "phys", "tale", "order", "memory", "count", "digit"].includes(id));
     this.tally = { ok: 0, miss: 0 };
     this.fox("calm");
     const g = GAMES[id]();
@@ -826,6 +836,7 @@ export class App {
   }
 
   private dispatch(h: KeyHit) {
+    if (filmKey(h.code)) return;
     if (this.skipFind) return /^(Enter|NumpadEnter|Space)$/.test(h.code) ? this.skipFind() : undefined;
     if (this.screen === "album" || this.screen === "worlds") return this.valley?.key(h.code as never);
     if (this.screen === "garden") {

@@ -8,6 +8,7 @@ import type { Lang } from "./content";
 import { type GameId, progress, save, settings } from "./store";
 import { finished, known } from "./course";
 import { box } from "./srs";
+import { films } from "./film";
 
 export type WorldId = "sky" | "snow" | "sound" | "spark" | "cubs" | "swift" | "steppe";
 /** An activity and the step that means "can do it"; the text is for parents. */
@@ -24,7 +25,7 @@ export interface Chapter {
 }
 
 export const CHAPTERS: Chapter[] = [
-  { id: "sky", title: "Числа от 1 до 9", games: ["count", "digit", "order", "farm", "forest"], goals: [
+  { id: "sky", title: "Числа от 1 до 9", games: ["count", "digit", "order", "farm", "forest", ...(films().length ? (["film"] as const) : [])], goals: [
     { g: "count", lv: 15, text: "видит, сколько предметов, и находит цифру: 15 уроков, 150 задач" }, { g: "digit", lv: 9, text: "узнаёт все девять цифр через день и позже" }, { g: "order", lv: 4, text: "видит, что сначала, а что потом" } ] },
   { id: "snow", title: "Клавиатура", games: ["keys", "memory", "sea"], goals: [
     { g: "keys", lv: 16, text: "находит буквы среднего и верхнего ряда двумя руками" }, { g: "memory", lv: 3, text: "запоминает, где что лежало" } ] },
@@ -42,7 +43,7 @@ export const CHAPTERS: Chapter[] = [
 
 /** The book has two shelves: what one learns to do (practice), and what one finds out (an encyclopedia to touch). */
 export const SKILLS: GameId[] = ["count", "digit", "order", "keys", "memory", "abc", "trace", "math", "logic", "robot", "blueprint", "read", "type", "money", "clock", "mul", "eqn", "sudoku"];
-export const KNOWS: GameId[] = ["farm", "forest", "sea", "food", "africa", "phys", "house", "car", "body", "space", "comic", "tale"];
+export const KNOWS: GameId[] = ["farm", ...(films().length ? (["film"] as const) : []), "forest", "sea", "food", "africa", "phys", "house", "car", "body", "space", "comic", "tale"];
 
 /** Nobody stays in one place for ever: after ten full walks the next season opens and the rest is learned along the way. */
 export const ENOUGH = 60;

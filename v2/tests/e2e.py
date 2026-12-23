@@ -12,7 +12,7 @@ CONTENT = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__))
 if DIST.startswith("http"):
     srv, URL = None, DIST.rstrip("/") + "/"
 else:
-    srv = subprocess.Popen([sys.executable, "-m", "http.server", "8080", "-d", DIST, "-b", "127.0.0.1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    srv = subprocess.Popen([sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "serve.py"), "8080", DIST], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     time.sleep(1); URL = "http://127.0.0.1:8080/"
 fails, errors = [], []
 
@@ -22,7 +22,8 @@ def check(cond, msg):
 
 def shot(page, name): page.screenshot(path=f"{SHOTS}/{name}.png")
 
-GAMES = "count digit order farm forest sea africa food keys abc read type math mul eqn phys car space body house money clock comic tale sudoku trace robot blueprint logic memory".split()
+GAMES = "count digit order farm forest sea africa food keys abc read type math mul eqn phys car space body house money clock comic tale sudoku trace robot blueprint logic memory film".split()
+GAMES = [g for g in GAMES if g != "film" or CONTENT["films"]]
 SEASON = {"open": {}}  # only what the season opens; otherwise the tests open everything, as a parent could
 
 def new_page(browser, lang="ru", progress=None, settings=None, **opts):
@@ -176,6 +177,17 @@ def solve_know(page):
         if not page.query_selector(".enc-why.open em"): return False
     if page.query_selector(".enc-next"): page.wait_for_timeout(200); page.keyboard.press("Enter")
     return True
+def solve_film(page):
+    # watch the first one: its words change with the shots, a tap stops it, the last shot ends it
+    if not until(page, "document.querySelector('.film-card')"): return False
+    f = page.get_attribute(".film-card", "data-film"); T = L()["films"][f]["shots"]; poke(page, ".film-card"); page.wait_for_timeout(700)
+    if page.inner_text(".cinema-line") != T[0]: return False
+    page.keyboard.press("ArrowRight"); page.wait_for_timeout(600)
+    if page.inner_text(".cinema-line") != T[1]: print("     film: the second shot has other words", flush=True); return False
+    poke(page, ".cinema-stage"); page.wait_for_timeout(300)
+    if not page.query_selector(".cinema.still"): return False
+    poke(page, ".cinema-dot", len(T) - 1); page.wait_for_timeout(600); poke(page, ".cinema-btn.on"); page.wait_for_timeout(300)
+    return page.query_selector(".cinema") is None and page.query_selector(".film-card.known") is not None
 def solve_comic(page):
     for _ in range(12):
         if page.query_selector(".opt"): break
@@ -242,6 +254,7 @@ def solve_eqn(page):
     if not ok: print("     eqn", m, t, x, flush=True)
     return ok
 def solve_phys(page):
+    if until(page, "document.querySelector('.cinema')", 700): page.keyboard.press("Enter"); page.wait_for_timeout(300)  # the film before the first try
     if not until(page, "document.querySelector('.phys-lab > *') && !document.querySelector('.phys-lab.right')"): return False
     page.wait_for_timeout(300); until(page, "!document.querySelector('.phys-lab.lesson') && !document.querySelector('.phys-lab.right')", 25000); page.wait_for_timeout(200)
     k = re.search(r"l-(\w+)", page.get_attribute(".phys-lab", "class"))[1]
@@ -364,7 +377,7 @@ def solve_blueprint(page):
         page.click(f".bp-board.build .bp-cell[data-i='{i}']", force=True); page.wait_for_timeout(60)
     return page.query_selector(".bp-board.done") is not None
 SOLVE = {"count": solve_count, "digit": solve_digit, "order": solve_order, "read": solve_read, "type": solve_type, "math": solve_math, "car": solve_know, "space": solve_know, "body": solve_know, "house": solve_know, "money": solve_money, "clock": solve_clock, "farm": solve_know, "forest": solve_know, "sea": solve_know, "africa": solve_know, "food": solve_know, "comic": solve_comic, "keys": solve_keys, "abc": solve_abc, "mul": solve_mul, "eqn": solve_eqn, "phys": solve_phys, "sudoku": solve_sudoku, "tale": solve_tale, "trace": solve_trace,
-         "memory": solve_memory, "robot": solve_robot, "blueprint": solve_blueprint, "logic": solve_choice}
+         "memory": solve_memory, "robot": solve_robot, "blueprint": solve_blueprint, "logic": solve_choice, **({"film": solve_film} if CONTENT["films"] else {})}
 
 with sync_playwright() as p:
     browser = p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
@@ -384,7 +397,7 @@ with sync_playwright() as p:
     page.keyboard.press("KeyK"); page.wait_for_timeout(600)
     check(page.evaluate("!!document.fullscreenElement") and not page.query_selector(".comeback"), "fullscreen: any key brings it back")
     steps = state(page)["days"]["ru"]["steps"]
-    check(steps[:4] == ["count", "digit", "count", "farm"] and set(steps) <= {"count", "digit", "order", "farm"}, f"walk: the first season is about numbers ({', '.join(steps)})")
+    check(steps[:3] == ["count", "digit", "count"] and steps[3] in ("farm", "film") and set(steps) <= {"count", "digit", "order", "farm", "film"}, f"walk: the first season is about numbers ({', '.join(steps)})")
     page.click(".stop[data-i='3']", force=True); page.wait_for_timeout(300)
     check(page.query_selector(".game") is None, "walk: a later stone does not open yet")
     for i, g in enumerate(steps):
@@ -439,7 +452,7 @@ with sync_playwright() as p:
     check(pn.query_selector(".num-key[data-n='7'].said") is not None and pn.evaluate("window.__plays") == n0 + 1, "names: a digit under the mouse says its name"); shot(pn, "26-names")
     n0 = pn.evaluate("window.__plays"); poke(pn, ".many-card .thing"); pn.wait_for_timeout(700); check(pn.query_selector(".thing.met") is not None and pn.evaluate("window.__plays") > n0, "names: touching the things counts them aloud")
     check(all(os.path.exists(f"{DIST}/assets/voice/{l}/n_{k}.mp3") for l in ("ru", "en", "uz") for k in range(1, 10)) if srv else True, "names: every digit has a name in three languages")
-    back(pn); check(pn.locator(".book .card").count() == 5, "season: the book shows only what is open"); cn.close()
+    back(pn); check(pn.locator(".book .card").count() == 5 + bool(CONTENT["films"]), "season: the book shows only what is open"); cn.close()
 
     # ------------------------------------------------------------ the device pauses audio: the game must go on
     c3, p3 = new_page(browser, settings={"speech": True}); p3.evaluate("AudioContext.prototype.resume = () => Promise.resolve(); AudioBufferSourceNode.prototype.start = function () {}")
@@ -570,7 +583,7 @@ with sync_playwright() as p:
         page.tap(".card-keys", force=True); page.wait_for_timeout(900); shot(page, f"82-{tag}-keys")
         page.tap(f".key[data-code='{target(page)}']", force=True); check(until(page, "document.querySelector('.keys-line .ch.on')", 3000), f"{tag}: the on-screen key works")
         page.tap(".home-btn", force=True); page.wait_for_selector(".book")
-        for g in ("count", "digit", "order", "keys", "abc", "mul", "eqn", "phys", "sudoku", "tale", "read", "type", "math", "trace", "robot", "blueprint", "logic", "memory", "car", "space", "body", "house", "farm", "forest", "sea", "africa", "food", "money", "clock", "comic"):
+        for g in ("count", "digit", "order", "keys", "abc", "mul", "eqn", "phys", "sudoku", "tale", "read", "type", "math", "trace", "robot", "blueprint", "logic", "memory", "car", "space", "body", "house", "farm", "forest", "sea", "africa", "food", "money", "clock", "comic", *(["film"] if CONTENT["films"] else [])):
             page.tap(f".card-{g}", force=True); page.wait_for_timeout(900); shot(page, f"83-{tag}-{g}")
             wide = page.evaluate("[...document.querySelectorAll('.stage *, .kbd')].filter(e => !e.ownerSVGElement).some(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -4 || r.right > innerWidth + 4 || r.bottom > innerHeight + 4); })")
             check(not wide, f"{tag}: {g} fits the screen")

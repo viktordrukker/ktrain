@@ -21,7 +21,7 @@ export function today(d = new Date()): string {
 
 // ------------------------------------------------------------------ the daily walk
 
-export const ROUNDS: Record<GameId, number> = { count: 10, digit: 5, order: 2, farm: 4, forest: 4, sea: 4, africa: 4, food: 4, keys: 5, abc: 3, read: 6, type: 4, math: 7, mul: 6, eqn: 5, phys: 4, car: 5, space: 5, body: 5, house: 5, money: 5, clock: 5, comic: 1, tale: 1, sudoku: 1, trace: 3, robot: 2, blueprint: 2, logic: 5, memory: 1 };
+export const ROUNDS: Record<GameId, number> = { count: 10, digit: 5, order: 2, farm: 4, forest: 4, sea: 4, africa: 4, food: 4, film: 1, keys: 5, abc: 3, read: 6, type: 4, math: 7, mul: 6, eqn: 5, phys: 4, car: 5, space: 5, body: 5, house: 5, money: 5, clock: 5, comic: 1, tale: 1, sudoku: 1, trace: 3, robot: 2, blueprint: 2, logic: 5, memory: 1 };
 
 /**
  * Six stops: mostly the skills of the present season, the same ones again and again; one page of the encyclopedia in the middle;

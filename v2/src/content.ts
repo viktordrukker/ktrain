@@ -48,6 +48,7 @@ export interface LangPack {
   topics: Record<TopicId, { parts: Record<string, { name: string; label: string; does: string; ask: string }>; chains: { ask: string; end: string }[]; why: Record<WhyKey | "q" | "hint" | "because", string>[]; early: Record<string, string>; fix: string[] }>;
   clock: { hour: string[]; half: string[]; later: string[]; yes: [string, string] };
   titles: Record<string, string>;
+  films: Record<FilmId, { title: string; shots: string[] }>;
   pages: Record<PageId, Record<string, { name: string; fact: string; q: string; a: string }>>;
   ui: { hello: string; skill: string; know: string; sink: string; float: string };
   worlds: Record<string, { name: string; hello: string }>;
@@ -81,7 +82,9 @@ export interface PageThing {
   w: number;
   chain: string[]; // where it comes from and what comes of it, in pictures
 }
+export type FilmId = "house" | "daynight" | "number" | "car" | "food" | "lever" | "gears" | "lamp" | "ship" | "winter";
 interface Content {
+  films: Partial<Record<FilmId, number[]>> & Record<FilmId, number[]>; // where every shot begins, in seconds; only the films that are here
   pages: Record<PageId, { bg: string; night: string[]; still: string[]; things: PageThing[] }>;
   vocab: VocabItem[];
   colors: ColorItem[];

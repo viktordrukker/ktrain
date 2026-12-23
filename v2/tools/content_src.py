@@ -242,4 +242,13 @@ content["art"] = {"heroes": _has("heroes", "calm"), "worlds": _has("worlds", "la
 _pts = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "path-points.json")))
 content["art"]["paths"] = {k: v for k, v in _pts.items() if os.path.exists(f"{_pub}/worlds/{k.replace('-', '-path-')}.webp")}
 content["art"]["music"] = sorted(f[:-4] for f in os.listdir(f"{_pub}/music") if f.endswith(".mp3")) if os.path.isdir(f"{_pub}/music") else []
+# films that are finished (tools/gpu on the branch v2-media makes them): the words of every shot and where it begins
+_film = os.path.join(_pub, "film"); content["films"] = {}
+for L in content["languages"].values(): L["films"] = {}
+for f in ("number", "house", "car", "lever", "gears", "lamp", "ship", "food", "daynight", "winter"):
+    if not os.path.exists(f"{_film}/{f}/film.webm"): continue
+    b = json.load(open(f"{_film}/{f}/board.json")); t, at = 0, []
+    for s in b["shots"]: at.append(round(s.get("at", t), 2)); t += s["sec"]
+    content["films"][f] = at
+    for lang, L in content["languages"].items(): L["films"][f] = {"title": b["title"][lang], "shots": [s[lang] for s in b["shots"]]}
 json.dump(content, sys.stdout, ensure_ascii=False, indent=1)
