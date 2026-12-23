@@ -5,7 +5,7 @@ def main():
     import torch; from huggingface_hub import snapshot_download; from transformers import AutoTokenizer, UMT5EncoderModel; from film import AI, NEG, WAN
     m = snapshot_download(WAN, local_dir=f"{HERE}/models/wan", allow_patterns=["text_encoder/*", "tokenizer/*"]) if len(sys.argv) < 2 else sys.argv[1]
     tok = AutoTokenizer.from_pretrained(m, subfolder="tokenizer"); net = UMT5EncoderModel.from_pretrained(m, subfolder="text_encoder", torch_dtype=torch.bfloat16).eval(); os.makedirs(f"{HERE}/text", exist_ok=True)
-    b = json.load(open(f"{HERE}/ai_shots.json", encoding="utf-8")); T = {**AI, "negative": NEG, **{x["id"]: x["text"] for x in b["shots"]}, "bold-negative": b["negative"]}
+    b = json.load(open(f"{HERE}/ai_shots.json", encoding="utf-8")); T = {**AI, "negative": NEG, **{x["id"]: x["text"] for x in b["shots"]}, "bold-negative": b["negative"], **{x["id"]: x["text"] for x in b.get("places", [])}, "place-negative": b.get("place_negative", "")}
     for k, p in T.items():
         if len(sys.argv) > 2 and k not in sys.argv[2].split(","): continue
         t = tok(p, max_length=512, truncation=True, add_special_tokens=True, return_tensors="pt")
