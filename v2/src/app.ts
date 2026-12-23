@@ -869,24 +869,30 @@ export class App {
       p.append(i);
     };
     face(calm ? `./assets/mama/${mama.includes("2-hint") ? "2-hint" : "1-calm"}.webp` : "./assets/crane/02.webp");
-    if (calm && !mama.includes("2-hint") && mama.includes("4-blink")) face("./assets/mama/4-blink.webp", "blinks");
+    if (calm && mama.includes("4-blink")) face("./assets/mama/4-blink.webp", "blinks");
     o.append(el("div", "paper helper-words", pack(settings.lang).game.helper), p);
     this.screenEl.append(o);
     this.helpEl = o;
   }
-  private helperGoes() {
+  private helperGoes(happy = false) {
     this.slips = 0;
     const o = this.helpEl;
     this.helpEl = null;
     if (!o) return;
-    o.classList.add("away");
-    window.setTimeout(() => o.remove(), 500);
+    // the answer is found: she smiles first, then goes
+    const smile = happy && content.art.mama.includes("3-smile") ? o.querySelector<HTMLImageElement>(".helper-pic img") : null;
+    if (smile) {
+      smile.src = "./assets/mama/3-smile.webp";
+      o.classList.add("smiles");
+    }
+    window.setTimeout(() => o.classList.add("away"), smile ? 1100 : 0);
+    window.setTimeout(() => o.remove(), smile ? 1600 : 500);
   }
 
   /** A round is over. The last round of a stop (or of the day) never resolves: the screen changes instead. */
   private async roundDone(x: number, y: number, token?: Element): Promise<void> {
     this.tally.ok++;
-    this.helperGoes();
+    this.helperGoes(true);
     this.addToken(x, y, token);
     const never = new Promise<void>(() => {});
     const ses = this.session;

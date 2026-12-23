@@ -383,7 +383,7 @@ def solve_memory(page):
     faces = page.evaluate("[...document.querySelectorAll('.mem-front')].map(f => f.querySelector('.group') ? '#' + f.querySelectorAll('.thing').length : f.querySelector('.mem-num') ? '#' + f.textContent : f.querySelector('img') ? f.querySelector('img').getAttribute('src').match(/([0-9a-f]+)\\.webp/)[1] : f.textContent)")
     by = {}
     for i, f in enumerate(faces):
-        key = f if re.fullmatch(r"#\d|[0-9a-f]+", f) else next(w["emoji"] for w in L()["read"] if w["w"] == f)
+        key = f if re.fullmatch(r"#\d+|[0-9a-f]+", f) else next(w["emoji"] for w in L()["read"] if w["w"] == f)
         by.setdefault(key, []).append(i)
     for pair in by.values():
         for i in pair: page.locator(".mem-card").nth(i).dispatch_event("pointerdown"); page.wait_for_timeout(200)

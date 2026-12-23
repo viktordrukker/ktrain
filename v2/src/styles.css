@@ -1156,7 +1156,9 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
 @keyframes helper-in { from { transform: translateX(46vh); } }
 .helper-pic { position: relative; height: 62vh; margin: 0 -8vh 0 -4vh; }
 .helper-pic img { height: 100%; width: auto; display: block; transform-origin: 50% 100%; animation: breathes 3.6s ease-in-out infinite alternate; }
-.helper-pic .blinks { position: absolute; inset: 0; animation: breathes 3.6s ease-in-out infinite alternate, blinks 4.3s linear infinite; }
+.helper.smiles .blinks, .helper.smiles .helper-words { visibility: hidden; }
+/* only the head of the closed-eyes picture is used: the hands of the pose stay */
+.helper-pic .blinks { position: absolute; inset: 0; clip-path: inset(0 0 57% 0); animation: breathes 3.6s ease-in-out infinite alternate, blinks 4.3s linear infinite; }
 @keyframes breathes { to { transform: scaleY(1.007); } }
 @keyframes blinks { 0%, 40%, 44%, 86%, 90%, 100% { opacity: 0; } 40.5%, 43.5%, 86.5%, 89.5% { opacity: 1; } }
 .helper-pic.crane { height: 20vh; margin: 0 3vh 26vh 0; transform: scaleX(-1); }
@@ -1328,3 +1330,23 @@ body.on-sky:has(.c-find) .bubble { top: auto; bottom: 3vh; }
 
 /* a living figure stands in the place of its picture (figure.ts) */
 img.has-life { display: none !important; }
+
+@media (orientation: landscape) {
+  /* the task moves over and makes room for her; her words are above her, not on the task */
+  .helper-words { position: absolute; right: 2vh; bottom: 60vh; margin: 0; }
+  .helper-pic.crane + .helper-words, .helper-words:has(+ .crane) { bottom: 48vh; }
+  /* where the keyboard is on the screen she is smaller, so that every key stays free */
+  body:not(.on-sky) .helper-pic { height: 42vh; margin: 0 -7vh 0 0; }
+  body:not(.on-sky) .helper-words { bottom: 41vh; }
+  .game .many-wrap, .game .digit-wrap { transition: padding-right 0.45s; }
+  body:has(.helper:not(.away)) :is(.many-wrap, .digit-wrap) { padding-right: 44vh; }
+  body:has(.helper:not(.away)) .many-wrap :is(.num-row, .stair-keys, .find-cards) { zoom: 0.76; }
+  body:has(.helper:not(.away)) .many-card { max-width: 100%; }
+}
+@media (orientation: landscape) and (max-aspect-ratio: 3/2) { body:has(.helper:not(.away)) .many-wrap :is(.num-row, .stair-keys, .find-cards) { zoom: 0.66; } }
+/* a narrower screen has no free corner beside the keys: there she looks out above them */
+@media (orientation: landscape) and (max-aspect-ratio: 3/2) {
+  body:not(.on-sky) .helper { bottom: 31vh; }
+  body:not(.on-sky) .helper-pic { height: 34vh; mask-image: linear-gradient(#000 78%, transparent); }
+  body:not(.on-sky) .helper-words { bottom: 33vh; }
+}

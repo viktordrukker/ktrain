@@ -12456,6 +12456,8 @@
   "stages": {},
   "mama": [
    "1-calm",
+   "2-hint",
+   "3-smile",
    "4-blink"
   ],
   "wind": [
