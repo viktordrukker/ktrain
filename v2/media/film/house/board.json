@@ -18,7 +18,7 @@
     },
     {
       "id": "pit",
-      "sec": 5.5,
+      "sec": 6.5,
       "ru": "Сначала роют котлован: внизу земля твёрдая.",
       "en": "First they dig a pit: deep down the ground is firm.",
       "uz": "Avval chuqur qaziladi: pastda yer qattiq.",
@@ -30,7 +30,7 @@
       "ru": "В яме делают фундамент. На нём будет стоять весь дом.",
       "en": "The foundation goes in the pit. The whole house will stand on it.",
       "uz": "Chuqurda poydevor quriladi. Butun uy uning ustida turadi.",
-      "at": 11.25
+      "at": 12.25
     },
     {
       "id": "walls",
@@ -38,7 +38,7 @@
       "ru": "Айя кладёт кирпич к кирпичу. Стены стоят на фундаменте.",
       "en": "Aya lays brick next to brick. The walls stand on the foundation.",
       "uz": "Aya gʻishtni gʻishtga teradi. Devorlar poydevor ustida turadi.",
-      "at": 15.75
+      "at": 16.75
     },
     {
       "id": "slab",
@@ -46,7 +46,7 @@
       "ru": "Кран кладёт плиту. Стены её держат.",
       "en": "A crane lays the slab. The walls hold it up.",
       "uz": "Kran plitani qoʻyadi. Uni devorlar ushlab turadi.",
-      "at": 20.75
+      "at": 21.75
     },
     {
       "id": "roof",
@@ -54,7 +54,7 @@
       "ru": "Потом крыша. Теперь дождь не попадёт внутрь.",
       "en": "Then the roof. Now the rain stays outside.",
       "uz": "Keyin tom. Endi yomgʻir ichkariga tushmaydi.",
-      "at": 25.75
+      "at": 26.75
     },
     {
       "id": "windows",
@@ -62,7 +62,7 @@
       "ru": "Внутри сухо, можно ставить окна.",
       "en": "It is dry inside, so the windows can go in.",
       "uz": "Ichkari quruq, endi derazalarni oʻrnatish mumkin.",
-      "at": 30.75
+      "at": 31.75
     },
     {
       "id": "done",
@@ -70,7 +70,7 @@
       "ru": "Каждая часть держит следующую. Дом стоит ровно.",
       "en": "Each part holds the next one. The house stands straight.",
       "uz": "Har bir qism keyingisini ushlab turadi. Uy tik turibdi.",
-      "at": 35.25
+      "at": 36.25
     },
     {
       "id": "look",
@@ -78,8 +78,8 @@
       "ru": "В доме тепло и сухо. Можно жить!",
       "en": "It is warm and dry inside. Now someone can live here!",
       "uz": "Uy ichi issiq va quruq. Endi yashash mumkin!",
-      "at": 40.25
+      "at": 41.25
     }
   ],
-  "sec": 44.5
+  "sec": 45.5
 }
