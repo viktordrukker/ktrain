@@ -19,6 +19,12 @@ export async function smooth(THREE: Three, src: string): Promise<T.Texture> {
   return t;
 }
 
+/** Painted poses of a jump: each has its own place for the knot, the middle of the body and the ground under the soles. */
+const pose = (src: string) => {
+  const m = /\/hop\/(\w+)\/(\d\d)\.webp$/.exec(src);
+  const p = m && content.art.hopPoints[m[1]];
+  return p ? { who: m[1], tall: p.tall, ...p.frames[m[2]] } : null;
+};
 const own = (src: string) => /\/heroes\/(\w+)-(\w+)\.webp$/.exec(src);
 /** Where the end of the scarf comes out from under the ring, and how long it is: shares of the picture. */
 const KNOT = [0.511, 0.712] as const;
@@ -30,6 +36,8 @@ export class Figure {
   /** eyes closing: 0 open, 1 half, 2 shut */
   lid = 0;
   private src: string;
+  /** how the picture lies round the figure: height of the figure in it, its middle, the ground under it (shares of the picture) */
+  fit = { tall: 1, x: 0.5, ground: 0 };
   private next = 1.6 + Math.random() * 2;
   private readonly cloth = { scarf: new Loose("scarf"), hair: new Loose("hair"), hem: new Loose("hem") };
 
@@ -44,14 +52,17 @@ export class Figure {
     this.src = first;
     const im = pics.get(first)!.image as HTMLImageElement;
     this.ratio = im.width / im.height;
+    const t = tail?.image as HTMLImageElement | undefined;
+    const side = t ? t.width / t.height : 1;
+    const body = pose(first)?.tall ?? 1; // the scarf was cut from a picture that the figure fills
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), new THREE.ShaderMaterial({
       transparent: true, depthTest: false,
-      uniforms: { map: { value: null }, free: { value: null }, live: { value: 0 }, time: { value: 0 }, tail: { value: tail }, bend: { value: 0 }, hair: { value: new THREE.Vector2() }, hem: { value: new THREE.Vector2() } },
+      uniforms: { map: { value: null }, free: { value: null }, live: { value: 0 }, time: { value: 0 }, tail: { value: tail }, bend: { value: 0 }, knot: { value: new THREE.Vector2(KNOT[0], KNOT[1]) }, hair: { value: new THREE.Vector2() }, hem: { value: new THREE.Vector2() } },
       vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       // map of freedom: green hair and strap, blue hems, the brighter the freer; red stays in front of the scarf.
       // The scarf turns round its knot, the farther from it the more: its length stays the same, so nothing stretches or tears
-      fragmentShader: `uniform sampler2D map, free, tail; uniform float live, time, bend; uniform vec2 hair, hem; varying vec2 v;
-        const vec2 KNOT = vec2(${KNOT.join(", ")}); const float SIDE = ${this.ratio.toFixed(4)}; const float LONG = ${LONG};
+      fragmentShader: `uniform sampler2D map, free, tail; uniform float live, time, bend; uniform vec2 hair, hem, knot; varying vec2 v;
+        const vec2 KNOT = vec2(${KNOT.join(", ")}); const float SIDE = ${this.ratio.toFixed(4)}; const float LONG = ${LONG}; const float TSIDE = ${side.toFixed(4)}; const float BODY = ${body.toFixed(4)};
         vec2 push(vec2 u) {
           vec3 f = texture2D(free, u).rgb * live;
           return f.g * f.g * (hair * vec2(0.075, 0.03) + vec2(sin(time * 5.0 + u.y * 26.0) * 0.0022 * (0.3 + abs(hair.x)), 0.0)) + f.b * f.b * hem * vec2(0.045, 0.012);
@@ -59,12 +70,12 @@ export class Figure {
         void main() {
           vec2 d = push(v); d = push(v - d); d = push(v - d);
           gl_FragColor = texture2D(map, v - d);
-          ${tail ? `vec2 q = (v - KNOT) * vec2(SIDE, 1.0);
+          ${tail ? `vec2 q = (v - knot) * vec2(SIDE, 1.0) / BODY;
           float r = length(q) / LONG;
           if (r < 1.12) {
             float a = bend * pow(r, 1.35) + sin(time * 6.5 - r * 5.5) * 0.09 * r * r * (0.25 + abs(bend));
             q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
-            vec4 s = texture2D(tail, q / vec2(SIDE, 1.0) + KNOT);
+            vec4 s = texture2D(tail, q / vec2(TSIDE, 1.0) + KNOT);
             s.a *= 1.0 - texture2D(free, v).r * live;
             float over = s.a + gl_FragColor.a * (1.0 - s.a);
             gl_FragColor = vec4((s.rgb * s.a + gl_FragColor.rgb * gl_FragColor.a * (1.0 - s.a)) / max(over, 0.001), over);
@@ -79,24 +90,25 @@ export class Figure {
   /** All pictures the figure will need; the first one is shown. */
   static async load(THREE: Three, srcs: string[]): Promise<Figure> {
     const all = [...new Set(srcs)];
-    const who = own(all[0])?.[1] ?? "";
+    const who = own(all[0])?.[1] ?? pose(all[0])?.who ?? "";
     const plain = all.every((x) => own(x));
     const lids = new Map<string, [string, string]>();
     if (plain && content.art.blink.includes(who)) for (const x of all) if (own(x)![2] === "calm") lids.set(x, [x.replace(".webp", "-half.webp"), x.replace(".webp", "-shut.webp")]);
     const bare = plain && content.art.scarf.includes(who);
     const pics = new Map<string, T.Texture>();
     const maps = new Map<string, T.Texture>();
+    const jumps = all.every((x) => pose(x));
     const load = async (x: string) => void pics.set(x, await smooth(THREE, bare ? x.replace(".webp", "-bare.webp") : x));
     const map = async (x: string) => {
       const m = own(x);
-      if (!m || !content.art.wind.includes(`${m[1]}-${m[2]}`)) return;
-      const t = await new THREE.TextureLoader().loadAsync(`./assets/wind/${m[1]}-${m[2]}.webp`);
+      if (!jumps && (!m || !content.art.wind.includes(`${m[1]}-${m[2]}`))) return;
+      const t = await new THREE.TextureLoader().loadAsync(jumps ? x.replace(".webp", "-wind.webp") : `./assets/wind/${m![1]}-${m![2]}.webp`);
       t.generateMipmaps = false;
       t.minFilter = THREE.LinearFilter;
       maps.set(x, t);
       for (const l of lids.get(x) ?? []) maps.set(l, t);
     };
-    const [tail] = await Promise.all([bare ? smooth(THREE, `./assets/wind/${who}-scarf.webp`) : null, ...all.map(load), ...all.map(map), ...[...lids.values()].flat().map(load)]);
+    const [tail] = await Promise.all([bare || (jumps && content.art.scarf.includes(who)) ? smooth(THREE, `./assets/wind/${who}-scarf.webp`) : null, ...all.map(load), ...all.map(map), ...[...lids.values()].flat().map(load)]);
     return new Figure(THREE, pics, maps, lids, tail, all[0]);
   }
 
@@ -105,6 +117,11 @@ export class Figure {
     u.map.value = this.pics.get(src);
     u.free.value = this.maps.get(src) ?? null;
     u.live.value = this.maps.has(src) ? 1 : 0;
+    const p = pose(src);
+    if (p) {
+      u.knot.value.set(p.knot[0], 1 - p.knot[1]);
+      this.fit = { tall: p.tall, x: p.body[0], ground: 1 - p.foot[1] };
+    }
   }
   has = (src: string) => this.pics.has(src);
   show(src: string) {
@@ -132,9 +149,10 @@ export class Figure {
     // aside with the wind; when she falls the end flies up behind her
     u.bend.value = Math.max(-1.75, Math.min(1.1, scarf.x * side * 0.5 - Math.max(0, scarf.y) * 0.8));
     hair.step(dt, air, bx, by);
-    u.hair.value.set(hair.x * side, hair.y);
+    const soft = this.fit.tall < 1 ? 0.3 : 1; // in the poses of a jump the hair is already painted flying
+    u.hair.value.set(hair.x * side * soft, hair.y * soft);
     hem.step(dt, air, bx, by);
-    u.hem.value.set(hem.x * side * 0.55, hem.y * 0.55); // trousers are no flag
+    u.hem.value.set(hem.x * side * 0.55 * soft, hem.y * 0.55 * soft); // trousers are no flag
     u.time.value = t;
   }
   dispose() {

@@ -257,8 +257,12 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
     const [bx, by] = was.t ? [(here.x - was.x) / dt / h, -(top - was.y) / dt / h] : [0, 0];
     Object.assign(was, { x: here.x, y: top, t });
     fig.step(t, dt, here.x / W, bx, by, turned);
-    body.position.set(here.x, -here.y - H * 0.004 + lift - under, 20);
-    body.scale.set(h * ratio * turned * (2 - squash) ** 0.8, h * squash, 1);
+    // painted poses crouch and stretch by themselves: only a breath of the squash is left for them
+    const give = hopping ? 1 + (squash - 1) * 0.3 : squash;
+    const full = (h / fig.fit.tall) * give;
+    const wide = (h / fig.fit.tall) * ratio * (2 - give) ** 0.8;
+    body.position.set(here.x + turned * (0.5 - fig.fit.x) * wide, -here.y - H * 0.004 + lift - under - fig.fit.ground * full, 20);
+    body.scale.set(wide * turned, full, 1);
     body.rotation.z = lean;
     const s = 1 - Math.min(0.55, lift / (h * 1.4));
     shade.position.set(here.x, -here.y, 10);
