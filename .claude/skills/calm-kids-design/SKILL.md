@@ -5,13 +5,15 @@ description: Design rules for ktrain v2, a learning game for a four-year-old. Us
 
 # Calm design for a small child
 
-Adapted from the `frontend-design` skill (ground the design in the subject, spend boldness in one place, move only with a reason) for children of about four, all over the world, in three languages. The father of the first player asked for useful skills, not extra sensory load; a kind, hand-painted, anime-countryside feeling; nothing pop.
+Adapted from the `frontend-design` skill (ground the design in the subject, spend boldness in one place, move only with a reason) for children of about four, all over the world, in three languages. Useful skills, not extra sensory load; a kind, hand-painted, anime-countryside feeling; nothing pop.
 
 ## Two kinds of activity
-The first player forgot all her digits after the game had jumped ahead (2026-12-22). Design for every child, not to please a parent.
-- **Skill** (numbers, letters, keys, reading, sums): small even steps, many tasks of one kind, one new thing at a time, every fourth task from what is already passed, known only when right on another day. No jumps. A wrong answer does nothing at all: no sound, no shake, no words. Help comes with time.
+A child who is hurried ahead forgets what she knew the day before. Design for every child, not to please a parent.
+- **Skill** (numbers, letters, keys, reading, sums): small even steps, many tasks of one kind, one new thing at a time, every fourth task from what is already passed, known only when right on another day. No jumps, and no two tasks alike in a row: every next one is a little harder in one way. Right and wrong each have a soft sound of their own; nothing is taken away, shaken or painted red. After three misses, or a long pause, a helper comes in from the right and shows where to look.
+- **Strict order.** Progress, heroes and outfits come only from the skill whose turn it is. Any other open activity may be played for pleasure.
 - **Knowledge** is an encyclopedia to touch: no questions to answer, nothing to get wrong. Touch, it comes nearer, says its name, one true fact, a "why" with its answer; chains of pictures for those who cannot read.
-- Everything that has a name says it when pointed at (`data-say`).
+- Silence on hover by default: names on pointing (`data-say`) are a switch for parents.
+- **One story.** Every activity is a piece of `v2/STORY.md`. Events happen in the painted world: no lines, frames, diagrams or cards floating over it.
 - Calm does not mean babyish: real things, real names, real reasons.
 - Parents decide which seasons and activities are open.
 
@@ -42,15 +44,18 @@ The painted place (`tools/art-paint/paint.js`): meadow, forest, sea, winter, eve
 - Original characters only. A mood borrowed from a film-maker is fine; their characters, scenes and logos are not.
 
 ## Motion and sound
-- Under half a second, only as an answer to her action. No idle loops, no bouncing, no confetti.
+- The interface moves under half a second and only as an answer to her action. No confetti.
+- The painted world is alive like a drawn film, down to the foot that dents the cloud: heroes breathe and blink, cloth lags behind, one wind passes through the whole picture. All numbers come from `v2/WORLD-PHYSICS.md` (`tools/world_physics.py`, `src/wind.ts`), none by eye. It stays quieter while she reads or counts.
+- Never stretch a painted figure to move its cloth: it tears. A loose part is a layer that turns round its knot (`tools/art/scarf.py`).
+- Look at every movement slowed down ten times, frame by frame, before it ships.
 - Finished task: up to eight leaves fall. Nothing else.
-- Sounds are quiet and wooden, and each has one meaning: heard, right, finished. There is no sound for a mistake.
+- Sounds are quiet and wooden, and each has one meaning: heard, right, not that one, landed, finished.
 - Banging on the keys gives no show, only "Slowly. With one finger."
 
 ## Learning
-- A mistake is never shown. If the child waits long, the task is repeated, then shown, then the answer lights up.
+- A mistake is heard softly and never blamed. If the child waits long, help comes by itself.
 - Praise effort and result ("You looked carefully"), not the person ("Super!"), and not every time.
-- No stars, coins, streaks, chests or daily pressure. The garden grows by one plant she chose herself.
+- No stars, coins, streaks, chests or daily pressure. New levels, pieces of the story and outfits open by learning, never by chance.
 - The day ends: six stops, then a thing to do away from the screen, then evening.
 - One voice line at a time, short, polite, no shouting.
 
