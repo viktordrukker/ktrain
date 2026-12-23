@@ -10,7 +10,7 @@
   "shots": [
     {
       "id": "tilt",
-      "sec": 5,
+      "sec": 5.5,
       "ru": "На мягкой земле домик наклонился. Почему?",
       "en": "On soft ground the little house leaned over. Why?",
       "uz": "Yumshoq yerda uycha qiyshayib qoldi. Nega?",
@@ -18,11 +18,11 @@
     },
     {
       "id": "pit",
-      "sec": 4.5,
+      "sec": 5.5,
       "ru": "Сначала роют котлован: внизу земля твёрдая.",
       "en": "First they dig a pit: deep down the ground is firm.",
       "uz": "Avval chuqur qaziladi: pastda yer qattiq.",
-      "at": 5.25
+      "at": 5.75
     },
     {
       "id": "base",
@@ -30,15 +30,15 @@
       "ru": "В яме делают фундамент. На нём будет стоять весь дом.",
       "en": "The foundation goes in the pit. The whole house will stand on it.",
       "uz": "Chuqurda poydevor quriladi. Butun uy uning ustida turadi.",
-      "at": 9.75
+      "at": 11.25
     },
     {
       "id": "walls",
-      "sec": 4.5,
-      "ru": "На фундаменте кладут стены.",
-      "en": "The walls stand on the foundation.",
-      "uz": "Poydevor ustiga devorlar teriladi.",
-      "at": 14.25
+      "sec": 5,
+      "ru": "Айя кладёт кирпич к кирпичу. Стены стоят на фундаменте.",
+      "en": "Aya lays brick next to brick. The walls stand on the foundation.",
+      "uz": "Aya gʻishtni gʻishtga teradi. Devorlar poydevor ustida turadi.",
+      "at": 15.75
     },
     {
       "id": "slab",
@@ -46,15 +46,15 @@
       "ru": "Кран кладёт плиту. Стены её держат.",
       "en": "A crane lays the slab. The walls hold it up.",
       "uz": "Kran plitani qoʻyadi. Uni devorlar ushlab turadi.",
-      "at": 18.75
+      "at": 20.75
     },
     {
       "id": "roof",
-      "sec": 4.5,
+      "sec": 5,
       "ru": "Потом крыша. Теперь дождь не попадёт внутрь.",
       "en": "Then the roof. Now the rain stays outside.",
       "uz": "Keyin tom. Endi yomgʻir ichkariga tushmaydi.",
-      "at": 23.75
+      "at": 25.75
     },
     {
       "id": "windows",
@@ -62,7 +62,7 @@
       "ru": "Внутри сухо, можно ставить окна.",
       "en": "It is dry inside, so the windows can go in.",
       "uz": "Ichkari quruq, endi derazalarni oʻrnatish mumkin.",
-      "at": 28.25
+      "at": 30.75
     },
     {
       "id": "done",
@@ -70,8 +70,16 @@
       "ru": "Каждая часть держит следующую. Дом стоит ровно.",
       "en": "Each part holds the next one. The house stands straight.",
       "uz": "Har bir qism keyingisini ushlab turadi. Uy tik turibdi.",
-      "at": 32.75
+      "at": 35.25
+    },
+    {
+      "id": "look",
+      "sec": 4.5,
+      "ru": "В доме тепло и сухо. Можно жить!",
+      "en": "It is warm and dry inside. Now someone can live here!",
+      "uz": "Uy ichi issiq va quruq. Endi yashash mumkin!",
+      "at": 40.25
     }
   ],
-  "sec": 37.5
+  "sec": 44.5
 }

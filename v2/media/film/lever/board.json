@@ -10,7 +10,7 @@
   "shots": [
     {
       "id": "heavy",
-      "sec": 5,
+      "sec": 5.5,
       "ru": "Болт толкает камень, а камень не двигается.",
       "en": "Bolt pushes the stone, but it does not move.",
       "uz": "Bolt toshni itaryapti, tosh esa qimirlamaydi.",
@@ -22,7 +22,7 @@
       "ru": "Под камень кладут доску, а под доску бревно. Это рычаг.",
       "en": "A board goes under the stone and a log under the board. This is a lever.",
       "uz": "Tosh ostiga taxta, taxta ostiga gʻoʻla qoʻyiladi. Bu richag.",
-      "at": 5.25
+      "at": 5.75
     },
     {
       "id": "lift",
@@ -30,15 +30,15 @@
       "ru": "Длинный конец опустился далеко, а камень поднялся чуть-чуть.",
       "en": "The long end went far down, and the stone went up a little.",
       "uz": "Uzun uchi ancha pastga tushdi, tosh esa ozgina koʻtarildi.",
-      "at": 10.75
+      "at": 11.25
     },
     {
       "id": "far",
-      "sec": 5.5,
+      "sec": 6,
       "ru": "Бревно далеко от камня. Теперь Пину не хватает сил.",
       "en": "The log is far from the stone. Now Pin is not strong enough.",
       "uz": "Gʻoʻla toshdan uzoqda. Endi Pinning kuchi yetmaydi.",
-      "at": 16.75
+      "at": 17.25
     },
     {
       "id": "near",
@@ -46,7 +46,7 @@
       "ru": "Подвинем бревно ближе к камню. Стало легко!",
       "en": "Move the log closer to the stone. Now it is easy!",
       "uz": "Gʻoʻlani toshga yaqin suramiz. Oson boʻldi!",
-      "at": 22.25
+      "at": 23.25
     },
     {
       "id": "seesaw",
@@ -54,8 +54,8 @@
       "ru": "Качели тоже рычаг. Проверь на площадке, где сидеть легче.",
       "en": "A seesaw is a lever too. Try it: where is it easier to sit?",
       "uz": "Argʻimchoq taxta ham richag. Maydonchada sinab koʻr.",
-      "at": 28.75
+      "at": 29.75
     }
   ],
-  "sec": 34.5
+  "sec": 35.5
 }

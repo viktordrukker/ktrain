@@ -155,7 +155,7 @@ def missing(n):
 def signature(n):
     """changes when the board, the pictures, the code of the shots or the music change"""
     h = hashlib.md5()
-    for f in [f"{DEST}/{n}/board.json", *sorted(glob.glob(f"{DEST}/{n}/parts/*")), f"{HERE}/scenes.py", f"{HERE}/globe.py", f"{HERE}/kit.py", *glob.glob(f"{HERE}/shots_{n}.py")]:
+    for f in [f"{DEST}/{n}/board.json", *sorted(glob.glob(f"{DEST}/{n}/parts/*")), f"{HERE}/scenes.py", f"{HERE}/globe.py", f"{HERE}/kit.py", f"{HERE}/rig.py", f"{HERE}/alive.py", *glob.glob(f"{HERE}/shots_{n}.py")]:
         if os.path.exists(f): h.update(open(f, "rb").read().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 

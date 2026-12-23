@@ -82,8 +82,8 @@ def dig(im, k=1.):
     if h > 4:
         q = p.crop((0, 0, p.width, h)); q.paste(p.crop((0, p.height - 12, p.width, p.height)), (0, h - 12)) if h > 12 else None; im.paste(q, (PX, 534))
 
-def build(base=0., wall=0., slab_dy=None, roof_dy=None, windows=0., light=0., pit=1.):
-    im = plate().copy()
+def build(base=0., wall=0., slab_dy=None, roof_dy=None, windows=0., light=0., pit=1., bg=None):
+    im = (bg or plate()).copy()
     if pit > 0: dig(im, pit)
     if base > 0:
         h = round((FB - TOP) * base); b = base_block(); q = b.crop((0, b.height - h, b.width, b.height)); ImageDraw.Draw(q).line((0, 0, q.width, 0), fill=INK, width=2); im.paste(q, (FX, FB - h))
@@ -149,10 +149,10 @@ def place(im, s, x, foot, shade=.22):
 
 @once
 def digger(): return fit(sprite("house/parts/digger"), 150)
-def heap(im, k):
+def heap(im, k, x=176):
     """the soil from the pit"""
     if k <= 0: return
-    w, h = 230, 74 * k; x, y = 176, 538; bump = lambda i: 1 + .07 * math.sin(i * 1.7) + .05 * math.sin(i * .9 + 1)
+    w, h = 230, 74 * k; y = 538; bump = lambda i: 1 + .07 * math.sin(i * 1.7) + .05 * math.sin(i * .9 + 1)
     pts = [(x - w / 2 + w * i / 60, y - h * math.sin(math.pi * i / 60) ** 1.3 * bump(i / 3)) for i in range(61)]
     m = Image.new("L", im.size); ImageDraw.Draw(m).polygon(pts, fill=255); im.paste(wash(W, H, (128, 92, 66), 33, 50), (0, 0), m); ImageDraw.Draw(im).line(pts, fill=INK, width=2, joint="curve")
 
@@ -213,8 +213,6 @@ SHOTS = {"house/tilt": h_tilt, "house/pit": h_pit, "house/base": h_base, "house/
 POSTER = {"house": "done", "daynight": "earth"}
 CALM = " Hand-drawn anime with ink outlines and watercolour. Locked camera, very slow gentle motion, everything keeps its shape."
 AI = {
- "house/tilt": "The girl blinks and slowly tilts her head a little while looking at the leaning toy house. Her hair and the grass move slightly in a light wind. The toy house does not move." + CALM,
- "house/done": "The girl stands still, blinks and smiles. Her hair, her scarf and the grass move slightly in a light evening wind. The house does not move." + CALM,
  "daynight/lamp": "The girl blinks and looks from the lamp to the ball in her hands. She holds the ball still. The lamp shines steadily." + CALM,
  "daynight/day": "Clouds drift slowly to the right, the grass moves in a light wind. The house does not move." + CALM,
  "daynight/night": "The grass moves in a light night wind, the light in the windows is steady. The house and the stars do not move." + CALM,
