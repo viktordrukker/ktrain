@@ -83,3 +83,4 @@ export class Ground {
 }
 export const BODY = physics.world.height;
 export const JUMPS = physics.jumps;
+export const GRAVITY = physics.world.gravity;

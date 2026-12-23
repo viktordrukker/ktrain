@@ -401,6 +401,25 @@ export const sfx = {
     const t = audio().currentTime;
     tone(330, "sine", t, 0.07, 0.2, 260);
   },
+  /** a sole touches a cloud: a short soft breath, louder after a higher jump */
+  land(hard = 1) {
+    const c = audio();
+    const t = c.currentTime;
+    const n = Math.floor(c.sampleRate * 0.22);
+    const b = c.createBuffer(1, n, c.sampleRate);
+    const d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.min(1, i / (c.sampleRate * 0.012)) * (1 - i / n) ** 2.4;
+    const s = c.createBufferSource();
+    s.buffer = b;
+    const low = c.createBiquadFilter();
+    low.type = "lowpass";
+    low.frequency.setValueAtTime(900, t);
+    low.frequency.exponentialRampToValueAtTime(240, t + 0.2);
+    const g = c.createGain();
+    g.gain.value = 0.2 * Math.max(0.5, Math.min(1.3, hard));
+    s.connect(low).connect(g).connect(sfxGain);
+    s.start(t);
+  },
   /** right */
   chime() {
     const t = audio().currentTime;

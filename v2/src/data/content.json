@@ -12459,9 +12459,13 @@
    "sky-calm",
    "sky-cheer",
    "sky-happy",
+   "sky-scarf",
    "sky-think"
   ],
   "blink": [
+   "sky"
+  ],
+  "scarf": [
    "sky"
   ],
   "music": [

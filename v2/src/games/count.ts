@@ -160,9 +160,14 @@ export class CountGame extends BaseGame {
     this.moving = Promise.resolve();
     // the last place in the list is where she waits before the first step
     const places = [...Array.from({ length: count }, (_, i) => spot(a + i)), before].map(([x, y]) => [x, y] as [number, number]);
+    const marks = [...sky.querySelectorAll<HTMLElement>(".cloud b")];
     this.aya = await walk3d(sky, places, count, {
       hero: "sky", size: tall ? 0.19 : 0.2, quick: true,
       pads: Array.from({ length: count }, (_, i) => ({ src: `./assets/steps/${((a + i) % 4) + 1}.webp`, x: spot(a + i)[0], y: spot(a + i)[1], w: (size / 100) * innerWidth })),
+      ride: (i, down, wide) => {
+        const b = marks[i];
+        if (b) b.style.transform = Math.abs(down) < 0.05 ? "" : `translateY(${down.toFixed(2)}px) scale(${wide.toFixed(3)}, ${(2 - wide).toFixed(3)})`;
+      },
     });
     if (!this.alive) return void this.aya?.stop();
     sky.classList.toggle("alive", !!this.aya);
@@ -317,6 +322,7 @@ export class CountGame extends BaseGame {
     if (n === this.n) return void (t.kind === "climb" ? this.forward(n) : this.good());
     this.misses++;
     this.slips.add(this.n);
+    this.aya?.doubt();
     this.ctx.miss();
   }
 

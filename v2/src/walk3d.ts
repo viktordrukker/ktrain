@@ -7,7 +7,8 @@
 import type * as T from "three";
 import { content } from "./content";
 import { heroPic, world, worldPath } from "./worlds";
-import { BODY, Ground, JUMPS, Loose, windAt } from "./wind";
+import { sfx } from "./audio";
+import { BODY, GRAVITY, Ground, JUMPS, Loose, windAt } from "./wind";
 
 /** Hop frames, painted: which picture for which moment. Without them the four moods are squeezed and stretched. */
 const FRAMES = { stand: "01", blink: "02", look: "03", crouch: "04", push: "05", rise: "06", top: "07", fall: "08", land: "09", both: "10", up: "11", joy: "12" } as const;
@@ -21,6 +22,8 @@ export interface Walk3d {
   /** Hop from where she stands to a stop; resolves when she has landed. */
   hop(to: number): Promise<void>;
   joy(): Promise<void>;
+  /** Not that one: she starts, stops half way and waits again. */
+  doubt(): void;
   stop(): void;
 }
 
@@ -28,7 +31,7 @@ const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** points: the stops in % of the screen, in order. */
-export async function walk3d(host: HTMLElement, points: [number, number][], at: number, own?: { hero: string; size: number; quick: boolean; pads?: { src: string; x: number; y: number; w: number }[] }): Promise<Walk3d | null> {
+export async function walk3d(host: HTMLElement, points: [number, number][], at: number, own?: { hero: string; size: number; quick: boolean; pads?: { src: string; x: number; y: number; w: number }[]; ride?: (pad: number, down: number, wide: number) => void }): Promise<Walk3d | null> {
   const way = own ? true : worldPath();
   if (!way || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   let THREE: typeof T;
@@ -101,7 +104,9 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
   // eyes that close: painted over the calm face
   const lids = !hopping && content.art.blink.includes(who) && /\/heroes\//.test(heroPic("calm", who)) ? ["half", "shut"].map((k) => heroPic("calm", who).replace(".webp", `-${k}.webp`)) : [];
   need.push(...lids);
-  await Promise.all(need.map(async (src) => pics.set(src, await tex(src, true))));
+  // the hanging end of the scarf is a layer of its own where it is painted: then the figure under it is the one without it
+  const tail = !hopping && content.art.scarf.includes(who) && need.every((x) => /\/heroes\//.test(x)) ? await tex(`./assets/wind/${who}-scarf.webp`, true) : null;
+  await Promise.all(need.map(async (src) => pics.set(src, await tex(tail ? src.replace(".webp", "-bare.webp") : src, true))));
   if (!host.isConnected) return (gl.dispose(), null);
   const srcOf = (p: Pose) => (hopping ? `./assets/hop/${who}/${FRAMES[p]}.webp` : heroPic(p === "joy" || p === "top" || p === "rise" ? "cheer" : p === "land" || p === "both" ? "happy" : "calm", who));
   // how freely the cloth of a picture moves: painted maps beside the heroes
@@ -124,24 +129,42 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
   const ratio = (first.image as HTMLImageElement).width / (first.image as HTMLImageElement).height;
   const body = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), new THREE.ShaderMaterial({
     transparent: true, depthTest: false,
-    uniforms: { map: { value: first }, free: { value: null }, live: { value: 0 }, time: { value: 0 }, scarf: { value: new THREE.Vector2() }, hair: { value: new THREE.Vector2() }, hem: { value: new THREE.Vector2() } },
+    uniforms: { map: { value: first }, free: { value: null }, live: { value: 0 }, time: { value: 0 }, tail: { value: tail }, bend: { value: 0 }, hair: { value: new THREE.Vector2() }, hem: { value: new THREE.Vector2() } },
     vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-    // red: scarf, green: hair and strap, blue: hems; the brighter, the freer. A small wave runs down the scarf to its end
-    fragmentShader: `uniform sampler2D map, free; uniform float live, time; uniform vec2 scarf, hair, hem; varying vec2 v;
+    // map of freedom: green hair and strap, blue hems, the brighter the freer; red stays in front of the scarf.
+    // The scarf turns round its knot, the farther from it the more: its length stays the same, so nothing stretches or tears
+    fragmentShader: `uniform sampler2D map, free, tail; uniform float live, time, bend; uniform vec2 hair, hem; varying vec2 v;
+      const vec2 KNOT = vec2(0.511, 0.712); const float SIDE = ${ratio.toFixed(4)}; const float LONG = 0.275;
       vec2 push(vec2 u) {
         vec3 f = texture2D(free, u).rgb * live;
-        float wave = sin(time * 7.5 + u.y * 34.0) * 0.007 * (0.35 + abs(scarf.x));
-        return f.r * f.r * (scarf * vec2(0.24, 0.085) + vec2(wave, 0.0)) + f.g * f.g * (hair * vec2(0.075, 0.03) + vec2(sin(time * 5.0 + u.y * 26.0) * 0.0022 * (0.3 + abs(hair.x)), 0.0)) + f.b * f.b * hem * vec2(0.045, 0.012);
+        return f.g * f.g * (hair * vec2(0.075, 0.03) + vec2(sin(time * 5.0 + u.y * 26.0) * 0.0022 * (0.3 + abs(hair.x)), 0.0)) + f.b * f.b * hem * vec2(0.045, 0.012);
       }
       void main() {
         vec2 d = push(v); d = push(v - d); d = push(v - d);
         gl_FragColor = texture2D(map, v - d);
+        ${tail ? `vec2 q = (v - KNOT) * vec2(SIDE, 1.0);
+        float r = length(q) / LONG;
+        if (r < 1.12) {
+          float a = bend * pow(r, 1.35) + sin(time * 6.5 - r * 5.5) * 0.09 * r * r * (0.25 + abs(bend));
+          q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
+          vec4 s = texture2D(tail, q / vec2(SIDE, 1.0) + KNOT);
+          s.a *= 1.0 - texture2D(free, v).r * live;
+          float over = s.a + gl_FragColor.a * (1.0 - s.a);
+          gl_FragColor = vec4((s.rgb * s.a + gl_FragColor.rgb * gl_FragColor.a * (1.0 - s.a)) / max(over, 0.001), over);
+        }` : ""}
         if (gl_FragColor.a < 0.004) discard;
         #include <colorspace_fragment>
       }`,
   }));
   body.renderOrder = 50;
-  const shade = new THREE.Mesh(new THREE.CircleGeometry(0.5, 32), new THREE.MeshBasicMaterial({ color: 0x3a3550, transparent: true, opacity: 0.24, depthTest: false }));
+  const shade = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.5), new THREE.ShaderMaterial({
+    // darkest right under the soles, and gone before it has an edge
+    transparent: true, depthTest: false, uniforms: { opacity: { value: 0.24 } },
+    vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+    fragmentShader: `uniform float opacity; varying vec2 v; void main() { float r = length(v - 0.5) * 2.0; float a = pow(max(0.0, 1.0 - r), 1.6); gl_FragColor = vec4(vec3(0.27, 0.23, 0.38), a * opacity * 1.9);
+        #include <colorspace_fragment>
+      }`,
+  }));
   shade.renderOrder = 49;
   scene.add(shade, body);
   (body.material as T.ShaderMaterial).uniforms.live.value = 0;
@@ -240,16 +263,18 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
     } else {
       // she breathes, and blinks now and then
       squash = 1 + Math.sin(t * 1.9) * 0.008;
+      // and shifts her weight from one foot to the other
+      lean = Math.sin(t * 0.62) * Math.sin(t * 0.23 + 1) * 0.012;
       if (hopping && t > nextBlink) {
         show("blink");
         if (t > nextBlink + 0.14) (show("stand"), (nextBlink = t + 2.5 + Math.random() * 3));
       } else if (lids.length && t > nextBlink) {
-        // 40 ms down, 80 closed, 60 up; sometimes twice, as people do
+        // 50 ms down, 100 closed, 90 up; sometimes twice, as people do
         const b = t - nextBlink;
-        const want = b < 0.04 ? 1 : b < 0.12 ? 2 : b < 0.18 ? 1 : 0;
+        const want = b < 0.05 ? 1 : b < 0.15 ? 2 : b < 0.24 ? 1 : 0;
         if (want !== lid) paint(want ? lids[want - 1] : srcOf(pose));
         lid = want;
-        if (b >= 0.18) nextBlink = t + (Math.random() < 0.18 ? 0.16 : 2.2 + Math.random() * 3.4);
+        if (b >= 0.24) nextBlink = t + (Math.random() < 0.18 ? 0.16 : 2.2 + Math.random() * 3.4);
       }
     }
     const h = size((here.y / H) * 100);
@@ -267,7 +292,10 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
       u.deep.value = (p.ground.depth * metre) / p.h;
       const k = 0.8 + 0.2 * p.up;
       p.mesh.scale.set(k, k, 1);
-      p.mesh.position.set(p.x + Math.sin(t * 0.5 + i * 2) * 1.5, -p.y - (1 - p.up) * H * 0.05 - p.ground.depth * metre * 0.18, 5);
+      const sway = Math.sin(t * 0.5 + i * 2) * 1.5;
+      p.mesh.position.set(p.x + sway, -p.y - (1 - p.up) * H * 0.05 - p.ground.depth * metre * 0.18, 5);
+      // what is written on it goes down and widens together with it
+      own?.ride?.(i, p.ground.depth * metre * 0.5, 1 + (p.ground.depth * metre * 0.35) / p.h);
     }
     for (let i = bits.length - 1; i >= 0; i--) {
       const b = bits[i];
@@ -294,7 +322,10 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
     Object.assign(was, { x: here.x, y: top, t });
     const air = windAt(t, here.x / W);
     const mat = (body.material as T.ShaderMaterial).uniforms;
-    for (const k of ["scarf", "hair", "hem"] as const) {
+    cloth.scarf.step(dt, air, bx, by);
+    // aside with the wind; when she falls the end flies up behind her
+    mat.bend.value = Math.max(-1.75, Math.min(1.1, cloth.scarf.x * turned * 0.5 - Math.max(0, cloth.scarf.y) * 0.8));
+    for (const k of ["hair", "hem"] as const) {
       cloth[k].step(dt, air, bx, by);
       const calm = k === "hem" ? 0.55 : 1; // trousers are no flag
       mat[k].value.set(cloth[k].x * turned * calm, cloth[k].y * calm);
@@ -306,7 +337,7 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
     const s = 1 - Math.min(0.55, lift / (h * 1.4));
     shade.position.set(here.x, -here.y, 10);
     shade.scale.set(h * 0.42 * s, h * 0.1 * s, 1);
-    (shade.material as T.MeshBasicMaterial).opacity = 0.24 * s;
+    shade.material.uniforms.opacity.value = 0.24 * s;
     gl.render(scene, cam);
   };
   host.prepend(canvas);
@@ -332,13 +363,17 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
   const one = (to: { x: number; y: number }, two: boolean) => {
     const from = { ...here };
     const dist = Math.hypot(to.x - from.x, to.y - from.y);
-    const high = Math.min(W, H) * 0.09 + dist * 0.22;
     turned = to.x < from.x - 4 ? -1 : 1;
     const f = own?.quick ? 0.52 : 1; // running up the steps there is no time to stand and breathe
     const J = to.y > from.y + 8 ? JUMPS.down : dist > size((to.y / H) * 100) * 1.3 ? JUMPS.far : JUMPS.near;
     let touched = false;
     if (standing >= 0 && pads[standing]) pads[standing].ground.touch(0.5); // she sinks in as she crouches
-    const [A, B, C] = [((J.crouch + J.push) / 1000) * f, ((J.crouch + J.push) / 1000) * f + (J.fly / 1000) * (own?.quick ? 0.82 : 1), 0.3 * (own?.quick ? 0.7 : 1)]; // crouch, end of flight, landing
+    // the farther, the longer she is in the air; how high follows from the time by the gravity of this world, and so does the speed of the landing
+    const metre = size((to.y / H) * 100) / BODY;
+    const fly = Math.max(J.fly / 1000, Math.min(0.92, Math.sqrt((8 * 0.2 * (dist / metre)) / GRAVITY))) * (own?.quick ? 0.86 : 1);
+    const drop = (to.y - from.y) / metre; // metres down, less than 0 when she goes up
+    const v1 = Math.max(0.6, drop / fly + (GRAVITY * fly) / 2);
+    const [A, B, C] = [((J.crouch + J.push) / 1000) * f, ((J.crouch + J.push) / 1000) * f + fly, 0.3 * (own?.quick ? 0.7 : 1)]; // crouch, end of flight, landing
     return run((t) => {
       if (t < A) {
         const k = ease(t / A);
@@ -347,9 +382,8 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
       } else if (t < B) {
         const k = (t - A) / (B - A);
         show(k < 0.14 ? "push" : k < 0.4 ? "rise" : k < 0.62 ? "top" : "fall");
-        // it slows down at the top and falls a little faster than it rose
         if (standing >= 0) (pads[standing]?.ground.leave(), (standing = -1));
-        lift = high * 4 * k * (1 - k) * (1 - 0.18 * k);
+        lift = (GRAVITY / 2) * fly * fly * k * (1 - k) * metre;
         here = { x: lerp(from.x, to.x, k), y: lerp(from.y, to.y, k) };
         squash = 1 + 0.1 * Math.sin(Math.PI * Math.min(1, k * 1.6)) - 0.03 * k;
         lean = -turned * 0.09 * Math.sin(Math.PI * k);
@@ -359,7 +393,7 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
         lift = lean = 0;
         if (!touched) {
           touched = true;
-          landed(to);
+          landed(to, v1);
         }
         show(k < 0.55 ? (two ? "both" : "land") : "up");
         squash = 1 - 0.15 * Math.sin(Math.PI * Math.min(1, k * 1.15)) * (1 - k * 0.4);
@@ -374,13 +408,14 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
   };
 
   /** The sole meets the ground. */
-  const landed = (to: { x: number; y: number }) => {
+  const landed = (to: { x: number; y: number }, speed: number) => {
+    sfx.land(speed / 2.2);
     standing = pads.findIndex((p) => Math.abs(p.x - to.x) < p.h * 0.6 && Math.abs(p.y - to.y) < p.h * 1.4);
     const p = pads[standing];
     if (!p) return;
     p.mat.uniforms.foot.value = 0.5 + (to.x - p.x) / (p.h * 1.5);
-    p.ground.touch((JUMPS.near as { v1: number }).v1);
-    puff(to.x, to.y, 1);
+    p.ground.touch(speed);
+    puff(to.x, to.y, Math.min(1.4, speed / 1.8));
   };
 
   let now = at;
@@ -399,6 +434,16 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
       if (!alive || now === to) return;
       now = to;
       await one(place(to), false);
+    },
+    doubt() {
+      if (!alive || act) return;
+      void run((t) => {
+        // 60 ms: she has already leaned to go; 220: stops; 700: calm again
+        const k = t < 0.06 ? 0 : t < 0.22 ? ease((t - 0.06) / 0.16) : t < 0.7 ? 1 - ease((t - 0.22) / 0.48) : 0;
+        lean = -0.055 * k;
+        squash = 1 - 0.05 * k;
+        return t < 0.7;
+      });
     },
     joy: () =>
       run((t) => {
