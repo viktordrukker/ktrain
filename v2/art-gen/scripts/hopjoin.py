@@ -14,7 +14,7 @@ def cut(path, t=13, girl=True):
     free = (wall | shade).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(free, connectivity=4); out = np.zeros((h, w), bool)
     for i in range(1, n):
         x, y, a, b, area = st[i]; edge = x == 0 or y == 0 or x + a == w or y + b == h
-        if edge or (area > (28 if girl and y < 250 and x > 505 else 130 if girl else 60) and not (girl and y < 300 and 380 < x < 505) and (girl or y > 420 or y < 200 or x < 345 and (y < 245 or y > 308))): out |= l == i   # also the closed gaps, e.g. between arm and bag, but not the white collar
+        if edge or (area > (28 if girl and y < 250 and x > 505 else 40 if girl and y > 640 else 130 if girl else 60) and not (girl and y < 300 and 380 < x < 505) and (girl or y > 420 or y < 200 or x < 345 and (y < 245 or y > 308))): out |= l == i   # also the closed gaps, e.g. between arm and bag, but not the white collar
     m = (~out).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); n, l, st, _ = cv2.connectedComponentsWithStats(m)
     k = 1 + int(np.argmax(st[1:, 4])); m = (l == k).astype(np.uint8)
     a = np.clip(cv2.GaussianBlur(cv2.erode(m, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), .8), 0, 1)[..., None]

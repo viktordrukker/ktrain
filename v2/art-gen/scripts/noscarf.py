@@ -5,6 +5,7 @@ import cv2, numpy as np
 from PIL import Image
 from hopjoin import cut
 PICK = {"01": "base/hop", "04": "hop2/04", "05": "hop3/05", "06": "hop2/08", "07": "hop2/07", "08": "hop/10", "09": "hop/09", "12": "hop/12"}
+WHOLE = {"10": "run/land-10"}   # painted without the loose end from the start
 CW, CH = 320, 416
 P = ("Edit this drawing, a part of a picture of a girl. Take away the hanging end of the rust-red knitted scarf below the neck. Only the thick knitted ring of the scarf round the neck stays, a closed ring without any loose end. "
      "Where the hanging end was, there is now the closed front of her ochre-yellow cotton jacket with a straight row of small brown buttons, soft folds, the ribbed hem of the jacket at the waist and the dark-green trousers under it. The brown bag strap, the arms, the pockets and everything else stay exactly as they are. Same pencil lines, same gouache colours.")

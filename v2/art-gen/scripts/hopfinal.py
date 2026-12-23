@@ -5,29 +5,54 @@ import cv2, numpy as np
 from PIL import Image
 from hopjoin import *
 from noscarf import red
+from wind import girl
 # frame: painted pose, centre of the painted head, turn of the head, hair up, hair back
 F = {"01": ("01", None), "02": ("01", "blink"), "03": ("01", (-7, 330, 600)), "04": ("04", (433, 151), 6, 0, 0), "05": ("05", (444, 151), 0, 0, .25), "06": ("06", (458, 152), 0, .1, .7), "07": ("07", (444, 152), 0, .55, .6),
      "08": ("08", (438, 151), 0, 1, .2), "09": ("09", (434, 150), 0, .8, 0), "10": ("10", (432, 150), 0, .3, 0), "11": ("01", (16, 560, 900)), "12": ("12", None)}
 ARC = {"01": 0, "02": 0, "03": 0, "04": 0, "05": 0, "06": .6, "07": 1, "08": .5, "09": 0, "10": 0, "11": 0, "12": 0}
+# soles, seen by eye on the canvas: heel and toe of the near leg (the side with the bag), then of the far one
+FEET = {"01": ((362, 1022), (466, 1032), (479, 1000), (601, 1004)), "04": ((275, 938), (345, 1038), (434, 922), (552, 948)), "05": ((202, 866), (245, 940), (452, 976), (562, 1038)), "06": ((240, 966), (298, 1040), (434, 882), (466, 957)),
+        "07": ((312, 916), (318, 1000), (474, 970), (545, 1038)), "08": ((284, 916), (325, 1002), (543, 1040), (647, 990)), "09": ((410, 1036), (556, 1031), (285, 735), (305, 838)), "10": ((362, 1022), (466, 1032), (479, 1000), (601, 1004)), "12": ((378, 1022), (482, 1033), (478, 1012), (600, 1016))}
+KNOT = (455, 316)   # on the standing girl: the end comes out from under the ring here
+ARM = {"05": [(425, 375), (480, 395), (545, 440), (640, 440), (670, 400), (750, 400), (750, 465), (690, 490), (610, 505), (540, 500), (470, 455), (420, 420)]}   # an arm in front of the scarf, on the canvas
 
-def tails(a):
+def tails(a, dx=0):
     """ends of the scarf that fly over the empty wall behind her go away; the ring stays"""
     m = red(a); m[430:] = 0; ring = cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))); h, w = m.shape; yy, xx = np.mgrid[0:h, 0:w]
     o = a.copy(); fly = cv2.dilate(m, np.ones((9, 9), np.uint8)) > 0; q = cv2.medianBlur(a[..., :3], 7).astype(np.int16); och = cv2.dilate(cv2.morphologyEx(((q[..., 0] - q[..., 2] > 60) & (q[..., 1] - q[..., 2] > 34)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)), np.ones((5, 5), np.uint8)) > 0
-    k = fly & (xx < 334) & (yy < 330) & ~och; o[k, 3] = 0; n, l, st, _ = cv2.connectedComponentsWithStats((o[..., 3] > 90).astype(np.uint8)); keep = l == 1 + st[1:, 4].argmax(); o[..., 3] = np.where(cv2.dilate(keep.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0, o[..., 3], 0); return o
+    k = fly & (xx < 352 + dx) & (yy < 335) & ~och; o[k, 3] = 0; n, l, st, _ = cv2.connectedComponentsWithStats((o[..., 3] > 90).astype(np.uint8)); keep = l == 1 + st[1:, 4].argmax(); o[..., 3] = np.where(cv2.dilate(keep.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0, o[..., 3], 0); return o
+
+def knot(k, dy):
+    src, at, *p = F[k]; x, y = KNOT
+    if at and len(at) == 2: t = np.deg2rad(p[0]); u, v = x - 432, y - 290; x, y = at[0] + .5 + u * np.cos(t) - v * np.sin(t), at[1] + 140 + u * np.sin(t) + v * np.cos(t)
+    elif k in ("03", "11"): y += at[0]
+    return x + X0, y + dy
+
+def motion(o, k):
+    """green and blue as in wind.py; red = stays in front of the loose end: the ring of the scarf and an arm that crosses it"""
+    m = np.array(girl(Image.fromarray(o))); r = red(o); r[620:] = 0; n, l, st, _ = cv2.connectedComponentsWithStats(r); r = cv2.dilate((l == 1 + st[1:, 4].argmax()).astype(np.uint8), np.ones((5, 5), np.uint8)) * 255
+    if k in ARM: cv2.fillPoly(r, [np.array(ARM[k])], 255)
+    m[..., 0] = cv2.GaussianBlur(r, (0, 0), 1.2); m[..., 1:][r > 0] = 0; return Image.fromarray(m)
 
 def build(raw, k):
     src, at, *p = F[k]; f = f"{raw}/ns/{src}.png"
     if not os.path.exists(f): return None
-    a = tails(cut(f)); ref = cut(f"{raw}/base/hop.png")
+    a = cut(f); ref = cut(f"{raw}/base/hop.png")
+    if at and len(at) == 2: a = tails(a, at[0] - 431)
     if at == "blink": return blink(a)
     if at is None: return a
     if len(at) == 3: return rise(a, *at)
-    return rehead(a, ref, at, *p)
+    o = rehead(a, ref, at, *p)
+    if p[1] or p[2]:   # a few strands of the old hair between the lifted hair and the ring
+        q = o[..., :3].astype(np.int16); dark = (q.max(2) < 100) & (q.max(2) - q.min(2) < 30); yy, xx = np.mgrid[0:o.shape[0], 0:o.shape[1]]
+        fat = cv2.dilate(cv2.morphologyEx(dark.astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)), np.ones((5, 5), np.uint8)) > 0; ring = cv2.dilate(red(o), np.ones((7, 7), np.uint8)) > 0
+        o[(xx < at[0] - 60) & (yy > at[1] + 60) & (yy < at[1] + 125) & ~fat & ~ring, 3] = 0
+    return o
 if __name__ == "__main__":
     raw, out = sys.argv[1:3]; os.makedirs(out, exist_ok=True); pts = {}
-    for k in F:
+    for k in sys.argv[3:] or F:
         a = build(raw, k)
         if a is None: print("no", k); continue
-        o, dy = place(a); Image.fromarray(o).save(f"{out}/{k}.webp", quality=90, method=6); pts[k] = marks(o) | dict(air=ARC[k]); print(k, dy, pts[k], os.path.getsize(f"{out}/{k}.webp") // 1000, "KB")
-    json.dump(pts, open(f"{raw}/hop-auto.json", "w"))
+        o, dy = place(a); Image.fromarray(o).save(f"{out}/{k}.webp", quality=90, method=6); fr = lambda q: [round(q[0] / W, 4), round(q[1] / H, 4)]; f = FEET[k if k in FEET else "01"]; mk = marks(o)
+        pts[k] = dict(foot=fr(mk["foot"]), body=fr(mk["body"]), knot=fr(knot(k, dy)), near=dict(heel=fr(f[0]), toe=fr(f[1])), far=dict(heel=fr(f[2]), toe=fr(f[3])), air=ARC[k]); motion(o, k).save(f"{out}/{k}-wind.png", optimize=True); print(k, dy, pts[k], os.path.getsize(f"{out}/{k}.webp") // 1000, "KB")
+    for k in pts: json.dump(pts[k], open(f"{raw}/hop-auto-{k}.json", "w"))
