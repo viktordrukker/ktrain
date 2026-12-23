@@ -95,8 +95,6 @@ def s_lift(t):
         sq = .20 * math.exp(-7 * (t - t1)) * min(1, (t - t1) / .1) + (.16 * math.exp(-6 * (t - t2)) * min(1, (t - t2) / .1) if t > t2 else 0); up = key(t, (t1, 1), (2.9, .75), (t2, .35), (3.8, .3), (4.2, 1)); w = 10 * math.sin(t * 6) * joy
         onboard(im, "bolt", t, D, px, a, B, {"_look": (-.75, key(t, (2.6, .8), (3.6, .1))), "_lid": max(blink(t, 4.4, 5.8), .15 * (1 - joy)), "_low": .36 * joy}, [("near", (-96 + w, -62 - 100 * up), -1), ("far", (96 + w, -62 - 100 * up), 1)], sq)
         alive.puff(im, *ends(px, a1)(RR - 20, -8), t - t2, .9, seed=7); flurry(im, *ends(px, a1)(RR - 20, -8), t - t2, 7)
-    if t > t2 + .5:
-        k = Ink(im, ease(t, t2 + .5, t2 + 1.2)); e = lambda d, q: ends(px, q)(d); xr = e(RR, a1)[0] + 34; k.arrow([(xr, e(RR, a0)[1]), (xr, e(RR, a1)[1] - 22)], (95, 143, 78), 7, 18); xl = e(-L, a1)[0] - 34; k.arrow([(xl, e(-L, a0)[1]), (xl, e(-L, a1)[1] + 18)], (190, 90, 60), 7, 18); k.done()
     return camera(im, 1.03)
 def s_far(t):
     """the log is far from the stone: Pin jumps on the short end, but the board only trembles"""

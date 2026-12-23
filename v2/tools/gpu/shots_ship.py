@@ -67,6 +67,25 @@ def s_bowl(t):
 def order(A):
     """the lump is walked the same way round as the boat: left end, along the bottom to the right, back over the top"""
     l = min(range(len(A)), key=lambda i: A[i][0]); p = A[l:] + A[:l]; return p if p[len(p) // 4][1] > p[-len(p) // 4][1] else [p[0]] + p[:0:-1]
+def cushion(im, poly, t, press, lv, seed=1, c=(222, 244, 250)):
+    """the water under the bottom: it is pressed together (lighter soft layers that follow the bottom and spring), bubbles run out from below. poly: the bottom from the left to the right"""
+    m = Image.new("L", im.size); d = ImageDraw.Draw(m); n = len(poly)
+    for j in (3, 2, 1):
+        gap = (15 + 19 * j) * (1.12 - .42 * press) + 3 * math.sin(t * 2.4 - j * 1.1); thick = 7 + 5 * press; up = []; low = []
+        for i, (x, y) in enumerate(poly): v = 2 * i / (n - 1) - 1; k = (1 - v * v) ** .8; up.append((x + v * gap * .9, y + gap * (.25 + .75 * k))); low.append((x + v * (gap * .9 + 2), y + gap * (.25 + .75 * k) + thick * k))
+        d.polygon(up + low[::-1], fill=round((150 - 38 * j) * (.45 + .55 * press)))
+    top = np.clip((np.arange(im.height) - lv - 4) / 10, 0, 1)[:, None]; m = Image.fromarray((np.asarray(m.filter(ImageFilter.GaussianBlur(3)), "float32") * top).astype("uint8")); im.paste(c, (0, 0), m); k = Ink(im, .85); r = np.random.default_rng(seed)
+    for i in range(15):
+        q = r.random(); u = (t * (.45 + .3 * r.random()) + r.random()) % 1; x, y = poly[int((.08 + .84 * q) * (n - 1))]; side = 1 if q > .5 else -1; px, py = x + side * 80 * u + 4 * math.sin(t * 5 + i), y + 26 + 20 * r.random() - (y + 40 - lv) * u ** 1.5; z = (2 + 3.2 * r.random()) * (.6 + .4 * press) * min(1, 6 * u)
+        if poly[0][0] < px < poly[-1][0]: py = max(py, float(np.interp(px, *zip(*poly))) + 9 + z)                  # it slides along the bottom, never through it
+        if py > lv + 6: k.circle(px, py, z, (236, 249, 252), (126, 172, 194), 1.2)
+    k.done(); return im
+def under(p):
+    """the outer bottom of the hull from the left to the right"""
+    x0, x1 = min(q[0] for q in p), max(q[0] for q in p); o = []
+    for i in range(33):
+        x = x0 + 6 + (x1 - x0 - 12) * i / 32; ys = [a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) for a, b in zip(p, p[1:] + p[:1]) if a[0] != b[0] and min(a[0], b[0]) <= x <= max(a[0], b[0])]; o.append((x, max(ys)))
+    return o
 SINK = 74                                                                                                  # how deep the empty boat sits
 def boat(im, x, wl, deep, w=BW, h=BH, th=TH): shape(im, hull(w, h, th), x, wl + deep - h / 2); return im
 def bx_at(t): return 632
@@ -82,9 +101,8 @@ def s_push(t):
     def thing(o): c, s_ = math.cos(a), math.sin(a); shape(o, [(u * c - v * s_, u * s_ + v * c) for u, v in hull(BW, BH, TH)], x, lv + d - BH / 2)
     im = scene(t, thing, left=hand, x=1000 - 60 * k2 * (1 - k3), pose={"_look": (-1, .8), "_turn": -1, "_joy": joy > .5, "_open": .8 * joy, "_lid": max(blink(t, 1.9), .12 * key(t, (3.0, 0), (3.4, 1), (4.0, 1), (4.1, 0))), "head": -.06}, lean=-.05 - .05 * k2 * (1 - k3)); base = im.copy()
     tank(im, lv, t, lambda u: ring(u, x - 170, t - .95, 7) + ring(u, x + 170, t - .95, 7) + ring(u, x - 170, t - 4.12, 13) + ring(u, x + 170, t - 4.12, 13)); c, s_ = math.cos(a), math.sin(a); m = Image.new("L", im.size); ImageDraw.Draw(m).polygon([(x + u * c - v * s_, lv + d - BH / 2 + u * s_ + v * c) for u, v in hull(BW, BH, TH)[25:]], fill=255); im.paste(base, (0, 0), m.filter(ImageFilter.GaussianBlur(.7)))
-    pw = key(t, (1.5, 0), (2.0, .55), (2.9, .55), (3.6, 1), (4.1, 1), (4.5, .55)); k = Ink(im, min(1, pw * 1.8)); s = 4 * math.sin(t * 2)
-    for q in (-100, 0, 100): l = 40 + 44 * pw; tip = lv + d + (30 if q == 0 else 18) + s * .5; tip + l < FLOOR + 30 and k.arrow([(x + q, min(FLOOR - 6, tip + l)), (x + q, tip)], (59, 107, 136), 8 + 2 * pw, 18)
-    k.done(); drops(im, x - 160, lv, t - 4.12, .6, 5, 6); drops(im, x + 160, lv, t - 4.12, .6, 6, 6); return zoom(im, t, (0, 1.04, .5, .5), (2.2, 1.04, .5, .5), (3.4, 1.13, .54, .53), (4.1, 1.13, .54, .53), (6, 1.08, .53, .52))
+    pw = key(t, (1.5, 0), (2.0, .55), (2.9, .55), (3.6, 1), (4.1, 1), (4.5, .55)); pw > .02 and d > 10 and cushion(im, under([(x + u * c - v * s_, lv + d - BH / 2 + u * s_ + v * c) for u, v in hull(BW, BH, TH)]), t, pw, lv, c=(84, 146, 178))
+    drops(im, x - 160, lv, t - 4.12, .6, 5, 6); drops(im, x + 160, lv, t - 4.12, .6, 6, 6); return zoom(im, t, (0, 1.04, .5, .5), (2.2, 1.04, .5, .5), (3.4, 1.13, .54, .53), (4.1, 1.13, .54, .53), (6, 1.08, .53, .52))
 def sky(): return part("ship/parts/sky").copy()
 @once
 def ship(): return fit(sprite("ship/parts/ship"), 236)
@@ -123,18 +141,19 @@ def cut_ship(im, t, y, deep, n, crew=None, roll=0.):
         if f < 1.99: a = min(1, 2 - f) if f > 1 else 1; r = Ink(im, a); lift = 0 if f <= 1 else (f - 1) * 260; r.line([(X, -20), (X, by - 104 - lift)], (92, 84, 82), 4).line([(X - 50, by - 64 - lift), (X, by - 104 - lift), (X + 50, by - 64 - lift)], (92, 84, 82), 3.4); r.done()
         rect(k, X - 56, by - 64, X + 56, by, col); k.line([q(X - 54, by - 62), q(X + 54, by - 2)], INK, 2).line([q(X + 54, by - 62), q(X - 54, by - 2)], INK, 2)
     k.done(); crew and crew(im, x, fl, deck, q); k = Ink(im); k.poly([q(x + a, bot - h / 2 + b) for a, b in hl], (168, 82, 62)).done(); return im
+def floats(im, t, y, deep, roll, press):
+    """the water makes room for the hull and holds it from below"""
+    c, s = math.cos(roll), math.sin(roll); v0 = deep - 115; return cushion(im, under([(640 + u * c - (v + v0) * s, y + u * s + (v + v0) * c) for u, v in hull(700, 230, 13, .3)]), t, press, y + 4, 5)
 def s_inside(t):
     """the ship opens like a doll house: so much room; the cub walks through it and spreads the arms"""
     roll = .010 * math.sin(t * 1.15); go_ = lambda s: key(s, (.3, -120), (2.5, 24), (9, 24)); cx = go_(t); v = (go_(t + .05) - go_(t - .05)) / .1; wide = key(t, (2.6, 0), (2.8, -.12), (3.2, 1), (4.7, 1), (5.2, .4))
     def crew(im, x, fl, deck, q):
         px, py = q(x + cx, fl); k = Ink(im, ease(t, .8, 1.8)); c = (128, 160, 164)
-        for i, (ax, ay) in enumerate(((-210, -120), (-90, -170), (150, -160), (250, -110), (-10, -190), (-160, -60), (200, -50))): u = 16 * math.sin(t * .8 + i); w = 5 * math.sin(t * 1.3 + i); X, Y = x + ax + u, fl + ay + 14; k.line(curve([(X - 30, Y + w), (X - 11, Y - 7 + w), (X + 9, Y + 6 + w), (X + 30, Y - 4 + w)]), c, 3.6)
+        for i, (ax, ay) in enumerate(((-210, -120), (-90, -170), (150, -160), (250, -110), (-10, -190), (-160, -60), (200, -50))): u = 16 * math.sin(t * .8 + i); w = 5 * math.sin(t * 1.3 + i); X, Y = x + ax + u, fl + ay + 14; [k.line([(X, Y + w), (X + 9 * math.cos(a + u * .1), Y + w + 9 * math.sin(a + u * .1))], (176, 168, 146), 1.3).circle(X + 9 * math.cos(a + u * .1), Y + w + 9 * math.sin(a + u * .1), 2, (255, 255, 250), (176, 168, 146), .8) for a in np.arange(0, 6.2, .9)]; k.circle(X, Y + w, 2.6, (196, 172, 124), None)      # dandelion fluff floats in the air of the hull
         k.done(); h = 156; hop = 9 * abs(math.sin((t - 3) * 5)) * key(t, (3.1, 0), (3.3, 1), (4.3, 1), (4.6, 0)); a, b = resting(px, py - hop, h, -1), resting(px, py - hop, h, 1)
         cubby(im, px, py - hop, h, t, left=go(a, (px - 74, py - 98 - hop), wide), right=go(b, (px + 74, py - 98 - hop), wide), step=cx / 17, stride=min(1, abs(v) / 50), pose={"_joy": 3.2 < t < 4.5, "_open": .8 * max(0, wide), "_look": (.8 * min(1, abs(v) / 40), -.3 - .4 * (t > 2.4))})
-    im = cut_ship(sky(), t, 400, 96 + 3 * math.sin(t * 1.15 + 1), [], crew, roll); a = ease(t, 3.4, 4.2); k = Ink(im, a); s = 6 * math.sin(t * 2.2)
-    if a > 0:                                                                                                    # the water goes aside, away from the hull
-        for d in (-1, 1): k.arrow([(640 + d * (330 + s), 476), (640 + d * (420 + s), 476)], (232, 242, 246), 8, 18); k.arrow([(640 + d * (240 + s * .7), 560 + s * .4), (640 + d * (310 + s * .7), 604 + s * .4)], (232, 242, 246), 8, 18)
-    k.done(); return zoom(im, t, (0, 1.04, .5, .5), (2.4, 1.16, .5, .55), (3.4, 1.16, .5, .55), (4.6, 1.05, .5, .56), (6, 1.05, .5, .56))
+    im = cut_ship(sky(), t, 400, 96 + 3 * math.sin(t * 1.15 + 1), [], crew, roll); a = .35 + .65 * ease(t, 3.0, 3.8); floats(im, t, 400, 96 + 3 * math.sin(t * 1.15 + 1), roll, a * (.8 + .2 * math.sin(t * 2.3)))
+    return zoom(im, t, (0, 1.04, .5, .5), (2.4, 1.16, .5, .55), (3.4, 1.16, .5, .55), (4.6, 1.05, .5, .56), (6, 1.05, .5, .56))
 LAND = [1.15, 2.0, 2.85, 3.7, 4.55]
 def s_cargo(t):
     """every box comes down on a rope, stands on the floor, and the ship goes a little deeper and sways"""

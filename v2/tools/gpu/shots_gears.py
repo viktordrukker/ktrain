@@ -13,8 +13,12 @@ def mesh(t1, n1, n2, ang):
 def back(): return sc.Image.blend(world("spark"), paper((236, 222, 196)), .80)
 def two(im, x, y, r1, n1, n2, t, c1=BRASS, c2=COPPER, ang=0., m2=RED):
     r2 = r1 * n2 / n1; d = r1 + r2; Ink(im).gear(x, y, r1, n1, t, c1, RED).gear(x + d * math.cos(ang), y + d * math.sin(ang), r2, n2, mesh(t, n1, n2, ang), c2, m2).done(); return im
-def arc(k, x, y, r, way, c=(95, 143, 78)):
-    p = [(x + r * math.cos(a), y + r * math.sin(a)) for a in [(-2.3 + i * .09) if way > 0 else (-.84 - i * .09) for i in range(17)]]; k.arrow(p, c, 5, 15)
+def rider(k, x, y, r, a, way, t, s=1.):
+    """a ladybird sits on the rim and rides round with the wheel: so the way of turning is seen. a: its place, way: where it looks"""
+    px, py = x + r * math.cos(a), y + r * math.sin(a); f = a + way * math.pi / 2; c, q = math.cos(f), math.sin(f); P = lambda u, v: (px + (u * c - v * q) * s, py + (u * q + v * c) * s); w = 2 * math.sin(t * 9 + a)
+    for u in (-9, 0, 9): k.line([P(u + w * .4, -13), P(u, 0), P(u - w * .4, 13)], (52, 40, 40), 2)
+    k.circle(*P(15, 0), 7 * s, (58, 46, 46), w=1.5).line([P(20, -3), P(27, -7 + w * .5)], (52, 40, 40), 1.6).line([P(20, 3), P(27, 7 + w * .5)], (52, 40, 40), 1.6).circle(*P(0, 0), 14 * s, (214, 74, 56), w=2).line([P(-14, 0), P(9, 0)], (64, 40, 40), 1.8)
+    for u, v in ((-5, -7), (4, -7), (-5, 7), (4, 7)): k.circle(*P(u, v), 2.7 * s, (58, 42, 42), None)
 F = 690                                                                                                     # the floor under the robots
 def shop(): return world("spark").copy()
 def dust(im, t, n=14):
@@ -48,13 +52,13 @@ def s_hosts(t):
 N2 = (.9, 1.0, 5)
 def s_two(t):
     """Bolt pushes tooth after tooth, the neighbour turns the other way; Pin shows it with his finger"""
-    a = pushes(t, *N2); im = two(back(), 500, 372, 162, 16, 16, a, m2=(59, 107, 136)); k = Ink(im, ease(t, 2.0, 2.8)); arc(k, 500, 372, 206, 1); arc(k, 824, 372, 206, -1); k.done()
+    a = pushes(t, *N2); im = two(back(), 500, 372, 162, 16, 16, a, m2=(59, 107, 136)); k = Ink(im); rider(k, 500, 372, 139, a - 2.2, 1, t); rider(k, 824, 372, 139, mesh(a, 16, 16, 0) - 2.2, -1, t); k.done()
     worker(im, "bolt", 186, 292, t, stroke(t, *N2), lambda u: tooth(500, 372, 170, math.radians(152), STEP, u), flip=True)
     g = -a * 1.0 - 1.4; who(im, "pin", 1130, F, 440, {"_look": (-.8, .1 + .3 * math.sin(a * 2)), "_lid": blink(t, 2.2, 4.8)}, [("far", (1130 - 118 + 30 * math.cos(g), F - 262 + 30 * math.sin(g)), 1)], F, lean=-.02, sy=breath(t)); return zoom(im, t, (0, 1.02, .5, .5), (6, 1.05, .5, .5))
 N3 = (.8, 1.0, 5)
 def s_three(t):
     a = pushes(t, *N3); im = back(); r = 118; k = Ink(im); y = 356; X = [430 + 2 * r * i for i in range(3)]; t2 = mesh(a, 14, 14, 0); k.gear(X[0], y, r, 14, a, BRASS, RED).gear(X[1], y, r, 14, t2, STEEL, (59, 107, 136)).gear(X[2], y, r, 14, mesh(t2, 14, 14, 0), BRASS, RED).done()
-    for i, x in enumerate(X): k = Ink(im, ease(t, 1.4 + .7 * i, 1.9 + .7 * i)); arc(k, x, y, 160, 1 if i % 2 == 0 else -1); k.done()
+    for i, x in enumerate(X): k = Ink(im); rider(k, x, y, r * .86, (a, t2, mesh(t2, 14, 14, 0))[i] - 2.2, 1 if i % 2 == 0 else -1, t, .9); k.done()
     worker(im, "bolt", 172, 280, t, stroke(t, *N3), lambda u: tooth(X[0], y, r + 7, math.radians(150), STEP, u), flip=True); nod = math.sin(a * 6); s = key(t, (2.6, 0), (3.1, 1))
     who(im, "pin", 1140, F, 420, {"_look": (-.85, .1), "_lid": blink(t, 1.5, 4.4), "_low": .25 * s}, [("far", (1140 - 100 - 28 * s, F - 130 - 178 * s + 8 * nod * s), 1)], F, lean=-.025 * s, sy=breath(t) - .012 * nod * s); return zoom(im, t, (0, 1.02, .5, .5), (5.5, 1.05, .5, .5))
 NF = (.7, .95, 5)

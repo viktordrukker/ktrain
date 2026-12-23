@@ -5,6 +5,7 @@ from kit import np, ImageFilter, ImageChops, ImageDraw
 import alive, rig, puppets
 from rig import key, settle, fall, blink, lay, T, R, S, pre
 from puppets import cubby, bird, trio, resting, go
+from shots_lever import yard
 A, B, C = "number/parts/apple", "number/parts/bird", "number/parts/stone"
 COL = (330, 640, 950)
 def thing(im, s, x, foot, turn=0., sx=1., sy=1.):
@@ -78,7 +79,7 @@ def bitten(h):
     m, n = m.resize(im.size, Image.LANCZOS), n.resize(im.size, Image.LANCZOS); al = im.getchannel("A"); rim = ImageChops.subtract(n.filter(ImageFilter.MaxFilter(9)), n); im.paste((62, 40, 38), (0, 0), rim); im.paste((250, 234, 196), (0, 0), n); edge = ImageChops.subtract(m.filter(ImageFilter.MaxFilter(9)), m); im.paste((70, 48, 42), (0, 0), edge); im.putalpha(ImageChops.multiply(al, ImageChops.invert(m))); return pre(fit(im, h))
 def s_differ(t):
     """the apple is eaten, the bird flies off and comes back, the stone does not care"""
-    im = paper().copy(); k = Ink(im); k.line([(60, 604), (1220, 604)], (196, 178, 146), 3); k.done(); bite = 1.05; o = key(t, (.35, 0), (.9, 1), (1.25, 1), (1.75, 0)); x = 250; ap = small(A, 116) if t < bite + .08 else bitten(116); chew = 0 if not 1.3 < t < 3.1 else .28 * (.5 - .5 * math.cos((t - 1.3) * 11)); tx, ty = x + 74 - 40 * o, 440 - 84 * o
+    im = yard(t, 3); bite = 1.05; o = key(t, (.35, 0), (.9, 1), (1.25, 1), (1.75, 0)); x = 250; ap = small(A, 116) if t < bite + .08 else bitten(116); chew = 0 if not 1.3 < t < 3.1 else .28 * (.5 - .5 * math.cos((t - 1.3) * 11)); tx, ty = x + 74 - 40 * o, 440 - 84 * o
     def hold(q): lay(q, ap, T(tx, ty) @ R(.10 - .25 * o) @ T(-ap.shape[1] / 2, -ap.shape[0] * .55))
     cubby(im, x, 610, 430, t, right=(tx + 22, ty + 46), front="r", hold=hold, pose={"_look": (.5, 1) if t < 2 else ((.9, -.6) if t < 4.9 else (1, .3)), "_open": max(.9 * key(t, (.6, 0), (.85, 1), (1.0, 1), (1.12, 0)), chew), "_joy": 1.15 < t < 2.0, "_turn": .25 + .6 * key(t, (2.2, 0), (2.5, 1)), "head": .05 * o + .02 * math.sin(t * 11) * (chew > .02)})
     # the bird: a small bend, up, a round and back to its place
@@ -94,39 +95,44 @@ def s_differ(t):
     if t > 4.3: c_, s_ = math.cos(an), math.sin(an); P_ = lambda u, v: (lx + u * c_ - v * s_, ly + u * s_ + v * c_); k.poly(closed([P_(-24, 0), P_(-8, -9), P_(12, -8), P_(26, 0), P_(12, 7), P_(-8, 8)], 5), (168, 186, 96), w=2).line([P_(-32, 1), P_(20, 0)], (92, 104, 58), 1.6)
     k.done(); return zoom(im, t, (0, 1.22, .28, .62), (1.9, 1.22, .28, .62), (2.7, 1.03, .5, .5), (4.6, 1.03, .5, .5), (6.4, 1.07, .53, .62))
 
-PC = (190, 440, 690); ROWS = ((A, 140, 130), (B, 360, 140), (C, 580, 112))
+PC = (170, 430, 690)
 def s_pairs(t):
-    """every apple gets its bird and its stone; the cub leads the lines"""
-    im = paper().copy(); k = Ink(im); t0 = [.7 + 1.75 * i for i in range(3)]; tip = None
+    """a bird brings every apple its stone, puts it down beside the apple and sits on it; the cub shows the place"""
+    im = yard(t, 9); G = 640; t0 = [.35 + 1.8 * i for i in range(3)]; LAND = .95; ap, st = small(A, 128), small(C, 84); ch = st.shape[0]; act = 0.; late = []
     for i, x in enumerate(PC):
-        for j, (y0, y1) in enumerate(((212, 282), (438, 516))):
-            a, b = t0[i] + .62 * j, t0[i] + .48 + .62 * j; q = ease(t, a, b)
-            if q > 0: k.line([(x, y0), (x, y0 + (y1 - y0) * q)], (198, 128, 60), 7)
-    k.done(); bump = lambda e: 13 * max(0, 1 - ((t - e - .13) / .13) ** 2) + (4 * max(0, 1 - ((t - e - .34) / .08) ** 2))
-    for i, x in enumerate(PC):
-        e1, e2 = t0[i] + .45, t0[i] + 1.08; h1 = bump(e1); thing(im, small(A, 130), x, 205 - bump(e1) - bump(e2) * .5, settle(t, e1 + .26, .06, 2.4, 3)); fl = 0; h2 = bump(e1) * .6 + bump(e2); bird(im, x + 6, 430 - h2, 140, t, look=-.07 * key(t, (e1 - .3, 0), (e1, 1), (e1 + .3, 0)) + .08 * key(t, (e1 + .3, 0), (e2, 1), (e2 + .4, 0)), seed=i, wind=False); thing(im, small(C, 112), x, 636, settle(t, e2, .035, 3, 5))
-    i = min(2, max(0, int((t - t0[0] + .35) / 1.75))); u = t - t0[i]; ty = key(u, (-.35, 520 if i else 215), (0, 215), (.48, 300), (.62, 430), (1.1, 520)); joy = key(t, (5.75, 0), (5.95, 1)); act = 1 - joy; sx, sy = 985, 470; dx, dy = PC[i] - sx, ty - sy; d = math.hypot(dx, dy * 1.5); px, py = sx - 30 + dx / d * 118, sy + dy * 1.5 / d * 118; cx = 1050
-    left = (px * act + (cx - 150) * joy, py * act + (430 - 26 * math.sin((t - 5.8) * 9) * joy) * joy); hop = joy * 22 * abs(math.sin((t - 5.75) * 5.2)) * math.exp(-.7 * max(0, t - 5.75))
-    cubby(im, cx, 676 - hop, 420, t, left=left, right=go(resting(cx, 676 - hop, 420, 1), (cx + 150, 430 + 26 * math.sin((t - 5.8) * 9)), joy), front="" if joy > .5 else "", pose={"_look": (-1, max(-1, min(1, (ty - 360) / 200))), "_turn": -1 * act, "_joy": joy > .5, "_open": .8 * joy + .4 * act * max(0, 1 - (u / .25) ** 2), "head": -.04 * act + .02 * (ty - 360) / 200 * -1}, lean=-.03 * act)
-    return zoom(im, t, (0, 1.02, .5, .5), (5.6, 1.02, .5, .5), (7, 1.05, .52, .5))
+        u = t - t0[i]; v = u - LAND; sx = x + 104; shadow(im, x - 6, G, 52, 8, .26); thing(im, ap, x - 6, G + 3 - 9 * max(0, 1 - ((v - .1) / .12) ** 2), settle(v, 0, .06, 2.4, 3))
+        if u <= 0: continue
+        if v < 0:                                                                                           # it comes from above on the left; the stone hangs under it and is heavy
+            q = u / LAND; e = 1 - (1 - q) ** 1.8; bx, by = sx - 430 * (1 - e), G - ch - 300 * (1 - e) ** 1.15 - 22 * math.sin(math.pi * e) + 7 * math.sin(t * 20) * (1 - q); sw = -26 * (1 - q) + 5 * math.sin(t * 9); shadow(im, bx, G, 40 * e, 7, .22 * e); late.append((i, bx, by, sw, q))
+        else:
+            sq = math.exp(-9 * v); shadow(im, sx, G, 58, 8, .28); thing(im, st, sx, G + 3, settle(v, 0, .09, 2.2, 3.4)); alive.puff(im, sx, G, v, .35, (150, 170, 110), seed=i + 2); hop = sum(11 * max(0, 1 - ((t - e - .12) / .13) ** 2) for e in [k + LAND for k in t0] if e > t0[i] + LAND)
+            bird(im, sx, G - ch + 9 - hop, 150, t, look=.05 * settle(v, 0, 1, 1.5, 2) - .07 * key(t, (5.0 + .1 * i, 0), (5.2 + .1 * i, 1), (5.6, 1), (5.8, 0)), tilt=.10 * math.exp(-4 * v) * math.cos(9 * v), seed=i, squash=sq)
+    for i, bx, by, sw, q in late:
+        k = Ink(im); [k.line([(bx + s, by - 6), (bx + sw + s * .4, by + 12)], (120, 88, 60), 2.4) for s in (-7, 7)]; k.done(); lay(im, st, T(bx + sw, by + 8) @ R(-.012 * sw) @ T(-st.shape[1] / 2, 0)); bird(im, bx, by, 150, t, fly=True, flap=13, tilt=.10 - .5 * alive.ease(q, .6, .98), squash=alive.ease(q, .85, 1), seed=i)
+    i = min(2, max(0, int((t - t0[0] + .2) / 1.8))); u = t - t0[i]; joy = key(t, (5.2, 0), (5.45, 1)); show = key(t, (.2, 0), (.6, 1), (4.9, 1), (5.2, 0)); cx, cf, ch_ = 1060, 676, 400; f = cf - joy * 22 * abs(math.sin((t - 5.2) * 5.2)) * math.exp(-.7 * max(0, t - 5.2)); wv = 26 * math.sin((t - 5.3) * 9)
+    point = (cx - 158 - 10 * math.sin(t * 2.2), 470 + (2 - i) * -22 + 16 * max(0, 1 - ((u - LAND - .1) / .2) ** 2)); cubby(im, cx, f, ch_, t, left=go(go(resting(cx, f, ch_, -1), point, show), (cx - 146, f - 246 - wv), joy), right=go(resting(cx, f, ch_, 1), (cx + 146, f - 246 + wv), joy), pose={"_look": (-1 + joy, .2 - .6 * max(0, 1 - max(0, u) / LAND) * (u > 0)), "_turn": -1 * (1 - joy), "_joy": joy > .5, "_open": max(.8 * joy, .5 * max(0, 1 - ((u - LAND - .2) / .25) ** 2)), "head": -.03 * (1 - joy)}, lean=-.03 * show)
+    return zoom(im, t, (0, 1.03, .5, .5), (5.2, 1.05, .5, .55), (7, 1.12, .48, .72))
 
 def three(cx, cy, r):
     """the sign 3 the way it is written: from the top left, two arcs to the right"""
     p = [(cx + r * .92 * math.cos(a), cy - r + r * .92 * math.sin(a)) for a in [math.radians(-150 + 6 * i) for i in range(41)]]; q = [(cx + r * 1.12 * math.cos(a), cy + r * 1.03 + r * 1.12 * math.sin(a)) for a in [math.radians(-96 + 6 * i) for i in range(43)]]
     return p + q
-RED, D3 = (222, 106, 66), three(560, 352, 128)
+RED, D3 = (222, 106, 66), three(560, 386, 88)
 def brush_at(t):
     """where the tip of the brush is and how far the sign is written"""
-    q = key(t, (1.5, 0), (3.0, .49), (3.15, .49), (4.9, 1)); tip = along(D3, q); on = key(t, (1.1, 0), (1.5, 1), (4.95, 1), (5.3, 0)); rest = (735, 150); return q, (tip[0] * on + rest[0] * (1 - on), tip[1] * on + rest[1] * (1 - on) - 26 * math.sin(math.pi * on) * (on < 1)), on
+    q = key(t, (1.5, 0), (3.0, .49), (3.15, .49), (4.9, 1)); tip = along(D3, q); on = key(t, (1.1, 0), (1.5, 1), (4.95, 1), (5.3, 0)); rest = (770, 170); return q, (tip[0] * on + rest[0] * (1 - on), tip[1] * on + rest[1] * (1 - on) - 26 * math.sin(math.pi * on) * (on < 1)), on
 def paw_at(t): _, (x, y), on = brush_at(t); py = 452 + (y - 400) * .42; dy = py - y; return x + math.sqrt(max(900, 290 ** 2 - dy * dy)), py
 def s_digit(t):
     """the cub writes the sign with a big brush"""
-    im = paper().copy(); a = 1 - .55 * ease(t, .4, 1.4)
-    for (n, _, h), y in zip(ROWS, (170, 370, 560)):
-        for i in range(3): put(im, fit(sprite(n, ((639, 572),)) if n == B else sprite(n), round(h * .68)), 88 + 104 * i, y, a)
+    im = yard(t, 16); G = 648; k = Ink(im)                                                                 # a big sheet on a wooden stand; three birds sit on it, three apples and three stones lie in the grass
+    for x in (450, 670): k.poly([(x - 9, 600), (x + 9, 600), (x + 13 * (1 if x > 560 else -1) + 9, 668), (x + 13 * (1 if x > 560 else -1) - 9, 668)], (150, 108, 72), w=2.4)
+    k.box(406, 158, 714, 622, (178, 132, 88), 8).done(); m = Image.new("L", im.size); ImageDraw.Draw(m).rectangle((422, 174, 698, 606), fill=255); im.paste(paper((252, 248, 234)), (0, 0), m); k = Ink(im); k.line([(422, 174), (698, 174), (698, 606), (422, 606), (422, 174)], INK, 1.8).done()
+    for i in range(3):
+        e = 1.0 + 1.3 * i; hop = 8 * max(0, 1 - ((t - e) / .12) ** 2) + 12 * max(0, 1 - ((t - 5.35 - .12 * i) / .13) ** 2); bird(im, 470 + 90 * i, 161 - hop, 104, t, look=.06 * math.sin(t * .9 + i * 2) + .08 * key(t, (1.4, 0), (1.7, 1), (4.8, 1), (5.2, 0)), seed=i)
+        x = 78 + 112 * i; shadow(im, x, G - 46, 34, 6, .24); thing(im, small(A, 84), x, G - 44); shadow(im, x + 30, G + 18, 42, 7, .26); thing(im, small(C, 62), x + 30, G + 21)
     q, tip, on = brush_at(t); pts = cut(D3, q) if q > 0 else []
-    if q > .004: k = Ink(im); k.line(pts, INK, 53).line(pts, RED, 46).done()
-    if q > .02 and t < 6: k = Ink(im); d = tip; wet = 1 - ease(t, 4.9, 5.9); k.line(cut(D3[::-1], 0) if False else pts[-min(6, len(pts)):], (238, 140, 98), 16 * wet + .5); k.done()
+    if q > .004: k = Ink(im); k.line(pts, INK, 45).line(pts, RED, 38).done()
+    if q > .02 and t < 6: k = Ink(im); d = tip; wet = 1 - ease(t, 4.9, 5.9); k.line(cut(D3[::-1], 0) if False else pts[-min(6, len(pts)):], (238, 140, 98), 13 * wet + .5); k.done()
     px, py = paw_at(t); cx = alive.follow(lambda s: paw_at(s)[0] + 122, t, 12, .85, 1.2); sp = (paw_at(t + .1)[0] - paw_at(t - .1)[0]) / .2; step = cx / 46; joy = key(t, (5.3, 0), (5.5, 1)); ux, uy = (px - tip[0]) / 290, (py - tip[1]) / 290; nx, ny = -uy, ux
     def hold(o):
         k = Ink(o); L = lambda a, b: (tip[0] + ux * a + nx * b, tip[1] + uy * a + ny * b); k.poly([L(52, -8), L(345, -6), L(351, 0), L(345, 6), L(52, 8)], (196, 148, 92), w=2.5); k.poly([L(44, -17), L(74, -11), L(74, 11), L(44, 17)], (176, 180, 184), w=2.5); k.poly(closed([L(-2, 0), L(14, -15), L(44, -17), L(44, 17), L(14, 15)], 6), RED, w=2.5); k.done()
