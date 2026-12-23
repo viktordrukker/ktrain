@@ -40,7 +40,9 @@ def girl(im):
     BJ = smooth((yy - belt + 95 * s) / (100 * s)) * 150; dl = yy - belt; leg = smooth((dl - 60 * s) / (max(dl[green].max(), 200 * s) - 60 * s)) ** .9 * 215
     boots = a & (yy > belt) & ~green & ~jac & ~scarf & ~bag; db = cv2.distanceTransform(1 - (opened(boots, 7)).astype(np.uint8), cv2.DIST_L2, 5); leg = leg * (.25 + .75 * smooth(db / (34 * s)))   # tucked into the boot
     leg *= smooth(cv2.distanceTransform(1 - cv2.dilate((scarf | bag).astype(np.uint8), np.ones((3, 3), np.uint8)) , cv2.DIST_L2, 5) / (10 * s) + .3)
-    o = np.dstack([spread(R, scarf, s), np.maximum(spread(G, hair, s), spread(GS, strap, s, 6)), np.maximum(spread(BJ, jac, s, 12), spread(leg, green, s, 12))])
+    # quieter along the face: a strong shift there made ripples
+    pale = opened(a & (r > 165) & (r - g > 12) & (r - g < 92) & (b > 105) & (lum > 135) & (yy < top[1] + 225 * s), 5); pale = big(pale, 1); dist = cv2.distanceTransform(1 - pale.astype(np.uint8), cv2.DIST_L2, 5); quiet = .2 + .8 * smooth(dist / (34 * s))
+    o = np.dstack([spread(R, scarf, s), np.maximum(spread(G, hair, s) * quiet, spread(GS, strap, s, 6)), np.maximum(spread(BJ, jac, s, 12), spread(leg, green, s, 12))])
     face = a & ~scarf & ~hair; # nothing pulls the skin or the bag with it
     skin = face & (r > 165) & (r - g > 12) & (r - g < 92) & (b > 105) & (lum > 135); hold = cv2.GaussianBlur((opened(skin, 5) | bag).astype(np.float32), (0, 0), 2 * s)[..., None]
     o = cv2.GaussianBlur((o * (1 - hold)).astype(np.float32), (0, 0), 2.6 * s); return Image.fromarray(np.clip(o, 0, 255).astype(np.uint8))
