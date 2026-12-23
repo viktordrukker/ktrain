@@ -65,9 +65,7 @@ def put(im, s, x, y, a=1., turn=0.):
     if turn: s = s.rotate(turn, Image.BICUBIC, expand=True)
     if a <= 0: return im
     if a < 1: s = s.copy(); s.putalpha(s.getchannel("A").point(lambda v: v * a))
-    x, y = round(x - s.width / 2), round(y - s.height / 2); cx, cy = max(0, -x), max(0, -y)
-    if cx < s.width and cy < s.height and x < im.width and y < im.height: im.alpha_composite(s.crop((cx, cy, s.width, s.height)), (max(0, x), max(0, y)))
-    return im
+    return sc.over(im, s, x - s.width / 2, y - s.height / 2)
 def stand(im, s, x, foot, shade=.22): return sc.place(im, s, x, foot, shade)
 def shadow(im, x, y, rx, ry=9, a=.25):
     o = Image.new("RGBA", im.size); ImageDraw.Draw(o).ellipse((x - rx, y - ry, x + rx, y + ry), fill=(50, 40, 30, round(255 * a))); im.alpha_composite(o.filter(ImageFilter.GaussianBlur(5))); return im

@@ -21,6 +21,8 @@ run_all.bat    музыка, потом фильмы
 - план вышел кривым: `.venv\Scripts\python film.py --reject house/done`
 - ещё попытка: `.venv\Scripts\python film.py --retry house/done`
 - без модели: `.venv\Scripts\python film.py --no-ai`
+- звука в фильмах нет, музыку играет игра; со звуком: `film.py --music`
+- `board.json`: `at` у каждого плана, секунда его начала в готовом фильме (середина перехода); пишется сама при сборке
 
 Проверка без видеокарты: `music.py --dry-run` и `film.py --dry-run`, всё пишется в `work-dry`.
 

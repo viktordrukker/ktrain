@@ -4,6 +4,7 @@
   python film.py --reject house/tilt  this shot came out crooked: use the honest camera and layer motion instead
   python film.py --retry house/tilt   try the shot once more with other seeds
   python film.py --no-ai              everything by camera and layers, no video card needed
+  python film.py --music              puts media/music/film.mp3 under the film; without it the film has no sound track
   python film.py --boards             only the story boards, v2/media/film/<film>/board.webp
   python film.py --dry-run            as --no-ai, but small, fast and into ./work-dry
 Building steps and the turning ball are always drawn by scenes.py: there the order and the direction must be exact.
@@ -110,17 +111,25 @@ def film(name, a, work, dest, wan):
         inp += ["-i", f]; fl.append(f"[{i}:v]fps={FPS},scale={size[0]}:{size[1]}:flags=lanczos,setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=2,trim=duration={sec},setpts=PTS-STARTPTS,settb=1/{FPS}[v{i}]")
         if i: at += S[i - 1]["sec"]; fl.append(f"[{last}][v{i}]xfade=transition=fade:duration={XF}:offset={at:.3f}[x{i}]"); last = f"x{i}"
     fl.append(f"[{last}]fade=t=in:d=0.6:color=white,fade=t=out:st={total-.8:.2f}:d=0.8:color=white[v]")
-    mus = next((m for m in (f"{HERE}/work-dry/media/music/film.mp3" if dry else "", os.path.abspath(f"{HERE}/../../media/music/film.mp3")) if m and os.path.exists(m)), None)
-    if mus: inp += ["-stream_loop", "-1", "-i", mus]; fl.append(f"[{len(used)}:a]atrim=duration={total},volume=-3dB,afade=t=in:d=1.2,afade=t=out:st={total-2.2:.2f}:d=2.2[a]")
-    else: print("  !! no music/film.mp3 yet: the film is silent. Run music.py film, then film.py again"); inp += ["-f", "lavfi", "-t", total, "-i", "anullsrc=r=48000:cl=stereo"]; fl.append(f"[{len(used)}:a]anull[a]")
-    kbps = int(min(1000, 4.6 * 8192 / total - 100)); out = f"{dest}/film.mp4"
-    base = ["ffmpeg", "-y", "-v", "error", *inp, "-filter_complex", ";".join(fl), "-map", "[v]", "-map", "[a]", "-t", total, "-r", FPS]
-    run(base + ["-c:v", "libx264", "-preset", "slow", "-crf", 19, "-maxrate", f"{kbps}k", "-bufsize", f"{kbps*2}k", "-profile:v", "high", "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "96k", "-ar", 48000, "-movflags", "+faststart", out + ".tmp.mp4"])
+    mus = music() if a.music else None                                         # the game plays its own music, so the films are silent
+    if mus: inp += ["-stream_loop", "-1", "-i", mus]; fl.append(f"[{len(used)}:a]atrim=duration={total},volume=-3dB,afade=t=in:d=1.2,afade=t=out:st={total-2.2:.2f}:d=2.2[a]"); sound = ["-map", "[a]", "-c:a", "aac", "-b:a", "96k", "-ar", 48000]
+    kbps = int(min(1000, 3.7 * 8000 / total - (100 if mus else 0))); out = f"{dest}/film.mp4"
+    base = ["ffmpeg", "-y", "-v", "error", *inp, "-filter_complex", ";".join(fl), "-map", "[v]", *(sound if mus else ["-an"]), "-t", total, "-r", FPS]
+    run(base + ["-c:v", "libx264", "-preset", "slow", "-crf", 19, "-maxrate", f"{kbps}k", "-bufsize", f"{kbps*2}k", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out + ".tmp.mp4"])
     os.replace(out + ".tmp.mp4", out)
     scenes.SHOTS[f"{name}/{scenes.POSTER[name]}"](99).convert("RGB").save(f"{dest}/poster.webp", quality=86); sheet([f for f, _ in used], f"{work}/sheet.webp")
     pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", out], capture_output=True, text=True, check=True).stdout); v = next(s for s in pr["streams"] if s["codec_type"] == "video"); mb = os.path.getsize(out) / 1e6
-    ok = v["codec_name"] == "h264" and (v["width"], v["height"]) == size and v["r_frame_rate"] == "24/1" and mb < 5 and abs(float(pr["format"]["duration"]) - total) < .2
+    ok = v["codec_name"] == "h264" and (v["width"], v["height"]) == size and v["r_frame_rate"] == "24/1" and mb < 4 and len(pr['streams']) == (2 if mus else 1) and abs(float(pr["format"]["duration"]) - total) < .2
     print(f"{'ready' if ok else '!! CHECK'}: {out}  {v['width']}x{v['height']} {v['r_frame_rate']} {float(pr['format']['duration']):.1f} s, {mb:.2f} MB; look at {work}/sheet.webp\n", flush=True); return ok
+
+def music(): m = os.path.abspath(f"{HERE}/../../media/music/film.mp3"); return m if os.path.exists(m) else None
+
+def times(n):
+    """writes into board.json when each shot begins in the ready film: the middle of the dissolve, from there on the new picture is the stronger one"""
+    f = f"{DEST}/{n}/board.json"; b = json.load(open(f, encoding="utf-8")); t = 0
+    for i, s in enumerate(b["shots"]): s["at"] = round(t + (XF / 2 if i else 0), 2); t += s["sec"]
+    b["sec"] = t; x = json.dumps(b, ensure_ascii=False, indent=2)
+    if x != open(f, encoding="utf-8").read(): open(f, "w", encoding="utf-8", newline="\n").write(x)
 
 def films_all():
     """every film that has a board and shots, in the order of the list in films.txt"""
@@ -139,7 +148,7 @@ def missing(n):
 def signature(n):
     """changes when the board, the pictures, the code of the shots or the music change"""
     h = hashlib.md5()
-    for f in [f"{DEST}/{n}/board.json", *sorted(glob.glob(f"{DEST}/{n}/parts/*")), f"{HERE}/scenes.py", f"{HERE}/globe.py", *glob.glob(f"{HERE}/shots_{n}.py"), f"{HERE}/../../media/music/film.mp3"]:
+    for f in [f"{DEST}/{n}/board.json", *sorted(glob.glob(f"{DEST}/{n}/parts/*")), f"{HERE}/scenes.py", f"{HERE}/globe.py", f"{HERE}/kit.py", *glob.glob(f"{HERE}/shots_{n}.py")]:
         if os.path.exists(f): h.update(open(f, "rb").read().replace(b"\r\n", b"\n"))
     return h.hexdigest()
 
@@ -150,7 +159,7 @@ def awake():
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter); ap.add_argument("films", nargs="*")
     ap.add_argument("--no-ai", action="store_true"); ap.add_argument("--dry-run", action="store_true"); ap.add_argument("--reject", nargs="*", default=[]); ap.add_argument("--retry", nargs="*", default=[])
-    ap.add_argument("--boards", action="store_true"); a = ap.parse_args(); awake(); films = a.films or list(dict.fromkeys(x.split("/")[0] for x in a.reject + a.retry)) or films_all(); assert not set(a.reject + a.retry) - set(AI), f"these shots are animated by the model: {list(AI)}"
+    ap.add_argument("--boards", action="store_true"); ap.add_argument("--music", action="store_true"); a = ap.parse_args(); awake(); films = a.films or list(dict.fromkeys(x.split("/")[0] for x in a.reject + a.retry)) or films_all(); assert not set(a.reject + a.retry) - set(AI), f"these shots are animated by the model: {list(AI)}"
     if a.boards: [board(n) for n in films if not missing(n) or missing(n).startswith("texts")]; return
     box = []
     def wan():
@@ -160,7 +169,8 @@ def main():
     for n in films:
         why = missing(n)
         if why and not ((a.no_ai or a.dry_run) and why.startswith("texts")): print(f"-- {n}: skipped, not ready: {why}"); continue
-        w = f"{HERE}/{'work-dry' if a.dry_run else 'work'}/film/{n}"; d = f"{HERE}/work-dry/media/film/{n}" if a.dry_run else f"{DEST}/{n}"; mark = f"{w}/done.txt"; sig = signature(n) + ("" if not a.no_ai else "-no-ai")
+        times(n)
+        w = f"{HERE}/{'work-dry' if a.dry_run else 'work'}/film/{n}"; d = f"{HERE}/work-dry/media/film/{n}" if a.dry_run else f"{DEST}/{n}"; mark = f"{w}/done.txt"; sig = signature(n) + ("-no-ai" if a.no_ai else "") + ("-music" if a.music and music() else "")
         old = open(mark).read() if os.path.exists(mark) else ""
         if old == sig and os.path.exists(f"{d}/film.mp4") and not asked: print(f"-- {n}: already done"); continue
         if old != sig:                                                                    # layers are drawn again, clips of the model are kept

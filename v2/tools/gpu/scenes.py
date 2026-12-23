@@ -72,7 +72,9 @@ def pit_im():
     for _ in range(26): x, y = r.integers(24, w - 40), r.integers(10, h - 20); d.line((x, y, x + int(r.integers(6, 18)), y + int(r.integers(-2, 3))), fill=(70, 48, 38, 255), width=1)
     d.line([(1, 0), (1, h - 2), (w - 2, h - 2), (w - 2, 0)], fill=INK, width=3); return im
 @once
-def plate(): return part("house/parts/plate").copy()
+def plate():
+    """the torn edge of the watercolour on the left and on the right is covered with its own mirror"""
+    a = np.array(part("house/parts/plate")); n = 18; a[:, :n] = a[:, n:2 * n][:, ::-1]; a[:, -n:] = a[:, -2 * n:-n][:, ::-1]; return Image.fromarray(a)
 
 def dig(im, k=1.):
     """the pit gets deeper: k from 0 to 1"""
@@ -130,9 +132,20 @@ def rain(im, t, k):
         d.line((xx, yy, xx - 1.6, yy + 17), fill=(92, 122, 150, round(150 * k)), width=2)
     im.alpha_composite(o); return im
 
+def over(im, s, x, y):
+    """lays the sprite with its left top corner in x, y; parts of a pixel count, so slow figures do not tremble"""
+    fx, fy = x - math.floor(x), y - math.floor(y); x, y = math.floor(x), math.floor(y)
+    if .04 < fx < .96 or .04 < fy < .96:
+        q = Image.new("RGBA", (s.width + 2, s.height + 2)); q.paste(s, (1, 1)); a = np.asarray(q, "float32").copy(); a[..., :3] *= a[..., 3:] / 255
+        a = a * (1 - fx) + np.roll(a, 1, 1) * fx; a = a * (1 - fy) + np.roll(a, 1, 0) * fy; a[..., :3] /= np.maximum(a[..., 3:], 1e-3) / 255; s = Image.fromarray(a.clip(0, 255).round().astype("uint8")); x, y = x - 1, y - 1
+    else: x, y = round(x + fx), round(y + fy)
+    cx, cy = max(0, -x), max(0, -y)
+    if cx < s.width and cy < s.height and x < im.width and y < im.height: im.alpha_composite(s.crop((cx, cy, s.width, s.height)), (max(0, x), max(0, y)))
+    return im
+
 def place(im, s, x, foot, shade=.22):
     """a figure standing on the grass"""
-    sh = Image.new("RGBA", im.size); ImageDraw.Draw(sh).ellipse((x - s.width * .42, foot - 9, x + s.width * .5, foot + 9), fill=(40, 60, 30, round(255 * shade))); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5))); im.alpha_composite(s, (round(x - s.width / 2), round(foot - s.height))); return im
+    sh = Image.new("RGBA", im.size); ImageDraw.Draw(sh).ellipse((x - s.width * .42, foot - 9, x + s.width * .5, foot + 9), fill=(40, 60, 30, round(255 * shade))); im.alpha_composite(sh.filter(ImageFilter.GaussianBlur(5))); return over(im, s, x - s.width / 2, foot - s.height)
 
 @once
 def digger(): return fit(sprite("house/parts/digger"), 150)
@@ -156,7 +169,7 @@ def h_windows(t): return drift(build(base=1, wall=1, slab_dy=0, roof_dy=0, windo
 def h_ready(): im = shift(build(base=1, wall=1, slab_dy=0, roof_dy=0, windows=1), (255, 236, 208)); return im
 def h_done(t):
     k = ease(t, .8, 2.4); im = shift(build(base=1, wall=1, slab_dy=0, roof_dy=0, windows=1, light=k), (255, 238, 212)); place(im, fit(sprite("house/parts/aya"), 262), 236, 546); return drift(im, t, z=(1.08, 1.03), a=(.46, .55), b=(.5, .5))
-def h_tilt(t): return drift(part("house/parts/tilt"), t, z=(1.03, 1.10), a=(.5, .5), b=(.56, .55))
+def h_tilt(t): return drift(part("house/parts/tilt"), t, z=(1.09, 1.03), a=(.5, .3), b=(.5, .4))
 
 
 # ---------- day and night. The lamp and the Sun are on the left; everything turns from left to right, as the Earth does when north is up
@@ -177,7 +190,7 @@ def ball_on(im, name, D, cx, cy, lon0, tilt, home=False, light=(-1, .10, .16)):
             if k < .5:                                                                                      # at night there is light in the windows
                 d = ImageDraw.Draw(q); f = q.width / sprite("house/parts/front").width
                 for wx in (205, 632): d.rectangle(((wx - 14) * f, 312 * f, (wx + 88) * f, 408 * f), fill=(255, 214, 120, 255))
-            q.putalpha(a); im.alpha_composite(q, (round(cx + x * D / 2 - q.width / 2), round(cy - y * D / 2 - q.height + 4)))
+            q.putalpha(a); over(im, q, cx + x * D / 2 - q.width / 2, cy - y * D / 2 - q.height + 4)
     return im
 
 BX, BY, BD = 720, 356, 380
