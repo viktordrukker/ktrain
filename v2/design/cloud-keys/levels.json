@@ -3,6 +3,7 @@
  "made": "build_levels.py",
  "perLevel": 8,
  "pass": 6,
+ "nextStage": "клавиши стадии верны в другой день (srs box >= 2)",
  "langs": {
   "ru": {
    "stages": [
@@ -87,7 +88,7 @@
         },
         {
          "twist": "fork",
-         "run": ["М", "О", "Л", "А"],
+         "run": ["М", "О", "Л", "М"],
          "ways": [
           {
            "steps": ["Л", "А"],
@@ -102,7 +103,7 @@
         },
         {
          "twist": "other",
-         "run": ["А", "О", "М"],
+         "run": ["М", "А", "М"],
          "other": true,
          "ways": [
           {
@@ -183,7 +184,7 @@
         },
         {
          "twist": "fork",
-         "run": ["А", "Д", "О", "Д"],
+         "run": ["А", "С", "Д", "М"],
          "ways": [
           {
            "steps": ["С", "А"],
@@ -198,7 +199,7 @@
         },
         {
          "twist": "other",
-         "run": ["О", "С", "Л", "С"],
+         "run": ["М", "Д", "С", "А"],
          "other": true,
          "ways": [
           {
@@ -301,7 +302,7 @@
         },
         {
          "twist": "fork",
-         "run": ["Ш", "М", "Л", "О"],
+         "run": ["Ш", "М", "О", "Л"],
          "ways": [
           {
            "steps": ["Ш", "А"],
@@ -316,7 +317,7 @@
         },
         {
          "twist": "other",
-         "run": ["К", "О", "К", "Д"],
+         "run": ["С", "А", "С", "Л"],
          "other": true,
          "ways": [
           {
@@ -354,11 +355,11 @@
         },
         {
          "twist": "hands",
-         "run": ["К", "Ш", "К", "О", "К", "Л"],
+         "run": ["Ш", "К", "Ш", "А", "Ш", "М"],
          "ways": [
           {
-           "steps": ["А", "К"],
-           "win": "АК"
+           "steps": ["Ш", "А"],
+           "win": "ША"
           }
          ],
          "id": "1.3.7"
@@ -406,7 +407,7 @@
         },
         {
          "twist": "fork",
-         "run": ["ША"],
+         "run": ["АК"],
          "ways": [
           {
            "steps": ["СО", "К"],
@@ -421,7 +422,7 @@
         },
         {
          "twist": "other",
-         "run": ["ША"],
+         "run": ["ОК"],
          "other": true,
          "ways": [
           {
@@ -448,7 +449,7 @@
         },
         {
          "twist": "fork",
-         "run": ["КА"],
+         "run": ["ША"],
          "ways": [
           {
            "steps": ["ДО", "М"],
@@ -504,7 +505,7 @@
       },
       {
        "id": "2.2",
-       "presses": 78,
+       "presses": 79,
        "new": [],
        "opened": ["А", "М", "О", "Л", "С", "Д", "К", "Ш"],
        "wins": ["КОАЛА", "МОЛОКО", "ДОМ", "СОК", "МАМА", "КОШКА"],
@@ -537,7 +538,7 @@
         },
         {
          "twist": "other",
-         "run": ["ОМ", "ОК"],
+         "run": ["ША", "СО"],
          "other": true,
          "ways": [
           {
@@ -553,82 +554,82 @@
         },
         {
          "twist": "blind",
-         "run": ["ЛА", "ША"],
+         "run": ["ОМ", "ЛА"],
          "ways": [
           {
-           "steps": ["СО", "К"],
-           "win": "СОК"
+           "steps": ["КО", "А", "ЛА"],
+           "win": "КОАЛА"
           }
          ],
          "id": "2.2.4"
         },
         {
          "twist": "lost",
-         "run": ["ОС", "ОМ"],
-         "ways": [
-          {
-           "steps": ["МА", "МА"],
-           "win": "МАМА"
-          }
-         ],
-         "aside": ["ША", "ОМ"],
-         "id": "2.2.5"
-        },
-        {
-         "twist": "fork",
-         "run": ["ОС", "СО", "СА"],
-         "ways": [
-          {
-           "steps": ["КО", "Ш", "КА"],
-           "win": "КОШКА"
-          },
-          {
-           "steps": ["КО", "А", "ЛА"],
-           "win": "КОАЛА"
-          }
-         ],
-         "id": "2.2.6"
-        },
-        {
-         "twist": "other",
-         "run": ["ЛА", "МА", "ЛА"],
-         "other": true,
-         "ways": [
-          {
-           "steps": ["КО", "Ш", "КА"],
-           "win": "КОШКА"
-          },
-          {
-           "steps": ["КО", "А", "ЛА"],
-           "win": "КОАЛА"
-          }
-         ],
-         "id": "2.2.7"
-        },
-        {
-         "twist": "call",
-         "run": ["МА", "ОС", "СО"],
+         "run": ["ША", "ОС"],
          "ways": [
           {
            "steps": ["МО", "ЛО", "КО"],
            "win": "МОЛОКО"
           }
          ],
-         "aside": ["ДО", "АС"],
+         "aside": ["СО", "ОС"],
+         "id": "2.2.5"
+        },
+        {
+         "twist": "fork",
+         "run": ["ОС", "СО", "АС"],
+         "ways": [
+          {
+           "steps": ["СО", "К"],
+           "win": "СОК"
+          },
+          {
+           "steps": ["МА", "МА"],
+           "win": "МАМА"
+          }
+         ],
+         "id": "2.2.6"
+        },
+        {
+         "twist": "other",
+         "run": ["ЛА", "МА", "АЛ"],
+         "other": true,
+         "ways": [
+          {
+           "steps": ["СО", "К"],
+           "win": "СОК"
+          },
+          {
+           "steps": ["МА", "МА"],
+           "win": "МАМА"
+          }
+         ],
+         "id": "2.2.7"
+        },
+        {
+         "twist": "call",
+         "run": ["МА", "ОС", "ДО"],
+         "ways": [
+          {
+           "steps": ["КО", "Ш", "КА"],
+           "win": "КОШКА"
+          }
+         ],
+         "aside": ["ДО", "АМ"],
          "id": "2.2.8"
         }
        ]
       },
       {
        "id": "2.3",
-       "presses": 76,
+       "presses": 85,
        "new": [],
        "opened": ["А", "М", "О", "Л", "С", "Д", "К", "Ш"],
-       "wins": ["ЛОШАДКА", "ДОМ", "СОК", "МАМА", "КОШКА", "КОАЛА", "МОЛОКО"],
+       "wins": ["ЛОШАДКА", "КОАЛА", "МОЛОКО", "ДОМ", "СОК", "МАМА"],
        "tasks": [
         {
          "twist": "blind",
-         "run": ["МА", "АК"],
+         "run": ["ДО", "АМ"],
          "ways": [
           {
            "steps": ["ЛО", "ША", "Д", "КА"],
@@ -639,99 +640,99 @@
         },
         {
          "twist": "fork",
-         "run": ["ДО", "ЛО"],
+         "run": ["ЛО", "ДА"],
          "ways": [
           {
-           "steps": ["ДО", "М"],
-           "win": "ДОМ"
+           "steps": ["КО", "А", "ЛА"],
+           "win": "КОАЛА"
           },
           {
-           "steps": ["СО", "К"],
-           "win": "СОК"
+           "steps": ["МО", "ЛО", "КО"],
+           "win": "МОЛОКО"
           }
          ],
          "id": "2.3.2"
         },
         {
          "twist": "other",
-         "run": ["ЛО", "СА"],
+         "run": ["АМ", "ША"],
          "other": true,
          "ways": [
           {
-           "steps": ["ДО", "М"],
-           "win": "ДОМ"
+           "steps": ["КО", "А", "ЛА"],
+           "win": "КОАЛА"
           },
           {
-           "steps": ["СО", "К"],
-           "win": "СОК"
+           "steps": ["МО", "ЛО", "КО"],
+           "win": "МОЛОКО"
           }
          ],
          "id": "2.3.3"
         },
         {
          "twist": "lost",
-         "run": ["АМ", "КА"],
+         "run": ["ОМ", "АЛ"],
          "ways": [
           {
-           "steps": ["МА", "МА"],
-           "win": "МАМА"
+           "steps": ["ЛО", "ША", "Д", "КА"],
+           "win": "ЛОШАДКА"
           }
          ],
-         "aside": ["КО", "АМ"],
+         "aside": ["ОС", "МО"],
          "id": "2.3.4"
         },
         {
          "twist": "fog",
-         "run": ["СА", "АЛ"],
+         "run": ["ДА", "АС"],
          "ways": [
           {
-           "steps": ["КО", "Ш", "КА"],
-           "win": "КОШКА"
+           "steps": ["ДО", "М"],
+           "win": "ДОМ"
           }
          ],
          "id": "2.3.5"
         },
         {
          "twist": "fork",
-         "run": ["ОС", "АС", "КА"],
+         "run": ["КА", "СА", "ОМ"],
          "ways": [
           {
-           "steps": ["КО", "А", "ЛА"],
-           "win": "КОАЛА"
+           "steps": ["ЛО", "ША", "Д", "КА"],
+           "win": "ЛОШАДКА"
           },
           {
-           "steps": ["КО", "Ш", "КА"],
-           "win": "КОШКА"
+           "steps": ["СО", "К"],
+           "win": "СОК"
           }
          ],
          "id": "2.3.6"
         },
         {
          "twist": "other",
-         "run": ["ДО", "МО", "ЛО"],
+         "run": ["ЛО", "АС", "КО"],
          "other": true,
          "ways": [
           {
-           "steps": ["КО", "А", "ЛА"],
-           "win": "КОАЛА"
+           "steps": ["ЛО", "ША", "Д", "КА"],
+           "win": "ЛОШАДКА"
           },
           {
-           "steps": ["КО", "Ш", "КА"],
-           "win": "КОШКА"
+           "steps": ["СО", "К"],
+           "win": "СОК"
           }
          ],
          "id": "2.3.7"
         },
         {
          "twist": "call",
-         "run": ["АЛ", "КА", "ЛА"],
+         "run": ["АМ", "ДО", "ЛО"],
          "ways": [
           {
-           "steps": ["МО", "ЛО", "КО"],
-           "win": "МОЛОКО"
+           "steps": ["МА", "МА"],
+           "win": "МАМА"
           }
          ],
-         "aside": ["ОС", "АМ"],
+         "aside": ["ДА", "СО"],
          "id": "2.3.8"
         }
        ]
@@ -770,7 +771,7 @@
        "tasks": [
         {
          "twist": "meet",
-         "run": ["Р", "Л", "Н", "О"],
+         "run": ["Н", "Р", "Д", "Р"],
          "ways": [
           {
            "steps": ["К", "И"],
@@ -781,7 +782,7 @@
         },
         {
          "twist": "up",
-         "run": ["И", "Н", "Р", "К"],
+         "run": ["Н", "Л", "Ш", "Н"],
          "ways": [
           {
            "steps": ["Л", "И"],
@@ -792,7 +793,7 @@
         },
         {
          "twist": "meet",
-         "run": ["Р", "Н", "Л", "И"],
+         "run": ["И", "М", "И", "Н"],
          "ways": [
           {
            "steps": ["Ш", "И"],
@@ -803,7 +804,7 @@
         },
         {
          "twist": "down",
-         "run": ["Д", "Р", "И", "М", "И"],
+         "run": ["И", "О", "Р", "Д", "Р"],
          "ways": [
           {
            "steps": ["Н", "А"],
@@ -814,7 +815,7 @@
         },
         {
          "twist": "fork",
-         "run": ["Н", "Р", "И", "О", "Н"],
+         "run": ["Н", "Р", "Н", "Р", "Н"],
          "ways": [
           {
            "steps": ["Р", "А"],
@@ -829,7 +830,7 @@
         },
         {
          "twist": "other",
-         "run": ["И", "Р", "И", "Н"],
+         "run": ["А", "И", "Р", "Н"],
          "other": true,
          "ways": [
           {
@@ -845,7 +846,7 @@
         },
         {
          "twist": "hands",
-         "run": ["И", "О", "И", "Р", "И", "Р"],
+         "run": ["И", "Н", "И", "О", "А", "Н"],
          "ways": [
           {
            "steps": ["С", "И"],
@@ -856,14 +857,14 @@
         },
         {
          "twist": "call",
-         "run": ["О", "М", "К", "Р", "С", "О"],
+         "run": ["Д", "Л", "О", "М", "К", "И"],
          "ways": [
           {
-           "steps": ["Л", "И"],
-           "win": "ЛИ"
+           "steps": ["К", "И"],
+           "win": "КИ"
           }
          ],
-         "aside": ["М", "Ш"],
+         "aside": ["О", "С"],
          "id": "3.1.8"
         }
        ]
@@ -888,7 +889,7 @@
        "tasks": [
         {
          "twist": "meet",
-         "run": ["В", "С", "И", "В", "Т"],
+         "run": ["Т", "В", "С", "И", "В"],
          "ways": [
           {
            "steps": ["Р", "И"],
@@ -899,7 +900,7 @@
         },
         {
          "twist": "up",
-         "run": ["В", "О", "Л", "В", "Т"],
+         "run": ["Т", "В", "О", "Л", "Т"],
          "ways": [
           {
            "steps": ["В", "А"],
@@ -910,7 +911,7 @@
         },
         {
          "twist": "fork",
-         "run": ["И", "А", "Ш", "К", "В"],
+         "run": ["Т", "И", "А", "Ш", "К"],
          "ways": [
           {
            "steps": ["Т", "А"],
@@ -925,7 +926,7 @@
         },
         {
          "twist": "other",
-         "run": ["Т", "В", "Т", "В", "Т"],
+         "run": ["В", "Р", "Т", "О", "Л"],
          "other": true,
          "ways": [
           {
@@ -1048,7 +1049,7 @@
         },
         {
          "twist": "other",
-         "run": ["Г", "Е", "Г", "П", "Г"],
+         "run": ["Ш", "П", "Е", "П", "Г"],
          "other": true,
          "ways": [
           {
@@ -1138,7 +1139,7 @@
         },
         {
          "twist": "fork",
-         "run": ["РЕ"],
+         "run": ["ВЕ"],
          "ways": [
           {
            "steps": ["ЛЕ", "В"],
@@ -1153,7 +1154,7 @@
         },
         {
          "twist": "other",
-         "run": ["ТИ"],
+         "run": ["ТО"],
          "other": true,
          "ways": [
           {
@@ -1195,7 +1196,7 @@
         },
         {
          "twist": "other",
-         "run": ["ПЕ", "ЛИ"],
+         "run": ["ПЕ", "ШИ"],
          "other": true,
          "ways": [
           {
@@ -1308,7 +1309,7 @@
         },
         {
          "twist": "fork",
-         "run": ["НА", "ДЕ", "КИ"],
+         "run": ["НА", "ДЕ", "ЛИ"],
          "ways": [
           {
            "steps": ["ША", "РИ", "К"],
@@ -1323,7 +1324,7 @@
         },
         {
          "twist": "other",
-         "run": ["ТИ", "КЕ", "ЛЕ"],
+         "run": ["ТИ", "ЛЕ", "КЕ"],
          "other": true,
          "ways": [
           {
@@ -1371,7 +1372,7 @@
         },
         {
          "twist": "fork",
-         "run": ["ВИ", "ПЕ"],
+         "run": ["ВИ", "ПА"],
          "ways": [
           {
            "steps": ["РА", "КЕ", "ТА"],
@@ -1386,7 +1387,7 @@
         },
         {
          "twist": "other",
-         "run": ["СИ", "ВЕ"],
+         "run": ["СИ", "ПА"],
          "other": true,
          "ways": [
           {
@@ -1425,7 +1426,7 @@
         },
         {
          "twist": "fork",
-         "run": ["КИ", "ПЕ", "ВА"],
+         "run": ["КИ", "ПЕ", "ТА"],
          "ways": [
           {
            "steps": ["ВЕ", "ЛО", "СИ", "ПЕ", "Д"],
@@ -1440,7 +1441,7 @@
         },
         {
          "twist": "other",
-         "run": ["СИ", "РО", "ТИ"],
+         "run": ["СИ", "РО", "ТО"],
          "other": true,
          "ways": [
           {
@@ -2131,7 +2132,7 @@
         },
         {
          "twist": "fork",
-         "run": ["Я", "М", "А", "Ч", "У", "Я"],
+         "run": ["Я", "М", "А", "Ч", "У", "З"],
          "ways": [
           {
            "steps": ["Ч", "Е"],
@@ -2146,7 +2147,7 @@
         },
         {
          "twist": "other",
-         "run": ["М", "З", "Е", "З", "В"],
+         "run": ["О", "Я", "Е", "З", "Т"],
          "other": true,
          "ways": [
           {
@@ -2257,7 +2258,7 @@
         },
         {
          "twist": "other",
-         "run": ["Ж", "У", "Т", "Ы", "Ж", "Ц"],
+         "run": ["Ы", "Б", "Е", "Ж", "Ч", "Ц"],
          "other": true,
          "ways": [
           {
@@ -2395,7 +2396,7 @@
         },
         {
          "twist": "other",
-         "run": ["Ё", "Т", "Ё", "Р", "Ф", "Ю"],
+         "run": ["Э", "Е", "Х", "В", "Ю", "Щ"],
          "other": true,
          "ways": [
           {
@@ -2411,7 +2412,7 @@
         },
         {
          "twist": "up",
-         "run": ["М", "И", "Ё", "Щ", "Ф", "Щ", "Ё"],
+         "run": ["И", "Ё", "Щ", "Ф", "Щ", "Ё", "К"],
          "ways": [
           {
            "steps": ["Ж", "У"],
@@ -2422,7 +2423,7 @@
         },
         {
          "twist": "down",
-         "run": ["Х", "К", "Х", "Щ", "А", "Ч", "Ю"],
+         "run": ["К", "Х", "Щ", "А", "Ч", "Ю", "М"],
          "ways": [
           {
            "steps": ["Ё", "Ж"],
@@ -2433,7 +2434,7 @@
         },
         {
          "twist": "hands",
-         "run": ["З", "Ч", "Ш", "Ч", "Ю", "Ё", "Ю", "М"],
+         "run": ["Ш", "Ч", "Ю", "Ё", "Ю", "М", "Б", "Ё"],
          "ways": [
           {
            "steps": ["Л", "Ё"],
@@ -2444,14 +2445,14 @@
         },
         {
          "twist": "call",
-         "run": ["Й", "А", "Ф", "Щ", "Х", "Ц", "Э", "Х"],
+         "run": ["Ф", "Щ", "Х", "Ц", "Э", "Х", "Р", "Ю"],
          "ways": [
           {
            "steps": ["Я", "Ц"],
            "win": "ЯЦ"
           }
          ],
-         "aside": ["Э", "Ф"],
+         "aside": ["Д", "Л"],
          "id": "6.3.8"
         }
        ]
@@ -2474,7 +2475,7 @@
        "tasks": [
         {
          "twist": "up",
-         "run": ["СЫ"],
+         "run": ["ЛУ"],
          "ways": [
           {
            "steps": ["ЁЖ"],
@@ -2485,7 +2486,7 @@
         },
         {
          "twist": "fork",
-         "run": ["РУ"],
+         "run": ["ЯЦ"],
          "ways": [
           {
            "steps": ["СЫ", "Р"],
@@ -2500,7 +2501,7 @@
         },
         {
          "twist": "other",
-         "run": ["РУ"],
+         "run": ["ПО"],
          "other": true,
          "ways": [
           {
@@ -2516,7 +2517,7 @@
         },
         {
          "twist": "up",
-         "run": ["РЫ"],
+         "run": ["РУ"],
          "ways": [
           {
            "steps": ["ЖУ", "К"],
@@ -2527,7 +2528,7 @@
         },
         {
          "twist": "fork",
-         "run": ["БУ"],
+         "run": ["ЖИ"],
          "ways": [
           {
            "steps": ["РЫ", "БА"],
@@ -2542,7 +2543,7 @@
         },
         {
          "twist": "other",
-         "run": ["МЕ", "ЧЕ"],
+         "run": ["ЧЕ", "СЫ"],
          "other": true,
          "ways": [
           {
@@ -2558,7 +2559,7 @@
         },
         {
          "twist": "fog",
-         "run": ["АВ", "РУ"],
+         "run": ["ЧЕ", "МЕ"],
          "ways": [
           {
            "steps": ["ЗА", "ЯЦ"],
@@ -2569,14 +2570,14 @@
         },
         {
          "twist": "call",
-         "run": ["СЫ", "МЯ"],
+         "run": ["МЯ", "БО"],
          "ways": [
           {
            "steps": ["Ё", "ЖИ", "К"],
            "win": "ЁЖИК"
           }
          ],
-         "aside": ["АЛ", "ТА"],
+         "aside": ["МА", "ПЕ"],
          "id": "7.1.8"
         }
        ]
@@ -2590,7 +2591,7 @@
        "tasks": [
         {
          "twist": "up",
-         "run": ["ЖУ", "ЛУ"],
+         "run": ["ЗО", "РУ"],
          "ways": [
           {
            "steps": ["Х", "ЛЕ", "Б"],
@@ -2601,7 +2602,7 @@
         },
         {
          "twist": "fork",
-         "run": ["ЁЖ", "СЫ"],
+         "run": ["ЖУ", "ЛУ"],
          "ways": [
           {
            "steps": ["П", "ЧЕ", "ЛА"],
@@ -2616,7 +2617,7 @@
         },
         {
          "twist": "other",
-         "run": ["ЗО", "ЛУ"],
+         "run": ["ЁЖ", "СЫ"],
          "other": true,
          "ways": [
           {
@@ -2632,7 +2633,7 @@
         },
         {
          "twist": "blind",
-         "run": ["ЧЕ", "ЛУ"],
+         "run": ["ЗО", "ЛУ"],
          "ways": [
           {
            "steps": ["ПО", "ЕЗ", "Д"],
@@ -2643,7 +2644,7 @@
         },
         {
          "twist": "lost",
-         "run": ["СЫ", "БО"],
+         "run": ["ЧЕ", "ЛУ"],
          "ways": [
           {
            "steps": ["ЖИ", "РА", "Ф"],
@@ -2787,7 +2788,7 @@
         },
         {
          "twist": "other",
-         "run": ["ЖУ", "ЛЁ", "БУ"],
+         "run": ["ЖУ", "ЛЁ", "РЫ"],
          "other": true,
          "ways": [
           {
@@ -4084,7 +4085,7 @@
         },
         {
          "twist": "other",
-         "run": ["T", "O", "A", "M"],
+         "run": ["O", "T", "I", "M"],
          "other": true,
          "ways": [
           {
@@ -4161,7 +4162,7 @@
         }
        ],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C"],
-       "wins": ["AR", "OR", "ORN", "AIN"],
+       "wins": ["AR", "OR", "ORN", "AIN", "AM"],
        "tasks": [
         {
          "twist": "meet",
@@ -4202,7 +4203,7 @@
         },
         {
          "twist": "other",
-         "run": ["C", "N", "T", "O"],
+         "run": ["O", "R", "C", "R"],
          "other": true,
          "ways": [
           {
@@ -4218,7 +4219,7 @@
         },
         {
          "twist": "up",
-         "run": ["R", "T", "I", "C", "R"],
+         "run": ["T", "I", "C", "R", "C"],
          "ways": [
           {
            "steps": ["O", "R"],
@@ -4229,7 +4230,7 @@
         },
         {
          "twist": "down",
-         "run": ["C", "R", "N", "R", "C"],
+         "run": ["R", "N", "R", "C", "R"],
          "ways": [
           {
            "steps": ["A", "R"],
@@ -4240,25 +4241,25 @@
         },
         {
          "twist": "hands",
-         "run": ["O", "C", "O", "T", "O", "R"],
+         "run": ["R", "O", "R", "O", "A", "I"],
          "ways": [
           {
-           "steps": ["O", "R", "N"],
-           "win": "ORN"
+           "steps": ["A", "M"],
+           "win": "AM"
           }
          ],
          "id": "1.3.7"
         },
         {
          "twist": "call",
-         "run": ["N", "R", "C", "M", "T", "R"],
+         "run": ["R", "C", "M", "T", "R", "C"],
          "ways": [
           {
-           "steps": ["O", "R"],
-           "win": "OR"
+           "steps": ["O", "R", "N"],
+           "win": "ORN"
           }
          ],
-         "aside": ["T", "C"],
+         "aside": ["T", "A"],
          "id": "1.3.8"
         }
        ]
@@ -4281,7 +4282,7 @@
        "tasks": [
         {
          "twist": "up",
-         "run": ["AR"],
+         "run": ["MA"],
          "ways": [
           {
            "steps": ["C", "AT"],
@@ -4292,7 +4293,7 @@
         },
         {
          "twist": "fork",
-         "run": ["AN"],
+         "run": ["TO"],
          "ways": [
           {
            "steps": ["C", "AR"],
@@ -4334,7 +4335,7 @@
         },
         {
          "twist": "fork",
-         "run": ["OT"],
+         "run": ["AR"],
          "ways": [
           {
            "steps": ["C", "AT"],
@@ -4349,7 +4350,7 @@
         },
         {
          "twist": "other",
-         "run": ["AT", "ON"],
+         "run": ["OR", "AN"],
          "other": true,
          "ways": [
           {
@@ -4365,7 +4366,7 @@
         },
         {
          "twist": "fog",
-         "run": ["AR", "IT"],
+         "run": ["IT", "OT"],
          "ways": [
           {
            "steps": ["M", "OM"],
@@ -4376,14 +4377,14 @@
         },
         {
          "twist": "call",
-         "run": ["AT", "IT"],
+         "run": ["AT", "ON"],
          "ways": [
           {
            "steps": ["M", "OON"],
            "win": "MOON"
           }
          ],
-         "aside": ["AN", "TO"],
+         "aside": ["AM", "IN"],
          "id": "2.1.8"
         }
        ]
@@ -4397,7 +4398,7 @@
        "tasks": [
         {
          "twist": "up",
-         "run": ["TO", "AR"],
+         "run": ["AR", "TO"],
          "ways": [
           {
            "steps": ["C", "ORN"],
@@ -4408,7 +4409,7 @@
         },
         {
          "twist": "fork",
-         "run": ["MA", "IN"],
+         "run": ["TO", "AR"],
          "ways": [
           {
            "steps": ["T", "R", "AIN"],
@@ -4423,7 +4424,7 @@
         },
         {
          "twist": "other",
-         "run": ["OM", "OT"],
+         "run": ["MA", "IN"],
          "other": true,
          "ways": [
           {
@@ -4439,25 +4440,25 @@
         },
         {
          "twist": "blind",
-         "run": ["AIN", "TO"],
+         "run": ["OM", "OT"],
          "ways": [
           {
-           "steps": ["C", "AR"],
-           "win": "CAR"
+           "steps": ["C", "ORN"],
+           "win": "CORN"
           }
          ],
          "id": "2.2.4"
         },
         {
          "twist": "lost",
-         "run": ["AIN", "OM"],
+         "run": ["AIN", "TO"],
          "ways": [
           {
-           "steps": ["M", "OM"],
-           "win": "MOM"
+           "steps": ["T", "R", "AIN"],
+           "win": "TRAIN"
           }
          ],
-         "aside": ["AR", "TO"],
+         "aside": ["OR", "NO"],
          "id": "2.2.5"
         },
         {
@@ -4465,8 +4466,8 @@
          "run": ["AIN", "MA", "OON"],
          "ways": [
           {
-           "steps": ["M", "OON"],
-           "win": "MOON"
+           "steps": ["C", "AR"],
+           "win": "CAR"
           },
           {
            "steps": ["M", "OM"],
@@ -4481,8 +4482,8 @@
          "other": true,
          "ways": [
           {
-           "steps": ["M", "OON"],
-           "win": "MOON"
+           "steps": ["C", "AR"],
+           "win": "CAR"
           },
           {
            "steps": ["M", "OM"],
@@ -4496,25 +4497,25 @@
          "run": ["MA", "AIN", "AR"],
          "ways": [
           {
-           "steps": ["C", "ORN"],
-           "win": "CORN"
+           "steps": ["M", "OON"],
+           "win": "MOON"
           }
          ],
-         "aside": ["TO", "MA"],
+         "aside": ["NO", "IN"],
          "id": "2.2.8"
         }
        ]
       },
       {
        "id": "2.3",
-       "presses": 79,
+       "presses": 88,
        "new": [],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C"],
-       "wins": ["TOMATO", "CARROT", "CAT", "TRAIN", "CAR", "MOON", "MOM", "CORN"],
+       "wins": ["TOMATO", "CARROT", "CORN", "TRAIN"],
        "tasks": [
         {
          "twist": "blind",
-         "run": ["TO", "ON"],
+         "run": ["IN", "OON"],
          "ways": [
           {
            "steps": ["TO", "MA", "TO"],
@@ -4525,22 +4526,22 @@
         },
         {
          "twist": "fork",
-         "run": ["AM", "NO"],
+         "run": ["OT", "OM"],
          "ways": [
           {
            "steps": ["C", "AR", "R", "OT"],
            "win": "CARROT"
           },
           {
-           "steps": ["C", "AT"],
-           "win": "CAT"
+           "steps": ["C", "ORN"],
+           "win": "CORN"
           }
          ],
          "id": "2.3.2"
         },
         {
          "twist": "other",
-         "run": ["OT", "TO"],
+         "run": ["AR", "NO"],
          "other": true,
          "ways": [
           {
@@ -4548,22 +4549,22 @@
            "win": "CARROT"
           },
           {
-           "steps": ["C", "AT"],
-           "win": "CAT"
+           "steps": ["C", "ORN"],
+           "win": "CORN"
           }
          ],
          "id": "2.3.3"
         },
         {
          "twist": "lost",
-         "run": ["MA", "AM"],
+         "run": ["AM", "OT"],
          "ways": [
           {
-           "steps": ["T", "R", "AIN"],
-           "win": "TRAIN"
+           "steps": ["TO", "MA", "TO"],
+           "win": "TOMATO"
           }
          ],
-         "aside": ["ON", "MA"],
+         "aside": ["ORN", "NO"],
          "id": "2.3.4"
         },
         {
@@ -4571,53 +4572,53 @@
          "run": ["OR", "OT"],
          "ways": [
           {
-           "steps": ["C", "AR"],
-           "win": "CAR"
+           "steps": ["C", "AR", "R", "OT"],
+           "win": "CARROT"
           }
          ],
          "id": "2.3.5"
         },
         {
          "twist": "fork",
-         "run": ["TO", "OON", "ORN"],
+         "run": ["OON", "OM", "IT"],
          "ways": [
           {
-           "steps": ["M", "OON"],
-           "win": "MOON"
+           "steps": ["T", "R", "AIN"],
+           "win": "TRAIN"
           },
           {
-           "steps": ["M", "OM"],
-           "win": "MOM"
+           "steps": ["TO", "MA", "TO"],
+           "win": "TOMATO"
           }
          ],
          "id": "2.3.6"
         },
         {
          "twist": "other",
-         "run": ["MA", "ON", "AN"],
+         "run": ["ON", "AT", "OT"],
          "other": true,
          "ways": [
           {
-           "steps": ["M", "OON"],
-           "win": "MOON"
+           "steps": ["T", "R", "AIN"],
+           "win": "TRAIN"
           },
           {
-           "steps": ["M", "OM"],
-           "win": "MOM"
+           "steps": ["TO", "MA", "TO"],
+           "win": "TOMATO"
           }
          ],
          "id": "2.3.7"
         },
         {
          "twist": "call",
-         "run": ["OT", "AR", "ORN"],
+         "run": ["OR", "OM", "OR"],
          "ways": [
           {
-           "steps": ["C", "ORN"],
-           "win": "CORN"
+           "steps": ["C", "AR", "R", "OT"],
+           "win": "CARROT"
           }
          ],
-         "aside": ["IT", "AR"],
+         "aside": ["MA", "IT"],
          "id": "2.3.8"
         }
        ]
@@ -4661,7 +4662,7 @@
        "tasks": [
         {
          "twist": "meet",
-         "run": ["A", "C", "T", "E"],
+         "run": ["P", "T", "E", "P"],
          "ways": [
           {
            "steps": ["S", "H"],
@@ -4672,7 +4673,7 @@
         },
         {
          "twist": "up",
-         "run": ["H", "N", "A", "H"],
+         "run": ["A", "H", "A", "H"],
          "ways": [
           {
            "steps": ["I", "P"],
@@ -4683,7 +4684,7 @@
         },
         {
          "twist": "meet",
-         "run": ["C", "H", "P", "N"],
+         "run": ["P", "N", "H", "T"],
          "ways": [
           {
            "steps": ["E", "E"],
@@ -4694,7 +4695,7 @@
         },
         {
          "twist": "down",
-         "run": ["E", "P", "R", "I", "N"],
+         "run": ["P", "R", "I", "T", "H"],
          "ways": [
           {
            "steps": ["A", "P"],
@@ -4705,7 +4706,7 @@
         },
         {
          "twist": "fork",
-         "run": ["E", "A", "H", "E", "H"],
+         "run": ["A", "H", "E", "P", "E"],
          "ways": [
           {
            "steps": ["C", "H"],
@@ -4720,7 +4721,7 @@
         },
         {
          "twist": "other",
-         "run": ["R", "H", "S", "H"],
+         "run": ["P", "M", "S", "H"],
          "other": true,
          "ways": [
           {
@@ -4736,7 +4737,7 @@
         },
         {
          "twist": "hands",
-         "run": ["A", "M", "T", "P", "S", "P"],
+         "run": ["T", "P", "S", "P", "R", "H"],
          "ways": [
           {
            "steps": ["E", "A", "R"],
@@ -4747,14 +4748,14 @@
         },
         {
          "twist": "call",
-         "run": ["H", "E", "P", "H", "S", "E"],
+         "run": ["E", "P", "H", "S", "E", "T"],
          "ways": [
           {
-           "steps": ["A", "P"],
-           "win": "AP"
+           "steps": ["E", "E"],
+           "win": "EE"
           }
          ],
-         "aside": ["O", "I"],
+         "aside": ["N", "M"],
          "id": "3.1.8"
         }
        ]
@@ -4816,7 +4817,7 @@
         },
         {
          "twist": "other",
-         "run": ["D", "U", "D", "I", "D"],
+         "run": ["U", "D", "U", "R", "U"],
          "other": true,
          "ways": [
           {
@@ -4919,7 +4920,7 @@
         },
         {
          "twist": "fork",
-         "run": ["W", "L", "H", "L", "W"],
+         "run": ["L", "W", "L", "A", "C"],
          "ways": [
           {
            "steps": ["L", "I"],
@@ -4934,7 +4935,7 @@
         },
         {
          "twist": "other",
-         "run": ["L", "W", "L", "W", "L"],
+         "run": ["L", "W", "L", "S", "P"],
          "other": true,
          "ways": [
           {
@@ -4950,7 +4951,7 @@
         },
         {
          "twist": "up",
-         "run": ["N", "W", "L", "W", "L", "W"],
+         "run": ["L", "W", "L", "W", "L", "W"],
          "ways": [
           {
            "steps": ["L", "E"],
@@ -4961,7 +4962,7 @@
         },
         {
          "twist": "down",
-         "run": ["E", "M", "N", "A", "O", "M"],
+         "run": ["M", "N", "A", "O", "I", "N"],
          "ways": [
           {
            "steps": ["E", "L"],
@@ -4972,7 +4973,7 @@
         },
         {
          "twist": "hands",
-         "run": ["P", "W", "L", "D", "P", "W", "L"],
+         "run": ["L", "W", "U", "E", "L", "W", "L"],
          "ways": [
           {
            "steps": ["A", "L", "E"],
@@ -5006,7 +5007,7 @@
      "levels": [
       {
        "id": "4.1",
-       "presses": 51,
+       "presses": 52,
        "new": [],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C", "E", "S", "P", "H", "U", "D", "W", "L"],
        "wins": ["SUN", "OWL", "COW", "DAD", "LION", "PEAR", "SHIP"],
@@ -5039,7 +5040,7 @@
         },
         {
          "twist": "other",
-         "run": ["EL"],
+         "run": ["ALE"],
          "other": true,
          "ways": [
           {
@@ -5242,7 +5243,7 @@
        "presses": 88,
        "new": [],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C", "E", "S", "P", "H", "U", "D", "W", "L"],
-       "wins": ["LEMON", "HOUSE", "CHEESE", "TURTLE", "AIRPLANE", "SNOWMAN", "SUN", "COW"],
+       "wins": ["LEMON", "HOUSE", "CHEESE", "TURTLE", "AIRPLANE", "SNOWMAN", "STAR", "COW"],
        "tasks": [
         {
          "twist": "blind",
@@ -5257,7 +5258,7 @@
         },
         {
          "twist": "fork",
-         "run": ["OU", "DA"],
+         "run": ["DA", "OU"],
          "ways": [
           {
            "steps": ["H", "OU", "SE"],
@@ -5272,7 +5273,7 @@
         },
         {
          "twist": "other",
-         "run": ["UR", "AD"],
+         "run": ["UR", "DA"],
          "other": true,
          "ways": [
           {
@@ -5318,8 +5319,8 @@
            "win": "SNOWMAN"
           },
           {
-           "steps": ["S", "UN"],
-           "win": "SUN"
+           "steps": ["S", "T", "AR"],
+           "win": "STAR"
           }
          ],
          "id": "4.3.6"
@@ -5334,8 +5335,8 @@
            "win": "SNOWMAN"
           },
           {
-           "steps": ["S", "UN"],
-           "win": "SUN"
+           "steps": ["S", "T", "AR"],
+           "win": "STAR"
           }
          ],
          "id": "4.3.7"
@@ -6027,7 +6028,7 @@
         },
         {
          "twist": "other",
-         "run": ["G", "U", "B", "K", "G"],
+         "run": ["K", "U", "G", "B", "F"],
          "other": true,
          "ways": [
           {
@@ -6113,7 +6114,7 @@
         },
         {
          "twist": "fork",
-         "run": ["V", "S", "Y", "T", "B", "K"],
+         "run": ["V", "S", "Y", "T", "B", "F"],
          "ways": [
           {
            "steps": ["U", "T"],
@@ -6128,7 +6129,7 @@
         },
         {
          "twist": "other",
-         "run": ["K", "V", "J", "V", "L", "V"],
+         "run": ["G", "Y", "J", "Y", "L", "V"],
          "other": true,
          "ways": [
           {
@@ -6251,7 +6252,7 @@
         },
         {
          "twist": "other",
-         "run": ["M", "R", "P", "X", "H", "Z"],
+         "run": ["Z", "X", "Q", "I", "E", "Z"],
          "other": true,
          "ways": [
           {
@@ -6267,7 +6268,7 @@
         },
         {
          "twist": "up",
-         "run": ["Q", "U", "X", "Q", "O", "R", "S"],
+         "run": ["Q", "X", "Z", "Q", "U", "X", "Q"],
          "ways": [
           {
            "steps": ["A", "K", "E"],
@@ -6278,7 +6279,7 @@
         },
         {
          "twist": "down",
-         "run": ["L", "Q", "Z", "B", "Q", "X", "Z"],
+         "run": ["Q", "O", "Q", "L", "Q", "Z", "G"],
          "ways": [
           {
            "steps": ["I", "T", "E"],
@@ -6289,7 +6290,7 @@
         },
         {
          "twist": "hands",
-         "run": ["O", "D", "P", "S", "I", "W", "I", "Q"],
+         "run": ["O", "Z", "O", "Z", "U", "Q", "N", "X"],
          "ways": [
           {
            "steps": ["I", "C", "K"],
@@ -6300,14 +6301,14 @@
         },
         {
          "twist": "call",
-         "run": ["S", "Q", "Y", "X", "Q", "X", "Z", "X"],
+         "run": ["Q", "Z", "S", "Q", "Y", "Z", "H", "Z"],
          "ways": [
           {
-           "steps": ["L", "Y"],
-           "win": "LY"
+           "steps": ["K", "O"],
+           "win": "KO"
           }
          ],
-         "aside": ["R", "I"],
+         "aside": ["V", "W"],
          "id": "6.3.8"
         }
        ]
@@ -6323,14 +6324,14 @@
      "levels": [
       {
        "id": "7.1",
-       "presses": 51,
+       "presses": 54,
        "new": [],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C", "E", "S", "P", "H", "U", "D", "W", "L", "B", "G", "K", "F", "Y", "V", "J", "X", "Z", "Q"],
        "wins": ["DOG", "BUS", "BEE", "FOX", "PIG", "EGG", "FISH", "BEAR"],
        "tasks": [
         {
          "twist": "up",
-         "run": ["LA"],
+         "run": ["US"],
          "ways": [
           {
            "steps": ["D", "OG"],
@@ -6341,7 +6342,7 @@
         },
         {
          "twist": "fork",
-         "run": ["ICK"],
+         "run": ["ILK"],
          "ways": [
           {
            "steps": ["B", "US"],
@@ -6356,7 +6357,7 @@
         },
         {
          "twist": "other",
-         "run": ["OX"],
+         "run": ["BI"],
          "other": true,
          "ways": [
           {
@@ -6372,7 +6373,7 @@
         },
         {
          "twist": "up",
-         "run": ["OX"],
+         "run": ["EDGE"],
          "ways": [
           {
            "steps": ["F", "OX"],
@@ -6383,7 +6384,7 @@
         },
         {
          "twist": "fork",
-         "run": ["ITE"],
+         "run": ["UCK"],
          "ways": [
           {
            "steps": ["P", "IG"],
@@ -6398,7 +6399,7 @@
         },
         {
          "twist": "other",
-         "run": ["OG", "AKE"],
+         "run": ["ER", "ICK"],
          "other": true,
          "ways": [
           {
@@ -6414,7 +6415,7 @@
         },
         {
          "twist": "fog",
-         "run": ["OX", "UM"],
+         "run": ["UCK", "LY"],
          "ways": [
           {
            "steps": ["F", "ISH"],
@@ -6425,28 +6426,28 @@
         },
         {
          "twist": "call",
-         "run": ["ER", "US"],
+         "run": ["LA", "KO"],
          "ways": [
           {
            "steps": ["B", "EAR"],
            "win": "BEAR"
           }
          ],
-         "aside": ["LI", "ITE"],
+         "aside": ["ILK", "AKE"],
          "id": "7.1.8"
         }
        ]
       },
       {
        "id": "7.2",
-       "presses": 79,
+       "presses": 80,
        "new": [],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C", "E", "S", "P", "H", "U", "D", "W", "L", "B", "G", "K", "F", "Y", "V", "J", "X", "Z", "Q"],
        "wins": ["MILK", "BALL", "DUCK", "CAKE", "KITE", "CHICK", "FROG", "KOALA"],
        "tasks": [
         {
          "twist": "up",
-         "run": ["ICK", "CY"],
+         "run": ["KO", "ITE"],
          "ways": [
           {
            "steps": ["M", "ILK"],
@@ -6457,7 +6458,7 @@
         },
         {
          "twist": "fork",
-         "run": ["ILK", "OG"],
+         "run": ["ER", "KO"],
          "ways": [
           {
            "steps": ["B", "ALL"],
@@ -6472,7 +6473,7 @@
         },
         {
          "twist": "other",
-         "run": ["EDGE", "ICK"],
+         "run": ["EDGE", "LY"],
          "other": true,
          "ways": [
           {
@@ -6488,7 +6489,7 @@
         },
         {
          "twist": "blind",
-         "run": ["KO", "ISH"],
+         "run": ["US", "UCK"],
          "ways": [
           {
            "steps": ["C", "AKE"],
@@ -6499,19 +6500,19 @@
         },
         {
          "twist": "lost",
-         "run": ["UM", "ER"],
+         "run": ["ISH", "CY"],
          "ways": [
           {
            "steps": ["K", "ITE"],
            "win": "KITE"
           }
          ],
-         "aside": ["AT", "ORN"],
+         "aside": ["LA", "AIN"],
          "id": "7.2.5"
         },
         {
          "twist": "fork",
-         "run": ["US", "UT", "BI"],
+         "run": ["LY", "OX", "OG"],
          "ways": [
           {
            "steps": ["CH", "ICK"],
@@ -6526,7 +6527,7 @@
         },
         {
          "twist": "other",
-         "run": ["LA", "BI", "UT"],
+         "run": ["ICK", "UT", "LY"],
          "other": true,
          "ways": [
           {
@@ -6542,28 +6543,28 @@
         },
         {
          "twist": "call",
-         "run": ["OX", "UT", "OG"],
+         "run": ["IG", "UCK", "US"],
          "ways": [
           {
            "steps": ["KO", "A", "LA"],
            "win": "KOALA"
           }
          ],
-         "aside": ["OM", "EM"],
+         "aside": ["SH", "EDGE"],
          "id": "7.2.8"
         }
        ]
       },
       {
        "id": "7.3",
-       "presses": 111,
+       "presses": 107,
        "new": [],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C", "E", "S", "P", "H", "U", "D", "W", "L", "B", "G", "K", "F", "Y", "V", "J", "X", "Z", "Q"],
        "wins": ["BALLOON", "BUNNY", "BUTTERFLY", "TIGER", "FLOWER", "BICYCLE", "HEDGEHOG", "UMBRELLA"],
        "tasks": [
         {
          "twist": "blind",
-         "run": ["ISH", "UT"],
+         "run": ["BI", "CY"],
          "ways": [
           {
            "steps": ["B", "ALL", "OON"],
@@ -6574,7 +6575,7 @@
         },
         {
          "twist": "fork",
-         "run": ["ITE", "ALL"],
+         "run": ["GG", "UM"],
          "ways": [
           {
            "steps": ["B", "UN", "N", "Y"],
@@ -6589,7 +6590,7 @@
         },
         {
          "twist": "other",
-         "run": ["OX", "CY"],
+         "run": ["IG", "BI"],
          "other": true,
          "ways": [
           {
@@ -6605,19 +6606,19 @@
         },
         {
          "twist": "lost",
-         "run": ["ICK", "GG"],
+         "run": ["IG", "EDGE"],
          "ways": [
           {
            "steps": ["T", "I", "G", "ER"],
            "win": "TIGER"
           }
          ],
-         "aside": ["LI", "WH"],
+         "aside": ["ON", "UM"],
          "id": "7.3.4"
         },
         {
          "twist": "fog",
-         "run": ["AKE", "ILK"],
+         "run": ["EDGE", "IG"],
          "ways": [
           {
            "steps": ["F", "L", "OW", "ER"],
@@ -6628,7 +6629,7 @@
         },
         {
          "twist": "fork",
-         "run": ["AKE", "ITE", "LY"],
+         "run": ["LY", "ALL", "ITE"],
          "ways": [
           {
            "steps": ["BI", "CY", "C", "LE"],
@@ -6643,7 +6644,7 @@
         },
         {
          "twist": "other",
-         "run": ["LA", "EDGE", "LA"],
+         "run": ["KO", "EDGE", "OX"],
          "other": true,
          "ways": [
           {
@@ -6659,14 +6660,14 @@
         },
         {
          "twist": "call",
-         "run": ["CY", "EDGE", "AKE"],
+         "run": ["ISH", "UM", "BI"],
          "ways": [
           {
            "steps": ["UM", "B", "R", "EL", "LA"],
            "win": "UMBRELLA"
           }
          ],
-         "aside": ["OR", "IG"],
+         "aside": ["ON", "DA"],
          "id": "7.3.8"
         }
        ]
@@ -6682,14 +6683,14 @@
      "levels": [
       {
        "id": "8.1",
-       "presses": 258,
+       "presses": 255,
        "new": [],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C", "E", "S", "P", "H", "U", "D", "W", "L", "B", "G", "K", "F", "Y", "V", "J", "X", "Z", "Q"],
        "wins": ["THREE BALLS AND A STAR", "A BIG WHALE AND A SMALL FISH", "A BIG FISH AND A SMALL WHALE", "A BALL AND THREE STARS", "TWO BALLS AND TWO STARS", "A BIG WHALE AND A SMALL SHIP"],
        "tasks": [
         {
          "twist": "up",
-         "run": ["PANDA"],
+         "run": ["KOALA"],
          "ways": [
           {
            "steps": ["THREE", "BALLS", "AND", "A", "STAR"],
@@ -6706,7 +6707,7 @@
         },
         {
          "twist": "fork",
-         "run": ["DOG"],
+         "run": ["TIGER"],
          "ways": [
           {
            "steps": ["A", "BIG", "WHALE", "AND", "A", "SMALL", "FISH"],
@@ -6734,7 +6735,7 @@
         {
          "twist": "other",
          "other": true,
-         "run": ["COW"],
+         "run": ["CAR"],
          "ways": [
           {
            "steps": ["A", "BIG", "WHALE", "AND", "A", "SMALL", "FISH"],
@@ -6761,7 +6762,7 @@
         },
         {
          "twist": "up",
-         "run": ["FLOWER"],
+         "run": ["CHICK"],
          "ways": [
           {
            "steps": ["A", "BALL", "AND", "THREE", "STARS"],
@@ -6778,7 +6779,7 @@
         },
         {
          "twist": "fork",
-         "run": ["BALL", "CHICK"],
+         "run": ["DAD", "COW"],
          "ways": [
           {
            "steps": ["TWO", "BALLS", "AND", "TWO", "STARS"],
@@ -6806,7 +6807,7 @@
         {
          "twist": "other",
          "other": true,
-         "run": ["LEMON", "CORN"],
+         "run": ["KOALA", "DAD"],
          "ways": [
           {
            "steps": ["TWO", "BALLS", "AND", "TWO", "STARS"],
@@ -6833,7 +6834,7 @@
         },
         {
          "twist": "lost",
-         "run": ["BUNNY", "FLOWER"],
+         "run": ["SUN", "BUNNY"],
          "ways": [
           {
            "steps": ["A", "BIG", "WHALE", "AND", "A", "SMALL", "SHIP"],
@@ -6846,12 +6847,12 @@
            "helpers": ["A", "BIG", "AND", "A", "SMALL"]
           }
          ],
-         "aside": ["CARROT", "DUCK"],
+         "aside": ["HORSE", "EGG"],
          "id": "8.1.7"
         },
         {
          "twist": "call",
-         "run": ["SHIP", "MOON"],
+         "run": ["TOMATO", "CHICK"],
          "ways": [
           {
            "steps": ["A", "BALL", "AND", "THREE", "STARS"],
@@ -6864,21 +6865,21 @@
            "helpers": ["A", "AND", "THREE"]
           }
          ],
-         "aside": ["CHICK", "MILK"],
+         "aside": ["WHALE", "CAT"],
          "id": "8.1.8"
         }
        ]
       },
       {
        "id": "8.2",
-       "presses": 286,
+       "presses": 281,
        "new": [],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C", "E", "S", "P", "H", "U", "D", "W", "L", "B", "G", "K", "F", "Y", "V", "J", "X", "Z", "Q"],
        "wins": ["THE FOX RIDES IN A CAR", "AT NIGHT WE SEE THE MOON AND A STAR", "BY DAY WE SEE THE SUN AND A CLOUD", "THE FOX RIDES A BICYCLE", "THE RABBIT RIDES A BICYCLE", "AT NIGHT WE SEE THE MOON AND A CLOUD"],
        "tasks": [
         {
          "twist": "up",
-         "run": ["WHALE"],
+         "run": ["TOMATO"],
          "ways": [
           {
            "steps": ["THE", "FOX", "RIDES", "IN", "A", "CAR"],
@@ -6895,7 +6896,7 @@
         },
         {
          "twist": "fork",
-         "run": ["TIGER"],
+         "run": ["BEE"],
          "ways": [
           {
            "steps": ["AT", "NIGHT", "WE", "SEE", "THE", "MOON", "AND", "A", "STAR"],
@@ -6922,7 +6923,7 @@
         {
          "twist": "other",
          "other": true,
-         "run": ["COW"],
+         "run": ["MELON"],
          "ways": [
           {
            "steps": ["AT", "NIGHT", "WE", "SEE", "THE", "MOON", "AND", "A", "STAR"],
@@ -6948,7 +6949,7 @@
         },
         {
          "twist": "fog",
-         "run": ["BUNNY"],
+         "run": ["CORN"],
          "ways": [
           {
            "steps": ["THE", "FOX", "RIDES", "A", "BICYCLE"],
@@ -6965,7 +6966,7 @@
         },
         {
          "twist": "fork",
-         "run": ["CHEESE", "BEAR"],
+         "run": ["STAR", "MILK"],
          "ways": [
           {
            "steps": ["THE", "RABBIT", "RIDES", "A", "BICYCLE"],
@@ -6992,7 +6993,7 @@
         {
          "twist": "other",
          "other": true,
-         "run": ["BUS", "DUCK"],
+         "run": ["HORSE", "BEAR"],
          "ways": [
           {
            "steps": ["THE", "RABBIT", "RIDES", "A", "BICYCLE"],
@@ -7018,7 +7019,7 @@
         },
         {
          "twist": "blind",
-         "run": ["TOMATO", "KITE"],
+         "run": ["CAKE", "SUN"],
          "ways": [
           {
            "steps": ["AT", "NIGHT", "WE", "SEE", "THE", "MOON", "AND", "A", "CLOUD"],
@@ -7034,7 +7035,7 @@
         },
         {
          "twist": "call",
-         "run": ["PIG", "MELON"],
+         "run": ["CAT", "DAD"],
          "ways": [
           {
            "steps": ["THE", "FOX", "RIDES", "IN", "A", "CAR"],
@@ -7047,7 +7048,7 @@
            "helpers": ["THE", "RIDES", "IN", "A"]
           }
          ],
-         "aside": ["OWL", "KOALA"],
+         "aside": ["DOG", "BEAR"],
          "id": "8.2.8"
         }
        ]
@@ -7061,7 +7062,7 @@
        "tasks": [
         {
          "twist": "fork",
-         "run": ["CAKE"],
+         "run": ["SUN"],
          "ways": [
           {
            "steps": ["THE", "BEE", "FLIES", "TO", "THE", "FLOWER"],
@@ -7089,7 +7090,7 @@
         {
          "twist": "other",
          "other": true,
-         "run": ["CHEESE"],
+         "run": ["PANDA"],
          "ways": [
           {
            "steps": ["THE", "BEE", "FLIES", "TO", "THE", "FLOWER"],
@@ -7116,7 +7117,7 @@
         },
         {
          "twist": "lost",
-         "run": ["DOG"],
+         "run": ["TRAIN"],
          "ways": [
           {
            "steps": ["THE", "BEE", "FLIES", "TO", "THE", "TREE"],
@@ -7129,12 +7130,12 @@
            "helpers": ["THE", "FLIES", "TO", "THE"]
           }
          ],
-         "aside": ["APPLE", "PEAR"],
+         "aside": ["MELON", "CAR"],
          "id": "8.3.3"
         },
         {
          "twist": "fork",
-         "run": ["WHALE"],
+         "run": ["TRAIN"],
          "ways": [
           {
            "steps": ["IT", "RAINS", "AND", "THE", "HEDGEHOG", "HAS", "AN", "UMBRELLA"],
@@ -7161,7 +7162,7 @@
         {
          "twist": "other",
          "other": true,
-         "run": ["HOUSE", "PANDA"],
+         "run": ["TRAIN", "TREE"],
          "ways": [
           {
            "steps": ["IT", "RAINS", "AND", "THE", "HEDGEHOG", "HAS", "AN", "UMBRELLA"],
@@ -7187,7 +7188,7 @@
         },
         {
          "twist": "blind",
-         "run": ["TIGER", "BALL"],
+         "run": ["CHICK", "TURTLE"],
          "ways": [
           {
            "steps": ["THE", "SUN", "SHINES", "AND", "THE", "HEDGEHOG", "HAS", "AN", "UMBRELLA"],
@@ -7205,7 +7206,7 @@
         },
         {
          "twist": "fog",
-         "run": ["FOX", "PEAR"],
+         "run": ["TURTLE", "CAR"],
          "ways": [
           {
            "steps": ["THE", "BEE", "FLIES", "TO", "THE", "TREE"],
@@ -7222,7 +7223,7 @@
         },
         {
          "twist": "call",
-         "run": ["TURTLE", "CORN"],
+         "run": ["KITE", "PIG"],
          "ways": [
           {
            "steps": ["THE", "BEE", "FLIES", "TO", "THE", "FLOWER"],
@@ -7235,7 +7236,7 @@
            "helpers": ["THE", "FLIES", "TO", "THE"]
           }
          ],
-         "aside": ["APPLE", "MELON"],
+         "aside": ["PIG", "HOUSE"],
          "id": "8.3.8"
         }
        ]
@@ -7251,10 +7252,10 @@
      "levels": [
       {
        "id": "9.1",
-       "presses": 376,
+       "presses": 424,
        "new": [],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C", "E", "S", "P", "H", "U", "D", "W", "L", "B", "G", "K", "F", "Y", "V", "J", "X", "Z", "Q"],
-       "wins": ["THE CAT IS ON THE CAR. THE FOX RIDES IN A CAR.", "TWO APPLES AND A PEAR. AN APPLE AND TWO PEARS.", "THREE BALLS AND A STAR. A BALL AND THREE STARS.", "THE OWL IS ON THE TREE. THE BEE FLIES TO THE TREE.", "TWO BALLS AND TWO STARS. THREE BALLS AND A STAR.", "TWO BALLS AND TWO STARS. A BALL AND THREE STARS.", "THE CAT IS UNDER THE CAR. THE FOX RIDES IN A CAR.", "TWO APPLES AND TWO PEARS. AN APPLE AND TWO PEARS."],
+       "wins": ["THE CAT IS ON THE CAR. THE FOX RIDES IN A CAR.", "TWO APPLES AND A PEAR. AN APPLE AND TWO PEARS.", "THREE BALLS AND A STAR. A BALL AND THREE STARS.", "THE OWL IS ON THE TREE. THE BEE FLIES TO THE TREE.", "THE FOX RIDES A BICYCLE. THE RABBIT RIDES A BICYCLE.", "A WHALE SWIMS UNDER THE SHIP. A BIG WHALE AND A SMALL FISH.", "TWO BALLS AND TWO STARS. AT NIGHT WE SEE THE MOON AND A STAR.", "THE BEE FLIES TO THE FLOWER. THE BUTTERFLY FLIES TO THE FLOWER."],
        "tasks": [
         {
          "twist": "up",
@@ -7320,14 +7321,14 @@
          "run": [],
          "ways": [
           {
-           "steps": ["TWO BALLS AND TWO STARS", "THREE BALLS AND A STAR"],
-           "win": "TWO BALLS AND TWO STARS. THREE BALLS AND A STAR.",
-           "scene": ["6.2", "6.0"]
+           "steps": ["THE FOX RIDES A BICYCLE", "THE RABBIT RIDES A BICYCLE"],
+           "win": "THE FOX RIDES A BICYCLE. THE RABBIT RIDES A BICYCLE.",
+           "scene": ["7.0", "7.1"]
           },
           {
-           "steps": ["TWO BALLS AND TWO STARS", "A BALL AND THREE STARS"],
-           "win": "TWO BALLS AND TWO STARS. A BALL AND THREE STARS.",
-           "scene": ["6.2", "6.1"]
+           "steps": ["A WHALE SWIMS UNDER THE SHIP", "A BIG WHALE AND A SMALL FISH"],
+           "win": "A WHALE SWIMS UNDER THE SHIP. A BIG WHALE AND A SMALL FISH.",
+           "scene": ["9.1", "2.0"]
           }
          ],
          "id": "9.1.5"
@@ -7338,14 +7339,14 @@
          "run": [],
          "ways": [
           {
-           "steps": ["TWO BALLS AND TWO STARS", "THREE BALLS AND A STAR"],
-           "win": "TWO BALLS AND TWO STARS. THREE BALLS AND A STAR.",
-           "scene": ["6.2", "6.0"]
+           "steps": ["THE FOX RIDES A BICYCLE", "THE RABBIT RIDES A BICYCLE"],
+           "win": "THE FOX RIDES A BICYCLE. THE RABBIT RIDES A BICYCLE.",
+           "scene": ["7.0", "7.1"]
           },
           {
-           "steps": ["TWO BALLS AND TWO STARS", "A BALL AND THREE STARS"],
-           "win": "TWO BALLS AND TWO STARS. A BALL AND THREE STARS.",
-           "scene": ["6.2", "6.1"]
+           "steps": ["A WHALE SWIMS UNDER THE SHIP", "A BIG WHALE AND A SMALL FISH"],
+           "win": "A WHALE SWIMS UNDER THE SHIP. A BIG WHALE AND A SMALL FISH.",
+           "scene": ["9.1", "2.0"]
           }
          ],
          "id": "9.1.6"
@@ -7355,9 +7356,9 @@
          "run": [],
          "ways": [
           {
-           "steps": ["THE CAT IS UNDER THE CAR", "THE FOX RIDES IN A CAR"],
-           "win": "THE CAT IS UNDER THE CAR. THE FOX RIDES IN A CAR.",
-           "scene": ["0.1", "7.2"]
+           "steps": ["TWO BALLS AND TWO STARS", "AT NIGHT WE SEE THE MOON AND A STAR"],
+           "win": "TWO BALLS AND TWO STARS. AT NIGHT WE SEE THE MOON AND A STAR.",
+           "scene": ["6.2", "11.0"]
           }
          ],
          "id": "9.1.7"
@@ -7367,9 +7368,9 @@
          "run": [],
          "ways": [
           {
-           "steps": ["TWO APPLES AND TWO PEARS", "AN APPLE AND TWO PEARS"],
-           "win": "TWO APPLES AND TWO PEARS. AN APPLE AND TWO PEARS.",
-           "scene": ["1.2", "1.1"]
+           "steps": ["THE BEE FLIES TO THE FLOWER", "THE BUTTERFLY FLIES TO THE FLOWER"],
+           "win": "THE BEE FLIES TO THE FLOWER. THE BUTTERFLY FLIES TO THE FLOWER.",
+           "scene": ["8.0", "8.1"]
           }
          ],
          "id": "9.1.8"
@@ -7378,19 +7379,19 @@
       },
       {
        "id": "9.2",
-       "presses": 379,
+       "presses": 437,
        "new": [],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C", "E", "S", "P", "H", "U", "D", "W", "L", "B", "G", "K", "F", "Y", "V", "J", "X", "Z", "Q"],
-       "wins": ["THE OWL IS ON THE TREE. THE BEE FLIES TO THE TREE.", "THE CAT IS ON THE CAR. THE FOX RIDES IN A CAR.", "TWO APPLES AND A PEAR. AN APPLE AND TWO PEARS.", "THE CAT IS UNDER THE CAR. THE FOX RIDES IN A CAR.", "TWO APPLES AND TWO PEARS. AN APPLE AND TWO PEARS.", "THREE BALLS AND A STAR. A BALL AND THREE STARS.", "TWO BALLS AND TWO STARS. THREE BALLS AND A STAR."],
+       "wins": ["THE CAT IS UNDER THE CAR. THE FOX RIDES IN A CAR.", "TWO APPLES AND TWO PEARS. AN APPLE AND TWO PEARS.", "THE OWL IS UNDER THE TREE. THE BEE FLIES TO THE TREE.", "A BIG FISH AND A SMALL WHALE. A WHALE SWIMS UNDER THE SHIP.", "A BIG WHALE AND A SMALL SHIP. A WHALE SWIMS UNDER THE SHIP.", "THREE BALLS AND A STAR. A BALL AND THREE STARS.", "THE FOX RIDES A BICYCLE. THE RABBIT RIDES A BICYCLE.", "TWO BALLS AND TWO STARS. AT NIGHT WE SEE THE MOON AND A STAR."],
        "tasks": [
         {
          "twist": "up",
          "run": [],
          "ways": [
           {
-           "steps": ["THE OWL IS ON THE TREE", "THE BEE FLIES TO THE TREE"],
-           "win": "THE OWL IS ON THE TREE. THE BEE FLIES TO THE TREE.",
-           "scene": ["3.0", "8.2"]
+           "steps": ["THE CAT IS UNDER THE CAR", "THE FOX RIDES IN A CAR"],
+           "win": "THE CAT IS UNDER THE CAR. THE FOX RIDES IN A CAR.",
+           "scene": ["0.1", "7.2"]
           }
          ],
          "id": "9.2.1"
@@ -7400,14 +7401,14 @@
          "run": [],
          "ways": [
           {
-           "steps": ["THE CAT IS ON THE CAR", "THE FOX RIDES IN A CAR"],
-           "win": "THE CAT IS ON THE CAR. THE FOX RIDES IN A CAR.",
-           "scene": ["0.0", "7.2"]
+           "steps": ["TWO APPLES AND TWO PEARS", "AN APPLE AND TWO PEARS"],
+           "win": "TWO APPLES AND TWO PEARS. AN APPLE AND TWO PEARS.",
+           "scene": ["1.2", "1.1"]
           },
           {
-           "steps": ["TWO APPLES AND A PEAR", "AN APPLE AND TWO PEARS"],
-           "win": "TWO APPLES AND A PEAR. AN APPLE AND TWO PEARS.",
-           "scene": ["1.0", "1.1"]
+           "steps": ["THE OWL IS UNDER THE TREE", "THE BEE FLIES TO THE TREE"],
+           "win": "THE OWL IS UNDER THE TREE. THE BEE FLIES TO THE TREE.",
+           "scene": ["3.1", "8.2"]
           }
          ],
          "id": "9.2.2"
@@ -7418,14 +7419,14 @@
          "run": [],
          "ways": [
           {
-           "steps": ["THE CAT IS ON THE CAR", "THE FOX RIDES IN A CAR"],
-           "win": "THE CAT IS ON THE CAR. THE FOX RIDES IN A CAR.",
-           "scene": ["0.0", "7.2"]
+           "steps": ["TWO APPLES AND TWO PEARS", "AN APPLE AND TWO PEARS"],
+           "win": "TWO APPLES AND TWO PEARS. AN APPLE AND TWO PEARS.",
+           "scene": ["1.2", "1.1"]
           },
           {
-           "steps": ["TWO APPLES AND A PEAR", "AN APPLE AND TWO PEARS"],
-           "win": "TWO APPLES AND A PEAR. AN APPLE AND TWO PEARS.",
-           "scene": ["1.0", "1.1"]
+           "steps": ["THE OWL IS UNDER THE TREE", "THE BEE FLIES TO THE TREE"],
+           "win": "THE OWL IS UNDER THE TREE. THE BEE FLIES TO THE TREE.",
+           "scene": ["3.1", "8.2"]
           }
          ],
          "id": "9.2.3"
@@ -7435,9 +7436,9 @@
          "run": [],
          "ways": [
           {
-           "steps": ["THE CAT IS UNDER THE CAR", "THE FOX RIDES IN A CAR"],
-           "win": "THE CAT IS UNDER THE CAR. THE FOX RIDES IN A CAR.",
-           "scene": ["0.1", "7.2"]
+           "steps": ["A BIG FISH AND A SMALL WHALE", "A WHALE SWIMS UNDER THE SHIP"],
+           "win": "A BIG FISH AND A SMALL WHALE. A WHALE SWIMS UNDER THE SHIP.",
+           "scene": ["2.1", "9.1"]
           }
          ],
          "id": "9.2.4"
@@ -7447,9 +7448,9 @@
          "run": [],
          "ways": [
           {
-           "steps": ["TWO APPLES AND TWO PEARS", "AN APPLE AND TWO PEARS"],
-           "win": "TWO APPLES AND TWO PEARS. AN APPLE AND TWO PEARS.",
-           "scene": ["1.2", "1.1"]
+           "steps": ["A BIG WHALE AND A SMALL SHIP", "A WHALE SWIMS UNDER THE SHIP"],
+           "win": "A BIG WHALE AND A SMALL SHIP. A WHALE SWIMS UNDER THE SHIP.",
+           "scene": ["2.2", "9.1"]
           },
           {
            "steps": ["THREE BALLS AND A STAR", "A BALL AND THREE STARS"],
@@ -7465,9 +7466,9 @@
          "run": [],
          "ways": [
           {
-           "steps": ["TWO APPLES AND TWO PEARS", "AN APPLE AND TWO PEARS"],
-           "win": "TWO APPLES AND TWO PEARS. AN APPLE AND TWO PEARS.",
-           "scene": ["1.2", "1.1"]
+           "steps": ["A BIG WHALE AND A SMALL SHIP", "A WHALE SWIMS UNDER THE SHIP"],
+           "win": "A BIG WHALE AND A SMALL SHIP. A WHALE SWIMS UNDER THE SHIP.",
+           "scene": ["2.2", "9.1"]
           },
           {
            "steps": ["THREE BALLS AND A STAR", "A BALL AND THREE STARS"],
@@ -7482,22 +7483,22 @@
          "run": [],
          "ways": [
           {
-           "steps": ["THE OWL IS ON THE TREE", "THE BEE FLIES TO THE TREE"],
-           "win": "THE OWL IS ON THE TREE. THE BEE FLIES TO THE TREE.",
-           "scene": ["3.0", "8.2"]
+           "steps": ["THE FOX RIDES A BICYCLE", "THE RABBIT RIDES A BICYCLE"],
+           "win": "THE FOX RIDES A BICYCLE. THE RABBIT RIDES A BICYCLE.",
+           "scene": ["7.0", "7.1"]
           }
          ],
          "id": "9.2.7"
         },
         {
          "twist": "lost",
-         "aside": ["AT NIGHT WE SEE THE MOON AND A CLOUD", "IT RAINS AND THE HEDGEHOG HAS AN UMBRELLA"],
+         "aside": ["IT RAINS AND THERE IS NO UMBRELLA", "BY DAY WE SEE THE SUN AND A CLOUD"],
          "run": [],
          "ways": [
           {
-           "steps": ["TWO BALLS AND TWO STARS", "THREE BALLS AND A STAR"],
-           "win": "TWO BALLS AND TWO STARS. THREE BALLS AND A STAR.",
-           "scene": ["6.2", "6.0"]
+           "steps": ["TWO BALLS AND TWO STARS", "AT NIGHT WE SEE THE MOON AND A STAR"],
+           "win": "TWO BALLS AND TWO STARS. AT NIGHT WE SEE THE MOON AND A STAR.",
+           "scene": ["6.2", "11.0"]
           }
          ],
          "id": "9.2.8"
@@ -7506,19 +7507,19 @@
       },
       {
        "id": "9.3",
-       "presses": 365,
+       "presses": 386,
        "new": [],
        "opened": ["A", "T", "N", "O", "M", "I", "R", "C", "E", "S", "P", "H", "U", "D", "W", "L", "B", "G", "K", "F", "Y", "V", "J", "X", "Z", "Q"],
-       "wins": ["THE CAT IS ON THE CAR. THE FOX RIDES IN A CAR.", "TWO APPLES AND A PEAR. AN APPLE AND TWO PEARS.", "A BALL AND THREE STARS. TWO BALLS AND TWO STARS.", "THE OWL IS ON THE TREE. THE BEE FLIES TO THE TREE.", "THE CAT IS UNDER THE CAR. THE FOX RIDES IN A CAR.", "TWO APPLES AND TWO PEARS. AN APPLE AND TWO PEARS.", "THREE BALLS AND A STAR. A BALL AND THREE STARS.", "home"],
+       "wins": ["THE BEE FLIES TO THE FLOWER. THE BUTTERFLY FLIES TO THE FLOWER.", "THE CAT IS ON THE CAR. THE FOX RIDES IN A CAR.", "TWO APPLES AND A PEAR. AN APPLE AND TWO PEARS.", "THE OWL IS ON THE TREE. THE BEE FLIES TO THE TREE.", "THE CAT IS UNDER THE CAR. THE FOX RIDES IN A CAR.", "TWO APPLES AND TWO PEARS. AN APPLE AND TWO PEARS.", "THE OWL IS UNDER THE TREE. THE BEE FLIES TO THE TREE.", "home"],
        "tasks": [
         {
          "twist": "blind",
          "run": [],
          "ways": [
           {
-           "steps": ["THE CAT IS ON THE CAR", "THE FOX RIDES IN A CAR"],
-           "win": "THE CAT IS ON THE CAR. THE FOX RIDES IN A CAR.",
-           "scene": ["0.0", "7.2"]
+           "steps": ["THE BEE FLIES TO THE FLOWER", "THE BUTTERFLY FLIES TO THE FLOWER"],
+           "win": "THE BEE FLIES TO THE FLOWER. THE BUTTERFLY FLIES TO THE FLOWER.",
+           "scene": ["8.0", "8.1"]
           }
          ],
          "id": "9.3.1"
@@ -7528,14 +7529,14 @@
          "run": [],
          "ways": [
           {
+           "steps": ["THE CAT IS ON THE CAR", "THE FOX RIDES IN A CAR"],
+           "win": "THE CAT IS ON THE CAR. THE FOX RIDES IN A CAR.",
+           "scene": ["0.0", "7.2"]
+          },
+          {
            "steps": ["TWO APPLES AND A PEAR", "AN APPLE AND TWO PEARS"],
            "win": "TWO APPLES AND A PEAR. AN APPLE AND TWO PEARS.",
            "scene": ["1.0", "1.1"]
-          },
-          {
-           "steps": ["A BALL AND THREE STARS", "TWO BALLS AND TWO STARS"],
-           "win": "A BALL AND THREE STARS. TWO BALLS AND TWO STARS.",
-           "scene": ["6.1", "6.2"]
           }
          ],
          "id": "9.3.2"
@@ -7546,14 +7547,14 @@
          "run": [],
          "ways": [
           {
+           "steps": ["THE CAT IS ON THE CAR", "THE FOX RIDES IN A CAR"],
+           "win": "THE CAT IS ON THE CAR. THE FOX RIDES IN A CAR.",
+           "scene": ["0.0", "7.2"]
+          },
+          {
            "steps": ["TWO APPLES AND A PEAR", "AN APPLE AND TWO PEARS"],
            "win": "TWO APPLES AND A PEAR. AN APPLE AND TWO PEARS.",
            "scene": ["1.0", "1.1"]
-          },
-          {
-           "steps": ["A BALL AND THREE STARS", "TWO BALLS AND TWO STARS"],
-           "win": "A BALL AND THREE STARS. TWO BALLS AND TWO STARS.",
-           "scene": ["6.1", "6.2"]
           }
          ],
          "id": "9.3.3"
@@ -7572,7 +7573,7 @@
         },
         {
          "twist": "lost",
-         "aside": ["BY DAY WE SEE THE SUN AND A CLOUD", "AN APPLE AND TWO PEARS"],
+         "aside": ["AN APPLE AND TWO PEARS", "IT RAINS AND THERE IS NO UMBRELLA"],
          "run": [],
          "ways": [
           {
@@ -7593,9 +7594,9 @@
            "scene": ["1.2", "1.1"]
           },
           {
-           "steps": ["THREE BALLS AND A STAR", "A BALL AND THREE STARS"],
-           "win": "THREE BALLS AND A STAR. A BALL AND THREE STARS.",
-           "scene": ["6.0", "6.1"]
+           "steps": ["THE OWL IS UNDER THE TREE", "THE BEE FLIES TO THE TREE"],
+           "win": "THE OWL IS UNDER THE TREE. THE BEE FLIES TO THE TREE.",
+           "scene": ["3.1", "8.2"]
           }
          ],
          "id": "9.3.6"
@@ -7611,9 +7612,9 @@
            "scene": ["1.2", "1.1"]
           },
           {
-           "steps": ["THREE BALLS AND A STAR", "A BALL AND THREE STARS"],
-           "win": "THREE BALLS AND A STAR. A BALL AND THREE STARS.",
-           "scene": ["6.0", "6.1"]
+           "steps": ["THE OWL IS UNDER THE TREE", "THE BEE FLIES TO THE TREE"],
+           "win": "THE OWL IS UNDER THE TREE. THE BEE FLIES TO THE TREE.",
+           "scene": ["3.1", "8.2"]
           }
          ],
          "id": "9.3.7"
@@ -7794,7 +7795,7 @@
         },
         {
          "twist": "other",
-         "run": ["O", "T", "O"],
+         "run": ["N", "T", "O"],
          "other": true,
          "ways": [
           {
@@ -7810,7 +7811,7 @@
         },
         {
          "twist": "hands",
-         "run": ["O", "T", "N", "A", "N"],
+         "run": ["O", "A", "N", "A", "O"],
          "ways": [
           {
            "steps": ["A", "N"],
@@ -7821,14 +7822,14 @@
         },
         {
          "twist": "call",
-         "run": ["N", "A", "N", "A", "T"],
+         "run": ["T", "A", "O", "T", "A"],
          "ways": [
           {
-           "steps": ["A", "T"],
-           "win": "AT"
+           "steps": ["N", "O"],
+           "win": "NO"
           }
          ],
-         "aside": ["O", "N"],
+         "aside": ["T", "A"],
          "id": "1.1.8"
         }
        ]
@@ -7890,7 +7891,7 @@
         },
         {
          "twist": "other",
-         "run": ["N", "A", "I", "R"],
+         "run": ["I", "N", "R", "I"],
          "other": true,
          "ways": [
           {
@@ -8008,7 +8009,7 @@
         },
         {
          "twist": "other",
-         "run": ["K", "E", "I", "E"],
+         "run": ["K", "E", "K", "E"],
          "other": true,
          "ways": [
           {
@@ -8098,7 +8099,7 @@
         },
         {
          "twist": "fork",
-         "run": ["TE"],
+         "run": ["NE"],
          "ways": [
           {
            "steps": ["IT"],
@@ -8113,7 +8114,7 @@
         },
         {
          "twist": "other",
-         "run": ["RO"],
+         "run": ["KE"],
          "other": true,
          "ways": [
           {
@@ -8140,7 +8141,7 @@
         },
         {
          "twist": "fork",
-         "run": ["RO"],
+         "run": ["KI"],
          "ways": [
           {
            "steps": ["OT"],
@@ -8155,7 +8156,7 @@
         },
         {
          "twist": "other",
-         "run": ["NA", "AN"],
+         "run": ["NA", "RI"],
          "other": true,
          "ways": [
           {
@@ -8196,10 +8197,10 @@
       },
       {
        "id": "2.2",
-       "presses": 60,
+       "presses": 61,
        "new": [],
        "opened": ["O", "T", "A", "N", "I", "R", "E", "K"],
-       "wins": ["ARI", "NON", "ONA", "OT", "IT", "KIT", "NOK"],
+       "wins": ["ARI", "NON", "ONA", "OT", "IT"],
        "tasks": [
         {
          "twist": "up",
@@ -8229,7 +8230,7 @@
         },
         {
          "twist": "other",
-         "run": ["KA", "AN"],
+         "run": ["KA", "IT"],
          "other": true,
          "ways": [
           {
@@ -8245,82 +8246,82 @@
         },
         {
          "twist": "blind",
-         "run": ["NI", "RO"],
-         "ways": [
-          {
-           "steps": ["OT"],
-           "win": "OT"
-          }
-         ],
-         "id": "2.2.4"
-        },
-        {
-         "twist": "lost",
-         "run": ["KA", "NI"],
-         "ways": [
-          {
-           "steps": ["IT"],
-           "win": "IT"
-          }
-         ],
-         "aside": ["AR", "RO"],
-         "id": "2.2.5"
-        },
-        {
-         "twist": "fork",
-         "run": ["NA", "TO", "AT"],
-         "ways": [
-          {
-           "steps": ["KI", "T"],
-           "win": "KIT"
-          },
-          {
-           "steps": ["NO", "K"],
-           "win": "NOK"
-          }
-         ],
-         "id": "2.2.6"
-        },
-        {
-         "twist": "other",
-         "run": ["AN", "OT", "TO"],
-         "other": true,
-         "ways": [
-          {
-           "steps": ["KI", "T"],
-           "win": "KIT"
-          },
-          {
-           "steps": ["NO", "K"],
-           "win": "NOK"
-          }
-         ],
-         "id": "2.2.7"
-        },
-        {
-         "twist": "call",
-         "run": ["AR", "TE", "TO"],
+         "run": ["NI", "KO"],
          "ways": [
           {
            "steps": ["A", "RI"],
            "win": "ARI"
           }
          ],
-         "aside": ["NE", "KI"],
+         "id": "2.2.4"
+        },
+        {
+         "twist": "lost",
+         "run": ["AR", "RO"],
+         "ways": [
+          {
+           "steps": ["NO", "N"],
+           "win": "NON"
+          }
+         ],
+         "aside": ["TA", "IT"],
+         "id": "2.2.5"
+        },
+        {
+         "twist": "fork",
+         "run": ["AT", "RA", "RI"],
+         "ways": [
+          {
+           "steps": ["O", "NA"],
+           "win": "ONA"
+          },
+          {
+           "steps": ["OT"],
+           "win": "OT"
+          }
+         ],
+         "id": "2.2.6"
+        },
+        {
+         "twist": "other",
+         "run": ["AN", "NA", "TO"],
+         "other": true,
+         "ways": [
+          {
+           "steps": ["O", "NA"],
+           "win": "ONA"
+          },
+          {
+           "steps": ["OT"],
+           "win": "OT"
+          }
+         ],
+         "id": "2.2.7"
+        },
+        {
+         "twist": "call",
+         "run": ["TO", "AN", "OT"],
+         "ways": [
+          {
+           "steps": ["IT"],
+           "win": "IT"
+          }
+         ],
+         "aside": ["TA", "KA"],
          "id": "2.2.8"
         }
        ]
       },
       {
        "id": "2.3",
-       "presses": 66,
+       "presses": 75,
        "new": [],
        "opened": ["O", "T", "A", "N", "I", "R", "E", "K"],
-       "wins": ["OTA", "TORT", "RAKETA", "NON", "ONA", "OT", "IT", "KIT"],
+       "wins": ["OTA", "TORT", "RAKETA", "KIT", "NOK"],
        "tasks": [
         {
          "twist": "blind",
-         "run": ["RI", "KO"],
+         "run": ["TO", "NA"],
          "ways": [
           {
            "steps": ["O", "TA"],
@@ -8331,7 +8332,7 @@
         },
         {
          "twist": "fork",
-         "run": ["KO", "RI"],
+         "run": ["TE", "AN"],
          "ways": [
           {
            "steps": ["TO", "R", "T"],
@@ -8346,7 +8347,7 @@
         },
         {
          "twist": "other",
-         "run": ["AT", "TE"],
+         "run": ["NA", "AR"],
          "other": true,
          "ways": [
           {
@@ -8362,68 +8363,68 @@
         },
         {
          "twist": "lost",
-         "run": ["NA", "TO"],
+         "run": ["TE", "TA"],
          "ways": [
           {
-           "steps": ["NO", "N"],
-           "win": "NON"
+           "steps": ["O", "TA"],
+           "win": "OTA"
           }
          ],
-         "aside": ["AR", "TE"],
+         "aside": ["KO", "AR"],
          "id": "2.3.4"
         },
         {
          "twist": "fog",
-         "run": ["AT", "RA"],
+         "run": ["NO", "NI"],
          "ways": [
           {
-           "steps": ["O", "NA"],
-           "win": "ONA"
+           "steps": ["TO", "R", "T"],
+           "win": "TORT"
           }
          ],
          "id": "2.3.5"
         },
         {
          "twist": "fork",
-         "run": ["NI", "RI", "KA"],
+         "run": ["TA", "KA", "TO"],
          "ways": [
           {
-           "steps": ["OT"],
-           "win": "OT"
+           "steps": ["RA", "KE", "TA"],
+           "win": "RAKETA"
           },
           {
-           "steps": ["IT"],
-           "win": "IT"
+           "steps": ["KI", "T"],
+           "win": "KIT"
           }
          ],
          "id": "2.3.6"
         },
         {
          "twist": "other",
-         "run": ["KA", "AN", "NO"],
+         "run": ["NE", "RE", "AN"],
          "other": true,
          "ways": [
           {
-           "steps": ["OT"],
-           "win": "OT"
+           "steps": ["RA", "KE", "TA"],
+           "win": "RAKETA"
           },
           {
-           "steps": ["IT"],
-           "win": "IT"
+           "steps": ["KI", "T"],
+           "win": "KIT"
           }
          ],
          "id": "2.3.7"
         },
         {
          "twist": "call",
-         "run": ["RE", "IT", "TA"],
+         "run": ["NA", "NO", "KI"],
          "ways": [
           {
-           "steps": ["KI", "T"],
-           "win": "KIT"
+           "steps": ["NO", "K"],
+           "win": "NOK"
           }
          ],
-         "aside": ["NI", "AT"],
+         "aside": ["TO", "AN"],
          "id": "2.3.8"
         }
        ]
@@ -8467,7 +8468,7 @@
        "tasks": [
         {
          "twist": "meet",
-         "run": ["M", "L", "K", "M"],
+         "run": ["L", "M", "L", "K"],
          "ways": [
           {
            "steps": ["S", "U"],
@@ -8478,7 +8479,7 @@
         },
         {
          "twist": "up",
-         "run": ["U", "M", "U", "M"],
+         "run": ["K", "U", "S", "M"],
          "ways": [
           {
            "steps": ["O", "L"],
@@ -8489,7 +8490,7 @@
         },
         {
          "twist": "meet",
-         "run": ["M", "T", "N", "K"],
+         "run": ["S", "M", "T", "N"],
          "ways": [
           {
            "steps": ["M", "A"],
@@ -8500,7 +8501,7 @@
         },
         {
          "twist": "down",
-         "run": ["L", "S", "R", "M", "S"],
+         "run": ["M", "L", "S", "R", "S"],
          "ways": [
           {
            "steps": ["L", "I"],
@@ -8511,7 +8512,7 @@
         },
         {
          "twist": "fork",
-         "run": ["I", "T", "S", "U", "L"],
+         "run": ["L", "I", "T", "S", "U"],
          "ways": [
           {
            "steps": ["T", "U"],
@@ -8526,7 +8527,7 @@
         },
         {
          "twist": "other",
-         "run": ["E", "U", "E", "K"],
+         "run": ["A", "L", "S", "K"],
          "other": true,
          "ways": [
           {
@@ -8542,7 +8543,7 @@
         },
         {
          "twist": "hands",
-         "run": ["S", "U", "S", "M", "A", "L"],
+         "run": ["R", "M", "S", "U", "S", "M"],
          "ways": [
           {
            "steps": ["S", "O"],
@@ -8553,14 +8554,14 @@
         },
         {
          "twist": "call",
-         "run": ["U", "I", "E", "U", "E", "U"],
+         "run": ["U", "I", "E", "K", "E", "U"],
          "ways": [
           {
-           "steps": ["M", "A"],
-           "win": "MA"
+           "steps": ["L", "I"],
+           "win": "LI"
           }
          ],
-         "aside": ["L", "E"],
+         "aside": ["M", "E"],
          "id": "3.1.8"
         }
        ]
@@ -8607,7 +8608,7 @@
         },
         {
          "twist": "fork",
-         "run": ["R", "I", "N", "B", "Y"],
+         "run": ["R", "I", "N", "Y", "B"],
          "ways": [
           {
            "steps": ["O", "Y"],
@@ -8622,7 +8623,7 @@
         },
         {
          "twist": "other",
-         "run": ["K", "A", "Y", "S", "Y"],
+         "run": ["Y", "B", "Y", "L", "B"],
          "other": true,
          "ways": [
           {
@@ -8638,7 +8639,7 @@
         },
         {
          "twist": "down",
-         "run": ["Y", "B", "Y", "T", "O", "Y"],
+         "run": ["Y", "B", "Y", "O", "B", "Y"],
          "ways": [
           {
            "steps": ["B", "A"],
@@ -8740,7 +8741,7 @@
         },
         {
          "twist": "other",
-         "run": ["Q", "L", "Q", "L", "Q"],
+         "run": ["Q", "I", "Y", "Q", "V"],
          "other": true,
          "ways": [
           {
@@ -8830,7 +8831,7 @@
         },
         {
          "twist": "fork",
-         "run": ["TU"],
+         "run": ["MO"],
          "ways": [
           {
            "steps": ["UY"],
@@ -8845,7 +8846,7 @@
         },
         {
          "twist": "other",
-         "run": ["MA"],
+         "run": ["LI"],
          "other": true,
          "ways": [
           {
@@ -8946,7 +8947,7 @@
         },
         {
          "twist": "fork",
-         "run": ["AV", "QO"],
+         "run": ["AV", "VU"],
          "ways": [
           {
            "steps": ["QU", "YO", "N"],
@@ -8961,7 +8962,7 @@
         },
         {
          "twist": "other",
-         "run": ["SU", "VU"],
+         "run": ["BU", "SU"],
          "other": true,
          "ways": [
           {
@@ -8977,7 +8978,7 @@
         },
         {
          "twist": "blind",
-         "run": ["OL", "BU"],
+         "run": ["MO", "OL"],
          "ways": [
           {
            "steps": ["BA", "NA", "N"],
@@ -8988,19 +8989,19 @@
         },
         {
          "twist": "lost",
-         "run": ["UY", "MO"],
+         "run": ["YO", "UY"],
          "ways": [
           {
            "steps": ["LI", "MO", "N"],
            "win": "LIMON"
           }
          ],
-         "aside": ["KI", "SU"],
+         "aside": ["UY", "TU"],
          "id": "4.2.5"
         },
         {
          "twist": "fork",
-         "run": ["LA", "TU", "QU"],
+         "run": ["LA", "TU", "AV"],
          "ways": [
           {
            "steps": ["SU", "T"],
@@ -9015,7 +9016,7 @@
         },
         {
          "twist": "other",
-         "run": ["MO", "SU", "YO"],
+         "run": ["MO", "SU", "YA"],
          "other": true,
          "ways": [
           {
@@ -9045,10 +9046,10 @@
       },
       {
        "id": "4.3",
-       "presses": 82,
+       "presses": 87,
        "new": [],
        "opened": ["O", "T", "A", "N", "I", "R", "E", "K", "L", "M", "S", "U", "B", "Y", "Q", "V"],
-       "wins": ["QOVUN", "KOALA", "AVTOBUS", "SOYABON", "SAMOLYOT", "AYIQ", "OY", "UY"],
+       "wins": ["QOVUN", "KOALA", "AVTOBUS", "SOYABON", "SAMOLYOT", "AYIQ", "BALIQ", "QUYON"],
        "tasks": [
         {
          "twist": "blind",
@@ -9124,8 +9125,8 @@
            "win": "AYIQ"
           },
           {
-           "steps": ["OY"],
-           "win": "OY"
+           "steps": ["BA", "LI", "Q"],
+           "win": "BALIQ"
           }
          ],
          "id": "4.3.6"
@@ -9140,8 +9141,8 @@
            "win": "AYIQ"
           },
           {
-           "steps": ["OY"],
-           "win": "OY"
+           "steps": ["BA", "LI", "Q"],
+           "win": "BALIQ"
           }
          ],
          "id": "4.3.7"
@@ -9151,11 +9152,11 @@
          "run": ["BO", "LI", "BO"],
          "ways": [
           {
-           "steps": ["UY"],
-           "win": "UY"
+           "steps": ["QU", "YO", "N"],
+           "win": "QUYON"
           }
          ],
-         "aside": ["OY", "AT"],
+         "aside": ["BO", "SU"],
          "id": "4.3.8"
         }
        ]
@@ -9171,22 +9172,22 @@
      "levels": [
       {
        "id": "5.1",
-       "presses": 133,
+       "presses": 146,
        "new": [],
        "opened": ["O", "T", "A", "N", "I", "R", "E", "K", "L", "M", "S", "U", "B", "Y", "Q", "V"],
-       "wins": ["ONA VA UY", "LIMON VA UY", "LIMON VA IT", "ONA VA OTA", "AYIQ VA IT", "AYIQ VA KEMA", "NOK VA ARI", "NON VA ARI"],
+       "wins": ["ONA VA OY", "BANAN VA OY", "BANAN VA OT", "NON VA OT", "TORT VA QOVUN", "TORT VA SUT", "IT VA SUT", "ONA VA OTA"],
        "tasks": [
         {
          "twist": "up",
-         "run": ["QUYON"],
+         "run": ["BALIQ"],
          "ways": [
           {
-           "steps": ["ONA", "VA", "UY"],
-           "win": "ONA VA UY",
+           "steps": ["ONA", "VA", "OY"],
+           "win": "ONA VA OY",
            "scene": "new",
            "words": {
             "ONA": "ONA",
-            "UY": "UY"
+            "OY": "OY"
            },
            "helpers": ["VA"]
           }
@@ -9195,25 +9196,25 @@
         },
         {
          "twist": "fork",
-         "run": ["KOALA"],
+         "run": ["LIMON"],
          "ways": [
           {
-           "steps": ["LIMON", "VA", "UY"],
-           "win": "LIMON VA UY",
+           "steps": ["BANAN", "VA", "OY"],
+           "win": "BANAN VA OY",
            "scene": "new",
            "words": {
-            "LIMON": "LIMON",
-            "UY": "UY"
+            "BANAN": "BANAN",
+            "OY": "OY"
            },
            "helpers": ["VA"]
           },
           {
-           "steps": ["LIMON", "VA", "IT"],
-           "win": "LIMON VA IT",
+           "steps": ["BANAN", "VA", "OT"],
+           "win": "BANAN VA OT",
            "scene": "new",
            "words": {
-            "LIMON": "LIMON",
-            "IT": "IT"
+            "BANAN": "BANAN",
+            "OT": "OT"
            },
            "helpers": ["VA"]
           }
@@ -9223,25 +9224,25 @@
         {
          "twist": "other",
          "other": true,
-         "run": ["OLMA"],
+         "run": ["LIMON"],
          "ways": [
           {
-           "steps": ["LIMON", "VA", "UY"],
-           "win": "LIMON VA UY",
+           "steps": ["BANAN", "VA", "OY"],
+           "win": "BANAN VA OY",
            "scene": "new",
            "words": {
-            "LIMON": "LIMON",
-            "UY": "UY"
+            "BANAN": "BANAN",
+            "OY": "OY"
            },
            "helpers": ["VA"]
           },
           {
-           "steps": ["LIMON", "VA", "IT"],
-           "win": "LIMON VA IT",
+           "steps": ["BANAN", "VA", "OT"],
+           "win": "BANAN VA OT",
            "scene": "new",
            "words": {
-            "LIMON": "LIMON",
-            "IT": "IT"
+            "BANAN": "BANAN",
+            "OT": "OT"
            },
            "helpers": ["VA"]
           }
@@ -9250,7 +9251,97 @@
         },
         {
          "twist": "up",
-         "run": ["NON"],
+         "run": ["RAKETA"],
+         "ways": [
+          {
+           "steps": ["NON", "VA", "OT"],
+           "win": "NON VA OT",
+           "scene": "new",
+           "words": {
+            "NON": "NON",
+            "OT": "OT"
+           },
+           "helpers": ["VA"]
+          }
+         ],
+         "id": "5.1.4"
+        },
+        {
+         "twist": "fork",
+         "run": ["AYIQ", "BANAN"],
+         "ways": [
+          {
+           "steps": ["TORT", "VA", "QOVUN"],
+           "win": "TORT VA QOVUN",
+           "scene": "new",
+           "words": {
+            "TORT": "TORT",
+            "QOVUN": "QOVUN"
+           },
+           "helpers": ["VA"]
+          },
+          {
+           "steps": ["TORT", "VA", "SUT"],
+           "win": "TORT VA SUT",
+           "scene": "new",
+           "words": {
+            "TORT": "TORT",
+            "SUT": "SUT"
+           },
+           "helpers": ["VA"]
+          }
+         ],
+         "id": "5.1.5"
+        },
+        {
+         "twist": "other",
+         "other": true,
+         "run": ["OLMA", "QUYON"],
+         "ways": [
+          {
+           "steps": ["TORT", "VA", "QOVUN"],
+           "win": "TORT VA QOVUN",
+           "scene": "new",
+           "words": {
+            "TORT": "TORT",
+            "QOVUN": "QOVUN"
+           },
+           "helpers": ["VA"]
+          },
+          {
+           "steps": ["TORT", "VA", "SUT"],
+           "win": "TORT VA SUT",
+           "scene": "new",
+           "words": {
+            "TORT": "TORT",
+            "SUT": "SUT"
+           },
+           "helpers": ["VA"]
+          }
+         ],
+         "id": "5.1.6"
+        },
+        {
+         "twist": "lost",
+         "run": ["UY", "ONA"],
+         "ways": [
+          {
+           "steps": ["IT", "VA", "SUT"],
+           "win": "IT VA SUT",
+           "scene": "new",
+           "words": {
+            "IT": "IT",
+            "SUT": "SUT"
+           },
+           "helpers": ["VA"]
+          }
+         ],
+         "aside": ["UY", "LIMON"],
+         "id": "5.1.7"
+        },
+        {
+         "twist": "call",
+         "run": ["TORT", "QOVUN"],
          "ways": [
           {
            "steps": ["ONA", "VA", "OTA"],
@@ -9263,111 +9354,21 @@
            "helpers": ["VA"]
           }
          ],
-         "id": "5.1.4"
-        },
-        {
-         "twist": "fork",
-         "run": ["NON", "OY"],
-         "ways": [
-          {
-           "steps": ["AYIQ", "VA", "IT"],
-           "win": "AYIQ VA IT",
-           "scene": "new",
-           "words": {
-            "AYIQ": "AYIQ",
-            "IT": "IT"
-           },
-           "helpers": ["VA"]
-          },
-          {
-           "steps": ["AYIQ", "VA", "KEMA"],
-           "win": "AYIQ VA KEMA",
-           "scene": "new",
-           "words": {
-            "AYIQ": "AYIQ",
-            "KEMA": "KEMA"
-           },
-           "helpers": ["VA"]
-          }
-         ],
-         "id": "5.1.5"
-        },
-        {
-         "twist": "other",
-         "other": true,
-         "run": ["OY", "KIT"],
-         "ways": [
-          {
-           "steps": ["AYIQ", "VA", "IT"],
-           "win": "AYIQ VA IT",
-           "scene": "new",
-           "words": {
-            "AYIQ": "AYIQ",
-            "IT": "IT"
-           },
-           "helpers": ["VA"]
-          },
-          {
-           "steps": ["AYIQ", "VA", "KEMA"],
-           "win": "AYIQ VA KEMA",
-           "scene": "new",
-           "words": {
-            "AYIQ": "AYIQ",
-            "KEMA": "KEMA"
-           },
-           "helpers": ["VA"]
-          }
-         ],
-         "id": "5.1.6"
-        },
-        {
-         "twist": "lost",
-         "run": ["QUYON", "TORT"],
-         "ways": [
-          {
-           "steps": ["NOK", "VA", "ARI"],
-           "win": "NOK VA ARI",
-           "scene": "new",
-           "words": {
-            "NOK": "NOK",
-            "ARI": "ARI"
-           },
-           "helpers": ["VA"]
-          }
-         ],
-         "aside": ["KEMA", "QOVUN"],
-         "id": "5.1.7"
-        },
-        {
-         "twist": "call",
-         "run": ["OY", "UY"],
-         "ways": [
-          {
-           "steps": ["NON", "VA", "ARI"],
-           "win": "NON VA ARI",
-           "scene": "new",
-           "words": {
-            "NON": "NON",
-            "ARI": "ARI"
-           },
-           "helpers": ["VA"]
-          }
-         ],
-         "aside": ["OLMA", "LIMON"],
+         "aside": ["AYIQ", "IT"],
          "id": "5.1.8"
         }
        ]
       },
       {
        "id": "5.2",
-       "presses": 243,
+       "presses": 247,
        "new": [],
        "opened": ["O", "T", "A", "N", "I", "R", "E", "K", "L", "M", "S", "U", "B", "Y", "Q", "V"],
        "wins": ["BITTA OT VA IKKITA IT", "IKKITA OLMA VA BITTA NOK", "BITTA OLMA VA IKKITA NOK", "IKKITA OT VA BITTA IT", "BITTA AYIQ VA IKKITA TULKI", "IKKITA AYIQ VA BITTA TULKI", "IKKITA OLMA VA IKKITA NOK", "BITTA KEMA VA IKKITA BALIQ"],
        "tasks": [
         {
          "twist": "up",
-         "run": ["UY"],
+         "run": ["OTA"],
          "ways": [
           {
            "steps": ["BITTA", "OT", "VA", "IKKITA", "IT"],
@@ -9384,7 +9385,7 @@
         },
         {
          "twist": "fork",
-         "run": ["QUYON"],
+         "run": ["OY"],
          "ways": [
           {
            "steps": ["IKKITA", "OLMA", "VA", "BITTA", "NOK"],
@@ -9412,7 +9413,7 @@
         {
          "twist": "other",
          "other": true,
-         "run": ["KIT"],
+         "run": ["TULKI"],
          "ways": [
           {
            "steps": ["IKKITA", "OLMA", "VA", "BITTA", "NOK"],
@@ -9439,7 +9440,7 @@
         },
         {
          "twist": "fog",
-         "run": ["BANAN"],
+         "run": ["NON"],
          "ways": [
           {
            "steps": ["IKKITA", "OT", "VA", "BITTA", "IT"],
@@ -9456,7 +9457,7 @@
         },
         {
          "twist": "fork",
-         "run": ["KEMA", "IT"],
+         "run": ["ONA", "QOVUN"],
          "ways": [
           {
            "steps": ["BITTA", "AYIQ", "VA", "IKKITA", "TULKI"],
@@ -9484,7 +9485,7 @@
         {
          "twist": "other",
          "other": true,
-         "run": ["ONA", "QOVUN"],
+         "run": ["QUYON", "RAKETA"],
          "ways": [
           {
            "steps": ["BITTA", "AYIQ", "VA", "IKKITA", "TULKI"],
@@ -9511,7 +9512,7 @@
         },
         {
          "twist": "blind",
-         "run": ["AYIQ", "UY"],
+         "run": ["LIMON", "KIT"],
          "ways": [
           {
            "steps": ["IKKITA", "OLMA", "VA", "IKKITA", "NOK"],
@@ -9528,7 +9529,7 @@
         },
         {
          "twist": "call",
-         "run": ["KIT", "AYIQ"],
+         "run": ["AYIQ", "IT"],
          "ways": [
           {
            "steps": ["BITTA", "KEMA", "VA", "IKKITA", "BALIQ"],
@@ -9541,7 +9542,7 @@
            "helpers": ["BITTA", "VA", "IKKITA"]
           }
          ],
-         "aside": ["OT", "AYIQ"],
+         "aside": ["ARI", "OY"],
          "id": "5.2.8"
         }
        ]
@@ -9555,7 +9556,7 @@
        "tasks": [
         {
          "twist": "fork",
-         "run": ["KOALA"],
+         "run": ["OTA"],
          "ways": [
           {
            "steps": ["BITTA", "BANAN", "VA", "IKKITA", "LIMON"],
@@ -9610,7 +9611,7 @@
         },
         {
          "twist": "lost",
-         "run": ["OT"],
+         "run": ["TORT"],
          "ways": [
           {
            "steps": ["IKKITA", "KEMA", "VA", "BITTA", "BALIQ"],
@@ -9623,7 +9624,7 @@
            "helpers": ["IKKITA", "VA", "BITTA"]
           }
          ],
-         "aside": ["LIMON", "OTA"],
+         "aside": ["OLMA", "LIMON"],
          "id": "5.3.3"
         },
         {
@@ -9818,7 +9819,7 @@
         },
         {
          "twist": "fork",
-         "run": ["G", "P", "N", "P", "I", "Q"],
+         "run": ["G", "P", "N", "P", "I", "Y"],
          "ways": [
           {
            "steps": ["SH", "E"],
@@ -9833,7 +9834,7 @@
         },
         {
          "twist": "other",
-         "run": ["H", "D", "H", "T", "U"],
+         "run": ["D", "P", "H", "T", "U"],
          "other": true,
          "ways": [
           {
@@ -9874,7 +9875,7 @@
       },
       {
        "id": "6.2",
-       "presses": 91,
+       "presses": 90,
        "new": [
         {
          "key": "Z",
@@ -9934,7 +9935,7 @@
         },
         {
          "twist": "other",
-         "run": ["Oʻ", "E", "Oʻ", "Gʻ", "X", "N"],
+         "run": ["X", "K", "Gʻ", "X", "Oʻ", "N"],
          "other": true,
          "ways": [
           {
@@ -9997,7 +9998,7 @@
       },
       {
        "id": "6.3",
-       "presses": 88,
+       "presses": 87,
        "new": [
         {
          "key": "F",
@@ -10042,7 +10043,7 @@
         },
         {
          "twist": "fork",
-         "run": ["G", "F", "Gʻ", "J", "Q", "J"],
+         "run": ["G", "F", "Gʻ", "J", "Q", "CH"],
          "ways": [
           {
            "steps": ["F", "I"],
@@ -10057,7 +10058,7 @@
         },
         {
          "twist": "other",
-         "run": ["CH", "F", "Oʻ", "F", "J", "F"],
+         "run": ["F", "CH", "Q", "J", "F", "CH"],
          "other": true,
          "ways": [
           {
@@ -10073,7 +10074,7 @@
         },
         {
          "twist": "up",
-         "run": ["Z", "L", "J", "CH", "J", "CH", "F"],
+         "run": ["L", "J", "CH", "J", "CH", "F", "L"],
          "ways": [
           {
            "steps": ["SH", "A"],
@@ -10084,7 +10085,7 @@
         },
         {
          "twist": "down",
-         "run": ["CH", "Z", "I", "O", "B", "F", "SH"],
+         "run": ["Z", "I", "O", "B", "F", "SH", "Z"],
          "ways": [
           {
            "steps": ["T", "Oʻ"],
@@ -10095,7 +10096,7 @@
         },
         {
          "twist": "hands",
-         "run": ["J", "E", "N", "CH", "F", "K", "CH", "F"],
+         "run": ["Z", "K", "A", "J", "CH", "F", "U", "F"],
          "ways": [
           {
            "steps": ["J", "Oʻ"],
@@ -10147,7 +10148,7 @@
         },
         {
          "twist": "fork",
-         "run": ["DU"],
+         "run": ["PI"],
          "ways": [
           {
            "steps": ["FI", "L"],
@@ -10162,7 +10163,7 @@
         },
         {
          "twist": "other",
-         "run": ["SHE"],
+         "run": ["SHU"],
          "other": true,
          "ways": [
           {
@@ -10278,7 +10279,7 @@
         },
         {
          "twist": "other",
-         "run": ["LO", "SHU"],
+         "run": ["LO", "SHI"],
          "other": true,
          "ways": [
           {
@@ -10449,7 +10450,7 @@
         },
         {
          "twist": "other",
-         "run": ["SHE", "DU", "PE"],
+         "run": ["SHE", "DU", "FI"],
          "other": true,
          "ways": [
           {

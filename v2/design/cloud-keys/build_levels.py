@@ -122,9 +122,9 @@ class Lang:
     # ------------------------------------------------------------- задания
     def run(s, pool, n, first, fresh=(), alternate=False):
         """Разбег: облака до выигрыша. Нет двух одинаковых подряд, новое встречается чаще."""
-        out = [first]                             # собирается с конца: перед выигрышем не должно стоять то же самое
+        both = first if isinstance(first, tuple) else (first,); out = [both[0]]                             # собирается с конца: перед выигрышем не должно стоять то же самое
         while len(out) <= n:
-            p = [x for x in pool if x != out[0]]
+            p = [x for x in pool if x != out[0] and not (len(out) == 1 and x in both)]
             if alternate and out[0]:
                 q = [x for x in p if s.hand(x[-1]) != s.hand(out[0][0])]; p = q or p
             new = [x for x in p if x in fresh]
@@ -168,14 +168,15 @@ class Lang:
                 t = {"twist": tw}
                 if tw == "fork":
                     a = take(); b = take(lambda x: x != a and s.differ([a], [x])) or take(lambda x: x != a)
-                    t.update(run=s.run(pool, n, a[0], fresh), ways=[s.way(s.units(a), a), s.way(s.units(b), b)]); pair = (a, b)
-                elif tw == "other": t.update(run=s.run(pool, n - 1, None, fresh, True), other=True, ways=[s.way(s.units(x), x) for x in pair])
+                    t.update(run=s.run(pool, n, (s.units(a)[0], s.units(b)[0]), fresh), ways=[s.way(s.units(a), a), s.way(s.units(b), b)]); pair = (a, b)
+                elif tw == "other": t.update(run=s.run(pool, n - 1, tuple(s.units(x)[0] for x in pair), fresh), other=True, ways=[s.way(s.units(x), x) for x in pair])
                 else:
                     ok = {"meet": lambda x: s.typable(x, set(pool) | {"ʻ", "Ь"}), "down": vow_first}.get(tw, lambda x: True)
                     if c == 1 and lv == 1 and i < 4: w = take(lambda x: ok(x) and s.typable(x, pool)) or take(lambda x: s.typable(x, pool))
                     elif tw == "call": w = s.rnd.choice([x for x in mine if x not in now()] or mine)
+                    elif tw == "hands": w = take(lambda x: s.hand(s.units(x)[0][0]) != s.hand(s.units(x)[-1][0])) or take()
                     else: w = take(ok) or take()
-                    t.update(run=s.run(pool, n, w[0], fresh, tw == "hands"), ways=[s.way(s.units(w), w)])
+                    t.update(run=s.run(pool, n, s.units(w)[0], fresh, tw == "hands"), ways=[s.way(s.units(w), w)])
                     if tw == "call": t["aside"] = s.aside([w], [x for x in letters_], s.units(w))
                 tasks.append(t)
                 for w in t["ways"]: s.wins.setdefault(w["win"], f"{n_stage}.{lv}")
@@ -227,7 +228,7 @@ class Lang:
                 if fresh_only: return None
                 old = [x for x in order if x in seen and ok(x)]
                 near = [w["win"] for t in tasks[-1:] for w in t["ways"]]; old = [x for x in old if x not in near] or old
-                old.sort(key=lambda x: max(i for i, y in enumerate(seen) if y == x)); x = old[0] if old else None
+                old.sort(key=lambda x: (seen.count(x), max(i for i, y in enumerate(seen) if y == x))); x = old[0] if old else None
                 if x: seen.append(x)
                 return x
             for i, tw in enumerate(PLAN["syllables"][lv - 1]):
@@ -235,9 +236,9 @@ class Lang:
                 if tw == "fork":
                     a = take()
                     two = lambda x: x != a and s.differ(s.clouds(a), s.clouds(x)); one = lambda x: two(x) and s.clouds(x)[0] == s.clouds(a)[0]
-                    b = take(one, True) or take(two, True) or take(one) or take(two)   # лучше всего общее начало: КО-ШКА и КО-АЛА
-                    pair = (a, b); t.update(run=s.run(recent, n, s.clouds(a)[0]), ways=[s.way(s.clouds(x), x) for x in pair])
-                elif tw == "other": t.update(run=s.run(recent, n, None), other=True, ways=[s.way(s.clouds(x), x) for x in pair])
+                    b = take(one, True) or take(two, True) or (take(one) if seen.count(a) < 2 else None) or take(two)   # лучше всего общее начало: КО-ШКА и КО-АЛА
+                    pair = (a, b); t.update(run=s.run(recent, n, (s.clouds(a)[0], s.clouds(b)[0])), ways=[s.way(s.clouds(x), x) for x in pair])
+                elif tw == "other": t.update(run=s.run(recent, n, tuple(s.clouds(x)[0] for x in pair)), other=True, ways=[s.way(s.clouds(x), x) for x in pair])
                 else:
                     w = take(); t.update(run=s.run(recent, n, s.clouds(w)[0]), ways=[s.way(s.clouds(w), w)])
                     if tw in ("call", "lost"): t["aside"] = s.aside([w], pool, s.clouds(w))
@@ -304,7 +305,7 @@ class Lang:
         keys = s.opened(c, 3); all_ = [x for x in s.sent if not (len(x.split()) == 3 and AND[s.l] in x.split())]   # пары «кот и кит» сюда не входят
         nouns = lambda t: {b for w in t.split() for b in [s.base(w, s.words)] if b}
         links = [(a, b) for a in all_ for b in all_ if a != b and nouns(a) & nouns(b) and len(a.split()) > 2 and a.split()[:2] != b.split()[:2] or (a != b and nouns(a) & nouns(b) and a.split()[0] == b.split()[0] and a.split()[1:2] != b.split()[1:2])]
-        links = [(a, b) for a, b in links if len(a + b) <= 48]; seen = []; levels = []
+        links = [(a, b) for a, b in links if len(a + b) <= (60 if s.l == "en" else 48)]; seen = []; levels = []
         for lv in (1, 2, 3):
             tasks = []
             for i, tw in enumerate(PLAN["sentences"][lv - 1]):
@@ -339,7 +340,7 @@ class Lang:
 
 
 def main():
-    out = {"version": 1, "made": "build_levels.py", "perLevel": PER_LEVEL, "pass": 6, "langs": {l: Lang(l).build() for l in LANGS}}
+    out = {"version": 1, "made": "build_levels.py", "perLevel": PER_LEVEL, "pass": 6, "nextStage": "клавиши стадии верны в другой день (srs box >= 2)", "langs": {l: Lang(l).build() for l in LANGS}}
     with open(os.path.join(HERE, "levels.json"), "w", encoding="utf-8") as f:
         t = json.dumps(out, ensure_ascii=False, indent=1)
         f.write(re.sub(r"\[\n\s+(\"[^\[\]{}]*?\")\n\s+\]", lambda m: "[" + re.sub(r"\n\s+", " ", m.group(1)) + "]", t) + "\n")   # списки слов в одну строку
