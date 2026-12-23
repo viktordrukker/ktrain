@@ -40,6 +40,8 @@ export class KeyGuard {
     addEventListener("keyup", (e) => this.up(e), opts);
     addEventListener("keypress", (e) => this.block(e), opts);
     addEventListener("blur", () => this.held.clear());
+    // a key that is still waiting belongs to what was chosen before this touch
+    addEventListener("pointerdown", () => this.pending.length && (clearTimeout(this.flushTimer), this.flush()), opts);
     document.addEventListener("visibilitychange", () => this.held.clear());
   }
 
