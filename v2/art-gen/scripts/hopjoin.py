@@ -2,19 +2,19 @@
 import cv2, numpy as np
 from PIL import Image
 
-def cut(path, t=13):
+def cut(path, t=13, girl=True):
     f = np.array(Image.open(path).convert("RGB")); h, w = f.shape[:2]
     # the wall is not quite even: its colour is estimated from the border, row by row and column by column
     s = cv2.GaussianBlur(f, (0, 0), 1.0).astype(np.float32); bg = np.median(np.concatenate([s[:20].reshape(-1, 3), s[:, :20].reshape(-1, 3), s[:, -20:].reshape(-1, 3)]), 0)
     d = np.abs(s - bg).max(2); wall = d < t
     # pencil shadow on the floor: grey, no colour, lighter than the ink and near the bottom of the figure
     fig = ~wall; ys = np.where(fig.sum(1) > 12)[0]; low = int(ys.max() - 0.16 * h) if len(ys) else h
-    sat = s.max(2) - s.min(2); shade = (sat < 13) & (s.mean(2) > 92); shade[:low] = False
+    sat = s.max(2) - s.min(2); shade = (sat < 13) & (s.mean(2) > 92); shade[:low if girl else h] = False
     legs = (sat < 15) & (s.mean(2) > 165) & (d < 34); wall = wall | legs & (s.mean(2) < bg.mean() + 7)   # the wall seen between legs or behind the strap is a little darker
     free = (wall | shade).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(free, connectivity=4); out = np.zeros((h, w), bool)
     for i in range(1, n):
         x, y, a, b, area = st[i]; edge = x == 0 or y == 0 or x + a == w or y + b == h
-        if edge or (area > (28 if y < 250 and x > 470 else 130) and not (190 < y < 300 and 380 < x < 520)): out |= l == i   # also the closed gaps, e.g. between arm and bag, but not the white collar
+        if edge or (area > (28 if girl and y < 250 and x > 505 else 130 if girl else 60) and not (girl and y < 300 and 380 < x < 505) and (girl or y > 420 or y < 200 or x < 345 and (y < 245 or y > 308))): out |= l == i   # also the closed gaps, e.g. between arm and bag, but not the white collar
     m = (~out).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); n, l, st, _ = cv2.connectedComponentsWithStats(m)
     k = 1 + int(np.argmax(st[1:, 4])); m = (l == k).astype(np.uint8)
     a = np.clip(cv2.GaussianBlur(cv2.erode(m, np.ones((3, 3), np.uint8)).astype(np.float32), (0, 0), .8), 0, 1)[..., None]
