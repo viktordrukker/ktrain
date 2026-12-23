@@ -84,7 +84,7 @@ export interface PageThing {
   w: number;
   chain: string[]; // where it comes from and what comes of it, in pictures
 }
-export type FilmId = "house" | "daynight" | "number" | "car" | "food" | "lever" | "gears" | "lamp" | "ship" | "winter" | "story-1-open" | "story-1-end";
+export type FilmId = "house" | "daynight" | "number" | "car" | "food" | "lever" | "gears" | "lamp" | "ship" | "winter" | `story-${number}-${"open" | "end"}`;
 interface Content {
   films: Partial<Record<FilmId, number[]>> & Record<FilmId, number[]>; // where every shot begins, in seconds; only the films that are here
   pages: Record<PageId, { bg: string; night: string[]; still: string[]; things: PageThing[] }>;

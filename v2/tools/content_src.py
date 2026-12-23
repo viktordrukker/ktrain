@@ -257,7 +257,7 @@ content["art"]["music"] = sorted(f[:-4] for f in os.listdir(f"{_pub}/music") if 
 # films that are finished (tools/gpu on the branch v2-media makes them): the words of every shot and where it begins
 _film = os.path.join(_pub, "film"); content["films"] = {}
 for L in content["languages"].values(): L["films"] = {}
-for f in ("number", "house", "car", "lever", "gears", "lamp", "ship", "food", "daynight", "winter", "story-1-open", "story-1-end"):
+for f in ("number", "house", "car", "lever", "gears", "lamp", "ship", "food", "daynight", "winter", *(f"story-{n}-{p}" for n in range(1, 8) for p in ("open", "end"))):
     if not os.path.exists(f"{_film}/{f}/film.webm"): continue
     b = json.load(open(f"{_film}/{f}/board.json")); t, at = 0, []
     for s in b["shots"]: at.append(round(s.get("at", t), 2)); t += s["sec"]

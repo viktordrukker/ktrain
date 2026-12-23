@@ -3090,6 +3090,16 @@
       "И тихо прозвучала одна нота.",
       "Кто-то машет фонарём. Там тоже нужна помощь."
      ]
+    },
+    "story-2-open": {
+     "title": "Фонари на перевале",
+     "shots": [
+      "На перевале метель.",
+      "Все фонари погасли.",
+      "Это Руна. Она ищет брата.",
+      "Под снегом поёт ледяной орган.",
+      "Нажми верную букву, и фонарь загорится. Поможешь?"
+     ]
     }
    }
   },
@@ -5987,6 +5997,16 @@
       "Aya remembered the porch and the window.",
       "And one note rang out softly.",
       "Someone is waving a lantern. Help is needed there too."
+     ]
+    },
+    "story-2-open": {
+     "title": "Lanterns on the pass",
+     "shots": [
+      "There is a snowstorm on the pass.",
+      "All the lanterns have gone out.",
+      "This is Runa. She is looking for her brother.",
+      "An ice organ sings under the snow.",
+      "Press the right letter and a lantern will light up. Will you help?"
      ]
     }
    }
@@ -8949,6 +8969,16 @@
       "Aya ostona va derazani esladi.",
       "Va bitta nota ohista yangradi.",
       "Kimdir fonar silkityapti. U yerda ham yordam kerak."
+     ]
+    },
+    "story-2-open": {
+     "title": "Dovondagi fonarlar",
+     "shots": [
+      "Dovonda qor boʻroni.",
+      "Hamma fonarlar oʻchib qoldi.",
+      "Bu Runa. U akasini qidiryapti.",
+      "Qor ostida muz organ kuylayapti.",
+      "Toʻgʻri harfni bossang, fonar yonadi. Yordam berasanmi?"
      ]
     }
    }
@@ -12838,6 +12868,13 @@
    15.75,
    24.75,
    30.25
+  ],
+  "story-2-open": [
+   0,
+   7.25,
+   14.75,
+   22.75,
+   31.25
   ]
  }
 }

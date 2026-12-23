@@ -17,7 +17,7 @@ const key = (g: GameId, part: "start" | "end") => `ep:${g}:${part}`;
 const story = (g: GameId, lang: Lang) => pack(lang).story[g];
 export const hasStory = (g: GameId, lang: Lang) => !!story(g, lang);
 /** Parts of the story that are a real film. */
-const FILMED: Partial<Record<string, FilmId>> = { "count:start": "story-1-open" };
+const FILMED: Partial<Record<string, FilmId>> = { "count:start": "story-1-open", "keys:start": "story-2-open", "abc:start": "story-3-open", "math:start": "story-4-open", "read:start": "story-5-open", "mul:start": "story-6-open" };
 /** Not told yet; a part that has become a film since is told once more. */
 export const isNew = (g: GameId, part: "start" | "end", lang: Lang) => {
   const film = FILMED[`${g}:${part}`];
@@ -61,11 +61,10 @@ export async function playEpisode(g: GameId, part: "start" | "end", lang: Lang, 
   return painted(g, part, lang, after);
 }
 
-const FINALES: (FilmId | undefined)[] = ["story-1-end"];
 /** The film at the end of a season, once. */
 export async function playFinale(season: number, lang: Lang): Promise<void> {
-  const film = FINALES[season];
-  if (!film || !hasFilm(film) || !navigator.onLine || progress.shown[`film:${film}`]) return;
+  const film: FilmId = `story-${season + 1}-end`;
+  if (!hasFilm(film) || !navigator.onLine || progress.shown[`film:${film}`]) return;
   progress.shown[`film:${film}`] = 1;
   save();
   await playFilm(film, lang, "path");
