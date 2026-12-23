@@ -3,7 +3,7 @@ import functools, math
 import numpy as np
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
 import globe
-from kit import Ink, INK
+from kit import Ink, INK, ease
 W, H = 1280, 720
 def sway(im, f, step=40, box=(0, 0, W, H)):
     """bends the picture softly: f(x, y) tells where the grid point takes its colour from"""
@@ -60,3 +60,15 @@ def moving_sky(plate, top=118):
     def f(im, t, v=6.):
         s = (x - t * v); s = np.abs(s); i = np.floor(s).astype(int) % (W - 1); g = (s - np.floor(s))[None, :, None]; q = row + d[:, i] * (1 - g) + d[:, i + 1] * g; o = np.asarray(im.convert("RGB"), "float32")[:top + 20]; im.paste(Image.fromarray((o * (1 - m) + q * m).clip(0, 255).astype("uint8")), (0, 0)); return im
     return f
+# ---------- one wind for the whole picture
+def gust(t, x=0, late=0.):
+    """the strength of the wind at the place x: a breath of air passes from the left to the right every 4 seconds, light things answer first (late in seconds)"""
+    q = t - x / 900 - late; return .28 + .85 * max(0, math.sin(2 * math.pi * q / 4.1)) ** 2 + .10 * math.sin(q * 5.3) + .06 * math.sin(q * 8.1 + 1)
+def blow(t, x, y, top=560, foot=720, amp=9.):
+    """grass under the gust: roots stand, tips bend to the right"""
+    k = min(1, max(0, (foot - y) / (foot - top))) if y > top else max(0, 1 - (top - y) / 40); return -amp * k * gust(t, x)
+def follow(f, t, w=9., z=.32, span=1.8, n=70):
+    """a light thing on a string: it chases f(t), comes late, swings over and calms down after it"""
+    d = span / n; y, v = f(t - span), 0.
+    for i in range(1, n + 1): v += (w * w * (f(t - span + i * d) - y) - 2 * z * w * v) * d; y += v * d
+    return y

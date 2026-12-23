@@ -13,6 +13,10 @@ AYA = ("the girl from the reference picture, about ten years old, black bob hair
        "thick rust-red knitted scarf, mustard yellow jacket, dark green trousers, brown lace-up boots; no bag, no paper boat")
 PLACE = "a wide green mountain meadow, low blue mountains far away, pale sky with a few clouds"
 S = {
+ "hands": {
+  "front": dict(aya=1, sheet=1, p="Full figure of " + AYA + ". She stands facing us, seen exactly from the front, looks at us and smiles gently with closed mouth. Both arms hang down and are held a little away from her body, so that white shows between the arms and the body, empty open hands. Plain pure white background, no shadow, the whole figure from hair to boots is visible."),
+  "turn": dict(aya=1, p="Waist-up view of " + AYA + ", standing in the left half of the picture, seen from the side, turned to the right, she looks to the right with closed mouth, both arms relaxed. Behind her only a plain soft pale green wall, nothing else."),
+ },
  "house": {
   "tilt": dict(aya=1, p=f"In {PLACE}, {AYA}, kneels on the grass on the left and looks puzzled at a small toy house made of wooden blocks with a red roof. The toy house has sunk into soft wet mud on one side and leans strongly to the right. Her hands rest on her knees."),
   "plate": dict(p="A flat side view like a cutaway page in a picture book. Upper two thirds: " + PLACE + ", completely empty. Lower third: the ground is cut straight across, one perfectly horizontal straight grass edge runs over the whole width, under it even horizontal layers of brown soil with a few small stones. Nothing is built, no pit, no people, no objects."),
@@ -32,6 +36,8 @@ S = {
   "morning": {"from": "day", "aya": 1, "p": "Keep the same house, camera and meadow. It is early morning: the sun rises over the mountains on the horizon, pink and golden sky, long soft shadows. On the grass on the left stands " + AYA + ", seen from behind and slightly from the side, looking at the rising sun, arms relaxed."},
  },
  "number": {
+  "cub": dict(sheet=1, p="Exactly one cute small red panda cub that stands upright on two legs like a child, seen exactly from the front, orange-brown fur, white eyebrows and cheeks, dark brown arms and legs, a mustard yellow vest with pockets, dark brown trousers. It looks at us with open dark eyes and a small friendly closed mouth. Both arms hang down and are held a little away from the body, so that white shows between the arms and the body, empty paws. Striped tail behind it on the right. Plain pure white background, no shadow, the whole figure is visible."),
+  "fly": dict(sheet=1, p="Exactly one small round robin bird with an orange breast and brown wings, flying to the right, seen exactly from the side, one wing raised straight up and fully spread, tail straight back, legs tucked in, beak closed. Plain pure white background, no branch, no shadow."),
   "apple": dict(sheet=1, p="Exactly one ripe red apple with a short stem and one small green leaf, seen from the front. Plain pure white background, no shadow."),
   "bird": dict(sheet=1, p="Exactly one small round robin bird with an orange breast and brown wings, perched, seen from the side, facing right, wings folded, thin legs visible. Plain pure white background, no branch, no shadow."),
   "stone": dict(sheet=1, p="Exactly one smooth grey river stone, rounded, with a few darker veins. Plain pure white background, no shadow."),

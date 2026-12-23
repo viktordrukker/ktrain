@@ -145,3 +145,10 @@ def cheer(spots_from):
 def walk(t, step=.5, swing=.42):
     """legs of a robot that walks: angles and the height of the body"""
     q = math.pi * t / step; return dict(leg1=swing * math.sin(q), leg2=-swing * math.sin(q), leg0=-swing * .7 * math.sin(q)), abs(math.sin(q))
+def warp(a, dx, dy=0):
+    """moves every point of a premultiplied picture by its own amount (arrays or numbers), sub-pixel"""
+    h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w].astype("float32"); u, v = np.clip(x - dx, 0, w - 1.001), np.clip(y - dy, 0, h - 1.001); i, j = u.astype(int), v.astype(int); f, g = (u - i)[..., None], (v - j)[..., None]
+    return (a[j, i] * (1 - f) + a[j, i + 1] * f) * (1 - g) + (a[j + 1, i] * (1 - f) + a[j + 1, i + 1] * f) * g
+def cloth(p, dx, y0=0, wave=0., phase=0., pad=0, power=1.7):
+    """a hanging piece: from the line y0 down it leans by dx pixels at the end, with a small wave running along it"""
+    h, w = p.a.shape[:2]; k = np.clip((np.arange(h) + p.y - y0) / max(1, h + p.y - y0), 0, 1)[:, None]; return warp(p.a, dx * k ** power + wave * k * np.sin(phase - 5 * k), abs(dx) * .12 * k ** 2 * -1)
