@@ -12573,15 +12573,29 @@
      },
      "09": {
       "knot": [
-       0.5461,
-       0.35
+       0.5565,
+       0.3525
       ],
       "body": [
-       0.4967,
-       0.5073
+       0.4956,
+       0.5173
       ],
       "foot": [
-       0.5333,
+       0.5244,
+       0.9455
+      ]
+     },
+     "10": {
+      "knot": [
+       0.5528,
+       0.4445
+      ],
+      "body": [
+       0.5,
+       0.5973
+      ],
+      "foot": [
+       0.4978,
        0.9455
       ]
      },
@@ -12612,22 +12626,9 @@
        0.4889,
        0.9455
       ]
-     },
-     "10": {
-      "knot": [
-       0.5418,
-       0.3811
-      ],
-      "body": [
-       0.4767,
-       0.5445
-      ],
-      "foot": [
-       0.37,
-       0.9464
-      ]
      }
-    }
+    },
+    "lids": true
    }
   },
   "stages": {},
@@ -12638,14 +12639,25 @@
    "4-blink"
   ],
   "wind": [
+   "cubs-calm",
    "sky-calm",
    "sky-cheer",
    "sky-happy",
    "sky-scarf",
-   "sky-think"
+   "sky-think",
+   "snow-calm",
+   "sound-calm",
+   "steppe-calm",
+   "swift-calm"
   ],
   "blink": [
-   "sky"
+   "sky",
+   "snow",
+   "sound",
+   "spark",
+   "cubs",
+   "swift",
+   "steppe"
   ],
   "scarf": [
    "sky"

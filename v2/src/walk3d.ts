@@ -192,7 +192,6 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
   addEventListener("deviceorientation", onTilt);
   let act: ((t: number) => boolean) | null = null;
   let t0 = 0;
-  let nextBlink = 3;
   const frame = (ms: number) => {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
@@ -213,10 +212,8 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
       squash = 1 + Math.sin(t * 1.9) * 0.008;
       // and shifts her weight from one foot to the other
       lean = Math.sin(t * 0.62) * Math.sin(t * 0.23 + 1) * 0.012;
-      if (hopping && t > nextBlink) {
-        show("blink");
-        if (t > nextBlink + 0.14) (show("stand"), (nextBlink = t + 2.5 + Math.random() * 3));
-      } else if (!hopping) fig.blink(t);
+      if (pose !== "stand") show("stand");
+      fig.blink(t);
     }
     const h = size((here.y / H) * 100);
     const metre = h / BODY;

@@ -21,7 +21,7 @@ export async function smooth(THREE: Three, src: string): Promise<T.Texture> {
 
 /** Painted poses of a jump: each has its own place for the knot, the middle of the body and the ground under the soles. */
 const pose = (src: string) => {
-  const m = /\/hop\/(\w+)\/(\d\d)\.webp$/.exec(src);
+  const m = /\/hop\/(\w+)\/(\d\d)(?:-half)?\.webp$/.exec(src);
   const p = m && content.art.hopPoints[m[1]];
   return p ? { who: m[1], tall: p.tall, ...p.frames[m[2]] } : null;
 };
@@ -65,7 +65,8 @@ export class Figure {
         const vec2 KNOT = vec2(${KNOT.join(", ")}); const float SIDE = ${this.ratio.toFixed(4)}; const float LONG = ${LONG}; const float TSIDE = ${side.toFixed(4)}; const float BODY = ${body.toFixed(4)};
         vec2 push(vec2 u) {
           vec3 f = texture2D(free, u).rgb * live;
-          return f.g * f.g * (hair * vec2(0.075, 0.03) + vec2(sin(time * 5.0 + u.y * 26.0) * 0.0022 * (0.3 + abs(hair.x)), 0.0)) + f.b * f.b * hem * vec2(0.045, 0.012);
+          // a group is wide and its heads are small: the same wind takes a smaller share of the picture
+          return (f.g * f.g * (hair * vec2(0.075, 0.03) + vec2(sin(time * 5.0 + u.y * 26.0) * 0.0022 * (0.3 + abs(hair.x)), 0.0)) + f.b * f.b * hem * vec2(0.045, 0.012)) * vec2(min(1.0, 0.4867 / SIDE), 1.0);
         }
         void main() {
           vec2 d = push(v); d = push(v - d); d = push(v - d);
@@ -92,12 +93,13 @@ export class Figure {
     const all = [...new Set(srcs)];
     const who = own(all[0])?.[1] ?? pose(all[0])?.who ?? "";
     const plain = all.every((x) => own(x));
+    const jumps = all.every((x) => pose(x));
     const lids = new Map<string, [string, string]>();
+    if (jumps && content.art.hopPoints[who].lids) for (const x of all) if (/0[13]\.webp$/.test(x)) lids.set(x, [x.replace(".webp", "-half.webp"), x.replace(/\d\d\.webp$/, "02.webp")]);
     if (plain && content.art.blink.includes(who)) for (const x of all) if (own(x)![2] === "calm") lids.set(x, [x.replace(".webp", "-half.webp"), x.replace(".webp", "-shut.webp")]);
     const bare = plain && content.art.scarf.includes(who);
     const pics = new Map<string, T.Texture>();
     const maps = new Map<string, T.Texture>();
-    const jumps = all.every((x) => pose(x));
     const load = async (x: string) => void pics.set(x, await smooth(THREE, bare ? x.replace(".webp", "-bare.webp") : x));
     const map = async (x: string) => {
       const m = own(x);
@@ -240,6 +242,7 @@ function frame(ms: number) {
   rest = Math.max(30, Math.min(160, rest * 0.9 + cost * 5 * 0.1));
   // a device without a real graphics chip: the pictures stay still, the keys stay quick
   slow = cost > 45 ? slow + 1 : Math.max(0, slow - 1);
+  if (slow === 12) console.info("still pictures: drawing takes", Math.round(cost), "ms");
   if (slow > 12) (living.forEach(close), (tired = true));
 }
 
