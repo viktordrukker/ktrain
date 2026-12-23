@@ -284,5 +284,65 @@
     ]
    }
   }
+ },
+ "valley": {
+  "chosen": "valley-2",
+  "by": "measurements",
+  "takes": {
+   "valley-1": {
+    "sec": 97.0,
+    "kb": 1516,
+    "lufs": -23.4,
+    "lra": 2.1,
+    "peak": -9.4,
+    "centroid": 221,
+    "hf8k_db": -63.900001525878906,
+    "onsets_per_s": 2.08,
+    "attack_p99": 2.35,
+    "attack_max": 4.26,
+    "perc": 0.008,
+    "seam_flux_pct": 98,
+    "seam_step_db": 1.600000023841858,
+    "jump": 0.71,
+    "quiet_gap_db": -3.1,
+    "swell_db": 2.4,
+    "voice": 0.007,
+    "drums": 0.001,
+    "noise": 0.001,
+    "heard": "Music 0.87, New-age music 0.22, Sad music 0.19, Lullaby 0.14, Harp 0.11, Tender music 0.09",
+    "gap_samples": 0,
+    "loop_match": 0.37,
+    "loop_dist": 0.0494,
+    "score": 3.21,
+    "bad": []
+   },
+   "valley-2": {
+    "sec": 92.7,
+    "kb": 1449,
+    "lufs": -23.4,
+    "lra": 1.4,
+    "peak": -12.2,
+    "centroid": 236,
+    "hf8k_db": -73.19999694824219,
+    "onsets_per_s": 2.16,
+    "attack_p99": 2.02,
+    "attack_max": 3.98,
+    "perc": 0.005,
+    "seam_flux_pct": 87,
+    "seam_step_db": 1.100000023841858,
+    "jump": 0.36,
+    "quiet_gap_db": -2.1,
+    "swell_db": 0.8,
+    "voice": 0.029,
+    "drums": 0.004,
+    "noise": 0.001,
+    "heard": "Music 0.85, New-age music 0.19, Lullaby 0.12, Sad music 0.08, Electric piano 0.06, Background music 0.06",
+    "gap_samples": 0,
+    "loop_match": 0.29,
+    "loop_dist": 0.0456,
+    "score": 2.94,
+    "bad": []
+   }
+  }
  }
 }
