@@ -173,7 +173,8 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
   let squash = 1;
   let lift = 0;
   let lean = 0;
-  let turned = 1;
+  // she looks the way she is about to go
+  let turned = own?.pads?.length && own.pads.every((p) => (p.x / 100) * W < here.x) ? -1 : 1;
   const was = { x: 0, y: 0, t: 0 };
   let standing = -1; // the pad under her feet
   const show = (p: Pose) => {

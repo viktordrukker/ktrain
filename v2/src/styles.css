@@ -1154,9 +1154,13 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
 .helper { position: fixed; right: 0; bottom: 0; z-index: 30; display: flex; align-items: flex-end; gap: 1vh; pointer-events: none; animation: helper-in 0.6s cubic-bezier(0.3, 1.2, 0.5, 1); transition: transform 0.45s, opacity 0.45s; }
 .helper.away { transform: translateX(40vh); opacity: 0; }
 @keyframes helper-in { from { transform: translateX(46vh); } }
-.helper-pic { height: 46vh; width: auto; }
+.helper-pic { position: relative; height: 62vh; margin: 0 -8vh 0 -4vh; }
+.helper-pic img { height: 100%; width: auto; display: block; transform-origin: 50% 100%; animation: breathes 3.6s ease-in-out infinite alternate; }
+.helper-pic .blinks { position: absolute; inset: 0; animation: breathes 3.6s ease-in-out infinite alternate, blinks 4.3s linear infinite; }
+@keyframes breathes { to { transform: scaleY(1.007); } }
+@keyframes blinks { 0%, 40%, 44%, 86%, 90%, 100% { opacity: 0; } 40.5%, 43.5%, 86.5%, 89.5% { opacity: 1; } }
 .helper-pic.crane { height: 20vh; margin: 0 3vh 26vh 0; transform: scaleX(-1); }
-.helper-words { max-width: 34vh; margin-bottom: 30vh; padding: 1.4vh 2.2vh; font-size: 3vh; line-height: 1.25; }
+.helper-words { max-width: 34vh; margin-bottom: 43vh; padding: 1.4vh 2.2vh; font-size: 3vh; line-height: 1.25; }
 .stair-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: min(0.8vw, 1.3vh); }
 .stair-keys .num-key { height: min(10.4vw, 16vh); transition: opacity 0.4s; }
 .stair-keys .gone { opacity: 0.16; }
@@ -1206,8 +1210,12 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
   .find-cards { flex-direction: column; gap: 1.6vh; align-items: center; }
   .find-digit { width: 20vh; font-size: 16vh; }
   .find-card { width: min(62vw, 27vh); }
-  .helper-pic { height: 30vh; }
-  .helper-words { margin-bottom: 20vh; max-width: 44vw; }
+  /* on a tall screen she sits in a strip of her own under the task, and the task makes room for her */
+  .helper-pic { height: 21vh; margin: 0 -3vh 0 -1vh; }
+  .helper-pic.crane { height: 13vh; margin: 0 2vh 3vh 0; }
+  .helper-words { margin-bottom: 8vh; max-width: 52vw; font-size: 2.3vh; }
+  .game { transition: padding-bottom 0.45s; }
+  body:has(.helper:not(.away)) .game { padding-bottom: 19vh; }
   .stair-keys { display: grid; grid-template-columns: repeat(5, 17vw); gap: 1.6vw; }
   .stair-keys .num-key { height: 15vw; }
   .lv-map { width: 94vw; }

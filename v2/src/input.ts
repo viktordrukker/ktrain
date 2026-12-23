@@ -18,6 +18,7 @@ type Handler = (hit: KeyHit) => void;
 
 const SMASH_WINDOW = 140; // ms
 const SMASH_KEYS = 4; // keys within the window, or held together
+const TOGETHER = 45; // ms: closer presses are one touch
 const SMASH_COOLDOWN = 650; // ms during which further keys are ignored
 
 export class KeyGuard {
@@ -57,7 +58,8 @@ export class KeyGuard {
   private down(e: KeyboardEvent) {
     if (!this.block(e)) return;
     if (e.repeat || e.isComposing) return;
-    const now = performance.now();
+    // the moment of the press itself: on a busy page events are handled late and in a heap
+    const now = e.timeStamp || performance.now();
     this.held.add(e.code || e.key);
     this.recent = this.recent.filter((t) => now - t < SMASH_WINDOW);
     this.recent.push(now);
@@ -75,15 +77,19 @@ export class KeyGuard {
     // Delay very slightly so that the first keys of a smash are not counted as real presses.
     this.pending.push(hit);
     clearTimeout(this.flushTimer);
-    this.flushTimer = window.setTimeout(() => this.flush(), 45);
+    this.flushTimer = window.setTimeout(() => this.flush(), TOGETHER);
   }
 
   private flush() {
     const list = this.pending;
     this.pending = [];
-    // 2-3 keys landing together: only the first one counts
-    if (list.length) this.onKey(list[0]);
-    for (const extra of list.slice(1)) this.onExtra(extra);
+    // 2-3 keys landing together: only the first one counts. Keys pressed one after another are all real, even if they waited here together
+    let last = -1000;
+    for (const hit of list) {
+      if (hit.time - last < TOGETHER) this.onExtra(hit);
+      else this.onKey(hit);
+      last = hit.time;
+    }
   }
 
   /** extra keys pressed in the same instant: a little sparkle, nothing more */

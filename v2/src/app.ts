@@ -860,9 +860,16 @@ export class App {
     if (this.helpEl) return;
     const o = el("div", "helper");
     const mama = content.art.mama;
-    const p = el("img", `pic helper-pic${mama ? "" : " crane"}`);
-    p.src = mama ? "./assets/mama/2-hint.webp" : "./assets/crane/02.webp";
-    p.alt = "";
+    const calm = mama.includes("1-calm");
+    const p = el("div", `helper-pic${calm ? "" : " crane"}`);
+    const face = (m: string, cls = "") => {
+      const i = el("img", `pic ${cls}`);
+      i.src = m;
+      i.alt = "";
+      p.append(i);
+    };
+    face(calm ? `./assets/mama/${mama.includes("2-hint") ? "2-hint" : "1-calm"}.webp` : "./assets/crane/02.webp");
+    if (calm && !mama.includes("2-hint") && mama.includes("4-blink")) face("./assets/mama/4-blink.webp", "blinks");
     o.append(el("div", "paper helper-words", pack(settings.lang).game.helper), p);
     this.screenEl.append(o);
     this.helpEl = o;

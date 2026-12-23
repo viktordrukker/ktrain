@@ -125,7 +125,7 @@ export class CountGame extends BaseGame {
     // from the lower house to the upper one, a little to and fro like a real path
     const spot = (n: number): [number, number] => {
       const k = count > 1 ? (n - a) / (count - 1) : 0;
-      return tall ? [14 + 72 * k, 60 - 40 * k + Math.sin(n * 2.4) * 1.6] : [15 + 70 * k, 69 - 45 * k + Math.sin(n * 2.4) * 2];
+      return tall ? [14 + 72 * k, 60 - 34 * k + Math.sin(n * 2.4) * 1.6] : [15 + 70 * k, 69 - 36 * k + Math.sin(n * 2.4) * 2];
     };
     const size = Math.min(tall ? 21 : 13.5, (tall ? 112 : 92) / count);
     for (let n = a; n <= b; n++) {
@@ -153,7 +153,7 @@ export class CountGame extends BaseGame {
     });
     // where she starts: at the foot of the clouds, or at the top door
     const start = spot(t.from);
-    const before: [number, number] = t.from < t.to ? [Math.max(4, start[0] - size * 0.95), start[1] + (tall ? 5 : 8)] : [Math.min(96, start[0] + size * 0.95), start[1] - (tall ? 3 : 5)];
+    const before: [number, number] = t.from < t.to ? [Math.max(4, start[0] - size * 0.95), start[1] + (tall ? 5 : 8)] : [Math.min(tall ? 90 : 94, start[0] + size * 0.95), start[1] + 1];
     this.wrap.replaceChildren(sky, keys);
     this.aim = () => keys.querySelector(`[data-n="${this.n}"]`);
     this.n = this.order[0];

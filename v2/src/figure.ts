@@ -158,6 +158,8 @@ const living = new Set<Living>();
 let stage: { THREE: Three; gl: T.WebGLRenderer; scene: T.Scene; cam: T.OrthographicCamera } | null = null;
 let raf = 0;
 let last = 0;
+let slow = 0;
+let tired = false;
 let rest = 30; // ms between pictures; grows where drawing is slow, so that a weak tablet stays quick
 const [BW, BH] = [640, 1100]; // one drawing board for all of them: a page may have many heroes, but a tablet allows few live canvases
 
@@ -216,7 +218,11 @@ function frame(ms: number) {
     l.pen.clearRect(0, 0, pw, ph);
     l.pen.drawImage(gl.domElement, 0, BH - ph, pw, ph, 0, 0, pw, ph);
   }
-  rest = Math.max(30, Math.min(110, rest * 0.9 + (performance.now() - began) * 4 * 0.1));
+  const cost = performance.now() - began;
+  rest = Math.max(30, Math.min(160, rest * 0.9 + cost * 5 * 0.1));
+  // a device without a real graphics chip: the pictures stay still, the keys stay quick
+  slow = cost > 45 ? slow + 1 : Math.max(0, slow - 1);
+  if (slow > 12) (living.forEach(close), (tired = true));
 }
 
 /** The picture of a hero comes alive in its own place. The <img> stays the master: change its src or class and the living one follows. moods: it will change its face. */
@@ -225,7 +231,7 @@ export async function enliven(img: HTMLImageElement, moods = false): Promise<voi
   const rel = () => img.getAttribute("src") ?? "";
   try {
     const first = own(rel());
-    if (!first || img.classList.contains("has-life")) return;
+    if (!first || tired || img.classList.contains("has-life")) return;
     const THREE = await import("three");
     if (!img.isConnected || img.classList.contains("has-life")) return;
     const fig = await Figure.load(THREE, [rel(), ...(moods ? ["calm", "happy", "cheer", "think"].map((m) => `./assets/heroes/${first[1]}-${m}.webp`) : [])]);

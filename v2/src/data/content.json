@@ -12454,7 +12454,10 @@
   "skins": [],
   "hop": [],
   "stages": {},
-  "mama": false,
+  "mama": [
+   "1-calm",
+   "4-blink"
+  ],
   "wind": [
    "sky-calm",
    "sky-cheer",

@@ -99,7 +99,7 @@ interface Content {
   shop: [string, number][]; // picture, price
   comics: { id: string; frames: { bg: string; s: Scene }[]; options: { icon: Scene[number]; good: boolean; s: Scene }[] }[];
   ui: { home: string; point: string };
-  art: { heroes: string[]; worlds: string[]; primer: string[]; music: string[]; skins: string[]; hop: string[]; mama: boolean; wind: string[]; blink: string[]; scarf: string[]; stages: Record<string, string[]>; paths: Record<string, [number, number][]> };
+  art: { heroes: string[]; worlds: string[]; primer: string[]; music: string[]; skins: string[]; hop: string[]; mama: string[]; wind: string[]; blink: string[]; scarf: string[]; stages: Record<string, string[]>; paths: Record<string, [number, number][]> };
 }
 
 export const content = raw as unknown as Content;
