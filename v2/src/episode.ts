@@ -16,7 +16,13 @@ import { enliven } from "./figure";
 const key = (g: GameId, part: "start" | "end") => `ep:${g}:${part}`;
 const story = (g: GameId, lang: Lang) => pack(lang).story[g];
 export const hasStory = (g: GameId, lang: Lang) => !!story(g, lang);
-export const isNew = (g: GameId, part: "start" | "end", lang: Lang) => hasStory(g, lang) && !progress.shown[key(g, part)];
+/** Parts of the story that are a real film. */
+const FILMED: Partial<Record<string, FilmId>> = { "count:start": "story-1-open" };
+/** Not told yet; a part that has become a film since is told once more. */
+export const isNew = (g: GameId, part: "start" | "end", lang: Lang) => {
+  const film = FILMED[`${g}:${part}`];
+  return hasStory(g, lang) && (!progress.shown[key(g, part)] || (!!film && hasFilm(film) && navigator.onLine && !progress.shown[`film:${film}`]));
+};
 /** The episode is over when the goal of its season is reached. */
 export function isOver(g: GameId, lang: Lang): boolean {
   const goal = CHAPTERS[seasonOf(g)]?.goals.find((x) => x.g === g);
@@ -42,9 +48,6 @@ function company(g: GameId, part: "start" | "end"): WorldId[] {
   const list = part === "end" || s === 0 ? [...before, own] : [...before.slice(-1), own];
   return [...new Set<WorldId>(["sky", ...list])].slice(0, 1).concat([...new Set(list)].filter((w) => w !== "sky").slice(-2)).filter((w) => content.art.heroes.includes(w));
 }
-
-/** Parts of the story that are a real film. */
-const FILMED: Partial<Record<string, FilmId>> = { "count:start": "story-1-open" };
 
 export async function playEpisode(g: GameId, part: "start" | "end", lang: Lang, after: Theme): Promise<void> {
   const film = FILMED[`${g}:${part}`];

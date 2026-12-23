@@ -29,7 +29,7 @@ SEASON = {"open": {}}  # only what the season opens; otherwise the tests open ev
 
 def new_page(browser, lang="ru", progress=None, settings=None, story=False, **opts):
     progress = dict(progress or {})
-    if not story: progress["shown"] = {f"ep:{g}:{p}": 1 for g in L0["story"] for p in ("start", "end")}
+    if not story: progress["shown"] = {f"ep:{g}:{p}": 1 for g in L0["story"] for p in ("start", "end")} | {f"film:{f}": 1 for f in CONTENT["films"] if f.startswith("story-")}
     ctx = browser.new_context(viewport=opts.pop("viewport", {"width": 1366, "height": 768}), **opts)
     st = json.dumps({"lang": lang, "place": "valley", "open": {g: True for g in GAMES}, **(settings or {})})
     ctx.add_init_script(f"if (!localStorage.getItem('ktrain2.settings')) localStorage.setItem('ktrain2.settings', {json.dumps(st)});"
