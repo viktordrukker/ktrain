@@ -2,7 +2,7 @@
 Pictures in parts/: library and hop-* are the painted world and the jump of Aya from the game, hands is a piece of the painted mother."""
 import math
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 from scipy import ndimage
 import scenes as sc, alive, rig, puppets
 from alive import gust, follow
@@ -170,6 +170,15 @@ def book(k, x, y, s, t, turn=0., line=2.4, lose=0):
 
 # ---------- 2: the Fog comes, the wind takes the pages
 LOST = [(2.35, 250, -120, .9, 1.7), (2.75, 330, -210, 1.0, 2.3), (3.05, 200, 40, 1.1, 1.3), (3.45, 380, -60, .8, 2.0), (3.8, 280, -260, 1.15, 1.6), (4.2, 340, 10, .95, 2.4)]
+OUT = .42
+def loose(k, cam, bx, by, t, inside):
+    """the torn pages: inside=True those that still slide up out of the book, False those already in the air"""
+    for i, (t0, vx, vy, z, w) in enumerate(LOST):
+        u = t - t0
+        if u <= 0 or (u < OUT) != inside: continue
+        q = min(1, u / OUT); q = q * q * (3 - 2 * q); f = u - OUT * .75 if u >= OUT else (u / OUT) ** 4 * OUT * .25; v = max(0, u - OUT)
+        x = bx + (34 if i % 2 else -34) + vx * f + 70 * f * f; y = by + 4 - 118 * q + (vy * f + 34 * (math.sin(u * w * 2 + i) - math.sin(OUT * w * 2 + i)) * min(1, v * 3)) * .8 + 12 * f * f; X, Y = cam(x, y)
+        sheet(k, X, Y, 74 * z * cam.z * (.86 + .14 * q), 100 * z * cam.z * (.86 + .14 * q), (.12 + f * .9) * (1 if i % 2 else -.6) * q, .5 * math.sin(u * w * 2.2 + i) * q, (.75 * math.sin(u * w * 1.7 + i * 2) + .2) * q, .8 * math.sin(u * 4 + i) * q)
 def s_fog(t):
     """the soft Fog comes from the left; the wind tears pages out of the book, they fly past her"""
     cam = Cam(640 - 8 * t, 372 + 1.5 * t, 1.02 + .012 * t); im = cam.back(far(), t); fr = -300 + 330 * max(0, t - .2) ** 1.05; im = fog(im, t, .93, front=fr); blow = key(t, (1.5, 0), (2.5, 1), (4.6, 1), (6.4, .55)); see = key(t, (1.35, 0), (1.75, 1)); chase = key(t, (2.5, 0), (3.0, 1))
@@ -178,10 +187,9 @@ def s_fog(t):
     look = (-.9 * see * (1 - chase) + .95 * chase, .9 * (1 - see) - .35 * chase)
     aya(im, cam, t, left=(bx - 66, by + 38), right=(bx + 66, by + 38), hold=hold, lean=.035 * blow, pose={"_look": look, "_turn": -.7 * see * (1 - chase) + .8 * chase, "_nod": 1.0 * (1 - see), "_flat": key(t, (1.6, 0), (2.2, 1)), "_oh": .8 * key(t, (2.35, 0), (2.6, 1), (3.6, 1), (4.0, 0)), "_lid": blink(t, .8, 2.1, 4.5), "_hair": 5 * (gust(t, 560, .1) - .3) + 13 * follow(lambda q: key(q, (1.5, 0), (2.5, 1), (4.6, 1), (6.4, .55)) * (.8 + .3 * math.sin(q * 5)), t, 7), "_tail": 30 * blow + 9 * math.sin(t * 4.2) * blow, "_wave": 2 + 4 * blow, "head": .06 * chase - .03 * see * (1 - chase)})
     rail(im, cam); k = Paper(im)
-    for i, (t0, vx, vy, z, w) in enumerate(LOST):
-        u = t - t0
-        if u <= 0: continue
-        q = min(1, u / .35); x = bx + (40 if i % 2 else -30) * (1 - q) + vx * u + 70 * u * u; y = by - 60 - 46 * q + (vy * u + 34 * math.sin(u * w * 2 + i)) * .8 + 30 * u * u * .4; X, Y = cam(x, y); sheet(k, X, Y, 78 * z * cam.z, 106 * z * cam.z, .25 + u * .9 * (1 if i % 2 else -.6), .5 * math.sin(u * w * 2.2 + i), .75 * math.sin(u * w * 1.7 + i * 2) + .2, .8 * math.sin(u * 4 + i))
+    o = Image.new("RGBA", (W, H)); q = Paper(o); loose(q, cam, bx, by, t, True); q.done(); cut = Image.new("L", (W * 2, H * 2)); ImageDraw.Draw(cut).polygon([(2 * a, 2 * b) for a, b in ((0, 0), (W, 0), (W, Y - s * .74), (X + s, Y - s * .74), (X, Y - s * .53), (X - s, Y - s * .74), (0, Y - s * .74))], fill=255)
+    o.putalpha(ImageChops.multiply(o.getchannel("A"), cut.resize((W, H), Image.LANCZOS))); im.alpha_composite(o); k = Paper(im)          # the pages come up from behind the edge of the cover, in front of the scarf
+    loose(k, cam, bx, by, t, False)
     k.done(); return fog(im, t, .42, front=fr - 420, v=70, low=.35)
 
 # ---------- 3: the empty page
@@ -228,16 +236,20 @@ def s_scarf(t):
 def fold(k, x, y, s, u, t):
     """u from 0 to 4: a sheet folds to a square, a triangle, a narrow kite and opens as a bird. Each fold is one flap that turns over"""
     W_, D_, B_ = (252, 249, 240), (226, 224, 226), (240, 238, 236); n = min(3, int(u)); q = ease(u - n, .05, .85); P = lambda a, b: (x + a * s, y + b * s); c = math.cos(math.pi * q)
-    if n == 0:                                                                       # the lower part of the page goes up: a square is left
+    mix = lambda a, b, m: tuple(int(v + (w - v) * m) for v, w in zip(a, b))
+    if n == 0 and q < .004: k.poly([P(-.5, -.65), P(.5, -.65), P(.5, .65), P(-.5, .65)], W_, w=1.8)
+    elif n == 0:                                                                     # the lower part of the page goes up: a square is left
         k.poly([P(-.5, -.65), P(.5, -.65), P(.5, .35), P(-.5, .35)], W_, w=1.8); y1 = .35 + .30 * c; k.poly([P(-.5, .35), P(.5, .35), P(.5 - .05 * math.sin(math.pi * q), y1), P(-.5 + .05 * math.sin(math.pi * q), y1)], W_ if c > 0 else D_, w=1.8)
     elif n == 1:                                                                     # it turns onto its corner and the lower corner goes up: a triangle
-        a = math.pi / 4 * ease(u - 1, 0, .35); r = .7071; q = ease(u - 1, .35, .95); c = math.cos(math.pi * q); g = lambda i: P(r * math.sin(a + math.pi / 4 + i * math.pi / 2) , -.15 + r * math.cos(a + math.pi / 4 + i * math.pi / 2)); v = [g(i) for i in range(4)]
-        if a < .785: k.poly(v, W_, w=1.8)
+        a = math.pi / 4 * ease(u - 1, 0, .45); r = .7071; q = ease(u - 1, .45, .95); c = math.cos(math.pi * q); v = [np.array([r * math.sin(a + math.pi / 4 + i * math.pi / 2), -.15 + r * math.cos(a + math.pi / 4 + i * math.pi / 2)]) for i in range(4)]
+        if u < 1.45:
+            m = ease(u - 1, .1, .42); k.poly([P(*p) for p in v], W_, w=1.8)
+            if m < 1: k.poly([P(*v[0]), P(*v[3]), P(*(v[3] + (v[2] - v[3]) * .3)), P(*(v[0] + (v[1] - v[0]) * .3))], mix(D_, W_, m), mix(INK, W_, m), w=1.8); k.poly([P(*p) for p in v], None, w=1.8)
         else: k.poly([P(-r, -.15), P(0, -.15 - r), P(r, -.15)], W_, w=1.8); k.poly([P(-r, -.15), P(r, -.15), P(0, -.15 + r * c)], W_ if c > 0 else D_, w=1.8)
     elif n == 2:                                                                     # both sides go to the middle: a narrow kite; at the end it turns its edge to us
-        r = .7071; q = ease(u - 2, .0, .62); c = math.cos(math.pi * q); th = max(.05, math.cos(math.pi / 2 * ease(u - 2, .66, 1))); P = lambda a, b: (x + a * s * th, y + b * s); m = .30; low = .10
-        k.poly([P(-m, -.15), P(0, -.15 - r), P(m, -.15), P(0, low)], W_, w=1.8)
-        for d in (-1, 1): e = r - m; tip = m + e * c; k.poly([P(0, -.15 - r), P(d * m, -.15), P(d * tip, -.15 + .10 * math.sin(math.pi * q))], W_ if c > 0 else D_, w=1.8)
+        r = .7071; q = ease(u - 2, .0, .62); c = math.cos(math.pi * q); th = max(.05, math.cos(math.pi / 2 * ease(u - 2, .66, 1))); P = lambda a, b: (x + a * s * th, y + b * s); m = .30; low = -.15 + .25 * q
+        k.poly([P(-m, -.15), P(0, -.15 - r), P(m, -.15), P(0, low)], D_, w=1.8)
+        for d in (-1, 1): tip = m + (r - m if c > 0 else m) * c; k.poly([P(0, -.15 - r), P(d * m, -.15), P(d * tip, -.15 + .10 * math.sin(math.pi * q))], D_ if c > 0 else W_, w=1.8)
     return k
 def s_crane(t):
     """the page folds itself, opens its wings and flies up; Aya smiles for the first time"""
@@ -248,16 +260,14 @@ def s_crane(t):
         q = min(1, (t - 4.3) / 2.7); q = q * q * (3 - 2 * q) * .55 + q * .45; c = spring([w_[1] for w_ in way], 60); px, py = along(c, q)
     hand = lambda d: (x + d * (62 + 18 * up), 512 + 20 * up + 3 * math.sin(t * 1.6 + d) - 6 * settle(t, 4.3, 1, 1.4, 3)); fx = (px - x) / 300; joy = key(t, (3.9, 0), (4.5, 1)); eyes_ = (max(-1, min(1, 1.6 * fx)), max(-1, min(1, (py - 300) / 170)))
     X, Y = cam(px, py)
-    def page(o):
-        k = Paper(o); sheet(k, X, Y, s * cam.z, s * 1.3 * cam.z, .04 * math.sin(t * 3), 0, .10, .12 * (1 - up)); k.done()
     def show(o):
         if t < T1: k = Paper(o); fold(k, X, Y + 14 * cam.z, s * cam.z, min(2.999, f), t); k.done(); return
         w = ease(t, T1, T1 + .45)
         if w < 1: piece(o, bird_p(4 if w > .5 else 1), T(X, Y) @ S(cam.z * (190 / 358) * max(.06, w), cam.z * 190 / 358 * (1.12 - .12 * w)) @ T(-256, -285))
         else: crane(o, X, Y, 190 * cam.z, t - T1 - .45, -.16 * min(1, fly), 1.5 + .9 * min(1, fly))
-    aya(im, cam, t, x=x, left=hand(-1), right=hand(1), hold=page if t < T0 else None, pose={"_look": eyes_, "_turn": max(-1, min(1, 1.1 * fx)), "_flat": 1 - joy, "_oh": .6 * key(t, (1.3, 0), (1.6, 1), (3.0, 1), (3.5, 0)), "_open": .62 * key(t, (4.4, 0), (4.9, 1)), "_nod": max(-.6, min(1, (py - 330) / 110)), "_lid": blink(t, .4, 2.6, 5.6), "head": .10 * fx - .03 * joy * 0, "_hair": 4 * gust(t, 560, .1), "body": (0, 0, -4 * joy, 1, 1 + .008 * math.sin(t * 2))})
+    aya(im, cam, t, x=x, left=hand(-1), right=hand(1), pose={"_look": eyes_, "_turn": max(-1, min(1, 1.1 * fx)), "_flat": 1 - joy, "_oh": .6 * key(t, (1.3, 0), (1.6, 1), (3.0, 1), (3.5, 0)), "_open": .62 * key(t, (4.4, 0), (4.9, 1)), "_nod": max(-.6, min(1, (py - 330) / 110)), "_lid": blink(t, .4, 2.6, 5.6), "head": .10 * fx - .03 * joy * 0, "_hair": 4 * gust(t, 560, .1), "body": (0, 0, -4 * joy, 1, 1 + .008 * math.sin(t * 2))})
     rail(im, cam)
-    if t >= T0: show(im)
+    show(im)
     return fog(im, t + 9, .24 * (1 - .6 * clear), v=60, low=.6)
 
 # ---------- 6: the first cloud
@@ -287,9 +297,18 @@ def place(t):
     c, s = cloud_at(t); return n, X1, 570 + s + (c - 575)
 def neck(t): n, x, y = place(t); b = pose_at(n, x, y); return b[0] + (KNOT.get(n, KNOT["01"])[0] * 900) * SCALE, b[1] + KNOT.get(n, KNOT["01"])[1] * 1100 * SCALE
 def pose_at(n, x, y): f = FOOT.get(n, (.4733, .9455)); f = (.5, f[1]) if n in ("05", "06", "07", "08", "09") else (.49, f[1]); return x - f[0] * 900 * SCALE, y - f[1] * 1100 * SCALE
+@once
+def tall(n): a = feet(n).a; return FOOT.get(n, (0, .9455))[1] * 1100 - feet(n).y - np.nonzero(a[..., 3].max(1) > .5)[0][0]
+def bridge(t, d=.13):
+    """the height of the body between two drawn poses changes smoothly: each pose is stretched a little towards its neighbour"""
+    k = 1.
+    for (_, a), (s, b) in zip(POSE, POSE[1:]):
+        if AIR - .1 < s < LAND + .05 or abs(t - s) >= d: continue
+        g = (tall(b) / tall(a)) ** .5; q = 1 - abs(t - s) / d; q = q * q * (3 - 2 * q); k *= g ** q if t < s else g ** -q
+    return k
 def s_step(t):
     """the crane flies to a far window with light. A small cloud rises to the edge, Aya hops onto it, it sinks under her and holds"""
-    u = ease(t, 0, 8.5); im = way().resize((W, H), Image.BICUBIC, box=(40 * u, 12 - 8 * u, 1320 + 40 * u, 732 - 8 * u)).convert("RGBA"); im = fog(im, t + 30, .40, low=.2); wx, wy = 1046 - 26 * u, 262
+    u = ease(t, 0, 7.5); im = way().resize((W, H), Image.BICUBIC, box=(40 * u, 12 - 8 * u, 1320 + 40 * u, 732 - 8 * u)).convert("RGBA"); im = fog(im, t + 30, .40, low=.2); wx, wy = 1046 - 26 * u, 262
     # the window far away: a house one can only guess, and its light
     p = .86 + .08 * math.sin(t * 1.1) + .04 * math.sin(t * 2.7); lay(im, distant(), T(wx - 90, wy - 96)); im = fog(im, t + 22, .34, low=0); glow(im, wx, wy + 4, 150, (255, 220, 140), .34 * p); glow(im, wx, wy + 4, 44, (255, 226, 150), .85 * p); k = Paper(im, .95); [k.box(wx - 13 + 14 * i, wy - 10 + 14 * j, wx - 1 + 14 * i, wy + 2 + 14 * j, (255, 251, 226), 1, None) for i in (0, 1) for j in (0, 1)]; k.done()
     q = low_clouds(); lay(im, q, T(-700 + t * 9, 505) @ S(1.05, .8))
@@ -305,7 +324,7 @@ def s_step(t):
     g = gust(t, x, .2); nx, ny = neck(t); vx = lambda s: (neck(s + .03)[0] - neck(s - .03)[0]) / .06; vy = lambda s: (neck(s + .03)[1] - neck(s - .03)[1]) / .06; dx = -follow(vx, t, 6, .3) * .13 + 12 * g; dy = -follow(vy, t, 6, .3) * .07; L = 88
     end = np.array([dx, L + dy]); end = end / np.hypot(*end) * L; pts = [(nx, ny), (nx + end[0] * .22, ny + end[1] * .36), (nx + end[0] * .58 + 3 * math.sin(t * 4), ny + end[1] * .70), (nx + end[0] + 4 * math.sin(t * 4 - 1), ny + end[1])]; bx, by = pose_at(n, x, y); nm = n
     if n == "01": nm = "02" if blink(t, 1.4, 6.9) > .75 else "01-half" if blink(t, 1.4, 6.9) > .2 else "01"
-    br = 1 + .006 * math.sin(t * 2); M = T(bx, by) @ T(0, .9455 * 1100 * SCALE) @ S(1, br) @ T(0, -.9455 * 1100 * SCALE) @ S(SCALE, SCALE); piece(im, feet(nm), M); strip(im, knot(), spring(pts, 24), 25)
+    br = (1 + .006 * math.sin(t * 2)) * bridge(t); M = T(bx, by) @ T(0, .9455 * 1100 * SCALE) @ S(1, br) @ T(0, -.9455 * 1100 * SCALE) @ S(SCALE, SCALE); piece(im, feet(nm), M); strip(im, knot(), spring(pts, 24), 25)
     if t > LAND:                                                                     # wisps of cloud fly from under the sole
         im = alive.puff(im, x, y + 4, t - LAND, .55, (255, 250, 250), 5, 4, .9)
     if t > LAND: l = .62; h = a.shape[0]; b = a.copy(); b[:round(h * .26)] = 0; b[round(h * .26):round(h * .42)] *= np.linspace(0, 1, round(h * .42) - round(h * .26))[:, None, None]; lay(im, b, T(X1 + 4 - w_ / 2, cy_ - 34 + sk * .45) @ S(z, z) @ T(P_.x, P_.y))
