@@ -244,6 +244,7 @@ _pts = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "
 content["art"]["paths"] = {k: v for k, v in _pts.items() if os.path.exists(f"{_pub}/worlds/{k.replace('-', '-path-')}.webp")}
 content["art"]["skins"] = [f"{w}-{k}" for w in cur.WORLDS for k in (1, 2, 3) if all(os.path.exists(f"{_pub}/skins/{w}-{k}-{m}.webp") for m in ("calm", "happy", "think", "cheer"))]
 content["art"]["hop"] = [w for w in cur.WORLDS if all(os.path.exists(f"{_pub}/hop/{w}/{i:02d}.webp") for i in range(1, 13))]
+content["art"]["run"] = [w for w in cur.WORLDS if all(os.path.exists(f"{_pub}/run/{w}/{d}-{i:02d}.webp") for d in ("up", "down") for i in range(1, 9))]
 content["art"]["hopPoints"] = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hop-points.json"))).items() if k in content["art"]["hop"]}
 for _k, _v in content["art"]["hopPoints"].items():
     _v["lids"] = all(os.path.exists(f"{_pub}/hop/{_k}/{x}-half.webp") for x in ("01", "03"))

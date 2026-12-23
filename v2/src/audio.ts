@@ -420,6 +420,12 @@ export const sfx = {
     s.connect(low).connect(g).connect(sfxGain);
     s.start(t);
   },
+  /** a sole on a plank */
+  plank() {
+    const t = audio().currentTime;
+    tone(150 + Math.random() * 24, "sine", t, 0.07, 0.13, 92);
+    tone(410, "triangle", t, 0.025, 0.03, 300);
+  },
   /** one clear note that hangs in the air: the lullaby comes back a note at a time */
   bell() {
     const t = audio().currentTime;

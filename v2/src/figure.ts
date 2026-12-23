@@ -21,7 +21,7 @@ export async function smooth(THREE: Three, src: string): Promise<T.Texture> {
 
 /** Painted poses of a jump: each has its own place for the knot, the middle of the body and the ground under the soles. */
 const pose = (src: string) => {
-  const m = /\/hop\/(\w+)\/(\d\d)(?:-half)?\.webp$/.exec(src);
+  const m = /\/(?:hop|run)\/(\w+)\/((?:up-|down-)?\d\d)(?:-half)?\.webp$/.exec(src);
   const p = m && content.art.hopPoints[m[1]];
   return p ? { who: m[1], tall: p.tall, ...p.frames[m[2]] } : null;
 };
@@ -95,7 +95,7 @@ export class Figure {
     const plain = all.every((x) => own(x));
     const jumps = all.every((x) => pose(x));
     const lids = new Map<string, [string, string]>();
-    if (jumps && content.art.hopPoints[who].lids) for (const x of all) if (/0[13]\.webp$/.test(x)) lids.set(x, [x.replace(".webp", "-half.webp"), x.replace(/\d\d\.webp$/, "02.webp")]);
+    if (jumps && content.art.hopPoints[who].lids) for (const x of all) if (/\/0[13]\.webp$/.test(x)) lids.set(x, [x.replace(".webp", "-half.webp"), x.replace(/\d\d\.webp$/, "02.webp")]);
     if (plain && content.art.blink.includes(who)) for (const x of all) if (own(x)![2] === "calm") lids.set(x, [x.replace(".webp", "-half.webp"), x.replace(".webp", "-shut.webp")]);
     const bare = plain && content.art.scarf.includes(who);
     const pics = new Map<string, T.Texture>();

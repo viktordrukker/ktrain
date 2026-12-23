@@ -101,7 +101,10 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
   // ---------------------------------------------------------------- the hero
   const hopping = content.art.hop.includes(who);
   const srcOf = (p: Pose) => (hopping ? `./assets/hop/${who}/${FRAMES[p]}.webp` : heroPic(p === "joy" || p === "top" || p === "rise" ? "cheer" : p === "land" || p === "both" ? "happy" : "calm", who));
-  const fig = await Figure.load(THREE, (Object.keys(FRAMES) as Pose[]).map(srcOf));
+  // on the way there are bridges between the clouds: where the run is painted, she runs over them
+  const running = !own && hopping && content.art.run.includes(who);
+  const step = (d: "up" | "down", i: number) => `./assets/run/${who}/${d}-0${i}.webp`;
+  const fig = await Figure.load(THREE, [...(Object.keys(FRAMES) as Pose[]).map(srcOf), ...(running ? [1, 2, 3, 4, 5, 6, 7, 8].flatMap((i) => [step("up", i), step("down", i)]) : [])]);
   if (!host.isConnected) return (gl.dispose(), null);
   const body = fig.mesh;
   const ratio = fig.ratio;
@@ -345,6 +348,42 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
     puff(to.x, to.y, Math.min(1.4, speed / 1.8));
   };
 
+  /** Over a bridge: the picture follows the ground she has covered, so her soles do not slide. */
+  const cross = (to: { x: number; y: number }) => {
+    const from = { ...here };
+    const dist = Math.hypot(to.x - from.x, to.y - from.y);
+    const h = size((to.y / H) * 100);
+    const d = to.y > from.y + 2 ? "down" : "up";
+    const frames = content.art.hopPoints[who].frames;
+    // two steps make 1.15 of her height; a whole number of steps fits into the bridge
+    const steps = Math.max(2, Math.round(dist / (h * 0.575)));
+    const all = steps * 0.34;
+    let last = -1;
+    turned = to.x < from.x - 4 ? -1 : 1;
+    return run((t) => {
+      const k = Math.min(1, t / all);
+      // she gets going and comes to a stop, she does not switch on and off
+      const s = k < 0.18 ? (k * k) / 0.36 : k > 0.82 ? 1 - ((1 - k) * (1 - k)) / 0.36 : k;
+      const g = k < 0.18 || k > 0.82 ? s : 0.09 + ((k - 0.18) * 0.82) / 0.64;
+      const i = Math.floor(g * steps * 4) % 8;
+      if (i !== last) {
+        fig.show(step(d, i + 1));
+        if (i % 4 === 0) sfx.plank();
+        last = i;
+      }
+      here = { x: lerp(from.x, to.x, g), y: lerp(from.y, to.y, g) };
+      lift = (frames[`${d}-0${i + 1}`]?.air ? 0.028 : 0) * h;
+      squash = 1;
+      lean = 0.05 * turned * -1 * Math.sin(Math.PI * k);
+      if (k < 1) return true;
+      lift = lean = 0;
+      here = to;
+      pose = "up";
+      show("stand");
+      return false;
+    });
+  };
+
   let now = at;
   return {
     pad(i, on) {
@@ -354,7 +393,8 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
       // one foot, one foot, two feet: that is how the game goes
       while (alive && now !== to) {
         now += to > now ? 1 : -1;
-        await one(place(now), now % 3 === 2 || now === to);
+        if (running) await cross(place(now));
+        else await one(place(now), now % 3 === 2 || now === to);
       }
     },
     async jump(to) {
