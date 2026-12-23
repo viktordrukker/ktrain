@@ -1,0 +1,18 @@
+{
+ "about": "Shots for the video model (Wan 2.2, starts from a picture). One big action, the verb comes first. What must not appear goes only into negative. encode_text.py turns the texts into text/<id>.npy, the pictures lie in stills/<id>.png",
+ "negative": "static image, frozen, still picture, slideshow, flicker, flashing, camera shake, morphing, melting, extra fingers, extra limbs, deformed hands, deformed face, second girl, text, subtitles, watermark, photorealistic, 3d render, blurry, low quality",
+ "shots": [
+  {"id": "bold-turn", "still": "stills/bold-turn.png", "size": [832, 480], "sec": 5,
+   "text": "The girl quickly turns her head to the viewer, breaks into a wide smile and blinks. A strong gust of wind lifts her black hair and her red scarf, they fly to the right. She raises her hand high and waves it from side to side. Hand-drawn anime, lively full animation.",
+   "must": "голова поворачивается к нам, улыбка, волосы и шарф взлетают, рука машет", "never": "вторая девочка, лишние пальцы, смена куртки или причёски"},
+  {"id": "bold-hop", "still": "stills/bold-hop.png", "size": [832, 480], "sec": 5,
+   "text": "The girl bends her knees deeply, swings her arms and jumps high straight up, both boots leave the ground. She lands on her feet, bends her knees and stands up again. Her red scarf and black hair fly up during the jump and fall after her. The camera stands still, plain even background. Hand-drawn anime, lively full animation.",
+   "must": "присела, прыгнула, приземлилась; шарф летит", "never": "движение камеры, предметы на фоне, обрезанная голова или ботинки"},
+  {"id": "bold-walk", "still": "stills/bold-walk.png", "size": [832, 480], "sec": 5,
+   "text": "The girl walks to the right with wide cheerful steps, her legs and arms swing, she stays in the middle of the picture because the camera follows her. Her red scarf and black hair bounce with every step. Side view, plain even background. Hand-drawn anime, lively full animation.",
+   "must": "шагает на месте в середине кадра, ноги меняются", "never": "скольжение без шагов, третья нога, предметы на фоне"},
+  {"id": "bold-tilt", "still": "stills/bold-tilt.png", "size": [832, 480], "sec": 5,
+   "text": "The kneeling girl leans forward to the little toy house, stretches out her hand and touches the red roof with one finger. The house wobbles, she quickly pulls her hand back and blinks in surprise. Wind blows through her black hair, her red scarf and the grass. Hand-drawn anime, lively full animation.",
+   "must": "наклон, касание крыши, рука отдёрнута, моргание", "never": "домик взлетает или распадается, лишние пальцы"}
+ ]
+}
