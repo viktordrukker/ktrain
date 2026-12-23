@@ -207,6 +207,7 @@ export class AbcGame extends BaseGame {
     const u = this.u;
     const right = this.misses <= 1;
     progress.seen[`abc:${lang}:${u.id}`] = (progress.seen[`abc:${lang}:${u.id}`] ?? 0) + 1;
+    if (progress.seen[`abc:${lang}:${u.id}`] === 3) dispatchEvent(new CustomEvent("levelup", { detail: { g: "abc", level: this.units().filter((x) => (progress.seen[`abc:${lang}:${x.id}`] ?? 0) >= 3).length } }));
     progress.finds[findKey(lang, u.id)] = (progress.finds[findKey(lang, u.id)] ?? 0) + 1;
     review(`${lang}:abc:${u.id}`, right);
     save();

@@ -8,7 +8,8 @@ import type { KeyHit } from "../input";
 import { BaseGame, el, shuffle, center, praiseClip } from "./common";
 import { content, voice } from "../content";
 import { say, sfx, stopVoice } from "../audio";
-import { progress, save } from "../store";
+import { save } from "../store";
+import { level, levelUp } from "../learn";
 
 interface Tier {
   cols: number;
@@ -46,7 +47,7 @@ export class BlueprintGame extends BaseGame {
   private palEl!: HTMLElement;
 
   private get tier() {
-    return Math.min(TIERS.length - 1, progress.levels["blueprint"] ?? 0);
+    return Math.min(TIERS.length - 1, level("blueprint"));
   }
 
   protected begin() {
@@ -235,14 +236,7 @@ export class BlueprintGame extends BaseGame {
     const [x, y] = center(this.buildEl);
     this.ctx.celebrate(x, y);
     this.ctx.mascot("dance");
-    if (this.tries === 0) {
-      const w = (progress.levels["blueprint:wins"] ?? 0) + 1;
-      progress.levels["blueprint:wins"] = w;
-      if (w >= 2 && this.tier < TIERS.length - 1) {
-        progress.levels["blueprint"] = this.tier + 1;
-        progress.levels["blueprint:wins"] = 0;
-      }
-    }
+    levelUp("blueprint", this.ctx.lang, this.tries === 0);
     save();
     const small = this.buildEl.cloneNode(true) as HTMLElement;
     small.classList.add("tok-board");

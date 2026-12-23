@@ -1,19 +1,19 @@
 /**
- * "Numbers": the shape and the name of each digit she has met in the lessons.
+ * "Numbers": the shape and the name of each digit. On the way it comes after counting to ten.
  *  draw – trace it, stroke by stroke; it says its name      hear – its name is said: which one is it?
  * As in counting, a wrong digit does nothing.
  */
 import type { KeyHit } from "../input";
 import { BaseGame, el, center, pick } from "./common";
-import { digitForCode, voice } from "../content";
+import { voice } from "../content";
 import { say, sfx, stopVoice } from "../audio";
-import { current, knows, met, numKey } from "../course";
+import { knows, numKey } from "../course";
 import { Tracer } from "../tracer";
-import { NumRow } from "./numrow";
+import { NumRow, numberKey } from "./numrow";
 import { group } from "./count";
 import * as fx from "../fx";
 import { progress, save } from "../store";
-import { review } from "../learn";
+import { level, levelUp, review } from "../learn";
 
 export class DigitGame extends BaseGame {
   kbdMode = null;
@@ -40,17 +40,20 @@ export class DigitGame extends BaseGame {
     super.stop();
   }
 
-  /** The newest number first, then those she does not know yet, then any she has met. */
+  private get level() {
+    return level(`digit:${this.ctx.lang}`);
+  }
+  /** Ten levels, one for each digit: it is drawn, found, drawn again. Then five levels where all of them take turns. */
   private choose(): number {
-    const all = met();
-    const { fresh } = current();
-    if (this.turn === 0 && fresh) return fresh;
-    const weak = all.filter((n) => !knows(n) && n !== this.n);
-    return pick(weak.length && Math.random() < 0.7 ? weak : all.filter((n) => n !== this.n));
+    const own = this.level < 10 ? this.level + 1 : 0;
+    if (own && this.turn % 5 !== 2) return own;
+    const all = Array.from({ length: own || 10 }, (_, i) => i + 1).filter((n) => n !== this.n || own === 1);
+    const weak = all.filter((n) => !knows(n));
+    return pick(weak.length && Math.random() < 0.6 ? weak : all);
   }
 
   private next() {
-    this.kind = this.turn % 2 ? "hear" : "draw";
+    this.kind = (["draw", "hear", "draw", "hear", "draw"] as const)[this.turn % 5];
     // what has just been drawn is asked for next
     if (this.kind === "draw" || !this.n) this.n = this.choose();
     this.turn++;
@@ -108,6 +111,7 @@ export class DigitGame extends BaseGame {
     await say(this.ctx.lang, [voice.num(this.n)]);
     sfx.chime();
     progress.seen[`digit:${this.n}`] = (progress.seen[`digit:${this.n}`] ?? 0) + 1;
+    levelUp("digit", this.ctx.lang, this.misses <= 1);
     if (this.kind === "hear") review(numKey(this.n), this.misses <= 1);
     if (this.misses) this.ctx.miss();
     save();
@@ -117,7 +121,7 @@ export class DigitGame extends BaseGame {
   }
 
   key(hit: KeyHit) {
-    const d = digitForCode(hit.code);
+    const d = numberKey(hit.code);
     if (!d || this.busy || this.kind !== "hear") return;
     void say(this.ctx.lang, [voice.num(d)]);
     this.answer(d);

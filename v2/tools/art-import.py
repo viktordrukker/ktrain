@@ -26,6 +26,7 @@ for w in ("sky", "snow", "sound", "spark", "cubs", "swift", "steppe"):
 if os.path.exists(f"{src}/worlds-path/points.json"):  # the same places with the way painted in, for the first screen; the points are where the seven stops are
     import shutil; [put(f, f"{pub}/worlds/{os.path.basename(f)[:-5].replace('-', '-path-')}.webp", (1920, 1920), 80) for f in glob.glob(f"{src}/worlds-path/*.webp")]
     shutil.copy(f"{src}/worlds-path/points.json", "tools/path-points.json"); print("ways")
+for f in sorted(glob.glob(f"{src}/skins/*.webp")): put(f, f"{pub}/skins/{os.path.basename(f)}", (900, 900))
 OWN = ["crane-bird", "igloo", "yogurt", "lighthouse", "staircase-entrance", "lynx", "excavator", "spinning-top", "night", "yacht", "lamp", "forest"]  # words without an emoji picture
 n = 0
 for cp, name in [*PRIMER.items(), *((x, x) for x in OWN)]:

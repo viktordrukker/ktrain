@@ -11,7 +11,8 @@ import { voice } from "../content";
 import { shapeEl } from "./choice";
 import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
-import { progress, save } from "../store";
+import { save } from "../store";
+import { level, levelUp } from "../learn";
 
 type Dir = "up" | "down" | "left" | "right";
 type P = [number, number]; // col, row
@@ -62,7 +63,7 @@ export class RobotGame extends BaseGame {
   private told = false;
 
   private get tier() {
-    return Math.min(TIERS.length - 1, progress.levels["robot"] ?? 0);
+    return Math.min(TIERS.length - 1, level("robot"));
   }
 
   protected begin() {
@@ -363,14 +364,7 @@ export class RobotGame extends BaseGame {
     const [x, y] = center(this.bot);
     this.ctx.celebrate(x, y);
     this.ctx.mascot("dance");
-    if (this.fails === 0) {
-      const w = (progress.levels["robot:wins"] ?? 0) + 1;
-      progress.levels["robot:wins"] = w;
-      if (w >= 2 && this.tier < TIERS.length - 1) {
-        progress.levels["robot"] = this.tier + 1;
-        progress.levels["robot:wins"] = 0;
-      }
-    }
+    levelUp("robot", this.ctx.lang, this.fails === 0);
     save();
     const rewarded = this.ctx.reward(x, y, shapeEl("star", "#e0a93f"));
     await say(this.ctx.lang, [praiseClip(this.ctx.lang)]);

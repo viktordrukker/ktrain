@@ -1,5 +1,5 @@
 import { type Lang, content, pack, voice, scriptOf } from "./content";
-import { type GameId, settings, progress, save } from "./store";
+import { type GameId, settings, progress, save, freeze, thaw, isFree } from "./store";
 import { KeyGuard, browserGuard, enterFullscreen, exitFullscreen, isFullscreen, type KeyHit } from "./input";
 import { initNames } from "./names";
 import { initTouch, isIOS, isTouch } from "./touch";
@@ -33,14 +33,20 @@ import { MemoryGame } from "./games/memory";
 import { RobotGame } from "./games/robot";
 import { BlueprintGame } from "./games/blueprint";
 import { makeGear } from "./parent";
-import { find, pieceEl, renderValley } from "./valley";
+import { find, give, pieceEl, pieceOf, renderValley } from "./valley";
 import { renderAlbum } from "./album";
 import { foxPic, scene, type FoxMood } from "./art";
 import { heroBadge, heroMood, heroPic, isPainted, renderWorlds, world, worldPath, worldScene } from "./worlds";
-import { CHAPTERS, KNOWS, SKILLS, advance, isOpen, type Chapter } from "./path";
+import { CHAPTERS, KNOWS, SKILLS, advance, inTurn, isOpen, mainNow, type Chapter } from "./path";
+import { PenGame } from "./games/pen";
+import { NumWordGame } from "./games/numword";
+import { episodeKey, hasStory, isNew, isOver, playEpisode } from "./episode";
+import { bar, levelCard, renderLevels, wardrobe } from "./levels";
+import { playAgain } from "./course";
 import { hideHand, showHand } from "./hand";
+import { walk3d, type Walk3d } from "./walk3d";
 
-type Screen = "home" | "games" | "game" | "garden" | "album" | "worlds" | "evening";
+type Screen = "home" | "games" | "levels" | "game" | "garden" | "album" | "worlds" | "evening";
 
 /** One stop of today's walk being played. */
 interface Session {
@@ -56,6 +62,8 @@ const GAMES: Record<GameId, () => Game> = {
   space: () => new KnowGame("space"),
   body: () => new KnowGame("body"),
   house: () => new KnowGame("house"),
+  numword: () => new NumWordGame(),
+  pen: () => new PenGame(),
   film: () => new CinemaGame(),
   farm: () => new PlaceGame("farm"),
   forest: () => new PlaceGame("forest"),
@@ -182,6 +190,13 @@ function icon(g: GameId, lang: Lang): HTMLElement {
       d.append(el("i", "film-play"));
       return d;
     }
+    case "pen": {
+      const d = el("div", "icon-planet");
+      d.innerHTML = '<svg viewBox="0 0 100 74"><path d="M4 18 H96 M4 60 H96" stroke="#9db7c4" stroke-width="3"/><path d="M8 54 C18 10 30 14 34 40 C38 66 48 64 58 24" fill="none" stroke="#2f5a78" stroke-width="7" stroke-linecap="round"/><g transform="rotate(38 74 30)"><rect x="68" y="-14" width="13" height="40" rx="3" fill="#e0a93f" stroke="#5a4642" stroke-width="3"/><path d="M68 26 L74.5 42 L81 26 Z" fill="#f4e2c0" stroke="#5a4642" stroke-width="3" stroke-linejoin="round"/></g></svg>';
+      return d;
+    }
+    case "numword":
+      return word([pack(lang).numbers[5].toUpperCase()]);
     case "farm":
       return picture("1f42e", "pic icon-pic");
     case "forest":
@@ -309,6 +324,7 @@ export class App {
       this.fox("calm");
     });
     setInterval(() => this.tick(), 5000);
+    addEventListener("levelup", (e) => (this.newLevel = (e as CustomEvent<{ g: GameId; level: number }>).detail));
     addEventListener("caption", (e) => this.caption((e as CustomEvent<string>).detail));
     // the day opens on the path itself; the first touch or key wakes the sound and the full screen
     for (const t of ["pointerup", "keydown"]) addEventListener(t, () => this.begin(), { capture: true });
@@ -336,7 +352,7 @@ export class App {
     this.homeBtn.append(picture(content.ui.home, "pic"));
     this.homeBtn.addEventListener("pointerdown", (e) => {
       e.preventDefault();
-      this.show(this.screen === "game" && !this.session ? "games" : "home");
+      this.up();
     });
     this.stepsEl = el("div", "steps");
     const gear = makeGear({
@@ -383,12 +399,19 @@ export class App {
    * On the walk the empty places show how much is left; in free play it is a shelf of the last eight.
    */
   private updateSteps() {
-    this.stepsEl.replaceChildren(...Array.from({ length: this.session?.rounds ?? 0 }, () => el("div", "slot")));
-    this.stepsEl.classList.toggle("free", !this.session);
+    // on the walk: the tasks of this stop. In a skill from the book: the tasks of this level, some of them may be behind already
+    const S = this.screen === "game" && !this.session && !isFree() && !this.replaying ? learn.standing(this.gameId, settings.lang) : null;
+    const n = this.session?.rounds ?? S?.need ?? 0;
+    this.stepsEl.replaceChildren(...Array.from({ length: n }, (_, i) => {
+      const s = el("div", "slot");
+      if (S && i < S.done) s.classList.add("on"), s.append(picture("1f33f"));
+      return s;
+    }));
+    this.stepsEl.classList.toggle("free", !n);
   }
   private addToken(x: number, y: number, token?: Element) {
     let slot = this.stepsEl.querySelector<HTMLElement>(".slot:not(.on)");
-    if (!this.session) {
+    if (this.stepsEl.classList.contains("free")) {
       slot = this.stepsEl.appendChild(el("div", "slot"));
       while (this.stepsEl.children.length > FREE_FIND) this.stepsEl.firstElementChild!.remove();
     }
@@ -406,15 +429,20 @@ export class App {
 
   // ------------------------------------------------------------------ screens
 
-  private show(s: Screen, game?: GameId) {
+  private show(s: Screen, game?: GameId, free = false) {
     this.closeGame();
+    this.stage?.stop();
+    this.stage = null;
     hideHand();
     this.bubble.classList.remove("show");
     this.valley = null;
     if (s !== "game") this.session = null;
-    if ((s === "home" || s === "games" || s === "album") && learn.timeLeft() <= 0 && !this.toValley()) s = "evening";
+    if ((s === "home" || s === "games" || s === "album" || s === "levels") && learn.timeLeft() <= 0 && !this.toValley()) s = "evening";
     stopVoice();
     this.screen = s;
+    if (game) this.gameId = game;
+    if (free) freeze();
+    document.body.classList.toggle("free-play", free);
     document.body.classList.remove("wide");
     this.screenEl.replaceChildren();
     document.body.dataset.screen = s;
@@ -427,8 +455,15 @@ export class App {
     if (s === "home") this.renderHome();
     if (s === "games") this.renderBook();
     if (s === "garden") this.openValley();
-    if (s === "worlds") this.valley = renderWorlds(this.screenEl, (g) => icon(g, settings.lang), () => this.show("home"));
-    if (s === "album") this.valley = renderAlbum(this.screenEl, (g) => icon(g, settings.lang), (g) => this.show("game", g));
+    if (s === "worlds") this.valley = renderWorlds(this.screenEl, (g) => icon(g, settings.lang), () => this.show("home"), (w) => wardrobe(w, settings.lang));
+    if (s === "levels" && game)
+      this.valley = renderLevels(this.screenEl, game, settings.lang, icon(game, settings.lang), (again) => {
+        this.replaying = again !== null;
+        if (game === "count") playAgain(again);
+        else if (again !== null) learn.replay(game, settings.lang, again);
+        this.show("game", game);
+      }, hasStory(game, settings.lang) ? () => void playEpisode(game, "start", settings.lang, "path") : null);
+    if (s === "album") this.valley = renderAlbum(this.screenEl, (g) => icon(g, settings.lang), (g) => this.choose(g));
     if (s === "evening") this.renderEvening();
     if (s === "game" && game) this.startGame(game);
   }
@@ -436,19 +471,51 @@ export class App {
   /** The browser's "back", by a button or a swipe: one step back inside the game. False = let it leave. */
   private back(): boolean {
     if (this.exited) return false;
-    if (filmKey("Escape")) return true;
+    if (episodeKey("Escape") || filmKey("Escape")) return true;
     if (this.parentOpen || this.comeback || this.skipFind || this.screen === "home" || this.screen === "evening") return true;
-    this.show(this.screen === "game" && !this.session ? "games" : "home");
+    this.up();
     return true;
+  }
+  /** One step out: from a game to its levels, from the levels to the book, from the book to the way. */
+  private up() {
+    if (this.screen === "game" && !this.session) return isFree() || !this.hasMap(this.gameId) ? this.show("games") : this.show("levels", this.gameId);
+    this.show(this.screen === "levels" ? "games" : "home");
+  }
+  private hasMap = (g: GameId) => !!learn.standing(g, settings.lang);
+  private newLevel: { g: GameId; level: number } | null = null;
+  private replaying = false;
+
+  /** From the book: a skill whose turn has come opens its map; one that is still ahead is only a game. */
+  private choose(g: GameId) {
+    sfx.pop();
+    if (SKILLS.includes(g) && !inTurn(g, settings.lang)) {
+      this.show("game", g, true);
+      return;
+    }
+    void this.begins(g, () => this.show(this.hasMap(g) ? "levels" : "game", g));
+  }
+  /** The first time a skill is met on the way, its episode opens. */
+  private async begins(g: GameId, then: () => void) {
+    if (SKILLS.includes(g) && isNew(g, "start", settings.lang)) {
+      const at = this.screen;
+      await playEpisode(g, "start", settings.lang, "path");
+      if (this.screen !== at) return;
+    }
+    then();
   }
 
   private closeGame() {
     closeFilm();
     if (!this.game) return;
+    playAgain(null);
+    learn.replay(this.gameId, settings.lang, null);
+    this.replaying = false;
+    this.newLevel = null;
     this.game.stop();
     this.game = null;
     this.kbd = null;
-    learn.record(this.gameId, settings.lang, this.tally.ok, this.tally.miss);
+    if (isFree()) thaw();
+    else learn.record(this.gameId, settings.lang, this.tally.ok, this.tally.miss);
     this.tally = { ok: 0, miss: 0 };
   }
 
@@ -530,7 +597,25 @@ export class App {
     });
     wrap.append(book, album, hero);
     this.screenEl.append(wrap);
+    if (way) void this.liveWalk(wrap, spots, day.done);
     this.armIdle();
+  }
+
+  private stage: Walk3d | null = null;
+  /** Where she stood when the way was seen last: from there she hops on. */
+  private stood = { day: "", at: -1 };
+  private async liveWalk(wrap: HTMLElement, spots: Spots, done: number) {
+    const day = learn.today();
+    const from = this.stood.day === day && this.stood.at >= 0 && this.stood.at <= done ? this.stood.at : done;
+    this.stood = { day, at: done };
+    const s = await walk3d(wrap, spots, from);
+    if (!s) return;
+    if (!wrap.isConnected) return s.stop();
+    this.stage = s;
+    if (from === done) return;
+    await sleep(500);
+    await s.hop(done);
+    if (this.stage === s) await s.joy();
   }
 
   /** Flat stones laid along the way from stop to stop: small far away, broad near by, never two alike. */
@@ -577,8 +662,13 @@ export class App {
       return this.nudge(this.screenEl.querySelector(".stop.now"));
     }
     sfx.pop();
-    this.session = { step: i, rounds: learn.ROUNDS[day.steps[i]] };
-    this.show("game", day.steps[i]);
+    // a stop of a skill lasts to the end of its level
+    const S = learn.standing(day.steps[i], settings.lang);
+    const left = S?.need ? S.need - S.done : 0;
+    void this.begins(day.steps[i], () => {
+      this.session = { step: i, rounds: left ? (left < 3 ? left + S!.need : left) : learn.ROUNDS[day.steps[i]] };
+      this.show("game", day.steps[i]);
+    });
   }
 
   private nudge(e: Element | null) {
@@ -590,7 +680,7 @@ export class App {
 
   /** All activities, for free choice. */
   private renderBook() {
-    const grid = el("div", "book");
+    const grid = el("div", `book${book().length <= 10 ? " few" : ""}`);
     const ui = pack(settings.lang).ui;
     for (const [title, all] of [[ui.skill, SKILLS], [ui.know, KNOWS]] as const) {
       const list = all.filter(isOpen);
@@ -599,10 +689,12 @@ export class App {
       list.forEach((g) => {
         const b = el("button", `paper card card-${g}`);
         b.append(icon(g, settings.lang));
-        this.tapped(b, () => {
-          sfx.pop();
-          this.show("game", g);
-        });
+        const turn = !SKILLS.includes(g) || inTurn(g, settings.lang);
+        const line = turn ? bar(g, settings.lang) : null;
+        if (line) b.append(line);
+        b.classList.toggle("ahead", !turn);
+        b.classList.toggle("main", g === mainNow(settings.lang));
+        this.tapped(b, () => this.choose(g));
         this.hoverTitle(b, g);
         shelf.append(b);
       });
@@ -708,7 +800,7 @@ export class App {
 
   private startGame(id: GameId) {
     this.gameId = id;
-    document.body.classList.toggle("wide", ["car", "space", "body", "house", "farm", "forest", "sea", "africa", "food", "film", "comic", "phys", "tale", "order", "memory", "count", "digit"].includes(id));
+    document.body.classList.toggle("wide", ["car", "space", "body", "house", "farm", "forest", "sea", "africa", "food", "film", "comic", "phys", "tale", "order", "memory", "count", "digit", "pen"].includes(id));
     this.tally = { ok: 0, miss: 0 };
     this.fox("calm");
     const g = GAMES[id]();
@@ -756,8 +848,21 @@ export class App {
     this.addToken(x, y, token);
     const never = new Promise<void>(() => {});
     const ses = this.session;
+    const up = this.newLevel;
+    this.newLevel = null;
+    if (up && !isFree()) {
+      const g = this.game;
+      await voiceIdle();
+      await this.showLevel(up.g, up.level);
+      if (this.game !== g) return never;
+      if (ses && this.tally.ok >= ses.rounds) {
+        void this.finishStop(ses, pieceOf(up.g, up.level));
+        return never;
+      }
+    }
     if (!ses) {
-      if (this.tally.ok % FREE_FIND === 0) {
+      if (up || (!this.stepsEl.classList.contains("free") && !this.stepsEl.querySelector(".slot:not(.on)"))) this.updateSteps();
+      if (!up && !isFree() && !this.replaying && !this.hasMap(this.gameId) && this.tally.ok % FREE_FIND === 0) {
         const g = this.game;
         await voiceIdle();
         await this.showFind(this.gameId);
@@ -772,13 +877,34 @@ export class App {
     return never;
   }
 
-  private async finishStop(ses: Session) {
+  /** A level is passed: a quiet feast, the piece goes to the bag, the next level is open. */
+  private async showLevel(g: GameId, level: number) {
+    give(pieceOf(g, level));
+    const o = levelCard(g, level, settings.lang);
+    document.body.append(o);
+    this.fox("cheer");
+    sfx.done();
+    fx.leaves(innerWidth / 2, innerHeight / 3, 8);
+    const tap = new Promise<void>((res) => {
+      this.skipFind = res;
+      this.tapped(o, res);
+    });
+    void say(settings.lang, [voice.num(Math.min(20, level))]);
+    await Promise.race([tap, sleep(5200)]);
+    this.skipFind = null;
+    o.remove();
+    if (isOver(g, settings.lang) && isNew(g, "end", settings.lang)) await playEpisode(g, "end", settings.lang, "focus");
+    // the way may have moved on to the next skill
+    learn.replan(settings.lang);
+  }
+
+  private async finishStop(ses: Session, won?: string) {
     await voiceIdle();
     await sleep(500);
     if (this.session !== ses || this.screen !== "game") return;
     const day = learn.walk(settings.lang);
     if (ses.step === day.done) {
-      const p = await this.showFind(this.gameId);
+      const p = won ?? (await this.showFind(this.gameId));
       (day.finds ??= [])[ses.step] = p;
       day.done++;
       save();
@@ -836,9 +962,9 @@ export class App {
   }
 
   private dispatch(h: KeyHit) {
-    if (filmKey(h.code)) return;
+    if (episodeKey(h.code) || filmKey(h.code)) return;
     if (this.skipFind) return /^(Enter|NumpadEnter|Space)$/.test(h.code) ? this.skipFind() : undefined;
-    if (this.screen === "album" || this.screen === "worlds") return this.valley?.key(h.code as never);
+    if (this.screen === "album" || this.screen === "worlds" || this.screen === "levels") return this.valley?.key(h.code as never);
     if (this.screen === "garden") {
       const m = /^(?:Digit|Numpad)([1-9])$/.exec(h.code);
       return m ? this.valley?.key(Number(m[1]) as never) : undefined;
@@ -857,7 +983,7 @@ export class App {
       const b = list[this.focus];
       if (!b) return;
       if (this.screen === "home") return this.openStop(Number(b.dataset.i));
-      return this.show("game", book()[this.focus]);
+      return this.choose(book()[this.focus]);
     }
     if (!h.code.startsWith("Arrow")) return;
     const d = /Right|Down/.test(h.code) ? 1 : -1;

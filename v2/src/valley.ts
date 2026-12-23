@@ -20,7 +20,7 @@ const PIECES: Record<GameId, string[]> = {
   money: ["1f9fa", "26f2", "1f3a0", "1fa91"],
   clock: ["1f989", "1f54a", "1f413"],
   comic: ["hare-happy", "wolf-happy", "bear-calm"],
-  count: ["1f411", "1f407", "1f986", "1f33b"],
+  count: ["1f407", "1f33b", "1f411", "1f986", "1f3e1", "1f413", "1f332", "1f404", "1f98b", "1f3a0", "1f40e", "1f339", "1f415", "1f43f", "26f2"],
   digit: ["1f332", "1f344", "1f339", "1f3e0"],
   farm: ["1f411", "1f404", "1f40e", "1f413", "1f415"],
   forest: ["1f98c", "1f43f", "1f994", "1f344", "1f332"],
@@ -28,6 +28,8 @@ const PIECES: Record<GameId, string[]> = {
   africa: ["1f98b", "1f33e", "1f33b"],
   food: ["1f33e", "1f9fa", "1f33c"],
   film: ["26f2", "1fa91", "1f3a0", "26fa"],
+  pen: ["1f33c", "1f98b", "1fabb", "1f3e0", "1f41e", "1f40c"],
+  numword: ["1f33e", "1f994", "1f344"],
   order: ["1f33c", "26c4", "1f33f"],
   keys: ["1f3e1", "1f333", "1f411", "1f33b", "1f33f"],
   abc: ["1f337", "1f339", "1f40c", "1fabb"],
@@ -61,6 +63,17 @@ export const pieceEl = (p: string, cls = "pic"): HTMLImageElement => {
   i.draggable = false;
   return i;
 };
+
+/** Every level has its own piece, always the same one: it can be seen on the map before it is won. */
+export function pieceOf(g: GameId, level: number): string {
+  // its own pieces first, then all the others: no two levels near each other bring the same
+  const list = [...new Set([...PIECES[g], ...Object.values(PIECES).flat()])];
+  return list[(level - 1) % list.length];
+}
+export function give(p: string) {
+  progress.bag.push(p);
+  save();
+}
 
 /** The next find: something she does not have yet, if there is any. */
 export function find(g: GameId): string {

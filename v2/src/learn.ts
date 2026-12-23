@@ -5,10 +5,12 @@
  *  3. spaced repetition: what was learned comes back after 1, 3, 7, 14 and 30 days (srs.ts);
  *  4. nothing is known until it was right on another day.
  */
-import type { Lang } from "./content";
+import { type Lang, pack } from "./content";
+import { LESSON_COUNT, PER_LESSON } from "./course";
 import { type GameId, progress, save, settings } from "./store";
 import { pickLearning } from "./games/common";
-import { CHAPTERS, KNOWS, SKILLS, chapterNo, isOpen, met } from "./path";
+import { copybook } from "./copybook";
+import { KNOWS, SKILLS, chapterNo, inTurn, isOpen, mainNow } from "./path";
 import { box, dayNo, isDue, review } from "./srs";
 export { box, dayNo, review };
 
@@ -21,29 +23,28 @@ export function today(d = new Date()): string {
 
 // ------------------------------------------------------------------ the daily walk
 
-export const ROUNDS: Record<GameId, number> = { count: 10, digit: 5, order: 2, farm: 4, forest: 4, sea: 4, africa: 4, food: 4, film: 1, keys: 5, abc: 3, read: 6, type: 4, math: 7, mul: 6, eqn: 5, phys: 4, car: 5, space: 5, body: 5, house: 5, money: 5, clock: 5, comic: 1, tale: 1, sudoku: 1, trace: 3, robot: 2, blueprint: 2, logic: 5, memory: 1 };
+export const ROUNDS: Record<GameId, number> = { count: 10, digit: 5, order: 2, farm: 4, forest: 4, sea: 4, africa: 4, food: 4, film: 1, numword: 6, pen: 4, keys: 5, abc: 3, read: 6, type: 4, math: 7, mul: 6, eqn: 5, phys: 4, car: 5, space: 5, body: 5, house: 5, money: 5, clock: 5, comic: 1, tale: 1, sudoku: 1, trace: 3, robot: 2, blueprint: 2, logic: 5, memory: 1 };
 
 /**
- * Six stops: mostly the skills of the present season, the same ones again and again; one page of the encyclopedia in the middle;
- * and something learned in earlier seasons, so that it is not forgotten.
+ * Six stops. One skill at a time: the first one on the way that is not learned yet, four times a day in the first season.
+ * Between its stops there is a page of the encyclopedia or a film, and what was learned before, so that it is not forgotten.
  */
 function plan(lang: Lang): GameId[] {
-  const c = CHAPTERS[chapterNo()];
-  const when = (g: GameId) => (progress.last[`${lang}:${g}`] ?? -1) - (c.goals.some((x) => x.g === g && !met(x, lang)) ? 1.5 : 0);
+  const when = (g: GameId) => progress.last[`${lang}:${g}`] ?? -1;
   const oldest = (l: GameId[]) => l.slice().sort((a, b) => when(a) - when(b));
-  const goals = c.goals.map((x) => x.g);
-  const now = oldest(SKILLS.filter((g) => isOpen(g) && (c.games.includes(g) || goals.includes(g))));
-  const before = oldest(SKILLS.filter((g) => isOpen(g) && !now.includes(g)));
-  const know = oldest(KNOWS.filter(isOpen))[0];
-  if (chapterNo() === 0 && isOpen("count")) {
-    const shape: GameId = isOpen("digit") ? "digit" : "count";
-    return ["count", shape, "count", know ?? "count", isOpen("order") && dayNo() % 2 ? "order" : "count", shape];
-  }
-  const main = now.length ? now : before.length ? before : know ? [know] : (["count"] as GameId[]);
+  const know = oldest(KNOWS.filter(isOpen));
+  const m = mainNow(lang) ?? know[0] ?? "count";
+  const past = oldest(SKILLS.filter((g) => g !== m && isOpen(g) && inTurn(g, lang)));
   // the numbers stay with every season
-  const back = isOpen("count") && !main.includes("count") ? (["count", ...before.filter((g) => g !== "count")] as GameId[]) : before;
-  const m = (i: number) => main[i % main.length];
-  return [m(0), m(1), back[0] ?? m(2), know ?? m(2), m(back[0] ? 2 : 3), back[1] ?? m(3)];
+  if (past.includes("count") && past.indexOf("count") > 1) past.splice(0, 0, ...past.splice(past.indexOf("count"), 1));
+  return [m, past[0] ?? know[0] ?? m, m, past.length ? (know[0] ?? m) : m, past[1] ?? know[1] ?? m, m];
+}
+/** The way has moved on in the middle of the day: the stops that are left follow it. */
+export function replan(lang: Lang) {
+  const day = progress.days[lang];
+  const m = mainNow(lang);
+  if (day && m && !day.steps.slice(day.done).includes(m)) day.steps = [...day.steps.slice(0, day.done), ...plan(lang).slice(day.done)];
+  save();
 }
 
 export function walk(lang: Lang) {
@@ -61,7 +62,7 @@ export function walk(lang: Lang) {
 
 const VERSION = 7;
 /** Where the hardest tasks of an activity begin, plus a little: higher numbers would only delay a step back. */
-const TOP: Partial<Record<string, number>> = { read: 46, type: 50, math: 42, logic: 30, money: 30, clock: 24, keys: 36, mul: 40, eqn: 24, sudoku: 6, memory: 12 };
+const TOP: Partial<Record<string, number>> = { read: 46, type: 50, math: 42, logic: 30, money: 30, clock: 24, keys: 36, mul: 40, eqn: 24, sudoku: 6, memory: 12, digit: 15, robot: 6, blueprint: 5, numword: 20, pen: 24 };
 
 export function ensureLevels(_lang: Lang) {
   if (progress.v >= VERSION) return;
@@ -79,6 +80,7 @@ export function ensureLevels(_lang: Lang) {
 /** Steps shown to parents. A step can be chosen as the starting point. */
 export const STAGES: Partial<Record<GameId, [number, string][]>> = {
   read: [[0, "слоги"], [6, "короткие слова"], [14, "слова и правописание"], [26, "предложения"], [40, "читает и выполняет"]],
+  numword: [[0, "до пяти"], [3, "до десяти"], [10, "до двадцати"]],
   type: [[0, "короткие слова"], [8, "слова на слух"], [18, "строчки с пробелом"], [32, "предложения"]],
   keys: [[0, "средний ряд"], [10, "верхний ряд"], [20, "нижний ряд"], [30, "вся клавиатура"]],
   mul: [[0, "на 2 и 10"], [8, "на 5 и 3"], [16, "на 4, 6 и 9"], [28, "вся таблица"]],
@@ -102,11 +104,35 @@ export function setStage(g: GameId, lang: Lang, min: number) {
  * Even steps. A step is a lesson of ten tasks (fewer where one task is long): seven right at the first try open the next step,
  * less than four take one step back, anything between stays. Every fourth task comes from the steps already passed.
  */
-const LESSON: Partial<Record<string, number>> = { keys: 5, type: 6, mul: 8, eqn: 8, money: 8, clock: 8, logic: 8, sudoku: 3, memory: 3 };
+const LESSON: Partial<Record<string, number>> = { keys: 5, type: 6, mul: 8, eqn: 8, money: 8, clock: 8, logic: 8, sudoku: 3, memory: 3, digit: 5, robot: 2, blueprint: 2, pen: 4 };
 export const lessonOf = (key: string) => LESSON[key.split(":")[0]] ?? 10;
 const turn: Record<string, number> = {};
+/** A passed level played once more from the map: it gives this level and changes nothing. */
+let again: { key: string; level: number } | null = null;
+export function replay(g: GameId, lang: Lang, lv: number | null) {
+  again = lv === null ? null : { key: levelKey(g, lang), level: lv };
+  delete turn[levelKey(g, lang)];
+}
+/** Where an activity stands: passed levels, all levels, tasks done in this one. Null for those that have no levels. */
+export interface Standing {
+  now: number;
+  total: number;
+  done: number;
+  need: number;
+}
+export function standing(g: GameId, lang: Lang): Standing | null {
+  if (g === "count") return { now: progress.course.lesson, total: LESSON_COUNT, done: progress.course.at, need: PER_LESSON };
+  if (g === "abc") {
+    const all = pack(lang).units.filter((u) => u.emoji);
+    return { now: all.filter((u) => (progress.seen[`abc:${lang}:${u.id}`] ?? 0) >= 3).length, total: all.length, done: 0, need: 0 };
+  }
+  const key = levelKey(g, lang);
+  const total = g === "pen" ? copybook(lang).length : TOP[g];
+  return total ? { now: Math.min(total, progress.levels[key] ?? 0), total, done: progress.work[key]?.n ?? 0, need: lessonOf(key) } : null;
+}
 /** The step for the next task; it stays the same until the task is done. */
 export function level(key: string): number {
+  if (again?.key === key) return again.level;
   if (!(key in turn)) {
     const now = progress.levels[key] ?? 0;
     turn[key] = now >= 4 && Math.random() < 0.25 ? Math.floor(Math.random() * now) : now;
@@ -115,14 +141,18 @@ export function level(key: string): number {
 }
 export function levelUpKey(key: string, right: boolean) {
   delete turn[key];
+  if (again?.key === key) return;
   const w = (progress.work[key] ??= { n: 0, ok: 0 });
   w.n++;
   if (right) w.ok++;
   const n = lessonOf(key);
   if (w.n < n) return;
   const now = progress.levels[key] ?? 0;
-  progress.levels[key] = Math.max(0, Math.min(TOP[key.split(":")[0]] ?? 20, now + (w.ok >= n * 0.7 ? 1 : w.ok < n * 0.4 ? -1 : 0)));
+  const g = key.split(":")[0];
+  const next = Math.max(0, Math.min(TOP[g] ?? 20, now + (w.ok >= n * 0.7 ? 1 : w.ok < n * 0.4 ? -1 : 0)));
+  progress.levels[key] = next;
   progress.work[key] = { n: 0, ok: 0 };
+  if (next > now) dispatchEvent(new CustomEvent("levelup", { detail: { g, level: next } }));
 }
 export const levelUp = (g: GameId, lang: Lang, right: boolean) => levelUpKey(levelKey(g, lang), right);
 

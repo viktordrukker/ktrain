@@ -9,6 +9,7 @@ import { LESSON_COUNT, PER_LESSON, finished, known, met as metNumbers } from "./
 import { type GameId, type Place, settings, progress, save, resetProgress, findKey } from "./store";
 import { STAGES, accuracy, box, minutesOn, moreTime, setStage, stage, timeLeft, today, walk, lessonOf, levelKey } from "./learn";
 import { applyVolume, clip, forgetClip, say } from "./audio";
+import { pageEl, pages } from "./ink";
 import { listRecordings, putRecording, deleteRecording } from "./recordings";
 
 export interface ParentHooks {
@@ -23,7 +24,7 @@ const GAME_NAMES: Record<GameId, string> = {
   read: "Читать", type: "Печатать", math: "Считать", car: "Устройство машины", space: "Космос", body: "Тело человека", comic: "Отношения и безопасность", house: "Как строят дом", money: "Деньги", clock: "Время на часах",
   count: "Сколько здесь?", digit: "Цифры: вид и имя", order: "Понимать, что сначала, что потом",
   keys: "Знать клавиатуру", abc: "Буквы и звуки (букварь)", mul: "Умножать", eqn: "Находить неизвестное", phys: "Опыты и физика", sudoku: "Судоку: два правила сразу", tale: "Рассказывать по порядку",
-  farm: "Ферма", forest: "Лес", sea: "Море", food: "Откуда еда", africa: "Жаркие страны", film: "Мультфильмы",
+  farm: "Ферма", forest: "Лес", sea: "Море", food: "Откуда еда", africa: "Жаркие страны", film: "Мультфильмы", numword: "Числа словами", pen: "Прописи пером",
   trace: "Писать буквы", robot: "Планировать шаги (робот)", blueprint: "Строить по схеме", logic: "Находить правило", memory: "Найди пару",
 };
 /** The same skill away from the screen: learning sticks when it is met in real life. */
@@ -34,6 +35,8 @@ const AT_HOME: Partial<Record<GameId, string>> = {
   food: "Посадите семечко в стакан с землёй и поливайте вместе.",
   africa: "Найдите эти страны на глобусе. Кто из зверей живёт рядом с нами, а кто далеко?",
   film: "Посмотрите вместе и прочитайте подписи вслух. Потом спросите: «Расскажи мне, как это устроено».",
+  numword: "Напишите на карточках ОДИН, ДВА, ТРИ и раскладывайте их к тарелкам за столом.",
+  pen: "Положите рядом настоящую тетрадь и карандаш: пять минут на бумаге после планшета. Хвалите одну удачную палочку, а не всю строку.",
   read: "Читайте вывески и этикетки: одно слово ребёнок, одно вы. Не подсказывайте сразу, дайте прочитать слог.",
   count: "Накрывайте на стол: «Нас четверо, сколько нужно ложек?» Пусть раздаёт по одной, не считая вслух.",
   digit: "Ищите цифры вокруг: лифт, номер дома, ценник. Рисуйте их пальцем на спине и угадывайте.",
@@ -215,7 +218,7 @@ function openPanel(hooks: ParentHooks) {
     const now = metNumbers().filter((n) => !solid.includes(n));
     way.replaceChildren(
       el("p", "way-sum", `Сейчас сезон ${chapterNo() + 1}: «${CHAPTERS[chapterNo()].title}».` + (learned(lang) ? " Он усвоен, можно открывать следующий." : "")),
-      el("p", "tip", `Числа: ${finished() ? "все уроки пройдены" : `урок ${c.lesson + 1} из ${LESSON_COUNT}, задача ${c.at + 1} из ${PER_LESSON}`}. Решено задач: ${c.total}. Помнит на другой день: ${solid.join(", ") || "пока рано судить"}.${now.length ? ` Учит: ${now.join(", ")}.` : ""}`),
+      el("p", "tip", `Числа: ${finished() ? "все уровни пройдены" : `уровень ${c.lesson + 1} из ${LESSON_COUNT}, задача ${c.at + 1} из ${PER_LESSON}`}. Решено задач: ${c.total}. Помнит на другой день: ${solid.join(", ") || "пока рано судить"}.${now.length ? ` Учит: ${now.join(", ")}.` : ""}`),
     );
     CHAPTERS.forEach((ch, i) => {
       const d = el("details", "way-ch");
@@ -265,7 +268,7 @@ function openPanel(hooks: ParentHooks) {
   renderWay();
 
   // where to start
-  p.append(el("h3", "", "С чего начать"), el("p", "tip", "Навыки растут ровно: один шаг это урок из нескольких задач. Семь из десяти верно с первого раза, и открывается следующий. Ошибка в игре никак не показывается. Если ребёнок что-то уже умеет, выберите начало сами."));
+  p.append(el("h3", "", "С чего начать"), el("p", "tip", "Дорога идёт по порядку, по одному навыку: сначала счёт до 10, потом цифры, и так далее. Уровень это несколько задач; примерно семь из десяти верно, и открывается следующий, с наградой. Из книги можно взять любую открытую игру, но до своей очереди она не даёт ни уровней, ни наград. Ошибка никак не показывается. Если ребёнок что-то уже умеет, выберите начало сами."));
   const levels = el("div", "levels");
   p.append(levels);
   const renderLevels = () => {
@@ -277,8 +280,8 @@ function openPanel(hooks: ParentHooks) {
       levels.append(r);
     };
     const now = (g: GameId) => String(STAGES[g]!.filter(([m]) => (progress.levels[levelKey(g, lang)] ?? 0) >= m).at(-1)?.[0] ?? 0);
-    const N: [string, string][] = [["0", "с единицы"], ["5", "с пяти"], ["9", "с семи"], [String(LESSON_COUNT), "знает все"]];
-    add("Числа 1–9", N, N.filter(([m]) => progress.course.lesson >= Number(m)).at(-1)![0], (v) => {
+    const N: [string, string][] = [["0", "с начала"], ["4", "с шести"], ["7", "с восьми"], ["10", "до 10, закрепить"], [String(LESSON_COUNT), "считает уверенно"]];
+    add("Счёт до 10", N, N.filter(([m]) => progress.course.lesson >= Number(m)).at(-1)![0], (v) => {
       Object.assign(progress.course, { lesson: Number(v), at: 0, ok: 0 });
       save();
       renderWay();
@@ -397,6 +400,19 @@ function openPanel(hooks: ParentHooks) {
     prog.append(table, el("p", "tip", "Лучше всего навыки закрепляются вне экрана: под каждым есть, что сделать вместе."));
   };
   renderProgress();
+
+  // her handwriting, the first page and the last ones
+  const written = pages();
+  if (written.length) {
+    p.append(el("h3", "", "Прописи"), el("p", "tip", "Как менялась рука: первые страницы и последние. Хранятся только на этом устройстве."));
+    const row = el("div", "ink-pages");
+    for (const w of written.length > 8 ? [...written.slice(0, 3), ...written.slice(-5)] : written) {
+      const f = el("figure", "ink-page");
+      f.append(pageEl(w), el("figcaption", "", new Date(`${w.d}T12:00`).toLocaleDateString("ru", { day: "numeric", month: "short" })));
+      row.append(f);
+    }
+    p.append(row);
+  }
 
   // own voice
   p.append(el("h3", "", "Свой голос"));

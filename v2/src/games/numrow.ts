@@ -1,4 +1,4 @@
-/** The nine digits in their constant order. Each says its name (names.ts). Pressing the wrong one does nothing at all. */
+/** The digits in their constant order, 1 to 10. Each says its name (names.ts). Pressing the wrong one does nothing at all. */
 import { el } from "./common";
 import { voice } from "../content";
 
@@ -7,7 +7,7 @@ export class NumRow {
   private keys: HTMLElement[] = [];
 
   constructor(pressed: (n: number) => void) {
-    for (let n = 1; n <= 9; n++) {
+    for (let n = 1; n <= 10; n++) {
       const b = el("button", "num-key");
       b.dataset.n = String(n);
       b.dataset.say = voice.num(n);
@@ -34,3 +34,8 @@ export class NumRow {
     this.keys.forEach((k) => k.classList.remove("right", "glow", "lit"));
   }
 }
+/** The key 0 stands for ten: it is the tenth on the keyboard too. */
+export const numberKey = (code: string): number | null => {
+  const m = /^(?:Digit|Numpad)(\d)$/.exec(code);
+  return m ? Number(m[1]) || 10 : null;
+};

@@ -16,7 +16,15 @@ const HAS: Partial<Record<FoxMood, string>> = { calm: "calm", happy: "happy", ch
 
 export const world = () => (CHAPTERS.some((c, i) => c.id === progress.world && unlocked(i)) ? progress.world : "sky") as WorldId;
 const painted = (w: string) => content.art.heroes.includes(w);
-export const heroPic = (m: FoxMood, w: string = world()) => (painted(w) && HAS[m] ? `./assets/heroes/${w}-${HAS[m]}.webp` : foxPic(m));
+export function heroPic(m: FoxMood, w: string = world()): string {
+  if (!painted(w) || !HAS[m]) return foxPic(m);
+  const k = progress.skin[w] ?? 0;
+  return k && content.art.skins.includes(`${w}-${k}`) ? `./assets/skins/${w}-${k}-${HAS[m]}.webp` : `./assets/heroes/${w}-${HAS[m]}.webp`;
+}
+export function wear(w: string, k: number) {
+  progress.skin[w] = k;
+  save();
+}
 export const heroMood = (m: Mood) => heroPic((/fox-(\w+)\.webp/.exec(moodPic(m))![1]) as FoxMood);
 export const isPainted = () => painted(world());
 export function worldScene(w: WorldId = world()): string {
@@ -49,7 +57,7 @@ export function heroBadge(lang: Lang) {
 }
 
 /** All seven: the open ones can be chosen, the rest are shadows on the way. */
-export function renderWorlds(host: HTMLElement, icon: (g: GameId) => HTMLElement, chosen: () => void): { key(code: string): void } {
+export function renderWorlds(host: HTMLElement, icon: (g: GameId) => HTMLElement, chosen: () => void, clothes: (w: WorldId) => { k: number; own: boolean }[]): { key(code: string): void } {
   const { lang } = settings;
   const names = pack(lang).worlds;
   const wrap = el("div", "worlds");
@@ -77,6 +85,26 @@ export function renderWorlds(host: HTMLElement, icon: (g: GameId) => HTMLElement
         return d;
       }),
     );
+    // what this hero can wear: earned clothes in colour, the rest as shadows
+    const w = CHAPTERS[i].id;
+    const list = clothes(w);
+    if (!list.length || !unlocked(i)) return;
+    const rail = el("div", "clothes");
+    for (const { k, own } of [{ k: 0, own: true }, ...list]) {
+      const b = el("button", "dress" + (own ? "" : " shut") + ((progress.skin[w] ?? 0) === k ? " on" : ""));
+      b.append(pic(k ? `./assets/skins/${w}-${k}-calm.webp` : `./assets/heroes/${w}-calm.webp`, ""));
+      b.addEventListener("click", () => {
+        if (!own) return;
+        sfx.pop();
+        wear(w, k);
+        const h = cards[i].querySelector<HTMLImageElement>(".world-hero");
+        if (h) h.src = heroPic("calm", w);
+        show(i);
+        dispatchEvent(new Event("world"));
+      });
+      rail.append(b);
+    }
+    info.append(rail);
   };
   const tap = (i: number) => {
     if (!unlocked(i)) {

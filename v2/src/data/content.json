@@ -809,6 +809,13 @@
     "oddTip": "Чем похожи три из них?",
     "newWorld": "Ты открыла новый мир!",
     "chooseWorld": "С кем пойдём сегодня?",
+    "penWrite": "Веди пером, как показывает точка.",
+    "numRead": "Прочитай и найди цифру.",
+    "numWrite": "Как это написать словом?",
+    "numType": "Напечатай это число словом.",
+    "countFind": "Где столько? Найди.",
+    "countUp": "Считай по порядку, начиная с одного.",
+    "countGap": "Какое число спряталось?",
     "countHow": "Сколько здесь?",
     "pairsNum": "Найди пару: цифра и столько же предметов.",
     "digitHear": "Послушай и найди цифру.",
@@ -851,7 +858,9 @@
     "sea": "Море",
     "food": "Откуда еда",
     "africa": "Жаркие страны",
-    "film": "Мультфильмы"
+    "film": "Мультфильмы",
+    "numword": "Числа словами",
+    "pen": "Прописи"
    },
    "pages": {
     "farm": {
@@ -1105,6 +1114,293 @@
      }
     }
    },
+   "story": {
+    "count": {
+     "start": [
+      "Библиотека застряла в облаках. Моста впереди нет.",
+      "Но под облаками лежат камни, и они слышат счёт.",
+      "Сосчитай, и камень всплывёт. Поможешь Айе?"
+     ],
+     "mid": [
+      "Там было окно.",
+      "В окне горел свет.",
+      "Под окном росла трава.",
+      "К двери вели ступеньки.",
+      "Дверь немного скрипела.",
+      "Пахло хлебом.",
+      "На крыше сидели птицы.",
+      "Из трубы шёл дым.",
+      "Рядом стояло большое дерево.",
+      "На ветке висели качели.",
+      "Вечером там зажигали фонарь.",
+      "Кто-то пел тихую песню.",
+      "Меня звали ужинать.",
+      "Кто-то стоял у двери и ждал.",
+      "Это мой дом. Я найду его!"
+     ],
+     "end": [
+      "Десять камней всплыли, и мост готов!",
+      "Бумажный журавлик ожил и летит впереди."
+     ]
+    },
+    "digit": {
+     "start": [
+      "В библиотеке десять дверей, и все закрыты.",
+      "На каждой была цифра, но туман её стёр.",
+      "Напиши цифру, и дверь откроется."
+     ],
+     "mid": [
+      "За дверью лестница. Идём выше!",
+      "Здесь стоит маленькая кровать. Чья она?",
+      "На полке сидит старый плюшевый мишка. Он ждал."
+     ],
+     "end": [
+      "Все десять дверей открыты!",
+      "За последней идёт снег. Нам туда."
+     ]
+    },
+    "pen": {
+     "start": [
+      "На столе лежит старая тетрадь. На обложке: «Айя».",
+      "Туман почти стёр строчки. Проведи по ним пером, и они вернутся."
+     ],
+     "mid": [
+      "На полях маленький рисунок: дом и три человека.",
+      "А тут мамин почерк: «Хорошая палочка!»",
+      "Я помню, как мама держала мою руку."
+     ],
+     "end": [
+      "Страница дописана, и туман ушёл из тетради.",
+      "Теперь Айя сможет написать письмо домой."
+     ]
+    },
+    "order": {
+     "start": [
+      "Ветер перепутал страницы книги.",
+      "Журавлик собрал их, но не знает, что за чем.",
+      "Разложи страницы по порядку."
+     ],
+     "mid": [
+      "В книге нарисована девочка в красном шарфе. Это же я!"
+     ],
+     "end": [
+      "Книга снова рассказывает по порядку.",
+      "На последней странице карта. По ней и пойдём."
+     ]
+    },
+    "keys": {
+     "start": [
+      "На перевале метель, все фонари погасли.",
+      "Это Руна. Она играет на ледяном органе с буквами.",
+      "Верная клавиша зажигает фонарь. Помоги Руне!"
+     ],
+     "mid": [
+      "Стало светлее. Видно следы на снегу.",
+      "Мой шарф тёплый. Его кто-то связал для меня.",
+      "Я помню руки. Это мама вязала шарф!"
+     ],
+     "end": [
+      "Все фонари горят, и дорога видна.",
+      "Руна идёт с нами. Она ищет своего брата."
+     ]
+    },
+    "memory": {
+     "start": [
+      "Снег засыпал наши вещи. Они лежат парами.",
+      "Запоминай, где что лежит, и находи пары."
+     ],
+     "mid": [
+      "Нашлась варежка Руниного брата. Он здесь был!"
+     ],
+     "end": [
+      "Всё нашлось. Можно идти дальше."
+     ]
+    },
+    "abc": {
+     "start": [
+      "В ночном городе с вывесок осыпались буквы.",
+      "Никто не может найти свою дверь.",
+      "Узнай букву и верни её на место."
+     ],
+     "mid": [
+      "Булочная открылась! Пахнет, как дома.",
+      "Мио, Дана и Соль нашли свою мастерскую и играют.",
+      "Я знаю эту мелодию. Мне её пели перед сном."
+     ],
+     "end": [
+      "Город снова читает, и все дома.",
+      "Мио, Дана и Соль идут с нами."
+     ]
+    },
+    "trace": {
+     "start": [
+      "Фонарщик забыл, как пишутся буквы.",
+      "Веди линию, и огонёк побежит за ней."
+     ],
+     "mid": [
+      "На стене кто-то написал: АЙЯ. Это моё имя!"
+     ],
+     "end": [
+      "Все улицы подписаны светом."
+     ]
+    },
+    "math": {
+     "start": [
+      "Большие часы стоят, и в городе всегда вечер.",
+      "Болт и Пин чинят их: сюда три детали, сюда ещё две.",
+      "Сложи правильно, и часы тикнут."
+     ],
+     "mid": [
+      "Тик! Стрелка сдвинулась.",
+      "Над нашей дверью тоже висели часы.",
+      "В семь мы ужинали. Все вместе."
+     ],
+     "end": [
+      "Часы пошли, и наступило утро!",
+      "Болт и Пин собирают инструменты. Они с нами."
+     ]
+    },
+    "logic": {
+     "start": [
+      "Дорогу закрыла стена с узором. В нём не хватает куска.",
+      "Найди правило, и стена откроется."
+     ],
+     "mid": [
+      "Щёлк! Один камень отошёл."
+     ],
+     "end": [
+      "Стена открылась. За ней сад."
+     ]
+    },
+    "robot": {
+     "start": [
+      "Это Тук. Он делает ровно то, что ему сказали.",
+      "Скажи ему по шагам, куда идти.",
+      "Если вышло не так, проверь, что мы сказали."
+     ],
+     "mid": [
+      "Тук принёс ключ. Мы сказали точно!"
+     ],
+     "end": [
+      "Теперь мы умеем говорить точно, а Тук умеет помогать."
+     ]
+    },
+    "blueprint": {
+     "start": [
+      "Мостик сломался, но остался чертёж.",
+      "Собери точно так же."
+     ],
+     "mid": [
+      "Держит! Ещё немного, и пройдём."
+     ],
+     "end": [
+      "Мост готов. Проходим по одному."
+     ]
+    },
+    "read": {
+     "start": [
+      "В лесу тропа ведёт по кругу.",
+      "Три следопыта нашли указатели. Их надо прочитать.",
+      "Прочитай, и мы выберем верную тропу."
+     ],
+     "mid": [
+      "Здесь написано: ДОМ. Стрелка туда!",
+      "В дупле лежит письмо. На нём моё имя.",
+      "«Айя, мы ждём тебя. Мама и папа». Я прочитала сама!"
+     ],
+     "end": [
+      "Мы вышли из леса. Следопыты идут с нами."
+     ]
+    },
+    "numword": {
+     "start": [
+      "На лесных столбах числа написаны словами.",
+      "Узнай, какое число прячется в слове."
+     ],
+     "mid": [
+      "ТРИ столба до ручья. Верно!"
+     ],
+     "end": [
+      "Теперь мы знаем, сколько осталось до дома."
+     ]
+    },
+    "type": {
+     "start": [
+      "На письмо надо ответить.",
+      "Следопыты принесли печатную машинку.",
+      "Печатай слова, а журавлик отнесёт ответ."
+     ],
+     "mid": [
+      "Первая строчка готова: «Я ЖИВА, Я ИДУ».",
+      "Журавлик ждёт. Ему нравится, как стучат клавиши."
+     ],
+     "end": [
+      "Письмо улетело домой!"
+     ]
+    },
+    "money": {
+     "start": [
+      "На лесной ярмарке нужно купить еды в дорогу.",
+      "Заплати ровно столько, сколько стоит."
+     ],
+     "mid": [
+      "Хлеб, сыр и яблоки. Хватит на всех."
+     ],
+     "end": [
+      "Рюкзаки полны, и монеты сошлись."
+     ]
+    },
+    "clock": {
+     "start": [
+      "Поезд через лес уходит точно по часам.",
+      "Узнай время, чтобы мы не опоздали."
+     ],
+     "mid": [
+      "Ещё час. Успеем попить чаю."
+     ],
+     "end": [
+      "Успели! Поезд трогается."
+     ]
+    },
+    "mul": {
+     "start": [
+      "На крышах темно. Это Вега, она бережёт город.",
+      "Окна зажигаются рядами. Сосчитай ряды сразу."
+     ],
+     "mid": [
+      "Три ряда по четыре, и вся улица светится.",
+      "Отсюда видно далеко. Там, на краю, огонёк!"
+     ],
+     "end": [
+      "Весь город горит, и дорога по крышам видна.",
+      "Вега идёт с нами."
+     ]
+    },
+    "eqn": {
+     "start": [
+      "Вега спрятала звёзды в мешочек.",
+      "Весы подскажут, сколько их внутри."
+     ],
+     "mid": [
+      "Угадали, не открывая. Мы думали!"
+     ],
+     "end": [
+      "Все звёзды на месте."
+     ]
+    },
+    "sudoku": {
+     "start": [
+      "Созвездие рассыпалось.",
+      "В каждом ряду каждая фигура бывает один раз."
+     ],
+     "mid": [
+      "Я помню это созвездие. Оно висело над нашей крышей."
+     ],
+     "end": [
+      "Созвездие собрано. Оно показывает на мой дом!"
+     ]
+    }
+   },
    "missions": [
     "Найди дома три круглых предмета.",
     "Помоги накрыть на стол и посчитай ложки.",
@@ -1252,6 +1548,8 @@
     ]
    },
    "ui": {
+    "level": "Уровень",
+    "skin": "Новый наряд!",
     "skill": "Умею",
     "know": "Узнаю",
     "hello": "ПРИВЕТ",
@@ -3498,6 +3796,13 @@
     "oddTip": "How are three of them alike?",
     "newWorld": "You have opened a new world!",
     "chooseWorld": "Who shall we go with today?",
+    "penWrite": "Write with the pen, the way the dot goes.",
+    "numRead": "Read it and find the number.",
+    "numWrite": "How is it written in words?",
+    "numType": "Type this number as a word.",
+    "countFind": "Where are there so many?",
+    "countUp": "Count in order, starting with one.",
+    "countGap": "Which number is hiding?",
     "countHow": "How many are here?",
     "pairsNum": "Find a pair: a number and as many things.",
     "digitHear": "Listen and find the number.",
@@ -3540,7 +3845,9 @@
     "sea": "The sea",
     "food": "Where food comes from",
     "africa": "Hot countries",
-    "film": "Films"
+    "film": "Films",
+    "numword": "Numbers in words",
+    "pen": "Handwriting"
    },
    "pages": {
     "farm": {
@@ -3794,6 +4101,293 @@
      }
     }
    },
+   "story": {
+    "count": {
+     "start": [
+      "The library is stuck in the clouds. There is no bridge ahead.",
+      "But there are stones under the clouds, and they can hear counting.",
+      "Count, and a stone comes up. Will you help Aya?"
+     ],
+     "mid": [
+      "There was a window.",
+      "A light was on in the window.",
+      "Grass grew under the window.",
+      "Steps led up to the door.",
+      "The door creaked a little.",
+      "It smelled of bread.",
+      "Birds sat on the roof.",
+      "Smoke rose from the chimney.",
+      "A big tree stood nearby.",
+      "A swing hung from a branch.",
+      "In the evening they lit a lantern.",
+      "Someone sang a quiet song.",
+      "I was called to supper.",
+      "Someone stood at the door and waited.",
+      "It is my home. I will find it!"
+     ],
+     "end": [
+      "Ten stones are up, and the bridge is ready!",
+      "The paper crane has come alive and flies ahead."
+     ]
+    },
+    "digit": {
+     "start": [
+      "There are ten doors in the library, and all of them are shut.",
+      "Each had a number on it, but the fog wiped it away.",
+      "Write the number, and the door will open."
+     ],
+     "mid": [
+      "There is a staircase behind the door. Up we go!",
+      "There is a small bed here. Whose is it?",
+      "An old teddy bear sits on the shelf. It has been waiting."
+     ],
+     "end": [
+      "All ten doors are open!",
+      "Behind the last one it is snowing. That is our way."
+     ]
+    },
+    "pen": {
+     "start": [
+      "An old copybook lies on the desk. The cover says “Aya”.",
+      "The fog has nearly wiped the lines away. Go over them with the pen, and they will come back."
+     ],
+     "mid": [
+      "There is a little drawing in the margin: a house and three people.",
+      "And here is Mum's handwriting: “A fine stroke!”",
+      "I remember Mum holding my hand."
+     ],
+     "end": [
+      "The page is finished, and the fog has left the copybook.",
+      "Now Aya will be able to write a letter home."
+     ]
+    },
+    "order": {
+     "start": [
+      "The wind has mixed up the pages of the book.",
+      "The crane has gathered them but does not know what comes after what.",
+      "Put the pages in order."
+     ],
+     "mid": [
+      "There is a girl in a red scarf in the book. That is me!"
+     ],
+     "end": [
+      "The book tells its story in order again.",
+      "There is a map on the last page. We will follow it."
+     ]
+    },
+    "keys": {
+     "start": [
+      "There is a snowstorm on the pass, and all the lanterns are out.",
+      "This is Runa. She plays an organ of ice, with letters on its keys.",
+      "The right key lights a lantern. Help Runa!"
+     ],
+     "mid": [
+      "It is lighter now. There are footprints in the snow.",
+      "My scarf is warm. Somebody knitted it for me.",
+      "I remember the hands. My mother knitted the scarf!"
+     ],
+     "end": [
+      "All the lanterns are lit, and we can see the way.",
+      "Runa is coming with us. She is looking for her brother."
+     ]
+    },
+    "memory": {
+     "start": [
+      "The snow has covered our things. They lie in pairs.",
+      "Remember where things are and find the pairs."
+     ],
+     "mid": [
+      "We have found her brother's mitten. He was here!"
+     ],
+     "end": [
+      "Everything is found. We can go on."
+     ]
+    },
+    "abc": {
+     "start": [
+      "In the night city the letters have fallen off the signs.",
+      "Nobody can find their own door.",
+      "Learn a letter and put it back in its place."
+     ],
+     "mid": [
+      "The bakery is open! It smells like home.",
+      "Mio, Dana and Sol have found their workshop, and they are playing.",
+      "I know this tune. It was sung to me at bedtime."
+     ],
+     "end": [
+      "The city can read again, and everyone is home.",
+      "Mio, Dana and Sol are coming with us."
+     ]
+    },
+    "trace": {
+     "start": [
+      "The lamplighter has forgotten how to write letters.",
+      "Draw the line, and a little light will run after it."
+     ],
+     "mid": [
+      "Someone has written AYA on the wall. That is my name!"
+     ],
+     "end": [
+      "All the streets are signed with light."
+     ]
+    },
+    "math": {
+     "start": [
+      "The big clock has stopped, and it is always evening in the city.",
+      "Bolt and Pin are mending it: three parts here, two more there.",
+      "Add them up right, and the clock will tick."
+     ],
+     "mid": [
+      "Tick! The hand has moved.",
+      "There was a clock above our door too.",
+      "At seven we had supper. All together."
+     ],
+     "end": [
+      "The clock is running, and morning has come!",
+      "Bolt and Pin are packing their tools. They are with us."
+     ]
+    },
+    "logic": {
+     "start": [
+      "A wall with a pattern blocks the way. One piece is missing.",
+      "Find the rule, and the wall will open."
+     ],
+     "mid": [
+      "Click! One stone has moved."
+     ],
+     "end": [
+      "The wall has opened. There is a garden behind it."
+     ]
+    },
+    "robot": {
+     "start": [
+      "This is Tuk. He does exactly what he is told.",
+      "Tell him step by step where to go.",
+      "If it goes wrong, check what we told him."
+     ],
+     "mid": [
+      "Tuk has brought the key. We told him just right!"
+     ],
+     "end": [
+      "Now we can speak exactly, and Tuk can help."
+     ]
+    },
+    "blueprint": {
+     "start": [
+      "The little bridge is broken, but the plan is left.",
+      "Build it exactly the same."
+     ],
+     "mid": [
+      "It holds! A little more, and we can cross."
+     ],
+     "end": [
+      "The bridge is ready. One at a time."
+     ]
+    },
+    "read": {
+     "start": [
+      "In the forest the path goes round in a circle.",
+      "Three pathfinders have found the signs. They have to be read.",
+      "Read them, and we will take the right path."
+     ],
+     "mid": [
+      "It says HOME here. The arrow points that way!",
+      "There is a letter in the hollow tree. It has my name on it.",
+      "“Aya, we are waiting for you. Mum and Dad.” I read it myself!"
+     ],
+     "end": [
+      "We are out of the forest. The pathfinders are coming with us."
+     ]
+    },
+    "numword": {
+     "start": [
+      "On the posts in the forest the numbers are written in words.",
+      "Find out which number is hiding in the word."
+     ],
+     "mid": [
+      "THREE posts to the stream. Right!"
+     ],
+     "end": [
+      "Now we know how far it is to home."
+     ]
+    },
+    "type": {
+     "start": [
+      "The letter needs an answer.",
+      "The pathfinders have brought a typewriter.",
+      "Type the words, and the crane will carry the answer."
+     ],
+     "mid": [
+      "The first line is ready: “I AM WELL, I AM COMING.”",
+      "The crane is waiting. It likes the sound of the keys."
+     ],
+     "end": [
+      "The letter has flown home!"
+     ]
+    },
+    "money": {
+     "start": [
+      "At the forest fair we need to buy food for the road.",
+      "Pay exactly what it costs."
+     ],
+     "mid": [
+      "Bread, cheese and apples. There is enough for everyone."
+     ],
+     "end": [
+      "The rucksacks are full, and the coins add up."
+     ]
+    },
+    "clock": {
+     "start": [
+      "The train through the forest leaves exactly on time.",
+      "Tell the time, so that we are not late."
+     ],
+     "mid": [
+      "One more hour. There is time for tea."
+     ],
+     "end": [
+      "We made it! The train is leaving."
+     ]
+    },
+    "mul": {
+     "start": [
+      "It is dark on the roofs. This is Vega, she guards the town.",
+      "The windows light up in rows. Count the rows all at once."
+     ],
+     "mid": [
+      "Three rows of four, and the whole street is bright.",
+      "You can see far from here. There, at the edge, a light!"
+     ],
+     "end": [
+      "The whole town is lit, and we can see the way over the roofs.",
+      "Vega is coming with us."
+     ]
+    },
+    "eqn": {
+     "start": [
+      "Vega has hidden stars in a bag.",
+      "The scales will tell how many are inside."
+     ],
+     "mid": [
+      "We knew it without opening the bag. We were thinking!"
+     ],
+     "end": [
+      "All the stars are in their places."
+     ]
+    },
+    "sudoku": {
+     "start": [
+      "A constellation has fallen apart.",
+      "In every row each shape comes only once."
+     ],
+     "mid": [
+      "I remember this constellation. It hung above our roof."
+     ],
+     "end": [
+      "The constellation is whole. It points to my home!"
+     ]
+    }
+   },
    "missions": [
     "Find three round things at home.",
     "Help set the table and count the spoons.",
@@ -3941,6 +4535,8 @@
     ]
    },
    "ui": {
+    "level": "Level",
+    "skin": "New clothes!",
     "skill": "I can",
     "know": "I find out",
     "hello": "HELLO",
@@ -6090,6 +6686,13 @@
     "oddTip": "Uchtasi nimasi bilan oʻxshash?",
     "newWorld": "Sen yangi dunyoni ochding!",
     "chooseWorld": "Bugun kim bilan boramiz?",
+    "penWrite": "Nuqta koʻrsatgandek qalam bilan yoz.",
+    "numRead": "Oʻqi va raqamni top.",
+    "numWrite": "Bu soʻz bilan qanday yoziladi?",
+    "numType": "Bu sonni soʻz bilan ter.",
+    "countFind": "Shuncha qayerda? Top.",
+    "countUp": "Birdan boshlab tartib bilan sana.",
+    "countGap": "Qaysi son yashirindi?",
     "countHow": "Bu yerda nechta?",
     "pairsNum": "Juftini top: raqam va shuncha narsa.",
     "digitHear": "Eshit va raqamni top.",
@@ -6132,7 +6735,9 @@
     "sea": "Dengiz",
     "food": "Ovqat qayerdan",
     "africa": "Issiq oʻlkalar",
-    "film": "Multfilmlar"
+    "film": "Multfilmlar",
+    "numword": "Sonlar soʻz bilan",
+    "pen": "Husnixat"
    },
    "pages": {
     "farm": {
@@ -6386,6 +6991,293 @@
      }
     }
    },
+   "story": {
+    "count": {
+     "start": [
+      "Kutubxona bulutlarda qolib ketdi. Oldinda koʻprik yoʻq.",
+      "Lekin bulutlar ostida toshlar bor, ular sanashni eshitadi.",
+      "Sanasang, tosh koʻtariladi. Ayaga yordam berasanmi?"
+     ],
+     "mid": [
+      "U yerda deraza bor edi.",
+      "Derazada chiroq yonib turardi.",
+      "Deraza tagida oʻt oʻsardi.",
+      "Eshikka zinalar olib borardi.",
+      "Eshik sal gʻijirlardi.",
+      "Non hidi kelardi.",
+      "Tomda qushlar oʻtirardi.",
+      "Moʻridan tutun chiqardi.",
+      "Yonida katta daraxt turardi.",
+      "Shoxda arqon belanchak osilgan edi.",
+      "Kechqurun u yerda fonar yoqishardi.",
+      "Kimdir sekin qoʻshiq aytardi.",
+      "Meni kechki ovqatga chaqirishardi.",
+      "Kimdir eshik oldida kutib turardi.",
+      "Bu mening uyim. Men uni topaman!"
+     ],
+     "end": [
+      "Oʻnta tosh koʻtarildi, koʻprik tayyor!",
+      "Qogʻoz turna jonlandi va oldinda uchyapti."
+     ]
+    },
+    "digit": {
+     "start": [
+      "Kutubxonada oʻnta eshik bor, hammasi yopiq.",
+      "Har birida raqam bor edi, ammo tuman uni oʻchirib yubordi.",
+      "Raqamni yozsang, eshik ochiladi."
+     ],
+     "mid": [
+      "Eshik ortida zina bor. Yuqoriga!",
+      "Bu yerda kichkina karavot bor. U kimniki?",
+      "Tokchada eski ayiqcha oʻtiribdi. U kutgan edi."
+     ],
+     "end": [
+      "Oʻnta eshikning hammasi ochiq!",
+      "Oxirgisining ortida qor yogʻyapti. Yoʻlimiz oʻsha yoqqa."
+     ]
+    },
+    "pen": {
+     "start": [
+      "Stolda eski daftar yotibdi. Muqovasida: “Aya”.",
+      "Tuman satrlarni deyarli oʻchirdi. Ustidan qalam yurgizsang, ular qaytadi."
+     ],
+     "mid": [
+      "Hoshiyada kichik rasm: uy va uch kishi.",
+      "Bu yerda onamning yozuvi: “Yaxshi chiziq!”",
+      "Onam qoʻlimni qanday ushlaganini eslayman."
+     ],
+     "end": [
+      "Bet yozib tugatildi, tuman daftardan ketdi.",
+      "Endi Aya uyga xat yoza oladi."
+     ]
+    },
+    "order": {
+     "start": [
+      "Shamol kitob varaqlarini aralashtirib yubordi.",
+      "Turna ularni yigʻdi, lekin tartibini bilmaydi.",
+      "Varaqlarni tartib bilan qoʻy."
+     ],
+     "mid": [
+      "Kitobda qizil sharfli qiz chizilgan. Bu men-ku!"
+     ],
+     "end": [
+      "Kitob yana tartib bilan hikoya qiladi.",
+      "Oxirgi betda xarita bor. Shu boʻyicha boramiz."
+     ]
+    },
+    "keys": {
+     "start": [
+      "Dovonda boʻron, hamma fonarlar oʻchgan.",
+      "Bu Runa. U harfli muz organini chaladi.",
+      "Toʻgʻri tugma fonarni yoqadi. Runaga yordam ber!"
+     ],
+     "mid": [
+      "Yorugʻroq boʻldi. Qorda izlar koʻrinyapti.",
+      "Sharfim issiq. Uni kimdir men uchun toʻqigan.",
+      "Qoʻllarini eslayman. Sharfni onam toʻqigan!"
+     ],
+     "end": [
+      "Hamma fonarlar yonyapti, yoʻl koʻrinyapti.",
+      "Runa biz bilan boradi. U akasini qidiryapti."
+     ]
+    },
+    "memory": {
+     "start": [
+      "Qor narsalarimizni bosib qoldi. Ular juft-juft yotibdi.",
+      "Qayerda nima yotganini eslab qol va juftini top."
+     ],
+     "mid": [
+      "Runaning akasining qoʻlqopi topildi. U shu yerda boʻlgan!"
+     ],
+     "end": [
+      "Hammasi topildi. Yoʻlga chiqsak boʻladi."
+     ]
+    },
+    "abc": {
+     "start": [
+      "Tungi shaharda peshlavhalardan harflar toʻkilib ketdi.",
+      "Hech kim oʻz eshigini topa olmayapti.",
+      "Harfni tanib, joyiga qaytar."
+     ],
+     "mid": [
+      "Novvoyxona ochildi! Uydagidek hid kelyapti.",
+      "Mio, Dana va Sol ustaxonasini topib, chalishyapti.",
+      "Men bu kuyni bilaman. Uni menga uxlashdan oldin aytishardi."
+     ],
+     "end": [
+      "Shahar yana oʻqiyapti, hamma uyida.",
+      "Mio, Dana va Sol biz bilan boradi."
+     ]
+    },
+    "trace": {
+     "start": [
+      "Fonarchi harflar qanday yozilishini unutdi.",
+      "Chiziq torting, chiroqcha ortidan yuguradi."
+     ],
+     "mid": [
+      "Devorga kimdir AYA deb yozibdi. Bu mening ismim!"
+     ],
+     "end": [
+      "Hamma koʻchalar nur bilan yozilgan."
+     ]
+    },
+    "math": {
+     "start": [
+      "Katta soat toʻxtagan, shaharda doim kech.",
+      "Bolt va Pin uni tuzatyapti: bu yerga uchta detal, bu yerga yana ikkita.",
+      "Toʻgʻri qoʻshsang, soat chiqillaydi."
+     ],
+     "mid": [
+      "Chiq! Mil siljidi.",
+      "Bizning eshik tepasida ham soat osilgan edi.",
+      "Yettida kechki ovqat yerdik. Hammamiz birga."
+     ],
+     "end": [
+      "Soat yurdi, tong otdi!",
+      "Bolt va Pin asboblarini yigʻyapti. Ular biz bilan."
+     ]
+    },
+    "logic": {
+     "start": [
+      "Yoʻlni naqshli devor toʻsdi. Naqshda bir boʻlak yetishmaydi.",
+      "Qoidani top, devor ochiladi."
+     ],
+     "mid": [
+      "Shiq! Bitta tosh surildi."
+     ],
+     "end": [
+      "Devor ochildi. Ortida bogʻ bor."
+     ]
+    },
+    "robot": {
+     "start": [
+      "Bu Tuk. U aytilganini aynan bajaradi.",
+      "Unga qadamma-qadam qayerga borishni ayt.",
+      "Boshqacha chiqsa, nima deganimizni tekshir."
+     ],
+     "mid": [
+      "Tuk kalitni olib keldi. Biz aniq aytdik!"
+     ],
+     "end": [
+      "Endi biz aniq ayta olamiz, Tuk esa yordam bera oladi."
+     ]
+    },
+    "blueprint": {
+     "start": [
+      "Koʻprikcha sindi, lekin chizmasi qoldi.",
+      "Xuddi shunday yigʻ."
+     ],
+     "mid": [
+      "Ushlab turibdi! Yana ozgina, keyin oʻtamiz."
+     ],
+     "end": [
+      "Koʻprik tayyor. Bittadan oʻtamiz."
+     ]
+    },
+    "read": {
+     "start": [
+      "Oʻrmonda soʻqmoq aylana boʻylab olib boradi.",
+      "Uch izquvar koʻrsatkichlarni topdi. Ularni oʻqish kerak.",
+      "Oʻqisang, toʻgʻri soʻqmoqni tanlaymiz."
+     ],
+     "mid": [
+      "Bu yerda UY deb yozilgan. Koʻrsatkich oʻsha yoqqa!",
+      "Daraxt kovagida xat bor. Unda mening ismim yozilgan.",
+      "“Aya, seni kutyapmiz. Onang va otang”. Oʻzim oʻqidim!"
+     ],
+     "end": [
+      "Oʻrmondan chiqdik. Izquvarlar biz bilan boradi."
+     ]
+    },
+    "numword": {
+     "start": [
+      "Oʻrmondagi ustunlarda sonlar soʻz bilan yozilgan.",
+      "Soʻzda qaysi son yashiringanini top."
+     ],
+     "mid": [
+      "Irmoqqacha UCH ustun. Toʻgʻri!"
+     ],
+     "end": [
+      "Endi uygacha qancha qolganini bilamiz."
+     ]
+    },
+    "type": {
+     "start": [
+      "Xatga javob yozish kerak.",
+      "Izquvarlar yozuv mashinkasini olib kelishdi.",
+      "Soʻzlarni ter, turna javobni eltib beradi."
+     ],
+     "mid": [
+      "Birinchi satr tayyor: “MEN YAXSHIMAN, YOʻLDAMAN”.",
+      "Turna kutyapti. Unga tugmalar ovozi yoqadi."
+     ],
+     "end": [
+      "Xat uyga uchib ketdi!"
+     ]
+    },
+    "money": {
+     "start": [
+      "Oʻrmon yarmarkasida yoʻlga ovqat olish kerak.",
+      "Narxi qancha boʻlsa, shuncha toʻla."
+     ],
+     "mid": [
+      "Non, pishloq va olma. Hammaga yetadi."
+     ],
+     "end": [
+      "Ryukzaklar toʻla, tangalar ham toʻgʻri chiqdi."
+     ]
+    },
+    "clock": {
+     "start": [
+      "Oʻrmondan oʻtadigan poyezd aniq vaqtida joʻnaydi.",
+      "Vaqtni bil, kechikib qolmaylik."
+     ],
+     "mid": [
+      "Yana bir soat. Choy ichishga ulguramiz."
+     ],
+     "end": [
+      "Ulgurdik! Poyezd joʻnayapti."
+     ]
+    },
+    "mul": {
+     "start": [
+      "Tomlarda qorongʻi. Bu Vega, u shaharni qoʻriqlaydi.",
+      "Derazalar qator-qator yonadi. Qatorlarni birdan sana."
+     ],
+     "mid": [
+      "Toʻrttadan uch qator, butun koʻcha yorishdi.",
+      "Bu yerdan uzoq koʻrinadi. Ana, chetda chiroqcha!"
+     ],
+     "end": [
+      "Butun shahar yongan, tomlardagi yoʻl koʻrinyapti.",
+      "Vega biz bilan boradi."
+     ]
+    },
+    "eqn": {
+     "start": [
+      "Vega yulduzlarni xaltachaga yashirdi.",
+      "Tarozi ichida nechta ekanini aytadi."
+     ],
+     "mid": [
+      "Ochmasdan bildik. Biz oʻyladik!"
+     ],
+     "end": [
+      "Hamma yulduzlar joyida."
+     ]
+    },
+    "sudoku": {
+     "start": [
+      "Yulduz turkumi sochilib ketdi.",
+      "Har qatorda har bir shakl bir marta boʻladi."
+     ],
+     "mid": [
+      "Men bu turkumni eslayman. U tomimiz ustida edi."
+     ],
+     "end": [
+      "Turkum yigʻildi. U mening uyimni koʻrsatyapti!"
+     ]
+    }
+   },
    "missions": [
     "Uydan uchta dumaloq narsa top.",
     "Dasturxon tuzashga yordam ber va qoshiqlarni sana.",
@@ -6533,6 +7425,8 @@
     ]
    },
    "ui": {
+    "level": "Daraja",
+    "skin": "Yangi kiyim!",
     "skill": "Qila olaman",
     "know": "Bilib olaman",
     "hello": "SALOM",
@@ -11557,6 +12451,9 @@
     ]
    ]
   },
+  "skins": [],
+  "hop": [],
+  "stages": {},
   "music": [
    "focus",
    "path",

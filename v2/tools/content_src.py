@@ -205,7 +205,7 @@ content["shop"] = cur.SHOP
 content["scenes"] = [[x[0] for x in g] for g in cur.SENTENCES]
 content["stories"] = [{"pic": p, "n": n, "ru": r, "en": e, "uz": u} for p, n, r, e, u in cur.STORIES]
 content["topics"] = {t: {"parts": list(T["parts"]["ru"]), "chains": [c[0] for c in T["chains"]], "assemble": T.get("assemble", False), "fix": [f[0] for f in T["fix"]], "why": [w[0] for w in T["why"]]} for t, T in TOPICS.items()}
-import pages as _pages
+import pages as _pages, story as _story
 content["pages"] = _pages.page_layout()
 content["comics"] = [{"id": c["id"], "frames": [{"bg": f["bg"], "s": f["s"]} for f in c["frames"]], "options": [{"icon": o[0], "good": o[3], "s": o[4]} for o in c["options"]]} for c in COMICS]
 for k, lang in enumerate(content["languages"]):
@@ -213,6 +213,7 @@ for k, lang in enumerate(content["languages"]):
     L["game"] = cur.SAY[lang]
     L["titles"] = {**cur.TITLES[lang], **_pages.TITLES[lang]}
     L["pages"] = _pages.page_text(lang)
+    L["story"] = _story.text(lang)
     L["missions"] = MISSIONS[lang]
     L["cons"], L["vows"] = {"ru": ("МСТЛНРКПДБВ", "АОУИЫ"), "uz": ("MSTLNRKPDBQ", "AOUIE")}.get(lang, ("", "")); L["numbers"] = cur.NUMBERS[lang]; L["tens"] = cur.TENS[lang]
     L["sentences"] = [[x[k + 1] for x in g] for g in cur.SENTENCES]
@@ -241,6 +242,10 @@ _has = lambda d, tail: sorted(w for w in cur.WORLDS if os.path.exists(f"{_pub}/{
 content["art"] = {"heroes": _has("heroes", "calm"), "worlds": _has("worlds", "land"), "primer": sorted(f[:-5] for f in os.listdir(f"{_pub}/primer")) if os.path.isdir(f"{_pub}/primer") else []}
 _pts = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "path-points.json")))
 content["art"]["paths"] = {k: v for k, v in _pts.items() if os.path.exists(f"{_pub}/worlds/{k.replace('-', '-path-')}.webp")}
+content["art"]["skins"] = [f"{w}-{k}" for w in cur.WORLDS for k in (1, 2, 3) if all(os.path.exists(f"{_pub}/skins/{w}-{k}-{m}.webp") for m in ("calm", "happy", "think", "cheer"))]
+content["art"]["hop"] = [w for w in cur.WORLDS if all(os.path.exists(f"{_pub}/hop/{w}/{i:02d}.webp") for i in range(1, 13))]
+_dir = f"{_pub}/stages"
+content["art"]["stages"] = {d: sorted(f[:-5] for f in os.listdir(f"{_dir}/{d}") if f.endswith(".webp")) for d in sorted(os.listdir(_dir))} if os.path.isdir(_dir) else {}
 content["art"]["music"] = sorted(f[:-4] for f in os.listdir(f"{_pub}/music") if f.endswith(".mp3")) if os.path.isdir(f"{_pub}/music") else []
 # films that are finished (tools/gpu on the branch v2-media makes them): the words of every shot and where it begins
 _film = os.path.join(_pub, "film"); content["films"] = {}

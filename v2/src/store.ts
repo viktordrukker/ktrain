@@ -4,7 +4,7 @@ export type Place = "valley" | "forest" | "sea" | "snow";
 export const PLACES: Place[] = ["valley", "forest", "sea", "snow"];
 
 export type GameId =
-  | "count" | "digit" | "farm" | "forest" | "sea" | "africa" | "food" | "film" | "order" | "keys" | "abc" | "read" | "type" | "math" | "mul" | "eqn" | "phys" | "car" | "space" | "body" | "house" | "money" | "clock" | "comic" | "tale" | "sudoku" | "trace" | "robot" | "blueprint" | "logic" | "memory";
+  | "count" | "digit" | "farm" | "forest" | "sea" | "africa" | "food" | "film" | "order" | "keys" | "abc" | "read" | "type" | "math" | "mul" | "eqn" | "phys" | "car" | "space" | "body" | "house" | "money" | "clock" | "comic" | "tale" | "sudoku" | "numword" | "pen" | "trace" | "robot" | "blueprint" | "logic" | "memory";
 
 export interface Settings {
   lang: Lang;
@@ -50,6 +50,7 @@ export interface Progress {
   steps: number; // stops finished in this chapter
   shown: Record<string, number>; // how many times the hand or a lesson has shown something
   world: string; // the hero she goes with today
+  skin: Record<string, number>; // what each hero wears: 0 = the usual clothes
 }
 
 const SKEY = "ktrain2.settings";
@@ -57,7 +58,7 @@ const PKEY = "ktrain2.progress";
 
 const defaults: Settings = { lang: "ru", sfx: 0.5, voice: true, speech: false, lowercase: false, tune: true, place: "auto", limit: 20, name: "", auto: true, open: {} };
 const emptyProgress = (): Progress => ({
-  v: 0, finds: {}, seen: {}, levels: {}, work: {}, course: { lesson: 0, at: 0, ok: 0, total: 0, weak: {} }, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [], valley: [], bag: [], walks: 0, chapter: 0, steps: 0, shown: {}, world: "sky",
+  v: 0, finds: {}, seen: {}, levels: {}, work: {}, course: { lesson: 0, at: 0, ok: 0, total: 0, weak: {} }, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [], valley: [], bag: [], walks: 0, chapter: 0, steps: 0, shown: {}, world: "sky", skin: {},
 });
 
 function load<T>(key: string, fallback: T): T {
@@ -80,13 +81,30 @@ if (progress.garden.length) {
 if (!["ru", "en", "uz"].includes(settings.lang)) settings.lang = "ru";
 if (settings.place !== "auto" && !PLACES.includes(settings.place)) settings.place = "auto";
 
+/**
+ * Free play: an activity whose turn on the way has not come yet can be tried, but it leaves no trace: no levels, no rewards, no heroes.
+ * Only the time spent is kept.
+ */
+let frozen: string | null = null;
+const kept = () => ({ time: progress.time, bonus: progress.bonus, shown: progress.shown });
+export function freeze() {
+  frozen ??= JSON.stringify(progress);
+}
+export function thaw() {
+  if (!frozen) return;
+  Object.assign(progress, JSON.parse(frozen), kept());
+  frozen = null;
+  save();
+}
+export const isFree = () => !!frozen;
+
 let saveTimer = 0;
 export function save() {
   clearTimeout(saveTimer);
   saveTimer = window.setTimeout(() => {
     try {
       localStorage.setItem(SKEY, JSON.stringify(settings));
-      localStorage.setItem(PKEY, JSON.stringify(progress));
+      localStorage.setItem(PKEY, frozen ? JSON.stringify({ ...JSON.parse(frozen), ...kept() }) : JSON.stringify(progress));
     } catch {
       /* storage full or disabled: the game still works */
     }

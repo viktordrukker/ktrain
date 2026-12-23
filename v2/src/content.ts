@@ -47,10 +47,12 @@ export interface LangPack {
   typePhrases: string[];
   topics: Record<TopicId, { parts: Record<string, { name: string; label: string; does: string; ask: string }>; chains: { ask: string; end: string }[]; why: Record<WhyKey | "q" | "hint" | "because", string>[]; early: Record<string, string>; fix: string[] }>;
   clock: { hour: string[]; half: string[]; later: string[]; yes: [string, string] };
+  numbers: string[]; // zero to twenty in words
   titles: Record<string, string>;
+  story: Record<string, { start: string[]; mid: string[]; end: string[] }>; // every skill is an episode (STORY.md)
   films: Record<FilmId, { title: string; shots: string[] }>;
   pages: Record<PageId, Record<string, { name: string; fact: string; q: string; a: string }>>;
-  ui: { hello: string; skill: string; know: string; sink: string; float: string };
+  ui: { level: string; skin: string; hello: string; skill: string; know: string; sink: string; float: string };
   worlds: Record<string, { name: string; hello: string }>;
   comics: { frames: string[]; options: { do: string; then: string }[] }[];
 }
@@ -97,7 +99,7 @@ interface Content {
   shop: [string, number][]; // picture, price
   comics: { id: string; frames: { bg: string; s: Scene }[]; options: { icon: Scene[number]; good: boolean; s: Scene }[] }[];
   ui: { home: string; point: string };
-  art: { heroes: string[]; worlds: string[]; primer: string[]; music: string[]; paths: Record<string, [number, number][]> };
+  art: { heroes: string[]; worlds: string[]; primer: string[]; music: string[]; skins: string[]; hop: string[]; stages: Record<string, string[]>; paths: Record<string, [number, number][]> };
 }
 
 export const content = raw as unknown as Content;
@@ -114,7 +116,7 @@ export type GamePhrase =
   | "walkStart" | "walkNext" | "found" | "valley" | "tooMany" | "tooFew" | "tipNext" | "tipTable" | "evening" | "slow" | "trace" | "again"
   | "readFind" | "readPic" | "readWord" | "readSent" | "readDo" | "typeCopy" | "typeEar" | "typePhrase" | "typeName"
   | "line" | "ten" | "scale" | "build" | "which" | "seq" | "cmp" | "solve" | "plus" | "minus" | "equals" | "partHere"
-  | "countHow" | "digitMeet" | "digitHear" | "order" | "taleWatch" | "lesson"
+  | "countHow" | "penWrite" | "numRead" | "numWrite" | "numType" | "countFind" | "countUp" | "countGap" | "digitMeet" | "digitHear" | "order" | "taleWatch" | "lesson"
   | "tale" | "taleNo" | "taleTell" | "abcSyl" | "startName" | "startWord" | "keysNew" | "keysRow" | "keysEar" | "keysPic" | "keysWord" | "abcKey" | "abcStart" | "abcAll" | "abcSmall" | "times" | "mulArray" | "mulRect" | "mulSkip" | "eqnBag" | "eqnTwins" | "eqnShapes" | "eqnX" | "physLever" | "physLeverB" | "physGears" | "physGearsB" | "physCircuit" | "physCircuitB" | "physCircuitNo" | "physFloat" | "physFloatB" | "physSinkB" | "physShipB" | "physMirror" | "physMirrorB" | "sudoku" | "sudokuNo" | "weighMax" | "weighMin" | "odd" | "weighTip" | "oddTip" | "newWorld" | "chooseWorld"
   | "pay" | "coins" | "enough" | "change" | "both" | "clockRead" | "clockSet" | "clockHelp";
 

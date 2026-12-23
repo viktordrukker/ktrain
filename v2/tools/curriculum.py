@@ -348,6 +348,13 @@ for _l in _MORE:
     SAY[_l].update(_MORE[_l]); TITLES[_l].update(_TITLES[_l]); TITLES[_l].pop("find", None)
 _START = {
  "ru": {
+  "penWrite": "Веди пером, как показывает точка.",
+  "numRead": "Прочитай и найди цифру.",
+  "numWrite": "Как это написать словом?",
+  "numType": "Напечатай это число словом.",
+  "countFind": "Где столько? Найди.",
+  "countUp": "Считай по порядку, начиная с одного.",
+  "countGap": "Какое число спряталось?",
   "countHow": "Сколько здесь?",
   "pairsNum": "Найди пару: цифра и столько же предметов.",
   "digitHear": "Послушай и найди цифру.",
@@ -357,6 +364,13 @@ _START = {
   "lesson": "Сначала посмотрим, как это работает."
  },
  "en": {
+  "penWrite": "Write with the pen, the way the dot goes.",
+  "numRead": "Read it and find the number.",
+  "numWrite": "How is it written in words?",
+  "numType": "Type this number as a word.",
+  "countFind": "Where are there so many?",
+  "countUp": "Count in order, starting with one.",
+  "countGap": "Which number is hiding?",
   "countHow": "How many are here?",
   "pairsNum": "Find a pair: a number and as many things.",
   "digitHear": "Listen and find the number.",
@@ -366,6 +380,13 @@ _START = {
   "lesson": "First let us see how it works."
  },
  "uz": {
+  "penWrite": "Nuqta koʻrsatgandek qalam bilan yoz.",
+  "numRead": "Oʻqi va raqamni top.",
+  "numWrite": "Bu soʻz bilan qanday yoziladi?",
+  "numType": "Bu sonni soʻz bilan ter.",
+  "countFind": "Shuncha qayerda? Top.",
+  "countUp": "Birdan boshlab tartib bilan sana.",
+  "countGap": "Qaysi son yashirindi?",
   "countHow": "Bu yerda nechta?",
   "pairsNum": "Juftini top: raqam va shuncha narsa.",
   "digitHear": "Eshit va raqamni top.",
@@ -379,9 +400,9 @@ _START_T = {"ru": {"count": "Сколько?", "digit": "Цифры", "order": "
 for _l in _START: SAY[_l].update(_START[_l]); TITLES[_l].update(_START_T[_l])
 # words on buttons, not spoken
 UI = {
- "ru": {"skill": "Умею", "know": "Узнаю", "hello": "ПРИВЕТ", "sink": "Утонет", "float": "Поплывёт"},
- "en": {"skill": "I can", "know": "I find out", "hello": "HELLO", "sink": "It sinks", "float": "It floats"},
- "uz": {"skill": "Qila olaman", "know": "Bilib olaman", "hello": "SALOM", "sink": "Choʻkadi", "float": "Suzadi"},
+ "ru": {"level": "Уровень", "skin": "Новый наряд!", "skill": "Умею", "know": "Узнаю", "hello": "ПРИВЕТ", "sink": "Утонет", "float": "Поплывёт"},
+ "en": {"level": "Level", "skin": "New clothes!", "skill": "I can", "know": "I find out", "hello": "HELLO", "sink": "It sinks", "float": "It floats"},
+ "uz": {"level": "Daraja", "skin": "Yangi kiyim!", "skill": "Qila olaman", "know": "Bilib olaman", "hello": "SALOM", "sink": "Choʻkadi", "float": "Suzadi"},
 }
 # our own heroes: name and first words. No character of any film or series is copied.
 WORLDS = {

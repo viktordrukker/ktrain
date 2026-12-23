@@ -177,9 +177,9 @@ PAGES = {
 }
 
 TITLES = {
- "ru": {"farm": "Ферма", "forest": "Лес", "sea": "Море", "food": "Откуда еда", "africa": "Жаркие страны", "film": "Мультфильмы"},
- "en": {"farm": "The farm", "forest": "The forest", "sea": "The sea", "food": "Where food comes from", "africa": "Hot countries", "film": "Films"},
- "uz": {"farm": "Ferma", "forest": "Oʻrmon", "sea": "Dengiz", "food": "Ovqat qayerdan", "africa": "Issiq oʻlkalar", "film": "Multfilmlar"},
+ "ru": {"farm": "Ферма", "forest": "Лес", "sea": "Море", "food": "Откуда еда", "africa": "Жаркие страны", "film": "Мультфильмы", "numword": "Числа словами", "pen": "Прописи"},
+ "en": {"farm": "The farm", "forest": "The forest", "sea": "The sea", "food": "Where food comes from", "africa": "Hot countries", "film": "Films", "numword": "Numbers in words", "pen": "Handwriting"},
+ "uz": {"farm": "Ferma", "forest": "Oʻrmon", "sea": "Dengiz", "food": "Ovqat qayerdan", "africa": "Issiq oʻlkalar", "film": "Multfilmlar", "numword": "Sonlar soʻz bilan", "pen": "Husnixat"},
 }
 
 
