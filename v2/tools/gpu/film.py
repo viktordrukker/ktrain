@@ -65,6 +65,13 @@ class Wan:
                     num_inference_steps=s.steps, guidance_scale=4.0, generator=s.t.Generator("cpu").manual_seed(seed), output_type="np").frames[0]
         write((Image.fromarray((np.clip(x, 0, 1) * 255).astype("uint8")) for x in v), f)
 
+def webm(f):
+    """the same film as VP9 beside the mp4, under 3 MB, silent: a spare for browsers without h264"""
+    out = f[:-4] + ".webm"; sec = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f], capture_output=True, text=True, check=True).stdout); kbps = int(min(800, 2.7 * 8000 / sec)); log = out + ".pass"
+    base = ["ffmpeg", "-y", "-v", "error", "-i", f, "-an", "-c:v", "libvpx-vp9", "-b:v", f"{kbps}k", "-maxrate", f"{kbps*2}k", "-bufsize", f"{kbps*4}k", "-pix_fmt", "yuv420p", "-g", 120, "-row-mt", 1, "-tile-columns", 2, "-threads", 4, "-passlogfile", log]
+    run(base + ["-pass", 1, "-deadline", "good", "-cpu-used", 4, "-f", "null", os.devnull]); run(base + ["-pass", 2, "-deadline", "good", "-cpu-used", 2, "-f", "webm", out + ".tmp"])
+    [os.remove(x) for x in glob.glob(log + "*")]; os.replace(out + ".tmp", out); mb = os.path.getsize(out) / 1e6; print(f"  {out}: {mb:.2f} MB", flush=True); return mb < 3
+
 def sheet(files, f, cols=4):
     """six moments of every shot on one picture, to be looked at by a person or by Claude"""
     rows = []
@@ -116,10 +123,10 @@ def film(name, a, work, dest, wan):
     kbps = int(min(1000, 3.7 * 8000 / total - (100 if mus else 0))); out = f"{dest}/film.mp4"
     base = ["ffmpeg", "-y", "-v", "error", *inp, "-filter_complex", ";".join(fl), "-map", "[v]", *(sound if mus else ["-an"]), "-t", total, "-r", FPS]
     run(base + ["-c:v", "libx264", "-preset", "slow", "-crf", 19, "-maxrate", f"{kbps}k", "-bufsize", f"{kbps*2}k", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out + ".tmp.mp4"])
-    os.replace(out + ".tmp.mp4", out)
+    os.replace(out + ".tmp.mp4", out); spare = webm(out)
     scenes.SHOTS[f"{name}/{scenes.POSTER[name]}"](99).convert("RGB").save(f"{dest}/poster.webp", quality=86); sheet([f for f, _ in used], f"{work}/sheet.webp")
     pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", out], capture_output=True, text=True, check=True).stdout); v = next(s for s in pr["streams"] if s["codec_type"] == "video"); mb = os.path.getsize(out) / 1e6
-    ok = v["codec_name"] == "h264" and (v["width"], v["height"]) == size and v["r_frame_rate"] == "24/1" and mb < 4 and len(pr['streams']) == (2 if mus else 1) and abs(float(pr["format"]["duration"]) - total) < .2
+    ok = spare and v["codec_name"] == "h264" and (v["width"], v["height"]) == size and v["r_frame_rate"] == "24/1" and mb < 4 and len(pr['streams']) == (2 if mus else 1) and abs(float(pr["format"]["duration"]) - total) < .2
     print(f"{'ready' if ok else '!! CHECK'}: {out}  {v['width']}x{v['height']} {v['r_frame_rate']} {float(pr['format']['duration']):.1f} s, {mb:.2f} MB; look at {work}/sheet.webp\n", flush=True); return ok
 
 def music(): m = os.path.abspath(f"{HERE}/../../media/music/film.mp3"); return m if os.path.exists(m) else None

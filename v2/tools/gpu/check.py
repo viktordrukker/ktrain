@@ -13,7 +13,7 @@ if "--no-gpu" not in sys.argv:
 for t in ("ffmpeg", "ffprobe"): say(bool(shutil.which(t)), t)
 if shutil.which("ffmpeg"):
     e = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"], capture_output=True, text=True).stdout
-    for c in ("libx264", "libmp3lame", "aac"): say(c in e, "ffmpeg can " + c)
+    for c in ("libx264", "libvpx-vp9", "libmp3lame", "aac"): say(c in e, "ffmpeg can " + c)
 import diffusers; say(all(hasattr(diffusers, c) for c in ("AceStepPipeline", "WanImageToVideoPipeline", "GGUFQuantizationConfig")), f"diffusers {diffusers.__version__}")
 import music                                                                            # noqa: the music kit itself opens
 if "--music" not in sys.argv:                                                           # an unfinished film never stops the music or the other films

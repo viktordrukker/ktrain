@@ -17,7 +17,7 @@ run_all.bat    музыка, потом фильмы
 
 ## Фильмы
 `film.py` собирает все фильмы из `films.txt`. Стройка, механизмы и вращение Земли рисуются точно, из слоёв (`scenes.py`, `shots_*.py`): модель легко путает порядок и направление. Модель оживляет только героев и природу: ветер, волосы, взгляд. Каждый клип проверяется на мелькание, «плавление» и уход кадра; если две попытки плохие, берётся плавное движение камеры.
-- результат: `v2/media/film/<id>/film.mp4` и `poster.webp`; посмотреть все планы сразу: `work\film\<id>\sheet.webp`
+- результат: `v2/media/film/<id>/film.mp4`, `film.webm` (запасной, VP9) и `poster.webp`; посмотреть все планы сразу: `work\film\<id>\sheet.webp`
 - план вышел кривым: `.venv\Scripts\python film.py --reject house/done`
 - ещё попытка: `.venv\Scripts\python film.py --retry house/done`
 - без модели: `.venv\Scripts\python film.py --no-ai`
