@@ -1,0 +1,69 @@
+{
+  "id": "ship",
+  "title": {
+    "ru": "Почему корабль не тонет",
+    "en": "Why a ship does not sink",
+    "uz": "Kema nega choʻkmaydi"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "sail",
+      "sec": 5,
+      "ru": "Корабль железный и очень тяжёлый. Почему он не тонет?",
+      "en": "A ship is made of iron and very heavy. Why does it not sink?",
+      "uz": "Kema temirdan va juda ogʻir. Nega u choʻkmaydi?",
+      "at": 0
+    },
+    {
+      "id": "lump",
+      "sec": 5,
+      "ru": "Кусок железа тонет сразу.",
+      "en": "A lump of iron sinks at once.",
+      "uz": "Temir boʻlagi darrov choʻkadi.",
+      "at": 5.25
+    },
+    {
+      "id": "bowl",
+      "sec": 5.5,
+      "ru": "Сделаем из этого же железа лодочку.",
+      "en": "Let us make a little boat from the same iron.",
+      "uz": "Shu temirning oʻzidan qayiqcha yasaymiz.",
+      "at": 10.25
+    },
+    {
+      "id": "push",
+      "sec": 6,
+      "ru": "Лодочка раздвинула воду. А вода толкает её обратно вверх.",
+      "en": "The boat pushes the water aside. And the water pushes it back up.",
+      "uz": "Qayiqcha suvni surdi. Suv esa uni yuqoriga itaradi.",
+      "at": 15.75
+    },
+    {
+      "id": "inside",
+      "sec": 5.5,
+      "ru": "Внутри корабля много места и воздуха. Поэтому он раздвигает много воды.",
+      "en": "A ship has a lot of room and air inside. So it pushes a lot of water aside.",
+      "uz": "Kemaning ichi keng va havoga toʻla. Shuning uchun u koʻp suvni suradi.",
+      "at": 21.75
+    },
+    {
+      "id": "cargo",
+      "sec": 6,
+      "ru": "Погрузили ящики: он осел глубже, но держится.",
+      "en": "Boxes are loaded: it sits deeper, but it floats.",
+      "uz": "Yuk ortildi: kema chuqurroq choʻkdi, lekin suzib turibdi.",
+      "at": 27.25
+    },
+    {
+      "id": "away",
+      "sec": 4.5,
+      "ru": "Проверь дома в тазу: ложка и чашка.",
+      "en": "Try it at home in a bowl of water: a spoon and a cup.",
+      "uz": "Uyda togʻorada sinab koʻr: qoshiq va piyola.",
+      "at": 33.25
+    }
+  ],
+  "sec": 37.5
+}

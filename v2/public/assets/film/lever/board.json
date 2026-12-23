@@ -1,0 +1,61 @@
+{
+  "id": "lever",
+  "title": {
+    "ru": "Как поднять тяжёлый камень",
+    "en": "How to lift a heavy stone",
+    "uz": "Ogʻir toshni qanday koʻtarish mumkin"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "heavy",
+      "sec": 5,
+      "ru": "Болт толкает камень, а камень не двигается.",
+      "en": "Bolt pushes the stone, but it does not move.",
+      "uz": "Bolt toshni itaryapti, tosh esa qimirlamaydi.",
+      "at": 0
+    },
+    {
+      "id": "board",
+      "sec": 5.5,
+      "ru": "Под камень кладут доску, а под доску бревно. Это рычаг.",
+      "en": "A board goes under the stone and a log under the board. This is a lever.",
+      "uz": "Tosh ostiga taxta, taxta ostiga gʻoʻla qoʻyiladi. Bu richag.",
+      "at": 5.25
+    },
+    {
+      "id": "lift",
+      "sec": 6,
+      "ru": "Длинный конец опустился далеко, а камень поднялся чуть-чуть.",
+      "en": "The long end went far down, and the stone went up a little.",
+      "uz": "Uzun uchi ancha pastga tushdi, tosh esa ozgina koʻtarildi.",
+      "at": 10.75
+    },
+    {
+      "id": "far",
+      "sec": 5.5,
+      "ru": "Бревно далеко от камня. Теперь Пину не хватает сил.",
+      "en": "The log is far from the stone. Now Pin is not strong enough.",
+      "uz": "Gʻoʻla toshdan uzoqda. Endi Pinning kuchi yetmaydi.",
+      "at": 16.75
+    },
+    {
+      "id": "near",
+      "sec": 6.5,
+      "ru": "Подвинем бревно ближе к камню. Стало легко!",
+      "en": "Move the log closer to the stone. Now it is easy!",
+      "uz": "Gʻoʻlani toshga yaqin suramiz. Oson boʻldi!",
+      "at": 22.25
+    },
+    {
+      "id": "seesaw",
+      "sec": 6,
+      "ru": "Качели тоже рычаг. Проверь на площадке, где сидеть легче.",
+      "en": "A seesaw is a lever too. Try it: where is it easier to sit?",
+      "uz": "Argʻimchoq taxta ham richag. Maydonchada sinab koʻr.",
+      "at": 28.75
+    }
+  ],
+  "sec": 34.5
+}

@@ -1,0 +1,69 @@
+{
+  "id": "gears",
+  "title": {
+    "ru": "Как работают шестерёнки",
+    "en": "How gears work",
+    "uz": "Tishli gʻildiraklar qanday ishlaydi"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "hosts",
+      "sec": 4.5,
+      "ru": "Болт и Пин чинят большие часы. Внутри одни шестерёнки.",
+      "en": "Bolt and Pin are mending a big clock. It is full of gears.",
+      "uz": "Bolt va Pin katta soatni tuzatyapti. Ichi toʻla tishli gʻildirak.",
+      "at": 0
+    },
+    {
+      "id": "two",
+      "sec": 6,
+      "ru": "Зубчик толкает зубчик. Соседние шестерёнки крутятся в разные стороны.",
+      "en": "Tooth pushes tooth. Gears side by side turn opposite ways.",
+      "uz": "Tish tishni itaradi. Yonma-yon gʻildiraklar har xil tomonga aylanadi.",
+      "at": 4.75
+    },
+    {
+      "id": "three",
+      "sec": 5.5,
+      "ru": "А третья крутится снова так же, как первая.",
+      "en": "And the third one turns the same way as the first.",
+      "uz": "Uchinchisi esa yana birinchisidek aylanadi.",
+      "at": 10.75
+    },
+    {
+      "id": "fast",
+      "sec": 5.5,
+      "ru": "Большая повернулась один раз, а маленькая больше двух. Маленькая быстрее.",
+      "en": "The big one turns once, the small one more than twice. The small one is faster.",
+      "uz": "Kattasi bir marta aylansa, kichigi ikki martadan koʻp aylanadi. Kichigi tezroq.",
+      "at": 16.25
+    },
+    {
+      "id": "strong",
+      "sec": 5.5,
+      "ru": "Когда маленькая крутит большую, выходит медленно, зато сильно.",
+      "en": "When a small gear turns a big one, it is slow but strong.",
+      "uz": "Kichigi kattasini aylantirsa, sekin, lekin kuchli boʻladi.",
+      "at": 21.75
+    },
+    {
+      "id": "clock",
+      "sec": 5.5,
+      "ru": "Так шестерёнки ведут стрелки: одну быстро, другую медленно.",
+      "en": "That is how gears move the hands: one fast, one slow.",
+      "uz": "Gʻildiraklar millarni shunday yurgizadi: birini tez, birini sekin.",
+      "at": 27.25
+    },
+    {
+      "id": "end",
+      "sec": 4,
+      "ru": "Часы снова идут!",
+      "en": "The clock is running again!",
+      "uz": "Soat yana yuryapti!",
+      "at": 32.75
+    }
+  ],
+  "sec": 36.5
+}

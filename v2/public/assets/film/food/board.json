@@ -1,0 +1,61 @@
+{
+  "id": "food",
+  "title": {
+    "ru": "Куда идёт еда",
+    "en": "Where food goes",
+    "uz": "Ovqat qayerga boradi"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "eat",
+      "sec": 5,
+      "ru": "Айя ест яблоко. А куда оно пойдёт дальше?",
+      "en": "Aya is eating an apple. Where will it go next?",
+      "uz": "Aya olma yeyapti. Keyin u qayerga boradi?",
+      "at": 0
+    },
+    {
+      "id": "mouth",
+      "sec": 5.5,
+      "ru": "Во рту зубы жуют яблоко, чтобы его было легко проглотить.",
+      "en": "In the mouth the teeth chew the apple to make it easy to swallow.",
+      "uz": "Ogʻizda tishlar olmani chaynaydi, shunda yutish oson boʻladi.",
+      "at": 5.25
+    },
+    {
+      "id": "gullet",
+      "sec": 5,
+      "ru": "По пищеводу еда спускается в желудок.",
+      "en": "Food goes down the food pipe to the stomach.",
+      "uz": "Ovqat qiziloʻngachdan oshqozonga tushadi.",
+      "at": 10.75
+    },
+    {
+      "id": "stomach",
+      "sec": 6,
+      "ru": "Желудок мнёт еду и превращает её в кашицу.",
+      "en": "The stomach squeezes the food and turns it into mush.",
+      "uz": "Oshqozon ovqatni ezib, boʻtqaga aylantiradi.",
+      "at": 15.75
+    },
+    {
+      "id": "gut",
+      "sec": 6.5,
+      "ru": "Кишечник длинный. Он забирает всё полезное, и это уносит кровь.",
+      "en": "The intestine is long. It takes everything useful, and the blood carries it away.",
+      "uz": "Ichak uzun. U foydali narsalarni oladi, ularni qon olib ketadi.",
+      "at": 21.75
+    },
+    {
+      "id": "power",
+      "sec": 5,
+      "ru": "Теперь есть силы бегать и думать.",
+      "en": "Now there is energy to run and to think.",
+      "uz": "Endi yugurishga va oʻylashga kuch bor.",
+      "at": 28.25
+    }
+  ],
+  "sec": 33.0
+}

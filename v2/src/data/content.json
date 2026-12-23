@@ -2654,6 +2654,18 @@
     }
    ],
    "films": {
+    "number": {
+     "title": "Что такое число",
+     "shots": [
+      "Одно яблоко, два яблока, три яблока.",
+      "И птиц тоже три.",
+      "И камней три.",
+      "Они совсем разные: яблоко едят, птица летает, камень лежит.",
+      "Но у каждого яблока есть своя птица и свой камень. Их поровну.",
+      "Это «поровну» и есть число три. Пишут его так.",
+      "Следопытов тоже три. А чего ещё бывает три?"
+     ]
+    },
     "house": {
      "title": "Как строят дом",
      "shots": [
@@ -2665,6 +2677,99 @@
       "Потом крыша. Теперь дождь не попадёт внутрь.",
       "Внутри сухо, можно ставить окна.",
       "Каждая часть держит следующую. Дом стоит ровно."
+     ]
+    },
+    "car": {
+     "title": "Как едет машина",
+     "shots": [
+      "Машина едет. А что у неё внутри?",
+      "Из бака бензин течёт в мотор.",
+      "В моторе бензин сгорает и толкает поршни. Поршни крутят вал.",
+      "Коробка передач меняет силу и скорость.",
+      "Длинный вал несёт вращение к задним колёсам.",
+      "Бак, мотор, коробка, вал, колёса. Поехали!"
+     ]
+    },
+    "lever": {
+     "title": "Как поднять тяжёлый камень",
+     "shots": [
+      "Болт толкает камень, а камень не двигается.",
+      "Под камень кладут доску, а под доску бревно. Это рычаг.",
+      "Длинный конец опустился далеко, а камень поднялся чуть-чуть.",
+      "Бревно далеко от камня. Теперь Пину не хватает сил.",
+      "Подвинем бревно ближе к камню. Стало легко!",
+      "Качели тоже рычаг. Проверь на площадке, где сидеть легче."
+     ]
+    },
+    "gears": {
+     "title": "Как работают шестерёнки",
+     "shots": [
+      "Болт и Пин чинят большие часы. Внутри одни шестерёнки.",
+      "Зубчик толкает зубчик. Соседние шестерёнки крутятся в разные стороны.",
+      "А третья крутится снова так же, как первая.",
+      "Большая повернулась один раз, а маленькая больше двух. Маленькая быстрее.",
+      "Когда маленькая крутит большую, выходит медленно, зато сильно.",
+      "Так шестерёнки ведут стрелки: одну быстро, другую медленно.",
+      "Часы снова идут!"
+     ]
+    },
+    "lamp": {
+     "title": "Почему лампа горит",
+     "shots": [
+      "Есть батарейка и лампочка. А света нет.",
+      "Один провод. Всё ещё темно.",
+      "Второй провод, и получился круг. Свет!",
+      "Электричество бежит по кругу: через лампочку и обратно в батарейку.",
+      "Тонкая ниточка внутри нагревается так сильно, что светится.",
+      "Выключатель разрывает круг, и лампа гаснет. Замкнул, и снова светло."
+     ]
+    },
+    "ship": {
+     "title": "Почему корабль не тонет",
+     "shots": [
+      "Корабль железный и очень тяжёлый. Почему он не тонет?",
+      "Кусок железа тонет сразу.",
+      "Сделаем из этого же железа лодочку.",
+      "Лодочка раздвинула воду. А вода толкает её обратно вверх.",
+      "Внутри корабля много места и воздуха. Поэтому он раздвигает много воды.",
+      "Погрузили ящики: он осел глубже, но держится.",
+      "Проверь дома в тазу: ложка и чашка."
+     ]
+    },
+    "food": {
+     "title": "Куда идёт еда",
+     "shots": [
+      "Айя ест яблоко. А куда оно пойдёт дальше?",
+      "Во рту зубы жуют яблоко, чтобы его было легко проглотить.",
+      "По пищеводу еда спускается в желудок.",
+      "Желудок мнёт еду и превращает её в кашицу.",
+      "Кишечник длинный. Он забирает всё полезное, и это уносит кровь.",
+      "Теперь есть силы бегать и думать."
+     ]
+    },
+    "daynight": {
+     "title": "Почему бывает день и ночь",
+     "shots": [
+      "Айя взяла шар и зажгла лампу.",
+      "Лампа светит только на одну половину шара.",
+      "Шар повернулся, и красная точка ушла в тень.",
+      "Земля тоже шар. А светит ей Солнце.",
+      "Наш дом повернулся к Солнцу: у нас день.",
+      "Земля крутится, и наш дом уходит в тень.",
+      "У нас ночь. А на другой стороне сейчас день.",
+      "Земля повернётся ещё, и снова придёт утро."
+     ]
+    },
+    "winter": {
+     "title": "Почему бывает зима",
+     "shots": [
+      "Руна любит зиму. А почему зимой холодно?",
+      "Земля крутится чуть наклонившись, как волчок.",
+      "За год она обходит вокруг Солнца. А наклон всё время в одну сторону.",
+      "Наша половина наклонилась к Солнцу: у нас лето.",
+      "Наша половина отклонилась от Солнца: у нас зима.",
+      "Летом свет падает прямо и греет сильно. Зимой он падает косо и греет слабо.",
+      "У нас снег. А на другой половине Земли сейчас лето."
      ]
     }
    }
@@ -5128,6 +5233,18 @@
     }
    ],
    "films": {
+    "number": {
+     "title": "What a number is",
+     "shots": [
+      "One apple, two apples, three apples.",
+      "There are three birds too.",
+      "And three stones.",
+      "They are quite different: an apple is eaten, a bird flies, a stone lies still.",
+      "But every apple has a bird and a stone of its own. There are equally many.",
+      "What they share is the number three. This is how we write it.",
+      "There are three trackers too. What else comes in threes?"
+     ]
+    },
     "house": {
      "title": "How a house is built",
      "shots": [
@@ -5139,6 +5256,99 @@
       "Then the roof. Now the rain stays outside.",
       "It is dry inside, so the windows can go in.",
       "Each part holds the next one. The house stands straight."
+     ]
+    },
+    "car": {
+     "title": "How a car moves",
+     "shots": [
+      "The car is moving. But what is inside it?",
+      "Fuel flows from the tank to the engine.",
+      "In the engine the fuel burns and pushes the pistons. The pistons turn a shaft.",
+      "The gearbox changes power and speed.",
+      "A long shaft carries the turning to the back wheels.",
+      "Tank, engine, gearbox, shaft, wheels. Off we go!"
+     ]
+    },
+    "lever": {
+     "title": "How to lift a heavy stone",
+     "shots": [
+      "Bolt pushes the stone, but it does not move.",
+      "A board goes under the stone and a log under the board. This is a lever.",
+      "The long end went far down, and the stone went up a little.",
+      "The log is far from the stone. Now Pin is not strong enough.",
+      "Move the log closer to the stone. Now it is easy!",
+      "A seesaw is a lever too. Try it: where is it easier to sit?"
+     ]
+    },
+    "gears": {
+     "title": "How gears work",
+     "shots": [
+      "Bolt and Pin are mending a big clock. It is full of gears.",
+      "Tooth pushes tooth. Gears side by side turn opposite ways.",
+      "And the third one turns the same way as the first.",
+      "The big one turns once, the small one more than twice. The small one is faster.",
+      "When a small gear turns a big one, it is slow but strong.",
+      "That is how gears move the hands: one fast, one slow.",
+      "The clock is running again!"
+     ]
+    },
+    "lamp": {
+     "title": "Why a lamp shines",
+     "shots": [
+      "Here is a battery and a bulb. But there is no light.",
+      "One wire. It is still dark.",
+      "A second wire makes a loop. Light!",
+      "Electricity runs around: through the bulb and back to the battery.",
+      "The thin thread inside gets so hot that it glows.",
+      "A switch breaks the loop and the lamp goes out. Close it, and there is light again."
+     ]
+    },
+    "ship": {
+     "title": "Why a ship does not sink",
+     "shots": [
+      "A ship is made of iron and very heavy. Why does it not sink?",
+      "A lump of iron sinks at once.",
+      "Let us make a little boat from the same iron.",
+      "The boat pushes the water aside. And the water pushes it back up.",
+      "A ship has a lot of room and air inside. So it pushes a lot of water aside.",
+      "Boxes are loaded: it sits deeper, but it floats.",
+      "Try it at home in a bowl of water: a spoon and a cup."
+     ]
+    },
+    "food": {
+     "title": "Where food goes",
+     "shots": [
+      "Aya is eating an apple. Where will it go next?",
+      "In the mouth the teeth chew the apple to make it easy to swallow.",
+      "Food goes down the food pipe to the stomach.",
+      "The stomach squeezes the food and turns it into mush.",
+      "The intestine is long. It takes everything useful, and the blood carries it away.",
+      "Now there is energy to run and to think."
+     ]
+    },
+    "daynight": {
+     "title": "Why there is day and night",
+     "shots": [
+      "Aya took a ball and lit a lamp.",
+      "The lamp lights only one half of the ball.",
+      "The ball turned, and the red dot went into the shade.",
+      "The Earth is a ball too. The Sun shines on it.",
+      "Our home has turned to the Sun: it is day.",
+      "The Earth turns, and our home goes into the shade.",
+      "It is night here. On the other side it is day now.",
+      "The Earth will turn some more, and morning will come again."
+     ]
+    },
+    "winter": {
+     "title": "Why there is winter",
+     "shots": [
+      "Runa loves winter. But why is it cold in winter?",
+      "The Earth spins leaning a little, like a top.",
+      "In a year it goes around the Sun. It always leans the same way.",
+      "Our half leans towards the Sun: it is summer here.",
+      "Our half leans away from the Sun: it is winter here.",
+      "In summer the light falls straight and warms well. In winter it falls at a slant and warms little.",
+      "We have snow. And the other half of the Earth has summer now."
      ]
     }
    }
@@ -7666,6 +7876,18 @@
     }
    ],
    "films": {
+    "number": {
+     "title": "Son nima",
+     "shots": [
+      "Bitta olma, ikkita olma, uchta olma.",
+      "Qushlar ham uchta.",
+      "Toshlar ham uchta.",
+      "Ular butunlay har xil: olma yeyiladi, qush uchadi, tosh yotadi.",
+      "Lekin har bir olmaning oʻz qushi va oʻz toshi bor. Ular teng.",
+      "Ular orasidagi shu tenglik uch sonidir. U shunday yoziladi.",
+      "Izquvarlar ham uchta. Yana nima uchta boʻladi?"
+     ]
+    },
     "house": {
      "title": "Uy qanday quriladi",
      "shots": [
@@ -7677,6 +7899,99 @@
       "Keyin tom. Endi yomgʻir ichkariga tushmaydi.",
       "Ichkari quruq, endi derazalarni oʻrnatish mumkin.",
       "Har bir qism keyingisini ushlab turadi. Uy tik turibdi."
+     ]
+    },
+    "car": {
+     "title": "Mashina qanday yuradi",
+     "shots": [
+      "Mashina yuryapti. Uning ichida nima bor?",
+      "Benzin bakdan motorga oqadi.",
+      "Motorda benzin yonadi va porshenlarni itaradi. Porshenlar valni aylantiradi.",
+      "Uzatmalar qutisi kuch va tezlikni oʻzgartiradi.",
+      "Uzun val aylanishni orqa gʻildiraklarga yetkazadi.",
+      "Bak, motor, quti, val, gʻildiraklar. Ketdik!"
+     ]
+    },
+    "lever": {
+     "title": "Ogʻir toshni qanday koʻtarish mumkin",
+     "shots": [
+      "Bolt toshni itaryapti, tosh esa qimirlamaydi.",
+      "Tosh ostiga taxta, taxta ostiga gʻoʻla qoʻyiladi. Bu richag.",
+      "Uzun uchi ancha pastga tushdi, tosh esa ozgina koʻtarildi.",
+      "Gʻoʻla toshdan uzoqda. Endi Pinning kuchi yetmaydi.",
+      "Gʻoʻlani toshga yaqin suramiz. Oson boʻldi!",
+      "Argʻimchoq taxta ham richag. Maydonchada sinab koʻr."
+     ]
+    },
+    "gears": {
+     "title": "Tishli gʻildiraklar qanday ishlaydi",
+     "shots": [
+      "Bolt va Pin katta soatni tuzatyapti. Ichi toʻla tishli gʻildirak.",
+      "Tish tishni itaradi. Yonma-yon gʻildiraklar har xil tomonga aylanadi.",
+      "Uchinchisi esa yana birinchisidek aylanadi.",
+      "Kattasi bir marta aylansa, kichigi ikki martadan koʻp aylanadi. Kichigi tezroq.",
+      "Kichigi kattasini aylantirsa, sekin, lekin kuchli boʻladi.",
+      "Gʻildiraklar millarni shunday yurgizadi: birini tez, birini sekin.",
+      "Soat yana yuryapti!"
+     ]
+    },
+    "lamp": {
+     "title": "Chiroq nega yonadi",
+     "shots": [
+      "Batareyka va lampochka bor. Yorugʻlik esa yoʻq.",
+      "Bitta sim. Hali ham qorongʻi.",
+      "Ikkinchi sim bilan halqa hosil boʻldi. Yorugʻ!",
+      "Elektr halqa boʻylab yuguradi: lampochkadan oʻtib, batareykaga qaytadi.",
+      "Ichidagi ingichka tola shunchalik qiziydiki, nur sochadi.",
+      "Kalit halqani uzadi va chiroq oʻchadi. Ulasang, yana yorugʻ."
+     ]
+    },
+    "ship": {
+     "title": "Kema nega choʻkmaydi",
+     "shots": [
+      "Kema temirdan va juda ogʻir. Nega u choʻkmaydi?",
+      "Temir boʻlagi darrov choʻkadi.",
+      "Shu temirning oʻzidan qayiqcha yasaymiz.",
+      "Qayiqcha suvni surdi. Suv esa uni yuqoriga itaradi.",
+      "Kemaning ichi keng va havoga toʻla. Shuning uchun u koʻp suvni suradi.",
+      "Yuk ortildi: kema chuqurroq choʻkdi, lekin suzib turibdi.",
+      "Uyda togʻorada sinab koʻr: qoshiq va piyola."
+     ]
+    },
+    "food": {
+     "title": "Ovqat qayerga boradi",
+     "shots": [
+      "Aya olma yeyapti. Keyin u qayerga boradi?",
+      "Ogʻizda tishlar olmani chaynaydi, shunda yutish oson boʻladi.",
+      "Ovqat qiziloʻngachdan oshqozonga tushadi.",
+      "Oshqozon ovqatni ezib, boʻtqaga aylantiradi.",
+      "Ichak uzun. U foydali narsalarni oladi, ularni qon olib ketadi.",
+      "Endi yugurishga va oʻylashga kuch bor."
+     ]
+    },
+    "daynight": {
+     "title": "Nega kun va tun boʻladi",
+     "shots": [
+      "Aya shar oldi va chiroqni yoqdi.",
+      "Chiroq sharning faqat bir yarmini yoritadi.",
+      "Shar aylandi va qizil nuqta soyaga oʻtdi.",
+      "Yer ham shar. Uni Quyosh yoritadi.",
+      "Uyimiz Quyoshga qaradi: bizda kun.",
+      "Yer aylanadi va uyimiz soyaga oʻtadi.",
+      "Bizda tun. Yerning narigi tomonida esa hozir kun.",
+      "Yer yana aylanadi va yana tong otadi."
+     ]
+    },
+    "winter": {
+     "title": "Nega qish boʻladi",
+     "shots": [
+      "Runa qishni yaxshi koʻradi. Nega qishda sovuq?",
+      "Yer pildiroqqa oʻxshab, biroz qiyshayib aylanadi.",
+      "Bir yilda u Quyoshni aylanib chiqadi. Qiyaligi doim bir tomonga.",
+      "Bizning yarmimiz Quyoshga engashdi: bizda yoz.",
+      "Bizning yarmimiz Quyoshdan ogʻdi: bizda qish.",
+      "Yozda nur tik tushib, qattiq isitadi. Qishda qiya tushib, kam isitadi.",
+      "Bizda qor. Yerning boshqa yarmida esa hozir yoz."
      ]
     }
    }
@@ -11248,6 +11563,15 @@
   ]
  },
  "films": {
+  "number": [
+   0,
+   5.25,
+   10.25,
+   14.75,
+   19.75,
+   25.75,
+   31.75
+  ],
   "house": [
    0,
    5.25,
@@ -11257,6 +11581,75 @@
    23.75,
    28.25,
    32.75
+  ],
+  "car": [
+   0,
+   5.25,
+   10.75,
+   16.75,
+   22.25,
+   27.75
+  ],
+  "lever": [
+   0,
+   5.25,
+   10.75,
+   16.75,
+   22.25,
+   28.75
+  ],
+  "gears": [
+   0,
+   4.75,
+   10.75,
+   16.25,
+   21.75,
+   27.25,
+   32.75
+  ],
+  "lamp": [
+   0,
+   5.25,
+   10.25,
+   15.25,
+   21.75,
+   27.25
+  ],
+  "ship": [
+   0,
+   5.25,
+   10.25,
+   15.75,
+   21.75,
+   27.25,
+   33.25
+  ],
+  "food": [
+   0,
+   5.25,
+   10.75,
+   15.75,
+   21.75,
+   28.25
+  ],
+  "daynight": [
+   0,
+   5.25,
+   9.75,
+   15.25,
+   20.25,
+   24.75,
+   30.25,
+   34.75
+  ],
+  "winter": [
+   0,
+   5.25,
+   10.25,
+   17.25,
+   22.75,
+   28.25,
+   34.75
   ]
  }
 }
