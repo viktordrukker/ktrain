@@ -248,6 +248,8 @@ content["art"]["run"] = [w for w in cur.WORLDS if all(os.path.exists(f"{_pub}/ru
 content["art"]["hopPoints"] = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "hop-points.json"))).items() if k in content["art"]["hop"]}
 for _k, _v in content["art"]["hopPoints"].items():
     _v["lids"] = all(os.path.exists(f"{_pub}/hop/{_k}/{x}-half.webp") for x in ("01", "03"))
+_liv = os.path.join(os.path.dirname(os.path.abspath(__file__)), "living.json")
+content["art"]["living"] = json.load(open(_liv)) if os.path.exists(_liv) else {}
 _dir = f"{_pub}/stages"
 content["art"]["stages"] = {d: sorted(f[:-5] for f in os.listdir(f"{_dir}/{d}") if f.endswith(".webp")) for d in sorted(os.listdir(_dir))} if os.path.isdir(_dir) else {}
 content["art"]["mama"] = [m for m in ("1-calm", "2-hint", "3-smile", "4-blink") if os.path.exists(f"{_pub}/mama/{m}.webp")]

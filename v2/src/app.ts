@@ -613,7 +613,7 @@ export class App {
     const day = learn.today();
     const from = this.stood.day === day && this.stood.at >= 0 && this.stood.at <= done ? this.stood.at : done;
     this.stood = { day, at: done };
-    const s = await walk3d(wrap, spots, from);
+    const s = await walk3d(wrap, spots, from, undefined, this.stretch());
     if (!s) return;
     if (!wrap.isConnected) return s.stop();
     this.stage = s;

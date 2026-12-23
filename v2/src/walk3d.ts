@@ -7,6 +7,7 @@
 import type * as T from "three";
 import { content } from "./content";
 import { Figure } from "./figure";
+import { living, livingPlace } from "./living";
 import { heroPic, world, worldPath } from "./worlds";
 import { sfx } from "./audio";
 import { BODY, GRAVITY, Ground, JUMPS, windAt } from "./wind";
@@ -28,11 +29,13 @@ export interface Walk3d {
   stop(): void;
 }
 
+/** This device draws too slowly for a living place: remembered until the page is opened again. */
+let weak = false;
 const ease = (t: number) => (t < 0.5 ? 2 * t * t : 1 - (2 - 2 * t) ** 2 / 2);
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** points: the stops in % of the screen, in order. */
-export async function walk3d(host: HTMLElement, points: [number, number][], at: number, own?: { hero: string; size: number; quick: boolean; pads?: { src: string; x: number; y: number; w: number }[]; ride?: (pad: number, down: number, wide: number) => void }): Promise<Walk3d | null> {
+export async function walk3d(host: HTMLElement, points: [number, number][], at: number, own?: { hero: string; size: number; quick: boolean; pads?: { src: string; x: number; y: number; w: number }[]; ride?: (pad: number, down: number, wide: number) => void }, fill = false): Promise<Walk3d | null> {
   const way = own ? true : worldPath();
   if (!way || matchMedia("(prefers-reduced-motion: reduce)").matches) return null;
   let THREE: typeof T;
@@ -97,6 +100,10 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
   };
   const DEPTH: Record<string, [number, number]> = { "1-sky": [-0.6, 0.4], "2-far": [-0.4, 1.4], "3-houses": [-0.2, 0], "4-near": [0, 0], "5-front": [0.7, 1.6] };
   if (names.length) await Promise.all(names.map((n, i) => plane(`./assets/stages/${world()}-${shape}/${n}.webp`, DEPTH[n]?.[0] ?? 0, DEPTH[n]?.[1] ?? 0, i * 10 + (n === "5-front" ? 60 : 0))));
+
+  // the same place taken apart: it lives by itself (living.ts)
+  const live = !weak && !names.length && livingPlace(own ? "sky" : world(), shape) ? await living(THREE, scene, own ? "sky" : world(), shape, W, H, !own, fill, tex).catch(() => null) : null;
+  if (!host.isConnected) return (gl.dispose(), null);
 
   // ---------------------------------------------------------------- the hero
   const hopping = content.art.hop.includes(who);
@@ -195,10 +202,26 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
   addEventListener("deviceorientation", onTilt);
   let act: ((t: number) => boolean) | null = null;
   let t0 = 0;
+  let before = 0;
+  let mean = 16;
+  let count = 0;
+  let poor = 0; // 1: fewer pixels, 2: the place stands still
   const frame = (ms: number) => {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
     if (document.hidden) return;
+    // while nobody jumps, half of the pictures are enough: the battery lasts longer
+    if (!act && live && poor < 2 && ms - before < 25) return;
+    // where drawing is slow the beauty gives way first, never the answer to a touch
+    if (before && ms - before < 400) mean += (ms - before - mean) * 0.14;
+    before = ms;
+    if (live && poor < 2 && ++count > 14 && mean > 52) {
+      poor = mean > 95 ? 2 : poor + 1;
+      count = 0;
+      mean = 30;
+      if (poor === 1) gl.setPixelRatio(1), gl.setSize(W, H, false);
+      else live.hide(), (weak = true);
+    }
     const t = ms / 1000;
     look.x = lerp(look.x, look.tx, 0.04);
     look.y = lerp(look.y, look.ty, 0.04);
@@ -218,6 +241,7 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
       if (pose !== "stand") show("stand");
       fig.blink(t);
     }
+    if (poor < 2) live?.step(t, Math.min(0.05, Math.max(0.001, t - was.t)), look);
     const h = size((here.y / H) * 100);
     const metre = h / BODY;
     const dt = Math.min(0.05, Math.max(0.001, t - was.t));
@@ -427,6 +451,7 @@ export async function walk3d(host: HTMLElement, points: [number, number][], at: 
       removeEventListener("pointermove", onMove);
       removeEventListener("deviceorientation", onTilt);
       fig.dispose();
+      live?.dispose();
       clouds.forEach((x) => x.dispose());
       shreds.forEach((x) => x.dispose());
       pads.forEach((p) => (p.mesh.geometry.dispose(), p.mat.dispose()));
