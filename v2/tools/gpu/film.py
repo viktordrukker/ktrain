@@ -125,13 +125,14 @@ def film(name, a, work, dest, wan):
     fl.append(f"[{last}]fade=t=in:d=0.6:color=white,fade=t=out:st={total-.8:.2f}:d=0.8:color=white[v]")
     mus = music() if a.music else None                                         # the game plays its own music, so the films are silent
     if mus: inp += ["-stream_loop", "-1", "-i", mus]; fl.append(f"[{len(used)}:a]atrim=duration={total},volume=-3dB,afade=t=in:d=1.2,afade=t=out:st={total-2.2:.2f}:d=2.2[a]"); sound = ["-map", "[a]", "-c:a", "aac", "-b:a", "96k", "-ar", 48000]
-    kbps = int(min(1000, 3.7 * 8000 / total - (100 if mus else 0))); out = f"{dest}/film.mp4"
+    kbps = int(min(1000, 3.7 * 8000 / total - (100 if mus else 0))); out = f"{work}/film.mp4"
     base = ["ffmpeg", "-y", "-v", "error", *inp, "-filter_complex", ";".join(fl), "-map", "[v]", *(sound if mus else ["-an"]), "-t", total, "-r", FPS]
     run(base + ["-c:v", "libx264", "-preset", "slow", "-crf", 19, "-maxrate", f"{kbps}k", "-bufsize", f"{kbps*2}k", "-profile:v", "high", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out + ".tmp.mp4"])
     os.replace(out + ".tmp.mp4", out); spare = webm(out)
-    scenes.SHOTS[f"{name}/{scenes.POSTER[name]}"](99).convert("RGB").save(f"{dest}/poster.webp", quality=86); sheet([f for f, _ in used], f"{work}/sheet.webp")
+    scenes.SHOTS[f"{name}/{scenes.POSTER[name]}"](99).convert("RGB").save(f"{work}/poster.webp", quality=86); sheet([f for f, _ in used], f"{work}/sheet.webp")
     pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", out], capture_output=True, text=True, check=True).stdout); v = next(s for s in pr["streams"] if s["codec_type"] == "video"); mb = os.path.getsize(out) / 1e6
     ok = spare and v["codec_name"] == "h264" and (v["width"], v["height"]) == size and v["r_frame_rate"] == "24/1" and mb < 4 and len(pr['streams']) == (2 if mus else 1) and abs(float(pr["format"]["duration"]) - total) < .2
+    if ok: [shutil.copyfile(f"{work}/{f}", f"{dest}/{f}") for f in ("film.mp4", "film.webm", "poster.webp")]                  # the game folder gets only a finished film, all files at once
     print(f"{'ready' if ok else '!! CHECK'}: {out}  {v['width']}x{v['height']} {v['r_frame_rate']} {float(pr['format']['duration']):.1f} s, {mb:.2f} MB; look at {work}/sheet.webp\n", flush=True); return ok
 
 def music(): m = os.path.abspath(f"{HERE}/../../media/music/film.mp3"); return m if os.path.exists(m) else None
