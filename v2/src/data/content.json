@@ -3100,6 +3100,16 @@
       "Под снегом поёт ледяной орган.",
       "Нажми верную букву, и фонарь загорится. Поможешь?"
      ]
+    },
+    "story-2-end": {
+     "title": "Мамины руки",
+     "shots": [
+      "Все фонари горят. Метель стихла.",
+      "Брат прошёл здесь. Руна идёт с Айей.",
+      "Айя вспомнила мамины руки.",
+      "И прозвучала вторая нота.",
+      "Внизу ночной город. С вывесок сыплются буквы."
+     ]
     }
    }
   },
@@ -6007,6 +6017,16 @@
       "This is Runa. She is looking for her brother.",
       "An ice organ sings under the snow.",
       "Press the right letter and a lantern will light up. Will you help?"
+     ]
+    },
+    "story-2-end": {
+     "title": "Mother's hands",
+     "shots": [
+      "All the lanterns are lit. The snowstorm is over.",
+      "Her brother walked here. Runa goes with Aya.",
+      "Aya remembered her mother's hands.",
+      "And a second note rang out.",
+      "Below is a city at night. Letters are falling from the signs."
      ]
     }
    }
@@ -8979,6 +8999,16 @@
       "Bu Runa. U akasini qidiryapti.",
       "Qor ostida muz organ kuylayapti.",
       "Toʻgʻri harfni bossang, fonar yonadi. Yordam berasanmi?"
+     ]
+    },
+    "story-2-end": {
+     "title": "Onaning qoʻllari",
+     "shots": [
+      "Hamma fonarlar yondi. Boʻron tindi.",
+      "Akasi shu yerdan oʻtgan. Runa Aya bilan boradi.",
+      "Aya onasining qoʻllarini esladi.",
+      "Va ikkinchi nota yangradi.",
+      "Pastda tungi shahar. Lavhalardan harflar toʻkilyapti."
      ]
     }
    }
@@ -13104,6 +13134,13 @@
    14.75,
    22.75,
    31.25
+  ],
+  "story-2-end": [
+   0,
+   9.25,
+   17.75,
+   26.75,
+   31.75
   ]
  }
 }

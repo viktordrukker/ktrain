@@ -117,8 +117,9 @@ export function playFilm(id: FilmId, lang: Lang, after: Theme = "focus", broken?
     let rung = false;
     v.addEventListener("timeupdate", () => {
       show(shot());
-      // the first note of the lullaby
-      if (id === "story-1-end" && at === 3 && !rung && v.currentTime > F[3] + 1.2) (rung = true), sfx.bell();
+      // every season gives back one note of the lullaby; in the last one it is heard whole
+      const end = /^story-(\d)-end$/.exec(id);
+      if (end && at === 3 && !rung && v.currentTime > F[3] + 1.2) (rung = true), end[1] === "7" ? sfx.lullaby() : sfx.bell(Number(end[1]) - 1);
     });
     v.addEventListener("pause", () => o.classList.add("still"));
     v.addEventListener("play", () => o.classList.remove("still", "over"));

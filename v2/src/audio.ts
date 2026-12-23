@@ -388,6 +388,8 @@ export function setMusic(on: boolean) {
 const PENTA = [261.6, 293.7, 329.6, 392.0, 440.0, 523.3, 587.3, 659.3, 784.0, 880.0, 1046.5, 1174.7, 1318.5];
 
 /** Quiet wooden sounds. Every sound means something: heard you / right / finished; a wrong answer has no sound. */
+/** Seven notes, one for a season. */
+const LULLABY = [659.3, 784, 880, 784, 659.3, 587.3, 523.3];
 export const sfx = {
   /** kalimba-like note; i picks a pentatonic step */
   note(i: number) {
@@ -427,11 +429,15 @@ export const sfx = {
     tone(410, "triangle", t, 0.025, 0.03, 300);
   },
   /** one clear note that hangs in the air: the lullaby comes back a note at a time */
-  bell() {
-    const t = audio().currentTime;
-    tone(659.3, "sine", t, 3.2, 0.24);
-    tone(1318.5, "sine", t, 1.9, 0.07);
-    tone(1978, "sine", t, 0.9, 0.03);
+  bell(i = 0, after = 0) {
+    const t = audio().currentTime + after;
+    const f = LULLABY[i];
+    tone(f, "sine", t, 3.2, 0.24);
+    tone(f * 2, "sine", t, 1.9, 0.07);
+    tone(f * 3, "sine", t, 0.9, 0.03);
+  },
+  lullaby() {
+    [0, 0.8, 1.6, 2.4, 3.6, 4.4, 5.2].forEach((s, i) => sfx.bell(i, s));
   },
   /** right */
   chime() {
