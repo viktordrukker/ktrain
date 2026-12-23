@@ -4,8 +4,8 @@ import json, os, sys
 import cv2, numpy as np
 from PIL import Image
 from hopjoin import cut
-PICK = {"01": "base/hop", "04": "hop2/04", "05": "hop3/05", "06": "hop2/08", "07": "hop2/07", "08": "hop/10", "09": "hop/09", "12": "hop/12"}
-WHOLE = {"10": "run/land-10"}   # painted without the loose end from the start
+PICK = {"01": "base/hop", "04": "hop2/04", "05": "hop3/05", "06": "hop2/08", "07": "hop2/07", "08": "hop/10", "12": "hop/12"}
+WHOLE = {"09": "run/land-10"}   # painted without the loose end from the start
 CW, CH = 320, 416
 P = ("Edit this drawing, a part of a picture of a girl. Take away the hanging end of the rust-red knitted scarf below the neck. Only the thick knitted ring of the scarf round the neck stays, a closed ring without any loose end. "
      "Where the hanging end was, there is now the closed front of her ochre-yellow cotton jacket with a straight row of small brown buttons, soft folds, the ribbed hem of the jacket at the waist and the dark-green trousers under it. The brown bag strap, the arms, the pockets and everything else stay exactly as they are. Same pencil lines, same gouache colours.")
@@ -29,4 +29,7 @@ if __name__ == "__main__":
             n = np.array(Image.open(f"{raw}/ns-raw/{k}.png").convert("RGB").resize((CW, CH), Image.LANCZOS)).astype(np.float32); o = f[y0:y0 + CH, x0:x0 + CW].astype(np.float32); mm = m[y0:y0 + CH, x0:x0 + CW]
             z = cv2.dilate(mm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (23, 23))); far = cv2.dilate(z, np.ones((25, 25), np.uint8)) == 0
             n += np.median((o - n)[far & (o.max(2) - o.min(2) > 30)], 0); a = cv2.GaussianBlur(z.astype(np.float32), (0, 0), 2.5)[..., None]; g = f.copy(); g[y0:y0 + CH, x0:x0 + CW] = np.clip(o * (1 - a) + n * a, 0, 255); Image.fromarray(g).save(f"{raw}/ns/{k}.png")
+    if c == "join":
+        for k, p in WHOLE.items():
+            if os.path.exists(f"{raw}/{p}.png"): Image.open(f"{raw}/{p}.png").convert("RGB").save(f"{raw}/ns/{k}.png")
     if c == "jobs": print(json.dumps(jobs, indent=1))

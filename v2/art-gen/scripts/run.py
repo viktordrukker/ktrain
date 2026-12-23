@@ -18,6 +18,9 @@ def down(f, o):
 na, fr = "the arm nearer to us", "the arm farther from us"
 POSE = {f"up-{i:02}": t for i, t in enumerate(up(A, B, na, fr) + up(B, A, fr, na), 1)} | {f"down-{i:02}": t for i, t in enumerate(down(A, B) + down(B, A), 1)}
 POSE["land-10"] = "New pose: she has just landed on both feet and springs softly: knees bent, both boots flat on the ground close together, hips a little lower and back, the upper body leaning a little forward, both arms a little out to the sides with open hands. She stands, she does not walk."
+FLAT = " Both boots stand side by side on the floor with the whole sole flat on it, under her hips; both knees are bent equally and point to the right. No foot is lifted, no boot shows its sole. This is a small squat on two feet, not a step."
+POSE["two-10"] = "New pose: a half squat on two feet, like a soft landing: hips a little lower and back as if sitting down on a stool, the upper body leaning a little forward, arms a little out to the sides with open hands." + FLAT
+POSE["crouch-04"] = "New pose: a half squat on two feet just before a jump, like a spring: hips lower and back as if sitting down on a low stool, the upper body leaning forward, both arms straight and stretched back behind her." + FLAT
 SEED = {}
 if __name__ == "__main__":
     print(json.dumps([dict(id=k, prompt=KEEP + p + SC, w=832, h=1024, seed=SEED.get(k, 21), ref=[os.path.abspath(f"{sys.argv[1]}/ns/01.png")]) for k, p in POSE.items()], indent=1))
