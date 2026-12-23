@@ -141,6 +141,7 @@ def miss():
     al = [(480, 180), (563, 180), (567, 197), (577, 214), (582, 232), (580, 290), (574, 312), (566, 335), (561, 366), (558, 440), (480, 440)]; ar = [(800, 180), (721, 180), (716, 197), (708, 214), (703, 232), (704, 290), (710, 312), (717, 335), (723, 366), (726, 440), (800, 440)]
     ring = [(560, 150), (725, 150), (725, 186), (712, 196), (690, 209), (668, 217), (641, 222), (612, 218), (590, 209), (572, 196), (560, 186)]; tail = [(611, 214), (677, 208), (680, 420), (676, 424), (608, 424)]; head = [(540, 0), (745, 0), (745, 158), (706, 159), (684, 157), (664, 158), (641, 163), (618, 157), (600, 158), (576, 159), (540, 158)]
     mh = shape(N, head); hd = a * mh[..., None]; wool = lambda m: ((a[..., 0] - a[..., 2] > .22) & (a[..., 0] < .80) & (a[..., 1] < a[..., 0] * .60)); mh2 = mh * (1 - (wool(0) & (y > 147) & ((x < 624) | (x > 660)))); hd = a * mh2[..., None]
+    hd = hd * (1 - ndimage.grey_dilation(((a[..., :3].min(-1) > .72) & (np.abs(x - 641) > 62) & (y > 90)).astype('float32'), 2) * (np.abs(x - 641) > 66))[..., None]
     b = a * (1 - np.maximum(mh2, 0))[..., None]; mr = shape(N, ring) * (1 - mh2); rg = b * mr[..., None]; rg = flat(rg, [(596, 138), (688, 138), (704, 162), (690, 176), (594, 176), (580, 162)], (104, 44, 40), 1 - rg[..., 3]); rg = flat(rg, [(622, 130), (662, 130), (664, 166), (620, 166)], (238, 176, 150), mh2 * 1.); mt = shape(N, tail) * (1 - mr); tl = a * mt[..., None]
     body = b * (1 - gd(mr, 3))[..., None] * (1 - gd(mt, 5))[..., None]; body = body * (1 - gd(shape(N, al), 3) * (x < 566 + 0 * y))[..., None] * (1 - gd(shape(N, ar), 3) * (x > 718))[..., None]; body = flat(body, [(568, 194), (714, 194), (704, 240), (706, 300), (722, 372), (562, 372), (576, 300), (578, 240)], CLOTH, 1 - body[..., 3]); body = flat(body, [(606, 370), (680, 370), (680, 390), (606, 390)], (200, 154, 74), 1 - body[..., 3]); body = flat(body, [(604, 389), (682, 389), (672, 424), (642, 440), (612, 424)], (52, 82, 74), 1 - body[..., 3])
     body = stroke(body, [(608, 389), (680, 389)], 2.4); body = stroke(body, [(608, 370), (680, 370)], 2); body = stroke(body, [(643, 220), (643, 388)], 1.8); body = stroke(body, [(569, 196), (578, 212), (582, 232)], 2); body = stroke(body, [(713, 196), (706, 212), (703, 232)], 2)
@@ -155,7 +156,7 @@ def miss():
     eyes = sum(shape((ww, hh), [(cx - 18 - p.x, 88 - p.y), (cx + 18 - p.x, 88 - p.y), (cx + 18 - p.x, 113 - p.y), (cx - 18 - p.x, 113 - p.y)], 1) for cx, _ in EY).clip(0, 1)[..., None]; bare = whole * (1 - eyes) + skin * eyes; mm = shape((ww, hh), [(624 - p.x, 128 - p.y), (658 - p.x, 128 - p.y), (658 - p.x, 142 - p.y), (624 - p.x, 142 - p.y)], 1)[..., None]
     side = np.clip((np.abs(xx - 641) - 46) / 18, 0, 1) * np.clip((yy - 78) / 78, 0, 1) ** 1.4; low = np.clip((yy - 40) / 120, 0, 1) * 0
     def face(q, pose):
-        lid, (gx, gy), op, joy, tn, hair, oh = (pose.get(k, d) for k, d in (("_lid", 0), ("_look", (0, 0)), ("_open", 0), ("_joy", 0), ("_turn", 0), ("_hair", 0), ("_oh", 0))); o = whole.copy(); im, d, k = dab((ww, hh)); P_ = lambda u, v: ((u - p.x) * k, (v - p.y) * k); lash = (44, 36, 40, 255)
+        lid, (gx, gy), op, joy, tn, hair, oh = (pose.get(k, d) for k, d in (("_lid", 0), ("_look", (0, 0)), ("_open", 0), ("_joy", 0), ("_turn", 0), ("_hair", 0), ("_oh", 0))); ch = pose.get("_chew"); o = whole.copy(); im, d, k = dab((ww, hh)); P_ = lambda u, v: ((u - p.x) * k, (v - p.y) * k); lash = (44, 36, 40, 255)
         if joy > .5 or lid > .9:
             o = bare.copy()
             for cx, cy in EY: s = -1 if joy > .5 else 1; d.line([P_(cx - 14 + 28 * i / 14, cy + 4 + s * 7 * math.sin(math.pi * i / 14)) for i in range(15)], fill=lash, width=round(3.4 * k), joint="curve")
@@ -166,15 +167,19 @@ def miss():
             if lid > .03:
                 for cx, cy in EY:
                     c = 89 + 22 * lid; us = [i / 8 - 1 for i in range(17)]; ln = [(cx + 15.5 * u, c + (1 - u * u) * (4 * (2 * lid - 1)) + 4 * lid) for u in us]; d.polygon([P_(cx - 17, 84), P_(cx + 17, 84)] + [P_(*v) for v in ln[::-1]], fill=(*SKIN, 255)); d.line([P_(*v) for v in ln], fill=lash, width=round(3.2 * k), joint="curve")
-        if op > .03 or oh > .03: o = o * (1 - mm) + skin * mm
-        if oh > .03: d.ellipse([*P_(641 - 5 * (.6 + .4 * oh), 135 - 6.5 * oh), *P_(641 + 5 * (.6 + .4 * oh), 135 + 6.5 * oh)], fill=(150, 62, 60, 255), outline=lash, width=round(1.8 * k))
+        if op > .03 or oh > .03 or ch is not None: o = o * (1 - mm) + skin * mm
+        if ch is not None:                                                                                    # chewing with the mouth closed: the lips go round, one cheek is full
+            c, s_ = math.cos(ch), math.sin(ch); mx, my, q = 641 + 2.6 * c, 134 + 2.4 * s_, 8 + 1.6 * c; d.line([P_(mx - q + 2 * q * i / 12, my + (1.8 + .8 * s_) * math.sin(math.pi * i / 12)) for i in range(13)], fill=lash, width=round(2.4 * k), joint="curve")
+        elif oh > .03: d.ellipse([*P_(641 - 5 * (.6 + .4 * oh), 135 - 6.5 * oh), *P_(641 + 5 * (.6 + .4 * oh), 135 + 6.5 * oh)], fill=(150, 62, 60, 255), outline=lash, width=round(1.8 * k))
         elif op > .03: b = 3 + 11 * op; d.polygon([P_(628 + 26 * i / 16, 131 + 2.5 * math.sin(math.pi * i / 16)) for i in range(17)] + [P_(654 - 26 * i / 16, 131 + b * math.sin(math.pi * i / 16) ** .7) for i in range(17)], fill=(150, 58, 58, 255), outline=lash, width=round(1.8 * k)); b > 8 and d.ellipse([*P_(634, 131 + b * .6), *P_(648, 130.5 + b)], fill=(232, 132, 126, 255))
         over(o, shrink(im, k)); o = facing(o, 9 * tn, 0, (641 - p.x, 108 - p.y), (44, 40)) if tn else o; return warp(o, hair * side, -abs(hair) * .15 * side) if abs(hair) > .1 else o
     r.paint["head"] = face; r.paint["tail"] = lambda q, pose: cloth_(q, pose.get("_tail", 0), pose.get("_wave", 0), pose.get("_ph", 0)); return r
 def cloth_(p, dx, wave, ph): return rig.cloth(p, dx, 216, wave, ph) if abs(dx) + abs(wave) > .1 else p.a
 def sleeve(im, r, M, pose, n):
     """one bent sleeve without joints; the cuff with the hand is the painted one"""
-    up, fo, Hn = r.arms[n]; U, F = r.mat(M, pose, up), r.mat(M, pose, fo); A, E, Wr = at(U, r.p[up].pivot), at(F, r.p[fo].pivot), at(F, r.wrist[n]); z = abs(np.linalg.det(M[:2, :2])) ** .5; us = np.linspace(0, 1, 25)
+    up, fo, Hn = r.arms[n]; U, F = r.mat(M, pose, up), r.mat(M, pose, fo); A, E, Wr = at(U, r.p[up].pivot), at(F, r.p[fo].pivot), at(F, r.wrist[n]); z = abs(np.linalg.det(M[:2, :2])) ** .5
+    if "_el" + n in pose: E = pose["_el" + n]; h_ = at(F, Hn); v0 = np.array(Hn, float) - r.p[fo].pivot; F = T(*h_) @ R(math.atan2(h_[1] - E[1], h_[0] - E[0]) - math.atan2(v0[1], v0[0])) @ S(z, z) @ T(-Hn[0], -Hn[1]); Wr = at(F, r.wrist[n])
+    us = np.linspace(0, 1, 25)
     p = [np.array(v) for v in (A, E, Wr)]; c = p[1] + (p[1] - (p[0] + p[2]) / 2) * .55; q = [(1 - u) ** 2 * p[0] + 2 * u * (1 - u) * c + u * u * p[2] for u in us]; wd = [np.interp(u, (0, .2, .5, .82, 1), (17, 21, 24, 28, 23)) * z for u in us]
     x0, y0 = math.floor(min(v[0] for v in q) - 45 * z), math.floor(min(v[1] for v in q) - 45 * z); w, h = math.ceil(max(v[0] for v in q) + 45 * z - x0), math.ceil(max(v[1] for v in q) + 45 * z - y0); s, d, k = dab((w, h)); tg = [np.array(b) - np.array(a) for a, b in zip([q[0]] + q[:-1], q[1:] + [q[-1]])]; nm = [np.array([-v[1], v[0]]) / max(1e-6, np.hypot(*v)) for v in tg]; loc = lambda v: ((v[0] - x0) * k, (v[1] - y0) * k); lw = 2.6 * z
     for c_, e in ((INK, lw / 2), (CLOTH, -lw / 2)):
@@ -185,7 +190,13 @@ def sleeve(im, r, M, pose, n):
     lay(im, shrink(s, k), T(x0, y0)); P = r.paws[n]; g, a = P.level(z); return lay(im, a, F @ T(P.x, P.y) @ S(1 / g, 1 / g))
 def bent(dx, dy):
     """the elbow hangs down when the hand goes out or up, and points away from the body when the hand is low"""
-    return 1 if math.degrees(math.atan2(dy, dx)) < 62 else -1
+    return max(-1, min(1, (62 - math.degrees(math.atan2(dy, dx))) / 16))
+def arm(r, M, pose, n, to, k):
+    """both bones to the point `to`; between the two ways to bend the elbow comes towards us, so the arm looks shorter and never jumps"""
+    p = r.reach(M, pose, n, to, 1 if k > 0 else -1)
+    if abs(k) < 1:
+        o = r.reach(M, pose, n, to, -1 if k > 0 else 1); f = r.arms[n][1]; a, b = at(r.mat(M, p, f), r.p[f].pivot), at(r.mat(M, o, f), r.p[f].pivot); u = (1 - abs(k)) / 2; p["_el" + n] = (a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u)
+    return p
 def missy(im, x, foot, h, t, left=None, right=None, pose=None, hold=None, step=0., stride=0., shade=True, under="", motion=None, legs=True, **k):
     """Aya facing us: hands go to points of the frame; hold(im) draws a thing over her jacket, under the sleeves; under = sleeves that go behind the jacket; motion(t) is her sideways place, cloth lags behind it"""
     r = miss(); g = alive.gust(t, x, .15); lag = 0.
@@ -193,8 +204,8 @@ def missy(im, x, foot, h, t, left=None, right=None, pose=None, hold=None, step=0
     hop = abs(math.sin(math.pi * step)) * .012 * h * stride; lean = k.pop("lean", 0) + .03 * stride * math.sin(math.pi * step); br = .006 * math.sin(t * 1.9); s = math.sin(math.pi * step) * stride
     pose = {"head": -lean * .6 + .012 * math.sin(t * .8), "body": (0, 0, 0, 1 - br * .5, 1 + br), "_lid": rig.blink(t, 1.6, 4.4, 7.7), "_hair": 5 * (alive.gust(t, x, .1) - .35) + lag * .8, "_tail": 13 * (alive.gust(t, x, .3) - .3) + lag * 1.6, "_wave": 2.2 * g, "_ph": t * 5.5, "leg0": (0, 0, -17 * max(0, s)), "leg1": (0, 0, -17 * max(0, -s)), "lu": .03 * math.sin(t * 1.2) + .1 * s, "ru": -.03 * math.sin(t * 1.2 + 1) + .1 * s, **(pose or {})}; M = r.root(x, foot - hop, h, lean=lean, **k)
     sh = foot - hop - .70 * h; high = [n for n, v in (("l", left), ("r", right)) if v and v[1] < sh - .03 * h]
-    if left: pose = r.reach(M, pose, "l", left, -bent(x - .095 * h - left[0], left[1] - sh))
-    if right: pose = r.reach(M, pose, "r", right, bent(right[0] - x - .095 * h, right[1] - sh))
+    if left: pose = arm(r, M, pose, "l", left, -bent(x - .095 * h - left[0], left[1] - sh))
+    if right: pose = arm(r, M, pose, "r", right, bent(right[0] - x - .095 * h, right[1] - sh))
     if shade: shadow(im, x, foot, h * .17, 7, .24)
     [sleeve(im, r, M, pose, n) for n in under]; r.draw(im, M, pose, only=("hips", "body", "tail") + (("leg0", "leg1") if legs else ())); hold and hold(im); [sleeve(im, r, M, pose, n) for n in "lr" if n not in under and n not in high]; r.draw(im, M, pose, only=("ring", "head")); [sleeve(im, r, M, pose, n) for n in high]; return im
 def hands(x, foot, h, side): return x + side * .165 * h, foot - .42 * h
