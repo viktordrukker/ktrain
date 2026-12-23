@@ -246,6 +246,9 @@ content["art"]["skins"] = [f"{w}-{k}" for w in cur.WORLDS for k in (1, 2, 3) if 
 content["art"]["hop"] = [w for w in cur.WORLDS if all(os.path.exists(f"{_pub}/hop/{w}/{i:02d}.webp") for i in range(1, 13))]
 _dir = f"{_pub}/stages"
 content["art"]["stages"] = {d: sorted(f[:-5] for f in os.listdir(f"{_dir}/{d}") if f.endswith(".webp")) for d in sorted(os.listdir(_dir))} if os.path.isdir(_dir) else {}
+content["art"]["mama"] = all(os.path.exists(f"{_pub}/mama/{m}.webp") for m in ("1-calm", "2-hint", "3-smile"))
+content["art"]["wind"] = sorted(f[:-5] for f in os.listdir(f"{_pub}/wind")) if os.path.isdir(f"{_pub}/wind") else []
+content["art"]["blink"] = [w for w in cur.WORLDS if all(os.path.exists(f"{_pub}/heroes/{w}-calm-{k}.webp") for k in ("half", "shut"))]
 content["art"]["music"] = sorted(f[:-4] for f in os.listdir(f"{_pub}/music") if f.endswith(".mp3")) if os.path.isdir(f"{_pub}/music") else []
 # films that are finished (tools/gpu on the branch v2-media makes them): the words of every shot and where it begins
 _film = os.path.join(_pub, "film"); content["films"] = {}

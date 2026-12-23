@@ -11,9 +11,10 @@ let timer = 0;
 let downAt = 0;
 
 /** A finger that rested on a card was listening to it: if the card is a wrong one, that is not a mistake. */
-export const listened = () => performance.now() - downAt > 420 && performance.now() - downAt < 8000;
+export const listened = () => settings.names && performance.now() - downAt > 420 && performance.now() - downAt < 8000;
 
 function find(at: Element | null): HTMLElement | null {
+  if (!settings.names) return null;
   const e = at?.closest?.<HTMLElement>("[data-say]") ?? null;
   return e && !e.closest(".quiet") ? e : null;
 }
@@ -38,11 +39,11 @@ export function initNames() {
   addEventListener("pointerdown", (e) => {
     if (!e.isTrusted) return;
     const f = find(e.target as Element);
-    if (e.pointerType === "mouse" && !f) return;
+    if (e.pointerType !== "mouse") downAt = performance.now();
+    if (!f) return;
     clearTimeout(timer);
     on?.classList.remove("said");
     on = null; // pressed: it says its name once more
-    if (e.pointerType !== "mouse") downAt = performance.now();
     if (f) unlockAudio();
     name(f);
   }, { capture: true });

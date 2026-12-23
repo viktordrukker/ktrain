@@ -44,7 +44,7 @@ body[data-screen="game"] .bg::after, body[data-screen="games"] .bg::after { cont
 .home-btn img { width: 74%; }
 body[data-screen="home"] .home-btn, body[data-screen="start"] .home-btn, body[data-screen="evening"] .home-btn { visibility: hidden; }
 .steps { display: flex; gap: 0.8vh; }
-.slot { --size: min(6.6vh, 10.5vw); position: relative; min-width: var(--size); height: var(--size); display: grid; place-items: center; background: rgba(252, 250, 242, 0.55); border: 0.25vh dashed rgba(84, 62, 58, 0.3); border-radius: 26% 30% 27% 31%; }
+.slot { --size: min(6.6vh, 10.5vw); position: relative; min-width: var(--size); height: var(--size); display: grid; place-items: center; background: rgba(255, 255, 255, 0.5); border: 0.25vh solid transparent; border-radius: 26% 30% 27% 31%; }
 .slot.on { background: var(--paper); border: 0.25vh solid var(--line); }
 .slot > * { max-width: calc(var(--size) * 0.8); max-height: calc(var(--size) * 0.8); }
 .slot > .pic, .slot > .shape, .slot > .part-icon, .slot > .scene, .slot > .opt-pic { width: calc(var(--size) * 0.78); height: auto; aspect-ratio: 1; }
@@ -1137,17 +1137,26 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
 .find-card { position: relative; width: min(30vw, 58vh); aspect-ratio: 1.6; transition: background 0.3s; }
 .find-card.right { background: #e8efd6; border-color: var(--leaf); }
 .find-card.glow { border-color: var(--honey); box-shadow: 0 0 0 0.8vh var(--honey); }
-.gap-line { display: flex; align-items: center; gap: 2vw; padding: 2.6vh 4vw; }
-.gap-cell { min-width: 1.1em; text-align: center; font-size: min(17vh, 14vw); line-height: 1.1; font-weight: 700; letter-spacing: -0.05em; color: var(--con); }
-.gap-cell.said { color: var(--vow); }
-.gap-cell.hole { border-bottom: 0.9vh solid var(--honey); color: var(--leaf); }
-.stairs { position: relative; display: flex; align-items: flex-end; width: min(92vw, 132vh); height: 50vh; padding-top: 14vh; }
-.stair { flex: 1; height: calc(100% * var(--k) / var(--n)); min-height: 7vh; display: flex; align-items: flex-start; justify-content: center; background: rgba(252, 250, 242, 0.55); border: 0.3vh dashed rgba(84, 62, 58, 0.35); border-bottom: 0; transition: background 0.4s; }
-.stair b { font-size: min(6vh, 6vw); line-height: 1.2; color: var(--con); letter-spacing: -0.05em; }
-.stair.on { background: #f3e3ba; border: 0.3vh solid var(--line); border-bottom: 0; }
-.stair.say { background: #f6dda0; }
-.stairs-hero { position: absolute; --k: 0; height: 15vh; width: auto; bottom: calc((100% - 14vh) * var(--k) / var(--n)); left: max(4vh, calc(100% * (var(--k) - 0.5) / var(--n))); transform: translateX(-50%); transition: left 0.5s ease-out, bottom 0.5s ease-out; }
-.stairs-hero[style] { opacity: 1; }
+/* up and down the clouds: everything is painted, nothing is drawn with lines */
+.climb { position: fixed; inset: 0; background: center bottom / cover; z-index: 0; }
+.many-wrap.c-climb { justify-content: flex-end; }
+.c-climb .stair-keys { position: relative; z-index: 3; }
+.climb .walk3d { opacity: 1; z-index: 2; }
+.cloud { position: absolute; width: var(--w); transform: translate(-50%, -12%) translateY(5vh) scale(0.8); opacity: 0.38; filter: saturate(0.6); transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1), opacity 0.35s; }
+.cloud img { width: 100%; filter: drop-shadow(0 1vh 0.8vh rgba(120, 100, 150, 0.28)); }
+.cloud b { position: absolute; left: 0; right: 0; top: 34%; text-align: center; font-size: calc(var(--w) * 0.36); line-height: 1; color: #7d5f86; mix-blend-mode: multiply; letter-spacing: -0.05em; }
+.cloud.on { transform: translate(-50%, -12%); opacity: 1; filter: none; }
+.cloud.bump img { animation: sink 0.5s 0.34s ease-out; }
+@keyframes sink { 35% { transform: translateY(1.2vh) scale(1.05, 0.9); } 70% { transform: translateY(-0.4vh) scale(0.98, 1.03); } }
+.on-sky .bg { filter: none; }
+.on-sky .fox { display: none; }
+/* her mother comes with a hint */
+.helper { position: fixed; right: 0; bottom: 0; z-index: 30; display: flex; align-items: flex-end; gap: 1vh; pointer-events: none; animation: helper-in 0.6s cubic-bezier(0.3, 1.2, 0.5, 1); transition: transform 0.45s, opacity 0.45s; }
+.helper.away { transform: translateX(40vh); opacity: 0; }
+@keyframes helper-in { from { transform: translateX(46vh); } }
+.helper-pic { height: 46vh; width: auto; }
+.helper-pic.crane { height: 20vh; margin: 0 3vh 26vh 0; transform: scaleX(-1); }
+.helper-words { max-width: 34vh; margin-bottom: 30vh; padding: 1.4vh 2.2vh; font-size: 3vh; line-height: 1.25; }
 .stair-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: min(0.8vw, 1.3vh); }
 .stair-keys .num-key { height: min(10.4vw, 16vh); transition: opacity 0.4s; }
 .stair-keys .gone { opacity: 0.16; }
@@ -1159,16 +1168,14 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
 .lv-head .icon-pic { height: 8vh; object-fit: contain; }
 .lv-turn { width: 8vh; height: 7vh; font-size: 3vh; color: var(--con); }
 .lv-map { position: relative; flex: 1; min-height: 0; width: min(100%, 150vh); display: grid; grid-template-columns: repeat(var(--cols), 1fr); grid-auto-rows: 1fr; place-items: center; }
-.lv-line { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.lv-line path { fill: none; stroke: rgba(252, 250, 242, 0.75); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 20; }
-.lv-line .gone { stroke: var(--honey); stroke-dasharray: none; stroke-width: 7; }
-.lv-spot { position: relative; width: min(17vh, 15vw); aspect-ratio: 1; display: grid; place-items: center; border-radius: 47% 53% 46% 54% / 53% 47% 53% 47%; background: #f4efe0; border: 0.45vh solid var(--line); box-shadow: 0 0.8vh 0 rgba(70, 72, 60, 0.25); }
-.lv-spot > .pic { width: 66%; height: 66%; object-fit: contain; }
+.lv-spot { position: relative; width: min(26vh, 15vw); aspect-ratio: 1.45; display: grid; place-items: center; background: center / 100% 100% no-repeat; filter: drop-shadow(0 1vh 0.8vh rgba(110, 90, 140, 0.25)); transition: transform 0.3s; }
+.lv-spot > .pic { width: 62%; height: 62%; object-fit: contain; }
 .lv-spot > b { position: absolute; right: -0.4vh; bottom: -0.4vh; min-width: 5vh; height: 5vh; display: grid; place-items: center; border-radius: 50%; background: var(--leaf); color: #fff; font-size: 3vh; line-height: 1; }
-.lv-spot.now { background: conic-gradient(#f0cf83 calc(var(--p) * 360deg), #fffdf4 0); border: 0.9vh solid var(--honey); }
-.lv-spot.now > b { position: static; background: none; color: var(--ink); font-size: 8vh; }
+.lv-spot.now { transform: scale(1.18); filter: drop-shadow(0 0 1.6vh #f4c75e) drop-shadow(0 0 0.6vh #f4c75e); }
+.lv-spot.now::after { content: ""; position: absolute; left: 24%; right: 24%; bottom: 13%; height: 1vh; border-radius: 1vh; background: linear-gradient(90deg, var(--honey) calc(var(--p) * 100%), rgba(255, 255, 255, 0.75) 0); }
+.lv-spot.now > b { position: static; background: none; color: #6d5078; font-size: 7vh; }
 .lv-spot.now > .lv-hero { position: absolute; width: auto; height: 17vh; left: 50%; bottom: 74%; transform: translateX(-50%); z-index: 2; }
-.lv-spot.later { opacity: 0.72; background: #dcd9ca; }
+.lv-spot.later { opacity: 0.5; filter: saturate(0.5); }
 .lv-spot.later > b { position: static; background: none; color: rgba(63, 74, 76, 0.55); font-size: 5.4vh; }
 .lv-spot.later:has(.shadow) > b { position: absolute; font-size: 3vh; }
 .lv-spot .shadow { filter: brightness(0); opacity: 0.3; }
@@ -1188,7 +1195,7 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
 .card { position: relative; }
 .card-bar { position: absolute; left: 12%; right: 12%; bottom: 6%; height: 0.9vh; border-radius: 1vh; background: linear-gradient(90deg, var(--leaf) calc(var(--p) * 100%), rgba(84, 62, 58, 0.15) 0); }
 .card.main { border-color: var(--honey); box-shadow: 0 0 0 0.5vh var(--honey); }
-.card.ahead { background: rgba(252, 250, 242, 0.62); border-style: dashed; }
+.card.ahead { background: rgba(252, 250, 242, 0.5); border-color: transparent; }
 .free-play .steps { opacity: 0.45; }
 .clothes { display: flex; gap: 1.2vh; margin-left: 1.6vh; padding-left: 1.6vh; border-left: 0.3vh solid var(--line); }
 .dress { width: 9vh; height: 11vh; border: 0.35vh solid var(--line); border-radius: 22%; overflow: hidden; }
@@ -1199,14 +1206,12 @@ img.painted { border-radius: 9%; border: 0.3vh solid var(--line); object-fit: co
   .find-cards { flex-direction: column; gap: 1.6vh; align-items: center; }
   .find-digit { width: 20vh; font-size: 16vh; }
   .find-card { width: min(62vw, 27vh); }
-  .gap-line { gap: 2vw; padding: 2vh 3vw; }
-  .gap-cell { font-size: 11.6vw; }
-  .stairs { width: 94vw; height: 44vh; }
-  .stairs-hero { height: 13vh; }
+  .helper-pic { height: 30vh; }
+  .helper-words { margin-bottom: 20vh; max-width: 44vw; }
   .stair-keys { display: grid; grid-template-columns: repeat(5, 17vw); gap: 1.6vw; }
   .stair-keys .num-key { height: 15vw; }
   .lv-map { width: 94vw; }
-  .lv-spot { width: min(13vh, 23vw); }
+  .lv-spot { width: min(17vh, 27vw); }
   .lv-spot.now > b { font-size: 6vh; }
   .lv-spot.now > .lv-hero { height: 13vh; }
   .level-up { flex-direction: column; gap: 1vh; }
@@ -1292,3 +1297,23 @@ body:is([data-world="snow"], [data-world="sound"], [data-world="spark"], [data-w
 .ink-page { margin: 0; width: 180px; border: 1px solid #dcd6c6; border-radius: 10px; background: #fffdf6; padding: 6px; text-align: center; font-size: 13px; }
 .ink-page canvas { width: 100%; display: block; }
 @media (orientation: portrait) { .pen-paper { height: min(52vh, 92vw); } }
+
+/* the counting game lives in the sky: its cards are clouds too */
+body.on-sky .bubble { left: 50%; right: auto; top: 11.5vh; bottom: auto; transform: translateX(-50%); max-width: 80vw; }
+.on-sky .bubble::after { display: none; }
+.c-many, .c-find { position: relative; }
+.c-many > :not(.climb), .c-find > :not(.climb) { position: relative; z-index: 2; }
+.c-many .many-card, .c-find .find-card, .c-find .find-digit { background: url(/assets/steps/3.webp) center / 100% 100% no-repeat; border: 0; box-shadow: none; border-radius: 0; filter: drop-shadow(0 1.2vh 1vh rgba(120, 100, 150, 0.3)); }
+.c-find .find-card { background-image: url(/assets/steps/2.webp); }
+.c-find .find-digit { width: min(32vh, 40vw); aspect-ratio: 1.45; color: #6d5078; background-image: url(/assets/steps/1.webp); }
+.c-many .group { inset: 16% 14%; }
+.c-find .group { inset: 18% 13%; }
+.c-find .find-card.right { filter: drop-shadow(0 0 1.6vh #a9cf84) drop-shadow(0 0 0.6vh #7fae5f); }
+.c-find .find-card.glow { filter: drop-shadow(0 0 1.8vh #f4c75e) drop-shadow(0 0 0.8vh #f4c75e); box-shadow: none; }
+body.on-sky:has(.c-find) .bubble { top: auto; bottom: 3vh; }
+
+/* where the living picture works, it draws the clouds itself; the numbers stay above it */
+.climb.alive .cloud img { visibility: hidden; }
+.climb.alive .cloud { z-index: 3; opacity: 1; filter: none; }
+.climb.alive .cloud:not(.on) { opacity: 0; }
+.climb.alive .cloud img { animation: none; }

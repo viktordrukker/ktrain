@@ -92,11 +92,17 @@ export class DigitGame extends BaseGame {
     }, 9000);
   }
 
+  hint() {
+    if (this.busy) return;
+    if (this.kind === "draw") this.tracer.show();
+    else this.row.key(this.n).classList.add("glow");
+  }
+
   private answer(n: number) {
     if (this.busy || this.kind !== "hear") return;
     if (n === this.n) return void this.good(this.row.key(n));
     this.misses++;
-    if (this.misses === 3) this.row.key(this.n).classList.add("glow");
+    this.ctx.miss();
   }
 
   private async good(at: HTMLElement) {
@@ -113,7 +119,6 @@ export class DigitGame extends BaseGame {
     progress.seen[`digit:${this.n}`] = (progress.seen[`digit:${this.n}`] ?? 0) + 1;
     levelUp("digit", this.ctx.lang, this.misses <= 1);
     if (this.kind === "hear") review(numKey(this.n), this.misses <= 1);
-    if (this.misses) this.ctx.miss();
     save();
     if (!(await this.wait(700))) return;
     await this.ctx.reward(x, y, el("span", "tok con", String(this.n)));
@@ -123,7 +128,6 @@ export class DigitGame extends BaseGame {
   key(hit: KeyHit) {
     const d = numberKey(hit.code);
     if (!d || this.busy || this.kind !== "hear") return;
-    void say(this.ctx.lang, [voice.num(d)]);
     this.answer(d);
   }
 }

@@ -407,6 +407,12 @@ export const sfx = {
     tone(523.3, "sine", t, 0.4, 0.22);
     tone(784, "sine", t + 0.12, 0.55, 0.2);
   },
+  /** not that one: two soft low notes, never a buzzer */
+  wrong() {
+    const t = audio().currentTime;
+    tone(247, "sine", t, 0.16, 0.24, 226);
+    tone(196, "sine", t + 0.13, 0.26, 0.22, 176);
+  },
   /** the whole task is finished */
   done() {
     const t = audio().currentTime;

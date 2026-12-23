@@ -26,7 +26,7 @@ export interface Chapter {
 
 export const CHAPTERS: Chapter[] = [
   { id: "sky", title: "Счёт до 10", games: ["count", "digit", "pen", "order", "farm", "forest", ...(films().length ? (["film"] as const) : [])], goals: [
-    { g: "count", lv: 15, text: "считает до 10, видит количество и находит цифру: уровней пройдено" }, { g: "digit", lv: 10, text: "пишет цифры и помнит их на другой день" }, { g: "pen", lv: 11, text: "пишет пером палочки, крючки, овалы и цифры (на планшете)" }, { g: "order", lv: 4, text: "видит, что сначала, а что потом" } ] },
+    { g: "count", lv: 12, text: "считает до 10, видит количество и находит цифру: уровней пройдено" }, { g: "digit", lv: 10, text: "пишет цифры и помнит их на другой день" }, { g: "pen", lv: 11, text: "пишет пером палочки, крючки, овалы и цифры (на планшете)" }, { g: "order", lv: 4, text: "видит, что сначала, а что потом" } ] },
   { id: "snow", title: "Клавиатура", games: ["keys", "memory", "sea"], goals: [
     { g: "keys", lv: 16, text: "находит буквы среднего и верхнего ряда двумя руками" }, { g: "memory", lv: 3, text: "запоминает, где что лежало" } ] },
   { id: "sound", title: "Букварь", games: ["abc", "trace", "food", "comic"], goals: [
@@ -61,7 +61,7 @@ const ANY = new Set<GameId>(["robot", "blueprint", "memory", "sudoku"]);
 /** How far an activity has come: its step, or the number of letters, digits and stories for those that have no steps. */
 export function skill(g: GameId, lang: Lang): number {
   const seen = (p: string) => Object.keys(progress.seen).filter((k) => k.startsWith(p) && progress.seen[k] > 0).length;
-  if (g === "count") return finished() ? 15 : progress.course.lesson;
+  if (g === "count") return finished() ? 12 : progress.course.lesson;
   // written, and still remembered on another day
   if (g === "digit") return Math.min(progress.levels[`digit:${lang}`] ?? 0, known().length);
   // a letter counts when it came back on another day and was still there

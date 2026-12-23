@@ -809,13 +809,15 @@
     "oddTip": "Чем похожи три из них?",
     "newWorld": "Ты открыла новый мир!",
     "chooseWorld": "С кем пойдём сегодня?",
+    "countUp": "Беги вверх! Считай по порядку.",
+    "countDown": "Теперь вниз! Считай назад.",
+    "countBoth": "Туда и обратно!",
+    "helper": "Давай вместе. Смотри сюда.",
     "penWrite": "Веди пером, как показывает точка.",
     "numRead": "Прочитай и найди цифру.",
     "numWrite": "Как это написать словом?",
     "numType": "Напечатай это число словом.",
     "countFind": "Где столько? Найди.",
-    "countUp": "Считай по порядку, начиная с одного.",
-    "countGap": "Какое число спряталось?",
     "countHow": "Сколько здесь?",
     "pairsNum": "Найди пару: цифра и столько же предметов.",
     "digitHear": "Послушай и найди цифру.",
@@ -1124,11 +1126,8 @@
      "mid": [
       "Там было окно.",
       "В окне горел свет.",
-      "Под окном росла трава.",
       "К двери вели ступеньки.",
-      "Дверь немного скрипела.",
       "Пахло хлебом.",
-      "На крыше сидели птицы.",
       "Из трубы шёл дым.",
       "Рядом стояло большое дерево.",
       "На ветке висели качели.",
@@ -2970,11 +2969,12 @@
       "На мягкой земле домик наклонился. Почему?",
       "Сначала роют котлован: внизу земля твёрдая.",
       "В яме делают фундамент. На нём будет стоять весь дом.",
-      "На фундаменте кладут стены.",
+      "Айя кладёт кирпич к кирпичу. Стены стоят на фундаменте.",
       "Кран кладёт плиту. Стены её держат.",
       "Потом крыша. Теперь дождь не попадёт внутрь.",
       "Внутри сухо, можно ставить окна.",
-      "Каждая часть держит следующую. Дом стоит ровно."
+      "Каждая часть держит следующую. Дом стоит ровно.",
+      "В доме тепло и сухо. Можно жить!"
      ]
     },
     "car": {
@@ -3796,13 +3796,15 @@
     "oddTip": "How are three of them alike?",
     "newWorld": "You have opened a new world!",
     "chooseWorld": "Who shall we go with today?",
+    "countUp": "Run up! Count in order.",
+    "countDown": "Now down! Count back.",
+    "countBoth": "There and back!",
+    "helper": "Let us do it together. Look here.",
     "penWrite": "Write with the pen, the way the dot goes.",
     "numRead": "Read it and find the number.",
     "numWrite": "How is it written in words?",
     "numType": "Type this number as a word.",
     "countFind": "Where are there so many?",
-    "countUp": "Count in order, starting with one.",
-    "countGap": "Which number is hiding?",
     "countHow": "How many are here?",
     "pairsNum": "Find a pair: a number and as many things.",
     "digitHear": "Listen and find the number.",
@@ -4111,11 +4113,8 @@
      "mid": [
       "There was a window.",
       "A light was on in the window.",
-      "Grass grew under the window.",
       "Steps led up to the door.",
-      "The door creaked a little.",
       "It smelled of bread.",
-      "Birds sat on the roof.",
       "Smoke rose from the chimney.",
       "A big tree stood nearby.",
       "A swing hung from a branch.",
@@ -5847,11 +5846,12 @@
       "On soft ground the little house leaned over. Why?",
       "First they dig a pit: deep down the ground is firm.",
       "The foundation goes in the pit. The whole house will stand on it.",
-      "The walls stand on the foundation.",
+      "Aya lays brick next to brick. The walls stand on the foundation.",
       "A crane lays the slab. The walls hold it up.",
       "Then the roof. Now the rain stays outside.",
       "It is dry inside, so the windows can go in.",
-      "Each part holds the next one. The house stands straight."
+      "Each part holds the next one. The house stands straight.",
+      "It is warm and dry inside. Now someone can live here!"
      ]
     },
     "car": {
@@ -6686,13 +6686,15 @@
     "oddTip": "Uchtasi nimasi bilan oʻxshash?",
     "newWorld": "Sen yangi dunyoni ochding!",
     "chooseWorld": "Bugun kim bilan boramiz?",
+    "countUp": "Yuqoriga chop! Tartib bilan sana.",
+    "countDown": "Endi pastga! Orqaga sana.",
+    "countBoth": "Borib-kelish!",
+    "helper": "Kel, birga qilamiz. Bu yerga qara.",
     "penWrite": "Nuqta koʻrsatgandek qalam bilan yoz.",
     "numRead": "Oʻqi va raqamni top.",
     "numWrite": "Bu soʻz bilan qanday yoziladi?",
     "numType": "Bu sonni soʻz bilan ter.",
     "countFind": "Shuncha qayerda? Top.",
-    "countUp": "Birdan boshlab tartib bilan sana.",
-    "countGap": "Qaysi son yashirindi?",
     "countHow": "Bu yerda nechta?",
     "pairsNum": "Juftini top: raqam va shuncha narsa.",
     "digitHear": "Eshit va raqamni top.",
@@ -7001,11 +7003,8 @@
      "mid": [
       "U yerda deraza bor edi.",
       "Derazada chiroq yonib turardi.",
-      "Deraza tagida oʻt oʻsardi.",
       "Eshikka zinalar olib borardi.",
-      "Eshik sal gʻijirlardi.",
       "Non hidi kelardi.",
-      "Tomda qushlar oʻtirardi.",
       "Moʻridan tutun chiqardi.",
       "Yonida katta daraxt turardi.",
       "Shoxda arqon belanchak osilgan edi.",
@@ -8788,11 +8787,12 @@
       "Yumshoq yerda uycha qiyshayib qoldi. Nega?",
       "Avval chuqur qaziladi: pastda yer qattiq.",
       "Chuqurda poydevor quriladi. Butun uy uning ustida turadi.",
-      "Poydevor ustiga devorlar teriladi.",
+      "Aya gʻishtni gʻishtga teradi. Devorlar poydevor ustida turadi.",
       "Kran plitani qoʻyadi. Uni devorlar ushlab turadi.",
       "Keyin tom. Endi yomgʻir ichkariga tushmaydi.",
       "Ichkari quruq, endi derazalarni oʻrnatish mumkin.",
-      "Har bir qism keyingisini ushlab turadi. Uy tik turibdi."
+      "Har bir qism keyingisini ushlab turadi. Uy tik turibdi.",
+      "Uy ichi issiq va quruq. Endi yashash mumkin!"
      ]
     },
     "car": {
@@ -12454,6 +12454,16 @@
   "skins": [],
   "hop": [],
   "stages": {},
+  "mama": false,
+  "wind": [
+   "sky-calm",
+   "sky-cheer",
+   "sky-happy",
+   "sky-think"
+  ],
+  "blink": [
+   "sky"
+  ],
   "music": [
    "focus",
    "path",
@@ -12472,13 +12482,14 @@
   ],
   "house": [
    0,
-   5.25,
-   9.75,
-   14.25,
-   18.75,
-   23.75,
-   28.25,
-   32.75
+   5.75,
+   11.25,
+   15.75,
+   20.75,
+   25.75,
+   30.75,
+   35.25,
+   40.25
   ],
   "car": [
    0,
@@ -12490,11 +12501,11 @@
   ],
   "lever": [
    0,
-   5.25,
-   10.75,
-   16.75,
-   22.25,
-   28.75
+   5.75,
+   11.25,
+   17.25,
+   23.25,
+   29.75
   ],
   "gears": [
    0,

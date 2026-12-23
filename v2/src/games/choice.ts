@@ -142,6 +142,13 @@ export abstract class ChoiceGame extends BaseGame {
     sfx.note(this.focusIdx + 3);
   }
 
+  hint() {
+    if (this.busy || !this.round) return;
+    if (this.round.tip && !this.waits) void say(this.ctx.lang, this.round.tip);
+    this.waits = Math.max(this.waits, 1);
+    this.cards()[this.round.correct]?.classList.add("glow");
+  }
+
   /** A miss, whatever way the answer was given: only remembered, never shown. */
   protected missed() {
     this.misses++;

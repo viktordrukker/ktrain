@@ -118,6 +118,9 @@ export class TypeGame extends BaseGame {
     this.idle = window.setTimeout(() => this.alive && !this.busy && this.help(), 8000);
   }
 
+  hint() {
+    if (!this.busy) this.help();
+  }
   private help() {
     const c = this.cells[this.at];
     if (!c?.code) return;
@@ -143,7 +146,6 @@ export class TypeGame extends BaseGame {
     this.misses++;
     this.here++;
     this.ctx.miss();
-    if (this.here >= 3) this.help();
   }
 
   private async done() {

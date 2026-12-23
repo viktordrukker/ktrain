@@ -16,8 +16,10 @@ export interface Ctx {
   reward(x?: number, y?: number, token?: Element): Promise<void>;
   mascot(m: Mood): void;
   celebrate(x?: number, y?: number, big?: boolean): void;
-  /** a wrong try: used to choose the next level, never shown to the child */
+  /** a wrong try: a soft sound; after three of them in one task somebody comes with a hint */
   miss(): void;
+  /** bring the hint now */
+  help(): void;
 }
 
 export interface Game {
@@ -25,6 +27,8 @@ export interface Game {
   start(ctx: Ctx): void;
   key(hit: KeyHit): void;
   stop(): void;
+  /** show the way in this very task */
+  hint?(): void;
 }
 
 export function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = "", text?: string): HTMLElementTagNameMap[K] {

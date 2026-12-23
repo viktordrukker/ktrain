@@ -280,7 +280,7 @@ function openPanel(hooks: ParentHooks) {
       levels.append(r);
     };
     const now = (g: GameId) => String(STAGES[g]!.filter(([m]) => (progress.levels[levelKey(g, lang)] ?? 0) >= m).at(-1)?.[0] ?? 0);
-    const N: [string, string][] = [["0", "с начала"], ["4", "с шести"], ["7", "с восьми"], ["10", "до 10, закрепить"], [String(LESSON_COUNT), "считает уверенно"]];
+    const N: [string, string][] = [["0", "от 1 до 5"], ["3", "от 5 до 10"], ["6", "от 1 до 10"], ["9", "цифра и предметы"], [String(LESSON_COUNT), "считает уверенно"]];
     add("Счёт до 10", N, N.filter(([m]) => progress.course.lesson >= Number(m)).at(-1)![0], (v) => {
       Object.assign(progress.course, { lesson: Number(v), at: 0, ok: 0 });
       save();
@@ -340,9 +340,12 @@ function openPanel(hooks: ParentHooks) {
     applyVolume();
     changed = true;
   }));
-  p.append(voiceRow, el("p", "tip", "Цифра, буква, слог или предмет называет себя на языке игры, когда на него наводят мышь или кладут палец."));
+  p.append(voiceRow, el("p", "tip", "Числа звучат, когда ребёнок отвечает верно. У верного и неверного ответа свой тихий звук; после трёх ошибок подряд приходит подсказка."));
   const opts = el("div", "opts");
   opts.append(
+    toggle("Называть цифры и буквы, когда на них наводят", settings.names, (v) => {
+      settings.names = v;
+    }),
     toggle("Тихая музыка", settings.tune, (v) => {
       settings.tune = v;
     }),

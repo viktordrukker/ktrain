@@ -9,7 +9,7 @@ import type { KeyHit } from "../input";
 import { BaseGame, el, letterPic, picture, center, pick, shuffle, letterEl, somePraise } from "./common";
 import { type Unit, pack, voice, codeFor, letterKind, type ReadWord } from "../content";
 import { normalizeCode } from "../keyboard";
-import { nameIt, say, sfx, stopVoice } from "../audio";
+import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save, settings, findKey } from "../store";
 import { level, levelUp, review } from "../learn";
@@ -211,10 +211,11 @@ export class KeysGame extends BaseGame {
     this.misses++;
     this.here++;
     this.ctx.miss();
-    // a key says what it is, right or wrong; where to go is shown after a while
-    const wrong = this.byCode.get(code);
-    if (wrong) void nameIt(this.ctx.lang, [voice.letter(wrong)]);
-    if (this.here >= 4) this.ctx.kbd?.target(c.code, true);
+
+  }
+
+  hint() {
+    if (!this.busy) this.ctx.kbd?.target(this.cells[this.at].code, true);
   }
 
   private async done() {

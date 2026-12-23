@@ -357,6 +357,8 @@ export class App {
     this.stepsEl = el("div", "steps");
     const gear = makeGear({
       onOpen: () => {
+        // free play leaves no trace, but what a parent sets has to stay: the game ends first
+        if (isFree()) this.show("games");
         this.parentOpen = true;
         stopVoice();
       },
@@ -506,6 +508,8 @@ export class App {
 
   private closeGame() {
     closeFilm();
+    document.body.classList.remove("on-sky");
+    this.helperGoes();
     if (!this.game) return;
     playAgain(null);
     learn.replay(this.gameId, settings.lang, null);
@@ -836,15 +840,45 @@ export class App {
         fx.leaves(x, y, 8);
       },
       miss: () => {
-        if (this.game === g) this.tally.miss++;
+        if (this.game !== g) return;
+        this.tally.miss++;
+        sfx.wrong();
+        if (++this.slips % 3 === 0) this.helper();
       },
+      help: () => this.game === g && this.helper(),
     };
     g.start(ctx);
+  }
+
+  private slips = 0;
+  private helpEl: HTMLElement | null = null;
+  /** Aya's mother comes from the right, says a word and shows the way; when the task is done, she goes. */
+  private helper() {
+    if (!this.game?.hint) return;
+    this.game.hint();
+    if (this.helpEl) return;
+    const o = el("div", "helper");
+    const mama = content.art.mama;
+    const p = el("img", `pic helper-pic${mama ? "" : " crane"}`);
+    p.src = mama ? "./assets/mama/2-hint.webp" : "./assets/crane/02.webp";
+    p.alt = "";
+    o.append(el("div", "paper helper-words", pack(settings.lang).game.helper), p);
+    this.screenEl.append(o);
+    this.helpEl = o;
+  }
+  private helperGoes() {
+    this.slips = 0;
+    const o = this.helpEl;
+    this.helpEl = null;
+    if (!o) return;
+    o.classList.add("away");
+    window.setTimeout(() => o.remove(), 500);
   }
 
   /** A round is over. The last round of a stop (or of the day) never resolves: the screen changes instead. */
   private async roundDone(x: number, y: number, token?: Element): Promise<void> {
     this.tally.ok++;
+    this.helperGoes();
     this.addToken(x, y, token);
     const never = new Promise<void>(() => {});
     const ses = this.session;

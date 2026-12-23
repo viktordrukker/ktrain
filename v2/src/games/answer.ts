@@ -184,13 +184,18 @@ export abstract class AnswerGame extends BaseGame {
     else this.wrong();
   }
 
+  hint() {
+    if (this.busy) return;
+    this.misses = Math.max(1, this.misses);
+    this.help();
+  }
+
   /** Nothing happens: the box is empty again. After three tries in a row the picture comes by itself. */
   protected wrong() {
     this.misses++;
     this.ctx.miss();
     this.setBox("");
     this.onWrong();
-    if (this.misses === 3) this.help();
   }
 
   protected async solved(at: Element = this.eq) {

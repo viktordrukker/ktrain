@@ -8,7 +8,7 @@ import type { KeyHit } from "../input";
 import { BaseGame, el, letterPic, picture, center, shuffle, letterEl, somePraise } from "./common";
 import { type Unit, pack, voice, letterKind } from "../content";
 import { normalizeCode } from "../keyboard";
-import { nameIt, say, sfx, stopVoice } from "../audio";
+import { say, sfx, stopVoice } from "../audio";
 import * as fx from "../fx";
 import { progress, save, findKey } from "../store";
 import { pickNext, review } from "../learn";
@@ -185,9 +185,8 @@ export class AbcGame extends BaseGame {
     this.misses++;
     this.here++;
     this.ctx.miss();
-    if (this.here >= 4) this.hint();
   }
-  private hint() {
+  hint() {
     if (this.steps[0] === "key") this.ctx.kbd?.target(this.u.keys[this.typed], true);
     this.task.querySelector('[data-ok="1"]')?.classList.add("glow");
   }
@@ -236,8 +235,6 @@ export class AbcGame extends BaseGame {
     if (/^(Quote|Backquote|Shift|Control|Alt|Meta|CapsLock|Tab|Digit|Numpad|Arrow|Space|Enter)/.test(hit.code) && !(this.ctx.lang === "ru" && /^(Quote|Backquote)/.test(hit.code))) return;
     this.ctx.kbd?.press(code, "soft");
     const x = pack(this.ctx.lang).units.find((q) => q.keys.length === 1 && q.keys[0] === code);
-    // a key says what it is, right or wrong
-    if (x) void nameIt(this.ctx.lang, [voice.letter(x)]);
     this.bad();
   }
 }

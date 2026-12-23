@@ -1,6 +1,6 @@
 /**
  * The map of levels of one skill, and the moment when a new level opens.
- *  - Passed levels show the piece they brought and can be played again; the present one glows and fills up; the rest wait as shadows.
+ *  - Passed levels show the piece they brought and can be played again; the present one glows and fills up; the rest wait as pale clouds.
  *  - At some levels the hero of the season gets new clothes. They are listed here and worn from the page of the heroes.
  */
 import { type Lang, content, pack } from "./content";
@@ -15,7 +15,7 @@ import { memoryAt } from "./episode";
 
 /** Which skill dresses which hero, and at what levels. */
 const DRESS: Record<WorldId, [GameId, number[]]> = {
-  sky: ["count", [5, 10, 15]], snow: ["keys", [6, 11, 16]], sound: ["abc", [8, 16, 24]], spark: ["math", [5, 10, 14]],
+  sky: ["count", [4, 8, 12]], snow: ["keys", [6, 11, 16]], sound: ["abc", [8, 16, 24]], spark: ["math", [5, 10, 14]],
   cubs: ["read", [5, 10, 14]], swift: ["mul", [4, 8, 12]], steppe: ["read", [26, 32, 38]],
 };
 const has = (w: string, k: number) => content.art.skins.includes(`${w}-${k}`);
@@ -63,13 +63,14 @@ export function renderLevels(host: HTMLElement, g: GameId, lang: Lang, icon: HTM
   const draw = () => {
     const from = page * PAGE;
     const n = Math.min(PAGE, S.total - from);
-    const cols = innerHeight > innerWidth ? 3 : 5;
+    const cols = innerHeight > innerWidth ? 3 : S.total === 12 ? 6 : 5;
     map.style.setProperty("--cols", String(cols));
     const spots = Array.from({ length: n }, (_, i) => {
       const lv = from + i + 1;
       const state = lv <= S.now ? "past" : lv === S.now + 1 ? "now" : "later";
       const b = el("button", `lv-spot ${state}`);
       b.dataset.lv = String(lv);
+      b.style.backgroundImage = `url(./assets/steps/${(lv % 4) + 1}.webp)`;
       // the way winds: every other row runs back
       const [r, c] = [Math.floor(i / cols), i % cols];
       b.style.gridRow = String(r + 1);
@@ -95,18 +96,7 @@ export function renderLevels(host: HTMLElement, g: GameId, lang: Lang, icon: HTM
       });
       return b;
     });
-    const NS = "http://www.w3.org/2000/svg";
-    const line = document.createElementNS(NS, "svg");
-    line.setAttribute("class", "lv-line");
-    map.replaceChildren(line as unknown as HTMLElement, ...spots);
-    // a thread through all the levels, brighter where she has been
-    const m = map.getBoundingClientRect();
-    const P = spots.map((b) => {
-      const r = b.getBoundingClientRect();
-      return [r.left - m.left + r.width / 2, r.top - m.top + r.height / 2];
-    });
-    const d = (k: number) => P.slice(0, k).map(([x, y], i) => `${i ? "L" : "M"}${x.toFixed(0)} ${y.toFixed(0)}`).join(" ");
-    line.innerHTML = `<path d="${d(P.length)}"/><path class="gone" d="${d(Math.max(0, Math.min(P.length, S.now + 1 - from)))}"/>`;
+    map.replaceChildren(...spots);
   };
   draw();
   if (pages > 1) {

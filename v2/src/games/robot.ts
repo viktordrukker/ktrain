@@ -342,7 +342,7 @@ export class RobotGame extends BaseGame {
     this.strip.querySelectorAll(".bad").forEach((c) => c.classList.remove("bad"));
   }
 
-  private hint(n: number) {
+  hint(n = 3) {
     this.clearHint();
     const from = this.lv.program ? this.start_ : this.pos;
     const saved = this.start_;

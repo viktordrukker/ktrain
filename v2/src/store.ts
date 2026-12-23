@@ -16,6 +16,7 @@ export interface Settings {
   place: Place | "auto"; // auto: another place every day
   limit: number; // minutes of play a day, 0 = no limit
   name: string; // the child's name, for typing it
+  names: boolean; // digits and letters say their names when the mouse rests on them; off: it distracted
   auto: boolean; // the next season opens by itself when this one is learned
   open: Partial<Record<GameId, boolean>>; // opened or closed by a parent; the rest follows the seasons
 }
@@ -56,7 +57,7 @@ export interface Progress {
 const SKEY = "ktrain2.settings";
 const PKEY = "ktrain2.progress";
 
-const defaults: Settings = { lang: "ru", sfx: 0.5, voice: true, speech: false, lowercase: false, tune: true, place: "auto", limit: 20, name: "", auto: true, open: {} };
+const defaults: Settings = { lang: "ru", sfx: 0.5, voice: true, speech: false, lowercase: false, tune: true, place: "auto", limit: 20, name: "", names: false, auto: true, open: {} };
 const emptyProgress = (): Progress => ({
   v: 0, finds: {}, seen: {}, levels: {}, work: {}, course: { lesson: 0, at: 0, ok: 0, total: 0, weak: {} }, srs: {}, last: {}, log: [], time: {}, bonus: {}, days: {}, garden: [], valley: [], bag: [], walks: 0, chapter: 0, steps: 0, shown: {}, world: "sky", skin: {},
 });

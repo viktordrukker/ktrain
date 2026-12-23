@@ -81,7 +81,7 @@ export abstract class SlotsGame extends BaseGame {
   }
 
   private idle = 0;
-  private hint() {
+  hint() {
     this.cards.find((x) => x.k === this.at)?.el.classList.add("glow");
   }
   stop() {
@@ -102,7 +102,6 @@ export abstract class SlotsGame extends BaseGame {
     if (c.k !== this.at) {
       this.misses++;
       this.ctx.miss();
-      if (this.misses % 4 === 0) this.hint();
       return;
     }
     // it flies into its place

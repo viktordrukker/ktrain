@@ -60,12 +60,19 @@ export function walk(lang: Lang) {
 
 // ------------------------------------------------------------------ level
 
-const VERSION = 7;
+const VERSION = 8;
 /** Where the hardest tasks of an activity begin, plus a little: higher numbers would only delay a step back. */
 const TOP: Partial<Record<string, number>> = { read: 46, type: 50, math: 42, logic: 30, money: 30, clock: 24, keys: 36, mul: 40, eqn: 24, sudoku: 6, memory: 12, digit: 15, robot: 6, blueprint: 5, numword: 20, pen: 24 };
 
 export function ensureLevels(_lang: Lang) {
   if (progress.v >= VERSION) return;
+  if (progress.v === 7) {
+    // the counting levels have been laid out anew, everything else stays as it was
+    Object.assign(progress.course, { lesson: 0, at: 0, ok: 0 });
+    progress.days = {};
+    progress.v = VERSION;
+    return save();
+  }
   // the earlier plans jumped from step to step; now everybody starts at the beginning and goes evenly. The valley and the finds stay
   progress.days = {};
   progress.levels = {};

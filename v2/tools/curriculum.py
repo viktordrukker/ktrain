@@ -348,13 +348,15 @@ for _l in _MORE:
     SAY[_l].update(_MORE[_l]); TITLES[_l].update(_TITLES[_l]); TITLES[_l].pop("find", None)
 _START = {
  "ru": {
+  "countUp": "Беги вверх! Считай по порядку.",
+  "countDown": "Теперь вниз! Считай назад.",
+  "countBoth": "Туда и обратно!",
+  "helper": "Давай вместе. Смотри сюда.",
   "penWrite": "Веди пером, как показывает точка.",
   "numRead": "Прочитай и найди цифру.",
   "numWrite": "Как это написать словом?",
   "numType": "Напечатай это число словом.",
   "countFind": "Где столько? Найди.",
-  "countUp": "Считай по порядку, начиная с одного.",
-  "countGap": "Какое число спряталось?",
   "countHow": "Сколько здесь?",
   "pairsNum": "Найди пару: цифра и столько же предметов.",
   "digitHear": "Послушай и найди цифру.",
@@ -364,13 +366,15 @@ _START = {
   "lesson": "Сначала посмотрим, как это работает."
  },
  "en": {
+  "countUp": "Run up! Count in order.",
+  "countDown": "Now down! Count back.",
+  "countBoth": "There and back!",
+  "helper": "Let us do it together. Look here.",
   "penWrite": "Write with the pen, the way the dot goes.",
   "numRead": "Read it and find the number.",
   "numWrite": "How is it written in words?",
   "numType": "Type this number as a word.",
   "countFind": "Where are there so many?",
-  "countUp": "Count in order, starting with one.",
-  "countGap": "Which number is hiding?",
   "countHow": "How many are here?",
   "pairsNum": "Find a pair: a number and as many things.",
   "digitHear": "Listen and find the number.",
@@ -380,13 +384,15 @@ _START = {
   "lesson": "First let us see how it works."
  },
  "uz": {
+  "countUp": "Yuqoriga chop! Tartib bilan sana.",
+  "countDown": "Endi pastga! Orqaga sana.",
+  "countBoth": "Borib-kelish!",
+  "helper": "Kel, birga qilamiz. Bu yerga qara.",
   "penWrite": "Nuqta koʻrsatgandek qalam bilan yoz.",
   "numRead": "Oʻqi va raqamni top.",
   "numWrite": "Bu soʻz bilan qanday yoziladi?",
   "numType": "Bu sonni soʻz bilan ter.",
   "countFind": "Shuncha qayerda? Top.",
-  "countUp": "Birdan boshlab tartib bilan sana.",
-  "countGap": "Qaysi son yashirindi?",
   "countHow": "Bu yerda nechta?",
   "pairsNum": "Juftini top: raqam va shuncha narsa.",
   "digitHear": "Eshit va raqamni top.",
