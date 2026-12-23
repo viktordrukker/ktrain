@@ -41,6 +41,9 @@ if __name__ == "__main__" and len(sys.argv) > 5: Image.fromarray(np.vstack([np.h
 # what is behind the houses: the painting itself where it can be seen, the model's empty sky where not
 house0 = fat(Mw > .3, 9) | hid
 for b in T["birds"]: house0[b[1]:b[3], b[0]:b[2]] = True
+rough = load('empty'); far_ = np.zeros((H, W), bool)
+for x0, y0, x1, y1 in T['boxes'].values(): far_[y0:y1, x0:x1] = True
+house0 |= fat(cv2.morphologyEx(((gray(rough) - gray(O) > 30) & far_).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)) > 0, 15)
 rig = fill([T["rig"][k] for k in T["rig"]]) > .5; house0 |= rig; seen = (~house0).astype(np.float32); edge = soft(seen, 5); edge = np.clip(edge * 2 - 1, 0, 1)[..., None]
 E = load("empty") if os.path.exists(f"{raw}/ws/{tag}empty-{shape}.png") else wide(O, seen, 40); E = E + wide(O - E, seen, 24); B = np.clip(O * edge + E * (1 - edge), 0, 255); sky = B.copy()
 # birds
@@ -50,11 +53,13 @@ for i, (x0, y0, x1, y1) in enumerate(T["birds"]):
 # houses
 def tone(P, O, m): return P + wide(O - P, m, 22, 2)
 vis = ((Mw > .6) & ~hid).astype(np.float32); F = np.clip(tone(Pw, O, vis), 0, 255); lay = {}
-diff = np.abs(cv2.GaussianBlur(O - B, (0, 0), .5)).max(2); core = np.clip((soft(Mw, .8) - .35) * 3, 0, 1); hm = soft(np.clip(moving * 1.0, 0, 1) > .02, 1.2); hm = np.clip(hm * 1.6, 0, 1) * (1 - wood)
+diff = np.abs(cv2.GaussianBlur(O - B, (0, 0), .5)).max(2); core = np.clip((soft(Mw, .8) - .5) * 3, 0, 1); hm = soft(np.clip(moving * 1.0, 0, 1) > .02, 1.2); hm = np.clip(hm * 1.6, 0, 1) * (1 - wood)
 for k, (x0, y0, x1, y1) in T["boxes"].items():
-    m = np.zeros((H, W), np.float32); m[y0:y1, x0:x1] = 1; v = F - B; fog = np.clip((spread((O * 1 - B) * v, m, 2.2).sum(2)) / np.maximum(spread(v * v, m, 2.2).sum(2), 60), 0, 1); y = T["fog"][k]; w = np.clip((yy - y) / 40, 0, 1); body = core * (1 - w + w * np.clip(fog * 1.12 - .04, 0, 1)); dark = gray(np.clip(B, 0, 255)) - cv2.GaussianBlur(gray(O), (0, 0), .5); line = np.clip((dark - T.get('dust', 10)) / 24, 0, 1); near_ = fat(moving > .3, 13); thick = fat(cv2.morphologyEx((line > .35).astype(np.uint8) * (moving < .3), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) > 0, 5); line = np.where(near_ & ~thick & (wood < .5), 0, line); line = np.maximum(line, wood * np.clip((diff - 5) / 14, 0, 1)) * (fill([T["rig"][k]]) > .5) * np.maximum(1 - moving, wood); a = np.maximum(body, line) * m
+    m = np.zeros((H, W), np.float32); m[y0:y1, x0:x1] = 1; v = F - B; fog = np.clip((spread((O * 1 - B) * v, m, 2.2).sum(2)) / np.maximum(spread(v * v, m, 2.2).sum(2), 60), 0, 1); y = T["fog"][k]; w = np.clip((yy - y) / 40, 0, 1); fog = fog * np.clip((soft(np.abs(v).max(2), 2) - 30) / 30, 0, 1); body = core * (1 - w + w * np.clip(fog * 1.12 - .04, 0, 1)); dark = gray(np.clip(B, 0, 255)) - cv2.GaussianBlur(gray(O), (0, 0), .5); line = np.clip((dark - T.get('dust', 10)) / 24, 0, 1); near_ = fat(moving > .3, 13); thick = fat(cv2.morphologyEx((line > .35).astype(np.uint8) * (moving < .3), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) > 0, 5); line = np.where(near_ & ~thick & (wood < .5), 0, line); n_, l_, s_, _ = cv2.connectedComponentsWithStats((line > .2).astype(np.uint8)); line = np.where(np.isin(l_, np.where(s_[:, 4] < 90)[0]), 0, line); line = np.maximum(line, wood * np.clip((diff - 5) / 14, 0, 1)) * (fill([T["rig"][k]]) > .5) * np.maximum(1 - moving, wood); a = np.maximum(body, line) * m
     # under a sail: the wall and roof the model painted; elsewhere the painting, freed of the sky that shines through
-    q = np.maximum(a, .08)[..., None]; own = np.clip((O - (1 - q) * B) / q, 0, 255); rgb = own * (1 - hm[..., None]) + F * hm[..., None]; a = a * (1 - hm) + np.maximum(core, line) * hm; lay[k] = (rgb, a * m)
+    q = np.maximum(a, .08)[..., None]; own = np.clip((O - (1 - q) * B) / q, 0, 255); rgb = own * (1 - hm[..., None]) + F * hm[..., None]; a = a * (1 - hm) + np.maximum(core, line) * hm
+    for x_, y_, u_, v_ in T.get('wipe', []): a[y_:v_, x_:u_] = 0
+    lay[k] = (rgb, a * m)
 # clouds in two sheets with their own colours; the sky below the far ones is smooth
 def cloud(line, up):
     x, y = np.array(line, float).T; Y = np.interp(np.arange(W), x * W, y * H).astype(np.float32); return np.clip((yy - Y[None]) / up, 0, 1)
@@ -70,7 +75,15 @@ J = dict(size=[W, H], order=order + ["sails", "props", "birds", "5-front"], note
 def piece(i, rgb, a, pad=3):
     y, x = np.where(a > .02); x0, y0, x1, y1 = max(x.min() - pad, 0), max(y.min() - pad, 0), min(x.max() + pad + 1, W), min(y.max() + pad + 1, H); c = np.dstack([np.clip(rgb, 0, 255), np.clip(a, 0, 1) * 255])[y0:y1, x0:x1]; Image.fromarray(c.round().astype(np.uint8)).save(f"{D}/{i}.webp", quality=92, alpha_quality=100, method=6, exact=True); return dict(id=i, x=round(x0 / W, 5), y=round(y0 / H, 5), w=round((x1 - x0) / W, 5), h=round((y1 - y0) / H, 5))
 for t in T["sails"]: J["sails"].append(dict(piece(t["id"], O, sails[t["id"]]), house=t["house"], line=[sh(p) for p in t["line"]]))
-for t in T["props"]: J["props"].append(dict(piece(t["id"], O, props[t["id"]]), house=t["house"], hub=sh(t["hub"]), r=round(t["r"] / W, 5)))
+# one propeller that turns true: a single painted blade and the hub, repeated round the centre, in the colours of the old blades
+def turner(t, k=4):
+    q = np.array(Image.open(f"{raw}/ws/prop.png").convert("RGB")).astype(np.float32); c = (417, 413); b = np.zeros(q.shape[:2], np.uint8); w0 = np.median(q[:60, 300:500].reshape(-1, 3), 0); m = (np.abs(cv2.GaussianBlur(q, (0, 0), .8) - cv2.GaussianBlur(np.broadcast_to(w0, q.shape).copy(), (0, 0), 1)).max(2) > 34).astype(np.uint8); y, x = np.mgrid[0:832, 0:832]; m &= ((np.abs(np.arctan2(x - c[0] - 8, c[1] - y)) < .42) & (y < c[1] - 20) & (y > 120)).astype(np.uint8); m = cv2.morphologyEx(cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((7, 7))), cv2.MORPH_OPEN, np.ones((5, 5))); n, l, st, _ = cv2.connectedComponentsWithStats(m); m = (l == 1 + st[1:, 4].argmax()).astype(np.uint8); cs, _ = cv2.findContours(m, 0, 2); m = cv2.erode(cv2.drawContours(np.zeros_like(m), cs, -1, 1, -1), np.ones((3, 3))).astype(np.float32)
+    hub = (np.hypot(x - c[0], y - c[1]) < 47).astype(np.float32); R = c[1] - np.where(m)[0].min(); s = t["r"] * k / R; r = int((t["r"] + 4) * k); size = 2 * r; ref = O[props[t["id"]] > .9]; target = np.median(ref, 0) * .88; blade = np.median(q[m > .5], 0); q2 = np.clip(q * (.25 + .75 * target / blade) - 4, 0, 255); q2 = q2 * (1 - hub[..., None]) + (q * .92) * hub[..., None]; out_ = np.zeros((size, size, 4), np.float32)
+    ax = np.degrees(np.arctan2(np.where(m)[1][np.where(m)[0] < c[1] - R * .8].mean() - c[0], R * .9)); N = t.get("n", 3)
+    for i in range(N + 1):
+        al = m if i < N else hub; A = cv2.getRotationMatrix2D((float(c[0]), float(c[1])), 0 if i == N else ax - t.get("turn", 0) - 360 / N * i, s); A[0, 2] += r - c[0]; A[1, 2] += r - c[1]; v = cv2.warpAffine(np.dstack([q2 * al[..., None], al * 255]), A, (size, size), flags=cv2.INTER_AREA); a = v[..., 3:] / 255; out_ = out_ * (1 - a) + v
+    z = cv2.resize(out_, (size // k, size // k), interpolation=cv2.INTER_AREA); a = z[..., 3:] / 255; z[..., :3] = np.clip(z[..., :3] / np.maximum(a, .02), 0, 255); Image.fromarray(np.clip(z, 0, 255).round().astype(np.uint8)).save(f"{D}/{t['id']}.webp", quality=94, alpha_quality=100, method=6, exact=True); g = z.shape[0] / 2; X, Y = t["hub"]; X, Y = round(X - g), round(Y - g); return dict(id=t["id"], x=round(X / W, 5), y=round(Y / H, 5), w=round(2 * g / W, 5), h=round(2 * g / H, 5), house=t["house"], hub=[round((X + g) / W, 5), round((Y + g) / H, 5)], r=round(t["r"] / W, 5))
+for t in T["props"]: J["props"].append(turner(t))
 for i, a in birds: J["birds"].append(piece(i, O, a))
 json.dump(J, open(f"{D}/points.json", "w"), indent=1)
 # put together again and compare
