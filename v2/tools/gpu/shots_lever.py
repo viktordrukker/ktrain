@@ -1,5 +1,6 @@
 """The lever: a stiff board on a log. Both ends turn by the same angle, so the long end goes far and the stone a little. Bolt and Pin do the work themselves."""
 import math
+import numpy as np
 from kit import *
 import alive, rig
 from rig import key, fall, settle, blink, walk
@@ -8,7 +9,15 @@ WOOD, LOG, GROUND = (196, 148, 96), (150, 104, 70), 610
 def yard0(): return part("lever/parts/yard").copy()
 def yard(t, k=0.):
     """the clearing in a light wind; k shifts the time so that the wind goes on from shot to shot"""
-    t += k; im = alive.sway(yard0(), lambda x, y: (alive.trees(t, x, y) if y < 520 else alive.grass(t, x, y, 640), 0)); im = alive.shade(im, t, .09); q = Ink(im, .9); alive.leaves(q, t); return q.done()
+    t += k; im = alive.sway(yard0(), lambda x, y: (-13 * max(0, min(1, (500 - y) / 420)) ** 1.2 * (alive.gust(t, x, .25) - .35) + .4 * alive.trees(t, x, y) if y < 520 else alive.blow(t, x, y, 640, 720, 11), 0)); im = alive.shade(im, t, .09); q = Ink(im, .9); alive.leaves(q, t); return q.done()
+def flurry(im, x, y, u, seed=1):
+    """the blow throws up a few leaves that lay in the grass; they hang in the air and sail away with the wind"""
+    if not 0 < u < 2.2: return im
+    r = np.random.default_rng(seed); k = Ink(im, min(1, (2.2 - u) / .5))
+    for i in range(6):
+        a, v = math.pi * (.15 + .7 * r.random()), 230 + 150 * r.random(); d = (1 - math.exp(-3 * u)) / 3; px, py = x + v * math.cos(a) * d * 1.5 + 34 * u * u, min(y, y - v * math.sin(a) * d * 1.3 + 34 * u * u); w = u * (4 + 3 * r.random()) + i; c, s, z = math.cos(w), math.sin(w) * .55, 8
+        k.poly([(px - z * c, py - z * s), (px - z * .3 * s, py + z * .55 * c), (px + z * c, py + z * s), (px + z * .3 * s, py - z * .55 * c)], ((206, 176, 92), (172, 184, 96), (214, 150, 84))[i % 3], w=1)
+    k.done(); return im
 @once
 def rock(h=210): return fit(sprite("lever/parts/rock"), h)
 def low(right, r=44): return math.asin(min(1, (2 * r) / right)) * .97                                       # the angle at which an end lies on the ground
@@ -85,7 +94,7 @@ def s_lift(t):
     else:
         sq = .20 * math.exp(-7 * (t - t1)) * min(1, (t - t1) / .1) + (.16 * math.exp(-6 * (t - t2)) * min(1, (t - t2) / .1) if t > t2 else 0); up = key(t, (t1, 1), (2.9, .75), (t2, .35), (3.8, .3), (4.2, 1)); w = 10 * math.sin(t * 6) * joy
         onboard(im, "bolt", t, D, px, a, B, {"_look": (-.75, key(t, (2.6, .8), (3.6, .1))), "_lid": max(blink(t, 4.4, 5.8), .15 * (1 - joy)), "_low": .36 * joy}, [("near", (-96 + w, -62 - 100 * up), -1), ("far", (96 + w, -62 - 100 * up), 1)], sq)
-        alive.puff(im, *ends(px, a1)(RR - 20, -8), t - t2, .9, seed=7)
+        alive.puff(im, *ends(px, a1)(RR - 20, -8), t - t2, .9, seed=7); flurry(im, *ends(px, a1)(RR - 20, -8), t - t2, 7)
     if t > t2 + .5:
         k = Ink(im, ease(t, t2 + .5, t2 + 1.2)); e = lambda d, q: ends(px, q)(d); xr = e(RR, a1)[0] + 34; k.arrow([(xr, e(RR, a0)[1]), (xr, e(RR, a1)[1] - 22)], (95, 143, 78), 7, 18); xl = e(-L, a1)[0] - 34; k.arrow([(xl, e(-L, a0)[1]), (xl, e(-L, a1)[1] + 18)], (190, 90, 60), 7, 18); k.done()
     return camera(im, 1.03)
@@ -112,7 +121,7 @@ def s_near(t):
         e = ends(px, a0)(D, 7); crouch = key(t, (2.6, 0), (2.9, 1), (t0, 0)); x, y = (1190, GROUND + 8) if t < t0 else jump(t, t0, t1, (1190, GROUND + 8), e, 55); air, lg = key(t, (t0, 0), (t0 + .15, 1)), key(t, (t0, 0), (t0 + .15, 1), (t1 - .2, 1), (t1, 0))
         who(im, "pin", x, y, G, {"_look": (-.85, key(t, (2.2, .6), (2.7, -.8), (3.7, .5))), "_lid": blink(t, 1.2), "leg0": .25 * lg, "leg1": -.25 * lg}, [("near", (x + 55 + 20 * air, y - 80 - 75 * air), -1), ("far", (x - 55 - 20 * air, y - 80 - 75 * air), 1)], GROUND + 8, sy=(1 - .16 * crouch) * breath(t), sx=1 + .09 * crouch, lean=a0 * .75 * air); alive.puff(im, 1190, GROUND + 8, t - t0, .5, seed=9)
     else:
-        sq = .15 * math.exp(-7 * (t - t1)) * min(1, (t - t1) / .1) + (.12 * math.exp(-6 * (t - t2)) * min(1, (t - t2) / .1) if t > t2 else 0); u = key(t, (t1, .8), (4.4, .3), (5.0, .2), (5.5, 1)); onboard(im, "pin", t, D, px, a, G, {"_look": (-.85, key(t, (4.0, .6), (5.0, .3))), "_lid": blink(t, 4.2, 6.0), "_low": .34 * joy}, [("near", (62 + 10 * u, -85 - 105 * u + 8 * w), -1), ("far", (-62 - 10 * u, -85 - 105 * u - 8 * w), 1)], sq); alive.puff(im, *ends(px, a1)(RR - 20, -8), t - t2, .9, seed=8)
+        sq = .15 * math.exp(-7 * (t - t1)) * min(1, (t - t1) / .1) + (.12 * math.exp(-6 * (t - t2)) * min(1, (t - t2) / .1) if t > t2 else 0); u = key(t, (t1, .8), (4.4, .3), (5.0, .2), (5.5, 1)); onboard(im, "pin", t, D, px, a, G, {"_look": (-.85, key(t, (4.0, .6), (5.0, .3))), "_lid": blink(t, 4.2, 6.0), "_low": .34 * joy}, [("near", (62 + 10 * u, -85 - 105 * u + 8 * w), -1), ("far", (-62 - 10 * u, -85 - 105 * u - 8 * w), 1)], sq); alive.puff(im, *ends(px, a1)(RR - 20, -8), t - t2, .9, seed=8); flurry(im, *ends(px, a1)(RR - 20, -8), t - t2, 8)
     who(im, "bolt", bx, GROUND - 6 - 6 * up * k, 158, {**{n: v * k for n, v in legs.items()}, "_look": (key(t, (2.3, -.8), (2.8, .8), (3.9, .8), (4.6, -.8)), key(t, (2.3, .2), (3.2, -.7), (4.6, 0))), "_lid": blink(t, 2.5, 5.6), "_low": .34 * joy}, hd, GROUND - 2, lean=-.13 * k, sy=breath(t))
     return camera(im, key(t, (0, 1.12), (2.3, 1.12), (3.0, 1.03)), key(t, (0, .56), (2.3, .52), (3.0, .5)), key(t, (0, .75), (2.3, .75), (3.0, .5)))
 def s_seesaw(t):

@@ -23,7 +23,7 @@ def over(a, b, x=0, y=0):
 def shrink(im, k): return pre(im.resize((im.width // k, im.height // k), Image.LANCZOS))
 def facing(p, dx, dy, c, r):
     """the features slide over the round head: it turns a little"""
-    if abs(dx) + abs(dy) < .05: return None
+    if abs(dx) + abs(dy) < .05: return p
     h, w = p.shape[:2]; y, x = np.mgrid[0:h, 0:w]; k = np.exp(-(((x - c[0]) / r[0]) ** 2 + ((y - c[1]) / r[1]) ** 2) ** 1.5); return warp(p, dx * k, dy * k)
 
 # ---------- the cub
@@ -172,7 +172,7 @@ def miss():
             c, s_ = math.cos(ch), math.sin(ch); mx, my, q = 641 + 2.6 * c, 134 + 2.4 * s_, 8 + 1.6 * c; d.line([P_(mx - q + 2 * q * i / 12, my + (1.8 + .8 * s_) * math.sin(math.pi * i / 12)) for i in range(13)], fill=lash, width=round(2.4 * k), joint="curve")
         elif oh > .03: d.ellipse([*P_(641 - 5 * (.6 + .4 * oh), 135 - 6.5 * oh), *P_(641 + 5 * (.6 + .4 * oh), 135 + 6.5 * oh)], fill=(150, 62, 60, 255), outline=lash, width=round(1.8 * k))
         elif op > .03: b = 3 + 11 * op; d.polygon([P_(628 + 26 * i / 16, 131 + 2.5 * math.sin(math.pi * i / 16)) for i in range(17)] + [P_(654 - 26 * i / 16, 131 + b * math.sin(math.pi * i / 16) ** .7) for i in range(17)], fill=(150, 58, 58, 255), outline=lash, width=round(1.8 * k)); b > 8 and d.ellipse([*P_(634, 131 + b * .6), *P_(648, 130.5 + b)], fill=(232, 132, 126, 255))
-        over(o, shrink(im, k)); o = facing(o, 9 * tn, 0, (641 - p.x, 108 - p.y), (44, 40)) if tn else o; return warp(o, hair * side, -abs(hair) * .15 * side) if abs(hair) > .1 else o
+        over(o, shrink(im, k)); o = facing(o, 9 * tn, 0, (641 - p.x, 108 - p.y), (44, 40)) if abs(9 * tn) > .06 else o; return warp(o, hair * side, -abs(hair) * .15 * side) if abs(hair) > .1 else o
     r.paint["head"] = face; r.paint["tail"] = lambda q, pose: cloth_(q, pose.get("_tail", 0), pose.get("_wave", 0), pose.get("_ph", 0)); return r
 def cloth_(p, dx, wave, ph): return rig.cloth(p, dx, 216, wave, ph) if abs(dx) + abs(wave) > .1 else p.a
 def sleeve(im, r, M, pose, n):

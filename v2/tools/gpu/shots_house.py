@@ -20,9 +20,13 @@ def cutout(im, area, dark=105, gaps=None, solid=None):
     if gaps is not None: f = ndimage.binary_fill_holes(f) & (sum(shape(im.size, g, .01) for g in gaps) < .5)
     if solid: f |= shape(im.size, solid, .01) > .5
     return np.dstack([a / 255, np.ones(a.shape[:2])]).astype("float32") * ndimage.gaussian_filter(f.astype("float32"), .6)[..., None]
-def lids(spots):
-    """Aya's eyes: skin comes down, the lash line goes with it"""
+def lids(spots, hair=None):
+    """Aya's eyes: skin comes down, the lash line goes with it. hair = (y where it begins to move, y of the tips, x of the face): the wind lifts the tips, the face stays"""
     def paint(p, pose):
+        a = closed(p, pose); g = pose.get("_hair", 0)
+        if not hair or abs(g) < .05: return a
+        y0, y1, xf = hair; h, w = a.shape[:2]; y, x = np.mgrid[0:h, 0:w].astype("float32"); q = np.clip((y + p.y - y0) / (y1 - y0), 0, 1) ** 1.6 * np.clip((xf - x - p.x) / 34, 0, 1); a = np.pad(a, ((0, 0), (0, 0), (0, 0))); return rig.warp(a, g * q + .22 * g * q * np.sin(pose.get("_phase", 0) + (x + p.x) / 22), -.25 * abs(g) * q)
+    def closed(p, pose):
         f = pose.get("_lid", 0)
         if f < .04: return p.a
         a = p.a; h, w = a.shape[:2]; k = 4; im = Image.new("RGBA", (w * k, h * k), (*SKIN, 0)); d = ImageDraw.Draw(im); f = min(1, f)
@@ -34,11 +38,19 @@ def lids(spots):
 def flat(a, poly, c, hole, w=0, seed=4):
     """paints the uncovered place with one even watercolour"""
     m = (shape(a.shape[1::-1], poly) * hole)[..., None]; v = 1 + .05 * (alive.spots(seed)[:a.shape[0], :a.shape[1]] - .5)[..., None]; q = np.dstack([np.broadcast_to(np.array(c, "float32") / 255, a.shape[:2] + (3,)) * v, np.ones(a.shape[:2])]).astype("float32"); return a * (1 - m) + q * m
-def puppet(body, head, hd, neck, arm, spots, anchor, height, scarf=None, behind=False):
+def puppet(body, head, hd, neck, arm, spots, anchor, height, scarf=None, behind=False, hair=None, coat=None):
     """arm = (shoulder, elbow, hand, picture of the upper part, picture of the lower part); the body is already without holes"""
     A, E, Hn, up, fo = arm; r = Rig(anchor, height); parts = [("body", body, anchor, None)] + ([("scarf", scarf[1], scarf[0], "body")] if scarf else []) + [("head", hd, neck, "body")]; arms = [("up", up, A, "body"), ("fo", fo, E, "up")]
     for q in (arms + parts if behind else parts + arms): r.add(*q)
-    r.p["up"].parent = "body"; r.arms["arm"] = ("up", "fo", Hn); r.paint["head"] = lids(spots); return r
+    r.p["up"].parent = "body"; r.arms["arm"] = ("up", "fo", Hn); r.paint["head"] = lids(spots, hair)
+    if coat: r.paint["body"] = lambda p, pose: billow(p, pose, *coat)
+    if scarf: r.paint["scarf"] = lambda p, pose: rig.cloth(p, pose.get("_tail", 0), scarf[0][1] + 20, 2.2 * min(1, abs(pose.get("_tail", 0)) / 6), pose.get("_phase", 0))
+    return r
+def billow(p, pose, y0, y1, xb):
+    """the back of the coat fills with air: only the edge moves"""
+    g = pose.get("_coat", 0)
+    if abs(g) < .05: return p.a
+    h, w = p.a.shape[:2]; y, x = np.mgrid[0:h, 0:w].astype("float32"); q = np.clip((y + p.y - y0) / (y1 - y0), 0, 1); return rig.warp(p.a, -g * np.sin(math.pi * q ** 1.5) * np.clip((xb - x - p.x) / 40, 0, 1))
 def behead(a, head, neck, c, xs):
     """cuts the head off; under it the scarf goes on for a few pixels"""
     n = a.shape[1::-1]; mh = shape(n, head); hd = a * mh[..., None]; b = a * (1 - ndimage.grey_dilation(mh, 3))[..., None]; k = ndimage.binary_dilation((a[..., 3] > .5) & (mh < .02), iterations=13) & (mh > 0); k[:int(neck[1]) - 40] = 0; k[:, :xs[0]] = 0; k[:, xs[1]:] = 0; band = ndimage.gaussian_filter(k.astype("float32"), .6) * a[..., 3]; return flat(b, [(0, 0), (W, 0), (W, H), (0, H)], c, band), hd
@@ -53,7 +65,7 @@ def kneel():
     hole = ndimage.grey_dilation(np.minimum(1, mf + mu), 9); knee = shape(n, [(462, 484), (482, 495), (520, 509), (560, 528), (582, 545), (596, 566), (597, 600), (520, 620), (470, 560)]); body = a * (1 - hole * (1 - knee))[..., None]; body = flat(body, [(0, 0), (W, 0), (W, H), (0, H)], (58, 86, 78), hole * knee); body = stroke(body, [(474, 490), (520, 509), (560, 528), (581, 545)], 2.6)
     body = flat(body, [(462, 296), (499, 296), (500, 316), (497, 388), (501, 440), (505, 480), (507, 508), (456, 508)], (204, 160, 70), 1 - body[..., 3]); body = flat(body, [(484, 318), (500, 316), (497, 388), (501, 440), (505, 480), (507, 508), (488, 508), (484, 440)], (222, 180, 88), (np.abs(body[..., :3] * 255 - np.array([204, 160, 70])).max(-1) < 14) * 1.); body = stroke(body, [(499, 300), (500, 318), (497, 388), (501, 438), (505, 480), (506, 503)], 2.4) * 1.
     head = [(340, 200), (335, 170), (345, 135), (375, 75), (455, 40), (540, 65), (585, 150), (580, 220), (556, 290), (505, 263), (485, 273), (468, 268), (443, 245), (425, 240), (398, 236), (372, 222), (352, 203)]; body, hd = behead(body, head, (440, 250), WOOL, (358, 500)); body = flat(body, [(412, 215), (440, 225), (462, 262), (448, 262), (424, 242)], (232, 178, 156), shape(n, head) * (body[..., 3] > .3))
-    return puppet(body, None, hd, (440, 250), ((488, 326), (490, 435), (560, 535), up, fo), [(484, 196, 19, 15.5, .02), (533, 203, 9.5, 14, .10)], (400, 640), 600, behind=True)
+    return puppet(body, None, hd, (440, 250), ((488, 326), (490, 435), (560, 535), up, fo), [(484, 196, 19, 15.5, .02), (533, 203, 9.5, 14, .10)], (400, 640), 600, behind=True, hair=(130, 270, 455))
 @once
 def aya():
     """Aya on her feet, turned to the right"""
@@ -64,15 +76,18 @@ def aya():
     body = flat(body, [(574, 190), (680, 190), (680, 372), (574, 372)], COAT, hole); body = flat(body, [(560, 371), (680, 371), (680, 388), (560, 388)], (212, 164, 84), hole); body = flat(body, [(560, 387), (680, 387), (680, 440), (560, 440)], TROUSER, hole)
     body = stroke(body, [(578, 228), (577, 262), (578, 300), (577, 318), (570, 342), (562, 372)]); body = stroke(body, [(567, 369), (600, 372), (636, 371), (678, 371)], 2); body = stroke(body, [(567, 383), (600, 387), (640, 389), (678, 388)], 2.4); body = stroke(body, [(668, 225), (674, 262), (678, 330), (678, 420)], 2.4)
     head = [(538, 159), (536, 90), (565, 35), (615, 8), (670, 22), (704, 70), (702, 90), (696, 125), (696, 166), (672, 166), (650, 160), (643, 171), (625, 160), (560, 159)]; body, hd = behead(body, head, (632, 164), WOOL, (574, 666))
-    return puppet(body, None, hd, (632, 164), ((605, 226), (605, 306), (622, 418), up, fo), [(653.5, 99, 11.5, 12.5, .0), (681, 100, 4, 11, .0)], (632, 712), 700, scarf=((672, 222), sf))
+    return puppet(body, None, hd, (632, 164), ((605, 226), (605, 306), (622, 418), up, fo), [(653.5, 99, 11.5, 12.5, .0), (681, 100, 4, 11, .0)], (632, 712), 700, scarf=((672, 222), sf), hair=(70, 168, 640), coat=(240, 384, 600))
 def girl(im, x, foot, h, pose=None, hand=None, bend=-1, shade=True, **k):
-    r = aya(); pose = pose or {}; shade and shadow(im, x, foot, h * .17, 7, .24); M = r.root(x, foot, h, **k)
+    r = aya(); pose = dict(pose or {}); w = pose.pop("wind", None)
+    if w is not None:                                                                                       # one wind for the whole picture: hair answers first, then the coat, the scarf comes last and swings over
+        f = -1 if k.get("flip") else 1; pose["_hair"] = f * 9 * (alive.gust(w, x, .1) - .3); pose["_coat"] = 6 * (alive.gust(w, x, .2) - .2); q = alive.follow(lambda v: alive.gust(v, x, .15), w, 7, .28) - .3; pose["scarf"] = -f * .16 * q; pose["_tail"] = f * 20 * q; pose["_phase"] = w * 6
+    shade and shadow(im, x, foot, h * .17, 7, .24); M = r.root(x, foot, h, **k)
     if hand: pose = r.reach(M, pose, "arm", hand, bend)
     return r.draw(im, M, pose)
 def arm(x, foot, h, ang, ext=.94, flip=False):
     """where the hand is when the arm points by ang degrees: -90 down, 0 forward, 60 up"""
     z = h / 700; f = -1 if flip else 1; l = 192 * z * ext; a = math.radians(ang); return x + f * (-27 * z + l * math.cos(a)), foot - 486 * z - l * math.sin(a)
-def life(t, look=0., wind=1.): return {"head": look + .018 * math.sin(t * 1.1), "scarf": wind * (.035 * math.sin(t * 1.7) + .015 * math.sin(t * 3.1 + 1))}
+def life(t, look=0., wind=1.): return {"head": look + .018 * math.sin(t * 1.1), "wind": t * wind}
 
 # ---------- the toy house and its mud
 @once
@@ -91,12 +106,12 @@ def bumps():
     top = [(792, 592), (812, 586), (830, 600), (850, 620), (866, 611), (890, 617), (900, 628), (935, 630), (965, 627), (985, 615), (1010, 608), (1060, 619), (1080, 604), (1100, 600), (1116, 610), (1136, 628)]; a = pre(part("house/parts/tilt").convert("RGB")); m = shape((W, H), top + [(1150, 640), (1120, 668), (820, 662), (780, 640), (770, 610)], 1); y = np.arange(H)[:, None]; x = np.arange(W)[None]; m = m * np.clip((664 - y) / 24, 0, 1) * np.clip((x - 772) / 22, 0, 1) * np.clip((1148 - x) / 24, 0, 1); return a * m[..., None], top
 def tilt_scene(t):
     """Aya puts the toy house on the mud, lets it go; it slowly leans over and sinks"""
-    a0 = 1.9; q = key(t, (a0 + .3, 0), (a0 + 1.9, 1)); k = q ** 1.6; an = math.radians(24) * k + settle(t, a0 + 1.85, .02, 1.6); im = alive.sway(part("house/parts/clean").convert("RGB"), lambda x, y: (alive.grass(t, x, y, 560, 3.5) if (x < 600 or x > 1240) else 0, 0)); im = sky_clean()(im, t); im = alive.shade(im, t, .09, top=320)
+    a0 = 1.9; q = key(t, (a0 + .3, 0), (a0 + 1.9, 1)); k = q ** 1.6; an = math.radians(24) * k + settle(t, a0 + 1.85, .02, 1.6); im = alive.sway(part("house/parts/clean").convert("RGB"), lambda x, y: (alive.blow(t, x, y, 560, 720, 8) * min(1, max(0, (640 - x) / 80, (x - 1200) / 60)), 0)); im = sky_clean()(im, t); im = alive.shade(im, t, .09, top=320)
     dy = -fall(t, .1, .9, 46, .0) + 0 * k; clean = im.copy(); lay(im, toy(), T(950, 620 + dy) @ R(an) @ T(-950, -620)); b, top = bumps(); flat = lambda x: 640 + 8 * math.sin((x - 797) / 60) * 0 - (x - 797) * .05; edge = [(x, flat(x) * (1 - k) + y * k + 3) for x, y in top]
     m = shape((W, H), [(760, 640), *edge, (1170, 640), (1170, 719), (760, 719)], 1.); s = np.asarray(clean.convert("RGB"), "float32"); d = np.asarray(im.convert("RGB"), "float32"); d = d + (s - d) * m[..., None]; im = Image.fromarray(d.clip(0, 255).astype("uint8")).convert("RGBA"); lay(im, b * ease(k, .1, .6), T(0, (1 - k) * 14))
     z = Ink(im, .8 * min(1, max(0, (t - .9) / .3)) * (1 - ease(t, 1.7, 2.3)));
     for i in (0, 1): z.line([(950 + (175 + 26 * i + 22 * (t - .9)) * math.cos(u), 640 + (24 + 5 * i) * math.sin(u)) for u in np.linspace(.35, 2.8, 24)], (120, 100, 84), 2)
-    z.done(); r = kneel(); hold = key(t, (0, 1), (1.7, 1), (2.5, 0)); sad = key(t, (3.0, 0), (4.0, 1)); M = r.root(505, 660, 600, lean=.05 * hold + .012 * math.sin(t * .9), sy=1 + .006 * math.sin(t * 2.6)); pose = {"head": .065 * key(t, (1.9, 0), (3.6, 1)) - .03 * hold + .015 * math.sin(t * 1.2), "_lid": blink(t, 1.2, 2.75, 4.7)}; g = at(T(950, 620 + dy) @ R(an) @ T(-950, -620), (797, 500)); 
+    z.done(); r = kneel(); hold = key(t, (0, 1), (1.7, 1), (2.5, 0)); sad = key(t, (3.0, 0), (4.0, 1)); M = r.root(505, 660, 600, lean=.05 * hold + .012 * math.sin(t * .9), sy=1 + .006 * math.sin(t * 2.6)); pose = {"head": .065 * key(t, (1.9, 0), (3.6, 1)) - .03 * hold + .015 * math.sin(t * 1.2), "_lid": blink(t, 1.2, 2.75, 4.7), "_hair": 11 * (alive.gust(t, 490, .1) - .3), "_phase": t * 6}; g = at(T(950, 620 + dy) @ R(an) @ T(-950, -620), (797, 500)); 
     if hold > 0: far = r.reach(M, pose, "arm", (g[0] + 6, g[1]), 1); pose = {**pose, "up": far["up"] * hold, "fo": far["fo"] * hold}
     shadow(im, 490, 652, 260, 10, .20); r.draw(im, M, pose); zoom = key(t, (2.6, 1.04), (4.6, 1.42)); return camera(im, zoom, key(t, (2.6, .5), (4.6, .57)), key(t, (2.6, .5), (4.6, .42)))
 @once
@@ -110,12 +125,23 @@ def digger():
     g = np.asarray(part("house/parts/digger").convert("RGB")).min(-1) < 225; q = pre(sc.sprite("house/parts/digger", ((720, 330), (900, 330), (780, 145), (832, 150), (822, 158), (952, 310), (962, 345), (985, 398), (975, 385)))); a = np.zeros((H, W, 4), "float32"); ys, xs = np.where(q[..., 3] > .5); y, x = np.where(g.any(1))[0][0] - ys.min(), np.where(g.any(0))[0][0] - xs.min(); a[y:y + q.shape[0], x:x + q.shape[1]] = q; n = (W, H); a *= (1 - ((a[..., :3].min(-1) > .93) & (np.arange(W)[None] > 700)))[..., None]
     boom = [(488, 332), (545, 235), (575, 185), (600, 160), (640, 146), (672, 140), (700, 158), (840, 172), (872, 180), (886, 192), (888, 212), (874, 226), (845, 234), (700, 238), (668, 250), (640, 300), (625, 330), (585, 385), (560, 378), (545, 365)]; stick = [(832, 98), (846, 90), (872, 102), (888, 124), (930, 196), (950, 204), (956, 222), (1000, 330), (1002, 346), (1022, 392), (1024, 410), (1006, 420), (978, 428), (972, 452), (956, 458), (946, 440), (930, 400), (842, 240), (838, 180), (840, 130)]
     bucket = [(948, 436), (980, 424), (1006, 412), (1024, 402), (1028, 418), (1024, 452), (1072, 480), (1160, 600), (1160, 625), (1040, 625), (985, 600), (950, 570), (944, 520), (958, 500), (946, 480)]; cyl = [(676, 138), (800, 96), (900, 82), (838, 118), (812, 126), (700, 160)]
-    mb, ms, mk, mc = (shape(n, v) for v in (boom, stick, bucket, cyl)); r = Rig((530, 640), 540); up = np.arange(H)[:, None] < 459; body = a * ((1 - np.clip(ndimage.grey_dilation(mb + ms + mk + mc, 3), 0, 1)) * (((np.arange(W)[None] < 668) & ~((np.arange(W)[None] > 634) & (np.arange(H)[:, None] < 158))) | ((np.arange(H)[:, None] > 455) & (np.arange(W)[None] < 800))))[..., None]; body = flat(body, [(478, 166), (632, 164), (640, 230), (648, 250), (630, 285), (604, 316), (598, 340), (585, 386), (560, 372), (478, 330)], (206, 214, 214), 1 - body[..., 3]); body = stroke(body, [(488, 334), (560, 370), (604, 392)], 3); body = stroke(body, [(632, 164), (640, 230), (647, 248)], 3)
+    mb, ms, mk, mc = (shape(n, v) for v in (boom, stick, bucket, cyl)); r = Rig((530, 640), 540); up = np.arange(H)[:, None] < 459; body = a * ((1 - np.clip(ndimage.grey_dilation(mb + ms + mk + mc, 3), 0, 1)) * (((np.arange(W)[None] < 668) & ~((np.arange(W)[None] > 634) & (np.arange(H)[:, None] < 158))) | ((np.arange(H)[:, None] > 455) & (np.arange(W)[None] < 800))))[..., None]; body = flat(body, [(478, 166), (632, 164), (640, 230), (648, 250), (630, 285), (604, 316), (598, 340), (585, 386), (560, 372), (478, 330)], (206, 214, 214), 1 - body[..., 3]); body = stroke(body, [(488, 334), (560, 370), (604, 392)], 3); body = stroke(body, [(632, 164), (640, 230), (647, 248), (630, 285), (606, 316), (599, 340), (586, 386)], 3)
     r.add("under", body * (1 - up)[..., None], (530, 640)); r.add("body", body * up[..., None], (475, 458)); r.add("stick", a * ms[..., None], (872, 203), "boom"); r.add("bucket", a * mk[..., None], (965, 443), "stick"); r.add("boom", a * (mb * (1 - mc))[..., None], (560, 345), "body"); return r
+def facing(im, M, c, load, z):
+    """the moment when the excavator looks at us: drawn anew from the front, with the same colours. c from -.4 to .4: where the boom points"""
+    k = Ink(im); P = lambda *q: [at(M, (475 + u, v)) for u, v in q]; Y, Y2, G_, B = (255, 226, 142), (244, 200, 112), (216, 224, 224), (206, 176, 158); d = 150 * c; w = 3 * z
+    k.poly(P((-136, 368), (136, 368), (142, 384), (142, 452), (132, 462), (-132, 462), (-142, 452), (-142, 384)), Y, w=w).poly(P((-142, 440), (142, 440), (142, 452), (132, 462), (-132, 462), (-142, 452)), Y2, w=w * .7)
+    k.poly(P((-118, 168), (30, 168), (36, 372), (-124, 372)), G_, w=w).poly(P((-104, 184), (18, 184), (22, 330), (-108, 330)), (190, 220, 232), w=w * .7).line(P((-84, 300), (-44, 204)), (236, 246, 248), 3 * z).line(P((-60, 306), (-26, 224)), (236, 246, 248), 2 * z)
+    k.poly(P((44, 392), (100, 392), (92 + d * .5, 150), (48 + d * .5, 150)), Y, w=w).poly(P((50 + d * .5, 104), (88 + d * .5, 104), (92 + d, 440), (44 + d, 440)), Y, w=w).line(P((69 + d * .5, 128), (68 + d, 420)), (150, 140, 120), 7 * z)
+    if load > .02: k.poly(P((20 + d, 470), (44 + d, 470 - 26 * load), (94 + d, 470 - 30 * load), (118 + d, 470)), SOIL, w=1.6)
+    k.poly(P((8 + d, 462), (130 + d, 462), (122 + d, 580), (16 + d, 580)), B, w=w); [k.poly(P((u + d, 578), (u + 15 + d, 578), (u + 11 + d, 602), (u + 4 + d, 602)), (150, 128, 116), w=w * .6) for u in (20, 48, 76, 104)]; k.done(); return at(M, (545 + d, 600))
 def dig(im, x, foot, h, boom=0, stick=0, bucket=0, turn=1., load=0, shake=0):
-    """turn from 1 to -1: the cabin turns to the other side; load: how much soil is in the bucket. Returns the place of the bucket teeth"""
-    r = digger(); M = r.root(x, foot, h); shadow(im, x - 8 * h / 540, foot, h * .52, 9, .28); r.draw(im, M, {}, only=("under",)); t = turn if abs(turn) > .06 else math.copysign(.06, turn); pose = {"body": (shake, 0, 0, t, 1), "boom": boom, "stick": stick, "bucket": bucket}
-    r.draw(im, M, pose, only=("body", "stick"))
+    """turn from 1 to -1: the upper part turns to the other side. The cabin is a box, so it never gets thin: its two sides change into each other while the boom points at us.
+    load: how much soil is in the bucket. Returns the place of the bucket teeth"""
+    r = digger(); M = r.root(x, foot, h); shadow(im, x - 8 * h / 540, foot, h * .52, 9, .28); r.draw(im, M, {}, only=("under",)); c = math.sin(math.pi / 2 * max(-1, min(1, turn))); pose = {"body": (shake, 0, 0, math.copysign(.66 + .34 * abs(c), c), 1)}
+    if abs(c) < .40: return facing(im, M, c, load, h / 540)
+    r.draw(im, M, pose, only=("body",)); near = 1 - abs(c); pose = {"body": (shake, 0, 10 * near, c, 1 + .06 * near), "boom": boom, "stick": stick, "bucket": bucket}
+    r.draw(im, M, pose, only=("stick",))
     if load > .02: K = r.mat(M, pose, "bucket"); k = Ink(im); k.poly([at(K, p) for p in ((1052, 480), (1080, 470 - 26 * load), (1112, 505 - 34 * load), (1150, 560 - 22 * load), (1148, 604), (1080, 560))], (128, 92, 66), w=1.6); k.done()
     r.draw(im, M, pose, only=("bucket", "boom")); B, K = r.mat(M, pose, "boom"), r.mat(M, pose, "stick"); p, q = at(B, (676, 151)), at(K, (850, 114)); z = h / 540; k = Ink(im); m = (p[0] + (q[0] - p[0]) * .68, p[1] + (q[1] - p[1]) * .68); k.tube([p, q], (196, 200, 202), 9 * z).tube([p, m], (242, 200, 110), 19 * z).circle(*q, 9 * z, (150, 140, 120), w=1.2); k.done(); return at(r.mat(M, pose, "bucket"), (1140, 610))
 
@@ -124,26 +150,26 @@ def dig(im, x, foot, h, boom=0, stick=0, bucket=0, turn=1., load=0, shake=0):
 def sky(): return alive.moving_sky(sc.plate(), 150)
 def scene(t, bird=None, warm=None, **k):
     """the place where the house is built, with sailing clouds and their shadows"""
-    im = sky()(sc.plate().copy(), t); im = alive.shade(im, t, .08, top=300)
+    band = {500: 1., 540: 1.}; im = alive.sway(sc.plate().copy(), lambda x, y: (-6.5 * band.get(y, 0) * (alive.gust(t, x) - .25) * (1 if y < 520 else min(1, max(0, PX - 20 - x, x - PX - PW - 20) / 60)), 0), 20, (0, 480, W, 580)); im = sky()(im, t); im = alive.shade(im, t, .08, top=300)
     if bird: q = Ink(im, .9); alive.bird(q, *bird(t), t, glide=(t % 2.2) > 1.3); q.done()
-    return sc.build(bg=im, **k)
+    q = Ink(im, .9); alive.leaves(q, t + 9, 3, 8, area=(0, 60, W, 470)); q.done(); return sc.build(bg=im, **k)
 def dust(im, xs, y, u, s=.6): [alive.puff(im, x, y, u, s, seed=i + 2) for i, x in enumerate(xs)]; return im
 GX = PX + 176                                                                                               # to the right of it the pit is ready
 SOIL = (128, 92, 66)
 def pit_scene(t):
     """the excavator takes the last soil out of the pit, two scoops; Aya waves to it"""
-    n = 0 if t < 2.35 else 1; u = t - 2.35 * n - .15; done = [key(t, (.75, 0), (1.25, .5)), key(t, (3.1, .5), (3.6, 1))][n]; im = scene(t + 4, pit=1.); depth = PB - 534; pl = sc.plate(); x1 = GX; cut = 534 + round(depth * done)
+    n = 0 if t < 2.85 else 1; u = t - 2.85 * n - .15; done = [key(t, (.75, 0), (1.25, .5)), key(t, (3.6, .5), (4.1, 1))][n]; im = scene(t + 4, pit=1.); depth = PB - 534; pl = sc.plate(); x1 = GX; cut = 534 + round(depth * done)
     if done < 1: q = pl.crop((PX, 534, x1, PB + 2)).crop((0, cut - 534, x1 - PX, PB + 2 - 534)); im.paste(q, (PX, cut)); d = ImageDraw.Draw(im); d.line([(PX, cut), (x1, cut), (x1, PB)], fill=INK, width=2)
-    sc.heap(im, .55 + .2 * key(t, (2.0, 0), (2.4, 1)) + .2 * key(t, (4.35, 0), (4.75, 1)), 84); D = 200; deep = [.20, .42][n]
-    boom = key(u, (0, -.18), (.55, .10 + deep), (1.1, -.16 + deep * .3), (1.4, -.26), (1.85, -.22), (2.19, -.18)); stick = key(u, (0, -.34), (.55, -.10), (1.1, .30), (1.4, .52), (1.85, .46), (2.19, -.34)); bucket = key(u, (0, -.1), (.55, .1), (1.1, .75), (1.6, .75), (1.85, -.6), (2.19, -.1)); turn = key(u, (1.28, 1), (1.6, -1), (1.86, -1), (2.19, 1)); load = key(u, (.6, 0), (1.1, 1), (1.64, 1), (1.84, 0))
+    sc.heap(im, .55 + .2 * key(t, (2.25, 0), (2.65, 1)) + .2 * key(t, (5.1, 0), (5.5, 1)), 84); D = 200; deep = [.20, .42][n]
+    boom = key(u, (0, -.18), (.55, .10 + deep), (1.1, -.16 + deep * .3), (1.4, -.26), (2.1, -.22), (2.69, -.18)); stick = key(u, (0, -.34), (.55, -.10), (1.1, .30), (1.4, .52), (2.1, .46), (2.69, -.34)); bucket = key(u, (0, -.1), (.55, .1), (1.1, .75), (1.86, .75), (2.1, -.6), (2.69, -.1)); turn = key(u, (1.2, 1), (1.88, -1), (2.08, -1), (2.69, 1)); load = key(u, (.6, 0), (1.1, 1), (1.9, 1), (2.1, 0))
     tip = dig(im, 256, 541, D, boom, stick, bucket, turn, load, .006 * math.sin(t * 31) * (.5 < u < 1.1))
-    alive.puff(im, tip[0], tip[1], u - .55, .5, SOIL, seed=3 + n); alive.puff(im, 84, 500, u - 1.85, .75, SOIL, seed=5 + n)
-    if 1.62 < u < 2.2:
+    alive.puff(im, tip[0], tip[1], u - .55, .5, SOIL, seed=3 + n); alive.puff(im, 84, 500, u - 2.1, .75, SOIL, seed=5 + n)
+    if 1.88 < u < 2.46:
         q = Ink(im)
-        for i in range(9): g = u - 1.64 - i * .025; y = 478 + 520 * g * g; (g > 0 and y < 508) and q.circle(84 + 9 * (i % 5 - 2) + 4 * math.sin(i * 7), y, 4 + i % 3, SOIL, w=1)
+        for i in range(9): g = u - 1.9 - i * .025; y = 478 + 520 * g * g; (g > 0 and y < 508) and q.circle(84 + 9 * (i % 5 - 2) + 4 * math.sin(i * 7), y, 4 + i % 3, SOIL, w=1)
         q.done()
-    w = key(t, (.5, 0), (1.1, 1), (4.6, 1), (5.2, .8)); s = math.sin(t * 6.2); girl(im, 1090, 547, 250, {**life(t, .02 - .05 * w), "_lid": blink(t, 1.6, 4.1)}, arm(1090, 547, 250, -84 + 122 * w + 15 * s * w, .99, True), 1, flip=True, lean=.012 * s * w, sy=1 + .005 * math.sin(t * 2.4))
-    return camera(im, key(t, (0, 1.03), (4.7, 1.03), (6, 1.07)), key(t, (0, .5), (6, .52)), .6)
+    w = key(t, (.5, 0), (1.1, 1), (5.6, 1), (6.2, .8)); s = math.sin(t * 6.2); girl(im, 1090, 547, 250, {**life(t, .02 - .05 * w), "_lid": blink(t, 1.6, 4.1, 5.9)}, arm(1090, 547, 250, -84 + 122 * w + 15 * s * w, .99, True), 1, flip=True, lean=.012 * s * w, sy=1 + .005 * math.sin(t * 2.4))
+    return camera(im, key(t, (0, 1.03), (5.6, 1.03), (7, 1.07)), key(t, (0, .5), (6, .52)), .6)
 def base_scene(t):
     """grey concrete flows into the pit and becomes the foundation"""
     k = key(t, (.7, 0), (3.6, 1)); im = scene(t + 9, base=min(k, .9999)); g = key(t, (3.65, 0), (4.4, 1)); im = Image.blend(im, scene(t + 9, base=1), g) if g > 0 else im; level = FB - (FB - TOP) * k; q = Ink(im); fx = 700
