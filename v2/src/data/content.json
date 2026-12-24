@@ -3120,6 +3120,16 @@
       "Это буква А. Вот её место.",
       "Дверь узнала хозяйку. Вернём все буквы?"
      ]
+    },
+    "story-3-end": {
+     "title": "Город поёт",
+     "shots": [
+      "Буквы вернулись домой.",
+      "Город снова поёт!",
+      "А — это Айя. Она прочла своё имя.",
+      "Мама пела у окна. Это третья нота.",
+      "Большие часы стоят. Здесь всегда вечер."
+     ]
     }
    }
   },
@@ -6047,6 +6057,16 @@
       "Aya picked up a letter. It is warm!",
       "This is the letter A. Here is its place.",
       "The door knows its owner. Shall we return every letter?"
+     ]
+    },
+    "story-3-end": {
+     "title": "The city sings",
+     "shots": [
+      "The letters came home.",
+      "The city sings again!",
+      "A is for Aya. She read her name.",
+      "Mama sang at the window. The third note.",
+      "The big clock has stopped. It is always evening."
      ]
     }
    }
@@ -9039,6 +9059,16 @@
       "Aya harfni koʻtardi. U iliq ekan!",
       "Bu A harfi. Mana uning joyi.",
       "Eshik egasini tanidi. Hamma harfni qaytaramizmi?"
+     ]
+    },
+    "story-3-end": {
+     "title": "Shahar kuylaydi",
+     "shots": [
+      "Harflar uyiga qaytdi.",
+      "Shahar yana kuylaydi!",
+      "A — bu Aya. U oʻz ismini oʻqidi.",
+      "Oyisi deraza oldida kuylardi. Bu uchinchi nota.",
+      "Katta soat toʻxtagan. Bu yerda doim oqshom."
      ]
     }
    }
@@ -13608,6 +13638,13 @@
    16.25,
    23.75,
    30.75
+  ],
+  "story-3-end": [
+   0,
+   8.25,
+   15.75,
+   23.25,
+   31.25
   ]
  }
 }
