@@ -14,3 +14,4 @@ story-2-open
 story-2-end
 story-3-open
 story-3-end
+story-4-open

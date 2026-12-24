@@ -1,0 +1,53 @@
+{
+  "id": "story-4-open",
+  "title": {
+    "ru": "Часы стоят",
+    "en": "The clock has stopped",
+    "uz": "Soat toʻxtagan"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "sun",
+      "sec": 7,
+      "ru": "Стрелки замерли. Солнце никак не зайдёт.",
+      "en": "The hands are still. The sun cannot set.",
+      "uz": "Millar qotib qolgan. Quyosh botolmayapti.",
+      "at": 0
+    },
+    {
+      "id": "room",
+      "sec": 8,
+      "ru": "Болт и Пин чинят часы. Нужен большой ключ.",
+      "en": "Bolt and Pin mend the clock. They need a big key.",
+      "uz": "Bolt va Pin soatni tuzatyapti. Katta kalit kerak.",
+      "at": 7.25
+    },
+    {
+      "id": "ask",
+      "sec": 7,
+      "ru": "Тук, принеси большой ключ!",
+      "en": "Tuk, bring a big key!",
+      "uz": "Tuk, katta kalitni olib kel!",
+      "at": 15.25
+    },
+    {
+      "id": "key",
+      "sec": 8.5,
+      "ru": "Большой ключ! Только от двери.",
+      "en": "A big key! But it is for a door.",
+      "uz": "Katta kalit! Lekin u eshikniki.",
+      "at": 22.25
+    },
+    {
+      "id": "exact",
+      "sec": 8.5,
+      "ru": "Тук делает ровно то, что сказали.",
+      "en": "Tuk does exactly what he is told.",
+      "uz": "Tuk aytilganini aynan bajaradi.",
+      "at": 30.75
+    }
+  ],
+  "sec": 39.0
+}
