@@ -15,3 +15,4 @@ story-2-end
 story-3-open
 story-3-end
 story-4-open
+story-4-end
