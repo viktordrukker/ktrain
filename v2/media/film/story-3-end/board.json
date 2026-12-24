@@ -1,0 +1,53 @@
+{
+  "id": "story-3-end",
+  "title": {
+    "ru": "Город поёт",
+    "en": "The city sings",
+    "uz": "Shahar kuylaydi"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "home",
+      "sec": 8,
+      "ru": "Буквы вернулись домой.",
+      "en": "The letters came home.",
+      "uz": "Harflar uyiga qaytdi.",
+      "at": 0
+    },
+    {
+      "id": "sing",
+      "sec": 7.5,
+      "ru": "Город снова поёт!",
+      "en": "The city sings again!",
+      "uz": "Shahar yana kuylaydi!",
+      "at": 8.25
+    },
+    {
+      "id": "name",
+      "sec": 7.5,
+      "ru": "А — это Айя. Она прочла своё имя.",
+      "en": "A is for Aya. She read her name.",
+      "uz": "A — bu Aya. U oʻz ismini oʻqidi.",
+      "at": 15.75
+    },
+    {
+      "id": "lullaby",
+      "sec": 8,
+      "ru": "Мама пела у окна. Это третья нота.",
+      "en": "Mama sang at the window. The third note.",
+      "uz": "Oyisi deraza oldida kuylardi. Bu uchinchi nota.",
+      "at": 23.25
+    },
+    {
+      "id": "tower",
+      "sec": 7.5,
+      "ru": "Большие часы стоят. Здесь всегда вечер.",
+      "en": "The big clock has stopped. It is always evening.",
+      "uz": "Katta soat toʻxtagan. Bu yerda doim oqshom.",
+      "at": 31.25
+    }
+  ],
+  "sec": 38.5
+}

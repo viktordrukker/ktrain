@@ -133,7 +133,7 @@ def fall(y0, y1, u):
     """height and moments of a falling letter: down, one low jump, it lies"""
     T1 = math.sqrt(2 * (y1 - y0) / G); v = .26 * G * T1; T2 = 2 * v / G
     return (y0 + G * u * u / 2, 0.) if u < T1 else (y1 - v * (u - T1) + G * (u - T1) ** 2 / 2, (u - T1) / T2) if u < T1 + T2 else (y1, 1.)
-def s_city(t):
+def s_city(t, fly=None):
     """the crane comes down to a city at night. On the signs the letters get loose and fall on the stones one by one"""
     d = ease(t, 0, 2.4); z = 1 + .05 * ease(t, 1.5, 8); w, h = 1500 / z, 843.75 / z; x0, y0 = 960 - w / 2, (1080 - h) * (.0 + .72 * d); a = part(F + "street").convert("RGB"); s = 1500 / w; f = lambda x, y: ((x - 640) * z + 640, (y - 360) * z + 360 + (1 - d) * 170); im = a.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + w, y0 + h)).convert("RGBA"); im = fog(im, t * .6 + 3, .16 + .30 * (1 - d), c=(120, 112, 168), v=40)
     low, air = [], []; k = Paper(im)
@@ -148,7 +148,7 @@ def s_city(t):
             if u < .5: air.append((ch, *g(cx, y + 2 * u * q * .2), q * z, hang * u / .5 if u < .1 else hang, 1.)); continue
             yy, jump = fall(y + q * .2, end, u - .5); T1 = math.sqrt(2 * (end - y - q * .2) / G); e_ = min(u - .5, T1 * 1.52); lie = ease(jump, .15, 1.) if jump > 0 else 0; low.append((*f(cx + vx * e_ + 4, end + q * .14), q * (.25 + .30 * min(1, (u - .5) / T1)) * z, .34 * min(1, (u - .5) / T1))); air.append((ch, *f(cx + vx * e_, yy), q * z, hang + turn * e_, 1 - .42 * lie))
     k.done(); [shadow(im, x, y, r, max(2, r * .26), v) for x, y, r, v in low]; k = Paper(im); [letter(k, *v) for v in air]; k.done()
-    c = spring([(470, -60), (570, 110), (700, 190), (690, 270), (650, 318)], 60); i = min(1, t / 4.6); i = i * (2 - i) * (len(c) - 1); j = min(len(c) - 2, int(i)); p = np.array(c[j]) + (np.array(c[j + 1]) - np.array(c[j])) * (i - j); crane(im, p[0] + 9 * math.sin(t * .9), p[1] + 8 * math.sin(t * 1.4), 116 - 38 * ease(t, 0, 4), t, .12 * (1 - ease(t, 2, 4.5)), 2.3, left=False); im = fog(im, t * .8 + 50, .12, c=(150, 138, 190), v=50, low=.8); return im
+    t = t if fly is None else fly; c = spring([(470, -60), (570, 110), (700, 190), (690, 270), (650, 318)], 60); i = min(1, t / 4.6); i = i * (2 - i) * (len(c) - 1); j = min(len(c) - 2, int(i)); p = np.array(c[j]) + (np.array(c[j + 1]) - np.array(c[j])) * (i - j); crane(im, p[0] + 9 * math.sin(t * .9), p[1] + 8 * math.sin(t * 1.4), 116 - 38 * ease(t, 0, 4), t, .12 * (1 - ease(t, 2, 4.5)), 2.3, left=False); im = fog(im, t * .8 + 50, .12, c=(150, 138, 190), v=50, low=.8); return im
 
 SHOTS = op.veiled("story-2-end", dict(chain=s_chain, tracks=s_tracks, mother=s_mother, note=s_note, city=s_city), o2.STORM)
 POSTER = {"story-2-end": "mother"}
