@@ -6,7 +6,7 @@
  *  - The page does not move, stretch or reload under the finger; only lists scroll.
  */
 const DRAGS = ".key, .sheet, .piece, .tray-piece, .trace-card, .dial.live, .mul-rect, .gear, input, .panel, .parent-check";
-const SCROLLS = ".album-sheet, .worlds-row, .panel";
+const SCROLLS = ".album-sheet, .worlds-row, .panel, .cinema-grid, .enc-card";
 const SLOP = 14; // px a finger may wander during a tap
 const EDGE = 26; // px at the sides where iOS starts its "back" and "forward" swipes
 

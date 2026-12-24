@@ -675,7 +675,8 @@ with sync_playwright() as p:
             page.tap(f".card-{g}", force=True); enter(page); page.wait_for_timeout(900); shot(page, f"83-{tag}-{g}")
             if page.query_selector(".cinema"):  # an experiment begins with its film
                 check(page.evaluate("(() => { const r = document.querySelector('.cinema-btn.out').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.bottom <= innerHeight; })()"), f"{tag}: the film before {g} can be closed"); page.tap(".cinema-btn.out", force=True); page.wait_for_timeout(300)
-            wide = page.evaluate("[...document.querySelectorAll('.stage *, .kbd')].filter(e => !e.ownerSVGElement).some(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -4 || r.right > innerWidth + 4 || r.bottom > innerHeight + 4); })")
+            wide = page.evaluate("[...document.querySelectorAll('.stage *, .kbd')].filter(e => !e.ownerSVGElement && !e.closest('.cinema-grid > *')).some(e => { const r = e.getBoundingClientRect(); return r.width && (r.left < -4 || r.right > innerWidth + 4 || r.bottom > innerHeight + 4); })")
+            if g == "film": check(page.evaluate("(() => { const g = document.querySelector('.cinema-grid'); g.scrollTop = 9999; const r = g.lastElementChild.getBoundingClientRect(), ok = r.bottom <= innerHeight + 4; g.scrollTop = 0; return ok && g.firstElementChild.getBoundingClientRect().top >= 0; })()"), f"{tag}: the last film on the shelf can be reached")
             check(not wide, f"{tag}: {g} fits the screen")
             page.tap(".home-btn", force=True); page.wait_for_selector(".book, .lv")
             if page.query_selector(".lv"): page.tap(".home-btn", force=True); page.wait_for_selector(".book")

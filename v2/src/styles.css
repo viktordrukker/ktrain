@@ -1366,3 +1366,11 @@ img.has-life { display: none !important; }
   .story .cinema-stage { width: 100vw; border-radius: 0; }
   .story .cinema-line { margin-top: 3vh; }
 }
+
+/* the shelf of films grows with the story: it scrolls */
+.cinema-grid { overflow-y: auto; align-content: safe center; touch-action: pan-y; grid-auto-rows: max-content; }
+.film-card .film-poster { width: 100%; }
+/* the arrow sits in the corner: the faces stay open */
+.film-card .film-play { top: auto; left: auto; right: 4%; bottom: calc(100% - min(100%, 56.25cqw) + 6%); width: 15%; transform: none; }
+.film-card { container-type: inline-size; min-height: max-content; }
+.film-card { touch-action: pan-y; }
