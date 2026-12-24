@@ -1,0 +1,53 @@
+{
+  "id": "story-4-end",
+  "title": {
+    "ru": "Часы пошли",
+    "en": "The clock goes",
+    "uz": "Soat yurdi"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "gear",
+      "sec": 8,
+      "ru": "Шестерня на месте. Часы пошли!",
+      "en": "The gear is in place. The clock goes!",
+      "uz": "Tishli gʻildirak joyida. Soat yurdi!",
+      "at": 0
+    },
+    {
+      "id": "night",
+      "sec": 8.5,
+      "ru": "Наступила ночь. А за ней утро!",
+      "en": "The night has come. And then the morning!",
+      "uz": "Tun keldi. Undan keyin esa tong!",
+      "at": 8.25
+    },
+    {
+      "id": "supper",
+      "sec": 8,
+      "ru": "Дома часы звали всех к ужину.",
+      "en": "At home the clock called all to supper.",
+      "uz": "Uyda soat hammani kechki ovqatga chorlardi.",
+      "at": 16.75
+    },
+    {
+      "id": "note",
+      "sec": 5.5,
+      "ru": "Айя узнала четвёртую ноту.",
+      "en": "Aya knows the fourth note.",
+      "uz": "Aya toʻrtinchi notani tanidi.",
+      "at": 24.75
+    },
+    {
+      "id": "forest",
+      "sec": 7.5,
+      "ru": "Впереди лес. Кто прочтёт указатели?",
+      "en": "A forest is ahead. Who will read the signs?",
+      "uz": "Oldinda oʻrmon. Belgilarni kim oʻqiydi?",
+      "at": 30.25
+    }
+  ],
+  "sec": 37.5
+}

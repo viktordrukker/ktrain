@@ -3140,6 +3140,16 @@
       "Большой ключ! Только от двери.",
       "Тук делает ровно то, что сказали."
      ]
+    },
+    "story-4-end": {
+     "title": "Часы пошли",
+     "shots": [
+      "Шестерня на месте. Часы пошли!",
+      "Наступила ночь. А за ней утро!",
+      "Дома часы звали всех к ужину.",
+      "Айя узнала четвёртую ноту.",
+      "Впереди лес. Кто прочтёт указатели?"
+     ]
     }
    }
   },
@@ -6087,6 +6097,16 @@
       "Tuk, bring a big key!",
       "A big key! But it is for a door.",
       "Tuk does exactly what he is told."
+     ]
+    },
+    "story-4-end": {
+     "title": "The clock goes",
+     "shots": [
+      "The gear is in place. The clock goes!",
+      "The night has come. And then the morning!",
+      "At home the clock called all to supper.",
+      "Aya knows the fourth note.",
+      "A forest is ahead. Who will read the signs?"
      ]
     }
    }
@@ -9099,6 +9119,16 @@
       "Tuk, katta kalitni olib kel!",
       "Katta kalit! Lekin u eshikniki.",
       "Tuk aytilganini aynan bajaradi."
+     ]
+    },
+    "story-4-end": {
+     "title": "Soat yurdi",
+     "shots": [
+      "Tishli gʻildirak joyida. Soat yurdi!",
+      "Tun keldi. Undan keyin esa tong!",
+      "Uyda soat hammani kechki ovqatga chorlardi.",
+      "Aya toʻrtinchi notani tanidi.",
+      "Oldinda oʻrmon. Belgilarni kim oʻqiydi?"
      ]
     }
    }
@@ -13972,6 +14002,13 @@
    15.25,
    22.25,
    30.75
+  ],
+  "story-4-end": [
+   0,
+   8.25,
+   16.75,
+   24.75,
+   30.25
   ]
  }
 }
