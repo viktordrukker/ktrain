@@ -1,0 +1,53 @@
+{
+  "id": "story-7-open",
+  "title": {
+    "ru": "Последний Туман",
+    "en": "The last Fog",
+    "uz": "Oxirgi Tuman"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "fog",
+      "sec": 7.5,
+      "ru": "Последний Туман. Самый густой.",
+      "en": "The last Fog. The thickest one.",
+      "uz": "Oxirgi Tuman. Eng quyugʻi.",
+      "at": 0
+    },
+    {
+      "id": "things",
+      "sec": 8,
+      "ru": "Он не злой. В нём плывут забытые вещи.",
+      "en": "It is not bad. Forgotten things float in it.",
+      "uz": "U yomon emas. Unda unutilgan narsalar suzadi.",
+      "at": 7.75
+    },
+    {
+      "id": "friends",
+      "sec": 7.5,
+      "ru": "Алп, Тимур и Яра тоже идут домой.",
+      "en": "Alp, Timur and Yara are going home too.",
+      "uz": "Alp, Temur va Yara ham uyga ketyapti.",
+      "at": 15.75
+    },
+    {
+      "id": "alone",
+      "sec": 8,
+      "ru": "По одному не пройти.",
+      "en": "Nobody can pass alone.",
+      "uz": "Yolgʻiz oʻtib boʻlmaydi.",
+      "at": 23.25
+    },
+    {
+      "id": "scarf",
+      "sec": 9,
+      "ru": "Все взялись за красный шарф. Вместе!",
+      "en": "All hold the red scarf. Together!",
+      "uz": "Hamma qizil sharfni ushladi. Birga!",
+      "at": 31.25
+    }
+  ],
+  "sec": 40.0
+}
