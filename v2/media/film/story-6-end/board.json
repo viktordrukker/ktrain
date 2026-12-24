@@ -1,0 +1,53 @@
+{
+  "id": "story-6-end",
+  "title": {
+    "ru": "Созвездие Дом",
+    "en": "The Home constellation",
+    "uz": "Uy yulduz turkumi"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "rows",
+      "sec": 8,
+      "ru": "Звёзды тоже стоят рядами: по три!",
+      "en": "The stars stand in rows too: by threes!",
+      "uz": "Yulduzlar ham qatorda: uchtadan!",
+      "at": 0
+    },
+    {
+      "id": "roof",
+      "sec": 8.5,
+      "ru": "Звёзды сложились в крышу.",
+      "en": "The stars have made a roof.",
+      "uz": "Yulduzlardan tom yasaldi.",
+      "at": 8.25
+    },
+    {
+      "id": "home",
+      "sec": 8,
+      "ru": "Айя узнала её: это мой дом!",
+      "en": "Aya knows it: this is my home!",
+      "uz": "Ayya uni tanidi: bu mening uyim!",
+      "at": 16.75
+    },
+    {
+      "id": "note",
+      "sec": 6,
+      "ru": "Шестая нота звенит со звёзд.",
+      "en": "The sixth note rings from the stars.",
+      "uz": "Oltinchi nota yulduzlardan jaranglaydi.",
+      "at": 24.75
+    },
+    {
+      "id": "steppe",
+      "sec": 7.5,
+      "ru": "Утро. Впереди широкая степь.",
+      "en": "Morning. A wide steppe is ahead.",
+      "uz": "Tong. Oldinda keng dasht.",
+      "at": 30.75
+    }
+  ],
+  "sec": 38.0
+}

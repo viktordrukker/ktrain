@@ -19,3 +19,4 @@ story-4-end
 story-5-open
 story-5-end
 story-6-open
+story-6-end
