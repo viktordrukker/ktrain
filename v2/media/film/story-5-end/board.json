@@ -1,0 +1,53 @@
+{
+  "id": "story-5-end",
+  "title": {
+    "ru": "Письмо",
+    "en": "The letter",
+    "uz": "Xat"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "out",
+      "sec": 8.5,
+      "ru": "Лес позади! Журавлик несёт письмо.",
+      "en": "Out of the forest! The crane brings a letter.",
+      "uz": "Oʻrmon ortda! Turnacha xat olib keldi.",
+      "at": 0
+    },
+    {
+      "id": "letter",
+      "sec": 7.5,
+      "ru": "Письмо для Айи!",
+      "en": "A letter for Aya!",
+      "uz": "Ayyaga xat!",
+      "at": 8.75
+    },
+    {
+      "id": "read",
+      "sec": 8.5,
+      "ru": "Она читает сама: «Айя, мы ждём».",
+      "en": "She reads it herself: “Aya, we are waiting”.",
+      "uz": "U oʻzi oʻqiydi: “Ayya, biz kutyapmiz”.",
+      "at": 16.25
+    },
+    {
+      "id": "note",
+      "sec": 6,
+      "ru": "В письме живёт пятая нота.",
+      "en": "The fifth note lives in the letter.",
+      "uz": "Xatda beshinchi nota yashaydi.",
+      "at": 24.75
+    },
+    {
+      "id": "roofs",
+      "sec": 7.5,
+      "ru": "Впереди крыши и звёзды.",
+      "en": "Roofs and stars are ahead.",
+      "uz": "Oldinda tomlar va yulduzlar.",
+      "at": 30.75
+    }
+  ],
+  "sec": 38.0
+}
