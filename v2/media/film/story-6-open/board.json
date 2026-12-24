@@ -1,0 +1,53 @@
+{
+  "id": "story-6-open",
+  "title": {
+    "ru": "Окна и звёзды",
+    "en": "Windows and stars",
+    "uz": "Derazalar va yulduzlar"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "dark",
+      "sec": 7.5,
+      "ru": "На крышах темно. Окна спят.",
+      "en": "It is dark on the roofs. The windows sleep.",
+      "uz": "Tomlarda qorongʻi. Derazalar uxlayapti.",
+      "at": 0
+    },
+    {
+      "id": "vega",
+      "sec": 8,
+      "ru": "Вега смотрит в подзорную трубу.",
+      "en": "Vega looks through a telescope.",
+      "uz": "Vega durbinga qarayapti.",
+      "at": 7.75
+    },
+    {
+      "id": "two",
+      "sec": 7.5,
+      "ru": "Окна загораются: по два в ряд!",
+      "en": "Windows light up: two in a row!",
+      "uz": "Derazalar yonmoqda: qatorda ikkitadan!",
+      "at": 15.75
+    },
+    {
+      "id": "three",
+      "sec": 8.5,
+      "ru": "А здесь по три! Айя считает.",
+      "en": "And here by threes! Aya counts.",
+      "uz": "Bu yerda esa uchtadan! Ayya sanayapti.",
+      "at": 23.25
+    },
+    {
+      "id": "city",
+      "sec": 7,
+      "ru": "Сколько света! Дома проснулись.",
+      "en": "So much light! The houses are awake.",
+      "uz": "Qancha yorugʻlik! Uylar uygʻondi.",
+      "at": 31.75
+    }
+  ],
+  "sec": 38.5
+}
