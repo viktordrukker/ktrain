@@ -9,6 +9,8 @@ import { Loose, windAt } from "./wind";
 
 export interface Piece {
   id: string;
+  /** has a map of what the wind bends */
+  free?: number;
   x: number;
   y: number;
   w: number;
@@ -21,6 +23,10 @@ export interface Place {
   sails: (Piece & { house: string; line: [number, number][] })[];
   props: (Piece & { house: string; hub: [number, number]; r: number })[];
   birds: Piece[];
+  lights?: { at: [number, number]; r: number }[];
+  /** it stands on the ground: nothing floats */
+  still?: number;
+  snow?: number;
 }
 export const livingPlace = (world: string, shape: string): Place | undefined => content.art.living[world]?.[shape];
 
@@ -57,6 +63,28 @@ export async function living(THREE: typeof T, scene: T.Scene, world: string, sha
   const all = [...P.pieces, ...P.sails, ...P.props, ...P.birds, ...(way && P.way ? [P.way] : [])];
   const maps = new Map(await Promise.all(all.map(async (p) => [p.id, await load(p.id, !/^[125w]/.test(p.id))] as const)));
 
+  // trees: the tips give way to the wind, the trunks do not
+  const bent: { mat: T.ShaderMaterial; x: number; body: Loose }[] = [];
+  const tree = async (p: Piece, map: T.Texture) => {
+    const free = await load(`${p.id}-wind`);
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthTest: false,
+      uniforms: { map: { value: map }, free: { value: free }, time: { value: 0 }, blow: { value: 0 }, side: { value: (p.w * pw) / (p.h * ph) } },
+      vertexShader: VERT,
+      fragmentShader: `uniform sampler2D map, free; uniform float time, blow, side; varying vec2 v;
+        float bend(vec2 u) { float f = texture2D(free, u).r; return f * f * (blow * 0.02 + sin(time * 1.3 + u.x * 23.0) * 0.0026 * (0.5 + blow)); }
+        void main() {
+          float d = bend(v); d = bend(vec2(v.x - d / side, v.y));
+          gl_FragColor = texture2D(map, vec2(v.x - d / side, v.y));
+          if (gl_FragColor.a < 0.004) discard;
+          #include <colorspace_fragment>
+        }`,
+    });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(p.w * sw, p.h * sh), mat);
+    m.position.set(X(p.x + p.w / 2), Y(p.y + p.h / 2), 0);
+    bent.push({ mat, x: X(p.x + p.w / 2) / W, body: new Loose("leaf") });
+    return m;
+  };
   // ---------------------------------------------------------------- what drifts and what floats
   const drift: { m: T.Mesh; x: number; far: number }[] = [];
   const houses: { g: T.Group; y: number; t: number; w: number }[] = [];
@@ -66,12 +94,12 @@ export async function living(THREE: typeof T, scene: T.Scene, world: string, sha
       const g = new THREE.Group();
       scene.add(g);
       groups.set(p.id.slice(2), g);
-      put(flat(p, map), -20, g);
+      put(p.free ? await tree(p, map) : flat(p, map), -20, g);
       houses.push({ g, y: 0, t: houses.length * 2.1, w: p.w });
       continue;
     }
-    const m = put(flat(p, map, p.id[0] === "1" ? 1 : 1.05), p.id[0] === "1" ? -40 : p.id[0] === "2" ? -30 : -8);
-    if (p.id[0] !== "1") drift.push({ m, x: m.position.x, far: p.id[0] === "2" ? 0.4 : 1 });
+    const m = put(flat(p, map, p.id[0] === "1" || P.still ? 1 : 1.05), p.id[0] === "1" ? -40 : p.id[0] === "2" ? -30 : -8);
+    if (p.id[0] !== "1" && !P.still) drift.push({ m, x: m.position.x, far: p.id[0] === "2" ? 0.4 : 1 });
   }
   if (way && P.way) put(flat(P.way, maps.get("way")!), -6);
 
@@ -123,6 +151,38 @@ export async function living(THREE: typeof T, scene: T.Scene, world: string, sha
     return { m, x: m.position.x, y: m.position.y, v: (6 + p.w * 420) * (W / 1400), t: i * 2.7, w: p.w * sw };
   });
 
+  // ---------------------------------------------------------------- lanterns and windows: the flame breathes, a gust makes it duck
+  const glow = (P.lights ?? []).map((l, i) => {
+    const r = l.r * sw * 3.4;
+    const mat = new THREE.ShaderMaterial({
+      transparent: true, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { a: { value: 0 } }, vertexShader: VERT,
+      fragmentShader: "uniform float a; varying vec2 v; void main() { float r = length(v - 0.5) * 2.0; gl_FragColor = vec4(vec3(1.0, 0.72, 0.36) * a * pow(max(0.0, 1.0 - r), 2.2), 1.0); }",
+    });
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), mat);
+    m.position.set(X(l.at[0]), Y(l.at[1]), 0);
+    put(m, -14);
+    return { mat, x: X(l.at[0]) / W, t: i * 1.7 };
+  });
+  // ---------------------------------------------------------------- snow: three distances, every flake with its own swing
+  const flakes = P.snow ? 150 : 0;
+  const fall = new THREE.BufferGeometry();
+  const place = new Float32Array(flakes * 3);
+  const flake = Array.from({ length: flakes }, (_, i) => ({ x: Math.random() * W, y: Math.random() * H, d: 0.35 + 0.65 * ((i * 0.618) % 1), t: Math.random() * 6 }));
+  let snow: T.Points<T.BufferGeometry, T.ShaderMaterial> | null = null;
+  if (flakes) {
+    fall.setAttribute("position", new THREE.BufferAttribute(place, 3));
+    fall.setAttribute("d", new THREE.BufferAttribute(Float32Array.from(flake, (f) => f.d), 1));
+    const px = Math.min(2, devicePixelRatio) * Math.min(W, H) * 0.013;
+    snow = new THREE.Points(fall, new THREE.ShaderMaterial({
+      transparent: true, depthTest: false, uniforms: { px: { value: px } },
+      vertexShader: "attribute float d; uniform float px; varying float a; void main() { a = d; gl_PointSize = px * d; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "varying float a; void main() { float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(1.0, 1.0, 1.0, a * 0.85 * smoothstep(1.0, 0.25, r)); }",
+    }));
+    snow.frustumCulled = false;
+    snow.renderOrder = 60;
+    scene.add(snow);
+  }
+
   return {
     /** look: where the eye is, -1…1 */
     step(t: number, dt: number, look: { x: number; y: number }) {
@@ -131,6 +191,7 @@ export async function living(THREE: typeof T, scene: T.Scene, world: string, sha
         d.m.position.x = d.x + (Math.sin(t * 0.045 * (1 + d.far)) * 0.011 + (d.far === 1 ? windAt(t, 0.5) * 0.004 : 0)) * W - look.x * d.far * W * 0.007;
       }
       for (const h of houses) {
+        if (P.still) continue;
         h.g.position.set(-look.x * W * 0.003, Math.sin(t * 0.5 + h.t) * H * 0.0032 + Math.sin(t * 0.21 + h.t) * H * 0.002, 0);
       }
       for (const s of sails) {
@@ -138,6 +199,24 @@ export async function living(THREE: typeof T, scene: T.Scene, world: string, sha
         s.mat.uniforms.time.value = t;
         s.mat.uniforms.full.value = Math.max(0, s.body.x);
       }
+      for (const b of bent) {
+        b.body.step(dt, windAt(t, b.x), 0, 0);
+        b.mat.uniforms.time.value = t;
+        b.mat.uniforms.blow.value = b.body.x;
+      }
+      for (const g of glow) {
+        const w = windAt(t, g.x);
+        g.mat.uniforms.a.value = 0.2 + 0.035 * Math.sin(t * 2.3 + g.t) + 0.02 * Math.sin(t * 7.1 + g.t * 3) - 0.07 * Math.max(0, w - 0.4);
+      }
+      flake.forEach((f, i) => {
+        f.y += f.d * H * 0.055 * dt;
+        f.x += (windAt(t, f.x / W) * W * 0.16 * f.d + Math.sin(t * 1.1 + f.t) * W * 0.006) * dt;
+        if (f.y > H + 9) (f.y = -9), (f.x = Math.random() * W);
+        if (f.x > W + 9) f.x = -9;
+        place[i * 3] = f.x;
+        place[i * 3 + 1] = -f.y;
+      });
+      if (snow) fall.attributes.position.needsUpdate = true;
       for (const p of props) {
         p.v += (0.5 + windAt(t, p.x) * 7 - p.v) * Math.min(1, dt / 1.6);
         p.m.rotation.z -= p.v * dt;
@@ -154,10 +233,13 @@ export async function living(THREE: typeof T, scene: T.Scene, world: string, sha
     /** the flat picture under the canvas takes over */
     hide() {
       meshes.forEach((m) => (m.visible = false));
+      if (snow) snow.visible = false;
     },
     dispose() {
       meshes.forEach((m) => (m.geometry.dispose(), m.material.dispose()));
       used.forEach((x) => x.dispose());
+      fall.dispose();
+      snow?.material.dispose();
     },
   };
 }

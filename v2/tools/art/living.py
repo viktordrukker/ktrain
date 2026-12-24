@@ -25,11 +25,15 @@ for shape in ("land", "port"):
         box = (max(0, box[0] - 2), max(0, box[1] - 2), min(W, box[2] + 2), min(H, box[3] + 2))
         c = im.crop(box)
         (c.convert("RGB") if f.startswith("1") else c).save(f"{D}/{f}.webp", quality=88, method=6)
-        pieces.append({"id": f, "x": box[0] / W, "y": box[1] / H, "w": (box[2] - box[0]) / W, "h": (box[3] - box[1]) / H})
+        wind = f"{src}/{shape}/{f}-wind.png"
+        if os.path.exists(wind):
+            g = Image.open(wind).convert("RGB").getchannel("G").crop(box)
+            g.resize((max(1, g.width // 2), max(1, g.height // 2)), Image.LANCZOS).save(f"{D}/{f}-wind.webp", quality=90, method=6)
+        pieces.append({**({"free": 1} if os.path.exists(wind) else {}), "id": f, "x": box[0] / W, "y": box[1] / H, "w": (box[2] - box[0]) / W, "h": (box[3] - box[1]) / H})
     a = np.asarray(Image.open(f"{PUB}/worlds/{world}-{shape}.webp").convert("RGB")).astype(int)
     way = Image.open(f"{PUB}/worlds/{world}-path-{shape}.webp").convert("RGB")
     d = cv2.GaussianBlur(np.abs(a - np.asarray(way).astype(int)).max(2).astype(np.float32), (0, 0), 2.2)
-    d[: int(H * (0.72 if shape == "land" else 0.655))] = 0    # above it there is only the grain of two different files
+    d[: int(H * ({"snow": 0.63}.get(world, 0.72) if shape == "land" else {"snow": 0.6}.get(world, 0.655)))] = 0    # above it there is only the grain of two different files
     m = cv2.morphologyEx((d > 9).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((21, 21), np.uint8))
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((15, 15), np.uint8))
     # inside a cloud is as pale as the sky behind it: the heart of every stop is filled by hand of its known place
@@ -41,6 +45,7 @@ for shape in ("land", "port"):
     m = cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (31, 31)))
     out = np.zeros_like(m)
     big = [c for c in cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0] if cv2.contourArea(c) > W * H * 0.004]
+    big = sorted(big, key=cv2.contourArea)[-1:]    # the way is one piece
     cv2.drawContours(out, big, -1, 1, -1)
     al = cv2.GaussianBlur((out * 255).astype(np.uint8), (0, 0), 4)
     w = way.convert("RGBA")
@@ -51,6 +56,6 @@ for shape in ("land", "port"):
     for k in ("sails", "props", "birds"):
         for q in P[k]:
             shutil.copy(f"{src}/{shape}/{q['id']}.webp", f"{D}/{q['id']}.webp")
-    book.setdefault(world, {})[shape] = {"size": [W, H], "pieces": pieces, "way": {"id": "way", "x": box[0] / W, "y": box[1] / H, "w": (box[2] - box[0]) / W, "h": (box[3] - box[1]) / H}, "sails": P["sails"], "props": P["props"], "birds": P["birds"]}
+    book.setdefault(world, {})[shape] = {"size": [W, H], "pieces": pieces, "way": {"id": "way", "x": box[0] / W, "y": box[1] / H, "w": (box[2] - box[0]) / W, "h": (box[3] - box[1]) / H}, "sails": P["sails"], "props": P["props"], "birds": P["birds"], "lights": P.get("lights", []), **({} if P["sails"] else {"still": 1}), **({"snow": 1} if world == "snow" else {})}
 r = lambda v: round(v, 5) if isinstance(v, float) else [r(x) for x in v] if isinstance(v, list) else {k: r(x) for k, x in v.items()} if isinstance(v, dict) else v
 json.dump(r(book), open(OUT, "w"), indent=1)
