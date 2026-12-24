@@ -1,0 +1,85 @@
+{
+  "id": "story-7-end",
+  "title": {
+    "ru": "Дом",
+    "en": "Home",
+    "uz": "Uy"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "ask",
+      "sec": 6.5,
+      "ru": "Туман тихо спросил: что вы помните?",
+      "en": "The Fog asked softly: what do you remember?",
+      "uz": "Tuman sekin soʻradi: nimani eslaysiz?",
+      "at": 0
+    },
+    {
+      "id": "tell",
+      "sec": 8.5,
+      "ru": "Каждый друг ответил своё.",
+      "en": "Every friend gave an answer.",
+      "uz": "Har bir doʻst oʻz javobini aytdi.",
+      "at": 6.75
+    },
+    {
+      "id": "mine",
+      "sec": 6.5,
+      "ru": "Айя помнит маму и свой дом.",
+      "en": "Aya remembers her mother and her home.",
+      "uz": "Ayya onasini va uyini eslaydi.",
+      "at": 15.25
+    },
+    {
+      "id": "song",
+      "sec": 7.5,
+      "ru": "Семь нот стали колыбельной. Дом ответил!",
+      "en": "Seven notes became a lullaby. Home answered!",
+      "uz": "Yetti nota alla boʻldi. Uy javob berdi!",
+      "at": 21.75
+    },
+    {
+      "id": "door",
+      "sec": 5.5,
+      "ru": "Дверь открылась. Мама!",
+      "en": "The door opened. Mother!",
+      "uz": "Eshik ochildi. Oyijon!",
+      "at": 29.25
+    },
+    {
+      "id": "hug",
+      "sec": 5.5,
+      "ru": "Айя дома.",
+      "en": "Aya is home.",
+      "uz": "Ayya uyda.",
+      "at": 34.75
+    },
+    {
+      "id": "table",
+      "sec": 7,
+      "ru": "За столом есть место всем. И брату Руны.",
+      "en": "There is room for all. For Runa's brother too.",
+      "uz": "Dasturxonda hammaga joy bor. Runaning akasiga ham.",
+      "at": 40.25
+    },
+    {
+      "id": "school",
+      "sec": 6.5,
+      "ru": "Утром библиотека стала школой. Звонок!",
+      "en": "In the morning the library became a school. The bell!",
+      "uz": "Ertalab kutubxona maktab boʻldi. Qoʻngʻiroq!",
+      "at": 47.25
+    },
+    {
+      "id": "desk",
+      "sec": 6.5,
+      "ru": "Это место ждёт тебя.",
+      "en": "This place is waiting for you.",
+      "uz": "Bu joy seni kutyapti.",
+      "at": 53.75
+    }
+  ],
+  "sec": 60.0
+}
