@@ -1,0 +1,53 @@
+{
+  "id": "story-5-open",
+  "title": {
+    "ru": "Тот же пень",
+    "en": "The same stump",
+    "uz": "Oʻsha toʻnka"
+  },
+  "video": "film.mp4",
+  "poster": "poster.webp",
+  "shots": [
+    {
+      "id": "loop",
+      "sec": 9,
+      "ru": "Тропа снова привела к тому же пню!",
+      "en": "The path leads to the same stump again!",
+      "uz": "Yoʻlak yana oʻsha toʻnkaga olib keldi!",
+      "at": 0
+    },
+    {
+      "id": "cubs",
+      "sec": 8,
+      "ru": "Три следопыта спорят: куда идти?",
+      "en": "Three trackers argue: which way to go?",
+      "uz": "Uch izquvar bahslashyapti: qayoqqa yuramiz?",
+      "at": 9.25
+    },
+    {
+      "id": "map",
+      "sec": 7,
+      "ru": "Карта была вверх ногами!",
+      "en": "The map was upside down!",
+      "uz": "Xarita teskari ekan!",
+      "at": 17.25
+    },
+    {
+      "id": "sign",
+      "sec": 8.5,
+      "ru": "Айя читает на указателе: «МА».",
+      "en": "Aya reads on the sign: “MA”.",
+      "uz": "Ayya belgini oʻqiydi: “MA”.",
+      "at": 24.25
+    },
+    {
+      "id": "go",
+      "sec": 6.5,
+      "ru": "Буквы покажут дорогу!",
+      "en": "The letters will show the way!",
+      "uz": "Harflar yoʻlni koʻrsatadi!",
+      "at": 32.75
+    }
+  ],
+  "sec": 39.0
+}
