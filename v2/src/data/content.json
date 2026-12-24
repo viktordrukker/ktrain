@@ -3130,6 +3130,16 @@
       "Мама пела у окна. Это третья нота.",
       "Большие часы стоят. Здесь всегда вечер."
      ]
+    },
+    "story-4-open": {
+     "title": "Часы стоят",
+     "shots": [
+      "Стрелки замерли. Солнце никак не зайдёт.",
+      "Болт и Пин чинят часы. Нужен большой ключ.",
+      "Тук, принеси большой ключ!",
+      "Большой ключ! Только от двери.",
+      "Тук делает ровно то, что сказали."
+     ]
     }
    }
   },
@@ -6067,6 +6077,16 @@
       "A is for Aya. She read her name.",
       "Mama sang at the window. The third note.",
       "The big clock has stopped. It is always evening."
+     ]
+    },
+    "story-4-open": {
+     "title": "The clock has stopped",
+     "shots": [
+      "The hands are still. The sun cannot set.",
+      "Bolt and Pin mend the clock. They need a big key.",
+      "Tuk, bring a big key!",
+      "A big key! But it is for a door.",
+      "Tuk does exactly what he is told."
      ]
     }
    }
@@ -9069,6 +9089,16 @@
       "A — bu Aya. U oʻz ismini oʻqidi.",
       "Oyisi deraza oldida kuylardi. Bu uchinchi nota.",
       "Katta soat toʻxtagan. Bu yerda doim oqshom."
+     ]
+    },
+    "story-4-open": {
+     "title": "Soat toʻxtagan",
+     "shots": [
+      "Millar qotib qolgan. Quyosh botolmayapti.",
+      "Bolt va Pin soatni tuzatyapti. Katta kalit kerak.",
+      "Tuk, katta kalitni olib kel!",
+      "Katta kalit! Lekin u eshikniki.",
+      "Tuk aytilganini aynan bajaradi."
      ]
     }
    }
@@ -13645,6 +13675,13 @@
    15.75,
    23.25,
    31.25
+  ],
+  "story-4-open": [
+   0,
+   7.25,
+   15.25,
+   22.25,
+   30.75
   ]
  }
 }
