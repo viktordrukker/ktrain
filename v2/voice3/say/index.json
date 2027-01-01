@@ -141,7 +141,8 @@
   "lKeyR",
   "lKeyF",
   "lKeyJ",
-  "lKeyN"
+  "lKeyN",
+  "lKeyS"
  ],
  "lines": [
   {
@@ -838,6 +839,11 @@
    "id": "lKeyN",
    "text": "Найди букву Т.",
    "s": 1.62
+  },
+  {
+   "id": "lKeyS",
+   "text": "Найди букву Ы.",
+   "s": 1.21
   }
  ]
 }
