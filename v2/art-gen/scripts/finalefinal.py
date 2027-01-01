@@ -23,8 +23,9 @@ def canvas(p, w, h, x, y):
     """p with its own point (0, 0) at x, y on a new empty canvas"""
     c = np.zeros((h, w, 4), np.uint8); X0, Y0, X1, Y1 = max(x, 0), max(y, 0), min(x + p.shape[1], w), min(y + p.shape[0], h); c[Y0:Y1, X0:X1] = p[Y0 - y:Y1 - y, X0 - x:X1 - x]; return c
 # ---- the sister: the height of stand gives the scale, the feet stay on her ground line
-S = P["sister"]; H, GR, tall = S["size"][1], S["ground"], S["tall"]; I = {}; raw = {n: cut(f"f-sister-{n}") for n in ("put-1", "put-2", "hug-1", "hug-2", "sit")}; t, b = rows(raw["put-1"]); z0 = tall / (b - t)
+S = P["sister"]; H, GR, tall = S["size"][1], S["ground"], S["tall"]; I = {}; HUG = {"hug-1": "f-hug-g", "hug-2": "f-hug-f"}; raw = {n: cut(HUG.get(n, f"f-sister-{n}")) for n in ("put-1", "put-2", "hug-1", "hug-2", "sit") if n not in HUG or os.path.exists(f"{W}/raw/{HUG[n]}.png")}; t, b = rows(raw["put-1"]); z0 = tall / (b - t)
 for n, z, w in (("put-1", z0, 640), ("put-2", z0, 640), ("hug-1", z0, 620), ("hug-2", z0, 620), ("sit", z0 * 1.19, 680)):
+    if n not in raw: continue
     p = raw[n]; q = resize(p, round(p.shape[1] * z), round(p.shape[0] * z)); a = q[..., 3] > 128; yb = rows(q)[1]; feet = np.where(a[yb - 30:yb].any(0))[0]
     if n == "put-1": fx = int(feet.mean()); shift = 250 - fx
     x = shift if n.startswith("put") else (w - q.shape[1]) // 2; q = canvas(q, w, H, x, GR - yb); I[n] = save(q, f"{F}/sister/{n}.webp"); S.setdefault("more", {})[n] = dict(size=[w, H], foot=[250 if n.startswith("put") else w // 2, GR], ground=GR)
@@ -49,3 +50,19 @@ for n, c in TEA.items():
     for k, f in ((1, p), (2, q)): f = resize(f, round(W0 * z), round(H0 * z)) if z != 1 else f; I[f"{n}-{k}"] = save(f, f"{F}/{n}/tea-{k}.webp")
     P.setdefault(n, {})["tea"] = dict(size=list(I[f"{n}-1"].size), foot=[round(c["hip"][0] * z), rows(np.array(I[f"{n}-1"]))[1]], paw=[round(v * z) for v in c["paw"]], note="canvas and scale of its calm frames; foot goes to `seat` of a stool, paw to the edge of the table")
 json.dump(P, open(J, "w"), indent=1)
+
+# ---- the whole scene, as the game may put it together: friends behind and beside the table, the sisters on the path
+def scene(out):
+    L = lambda n: Image.open(f"{F}/{n}.webp").convert("RGBA"); B = Image.new("RGBA", (3896, 1300)); B.paste(L("home/home-1-open"), (0, 0)); B.paste(L("home/glade-more"), (2048, 0)); G0 = P["home"]["home-1"]["ground"]
+    def put(n, x, y, k, pt, flip=False):
+        im = L(n); px = pt[0]
+        if flip: im = im.transpose(0); px = im.width - px
+        im = im.resize((round(im.width * k), round(im.height * k)), 3); B.alpha_composite(im, (round(x - px * k), round(y - pt[1] * k)))
+    def seat(k, x, y, z): s = P["home"][f"stool-{k}"]; put(f"home/stool-{k}", x, y, z, (s["seat"][0], s["base"])); return x, y - (s["base"] - s["seat"][1]) * z
+    t = P["home"]["tea-table-pie"]; TX, TY, TK = 1960, G0 - 4, .60; left = TX - t["size"][0] * TK / 2; back = TY - (t["base"] - t["back"]) * TK
+    for n, k, x, z, flip in (("bunny", 1, TX - 150, .42, False), ("chick", 2, TX + 48, .27, True), ("duck", 4, TX + 215, .34, True)):   # behind the table: the seat is a little lower than its far edge
+        st = P["home"][f"stool-{k}"]; sx, sy = seat(k, x, back + 16 + (st["base"] - st["seat"][1]) * .6, .6); put(f"{n}/tea-1", sx, sy + 6, z, P[n]["tea"]["foot"], flip)
+    put("home/tea-table-pie", TX, TY, TK, (t["size"][0] / 2, t["base"])); sx, sy = seat(5, left - 70, TY + 2, .5); put("cat/tea-1", sx, sy + 6, .34, P["cat"]["tea"]["foot"]); s = P["sister"]; K = 400 / s["tall"]
+    if os.path.exists(f"{F}/sister/hug-1.webp"): h = s["more"]["hug-1"]; put("sister/hug-1", 1190, G0, K, h["foot"])
+    sky = Image.new("RGBA", B.size, (206, 224, 220, 255)); sky.alpha_composite(B); sky.convert("RGB").crop((150, 0, 2550, 1300)).resize((1800, 975), 3).save(out, quality=86)
+scene(OUT)
