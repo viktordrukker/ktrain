@@ -1130,5 +1130,107 @@
    "turn-3",
    "turn-4"
   ]
+ },
+ "sister-more": {
+  "free": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-1": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-2": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-3": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-4": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-5": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-6": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-7": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-8": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "note": "the same scale and ground as sister/stand, put-1 and sit. free-1..8 goes frame for frame as walk-1..8, the same stride; free: she stands with empty hands"
  }
 }

@@ -1,0 +1,18 @@
+"""Points of the sister's new frames (birds.json, "sister-more") and her moving sheets. python sistershow.py <forest dir> <jobs/sister> <sheets dir>"""
+import json, os, sys
+from PIL import Image
+F, O, S = sys.argv[1:4]; J = f"{F}/birds.json"; P = json.load(open(J)); has = lambda n: os.path.exists(f"{F}/sister/{n}.webp"); WALK = [f"free-{i}" for i in range(1, 9)]
+FOOT = {**{n: 261 for n in ["free", *WALK, "turn-1", "turn-2", "turn-3"]}, "put-3": 250, "put-4": 250, "down-1": 340, "down-2": 340, "stool": 340}
+P["sister-more"] = {n: dict(size=list(Image.open(f"{F}/sister/{n}.webp").size), foot=[x, 831], ground=831) for n, x in FOOT.items() if has(n)}
+P["sister-more"]["note"] = "the same scale and ground as sister/stand, put-1 and sit. free-1..8 goes frame for frame as walk-1..8, the same stride; free: she stands with empty hands"; json.dump(P, open(J, "w"), indent=1, ensure_ascii=False)
+def sheet(path, rows, k=.5, w=340):
+    """rows: lists of (frame, milliseconds), each row in its own column, one after another in the same time"""
+    im = lambda n: Image.open(f"{O}/old-{n[4:]}.webp" if n.startswith("old-") else f"{F}/sister/{n}.webp").convert("RGBA"); foot = lambda n: {"old-stand": 261, "old-sit": 340, "old-put-1": 250, "old-put-2": 250}.get(n) or FOOT[n]; step = 20; line = [[n for n, d in r for _ in range(d // step)] for r in rows]; T = max(map(len, line)); R, D, last = [], [], None
+    for t in range(T):
+        now = [r[t % len(r)] for r in line]
+        if now == last: D[-1] += step; continue
+        o = Image.new("RGB", (w * len(rows), 470), (222, 232, 220))
+        for i, n in enumerate(now): p = im(n); p = p.resize((round(p.width * k), round(p.height * k)), 3); o.paste(p, (round(i * w + w * .45 - foot(n) * k), 20), p)
+        R.append(o); D.append(step); last = now
+    R[0].save(path, save_all=True, append_images=R[1:], duration=D, loop=0, quality=80); print(path, len(R))
+sheet(f"{S}/sister-free.webp", [[("free", 600)] + [(n, 100) for n in WALK * 3]])
