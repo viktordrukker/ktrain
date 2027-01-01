@@ -16,3 +16,4 @@ def sheet(path, rows, k=.5, w=340):
         R.append(o); D.append(step); last = now
     R[0].save(path, save_all=True, append_images=R[1:], duration=D, loop=0, quality=80); print(path, len(R))
 sheet(f"{S}/sister-free.webp", [[("free", 600)] + [(n, 100) for n in WALK * 3]])
+sheet(f"{S}/sister-put.webp", [[("old-put-1", 400), ("old-put-2", 500), ("put-3", 400), ("put-4", 900)]])
