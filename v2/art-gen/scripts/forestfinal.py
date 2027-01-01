@@ -137,6 +137,10 @@ if STEP == "crystal":   # the sign lies on the broad facet; tilt in degrees, clo
     for i, letter, r, tilt in ((1, (438, 398), 38, 0), (2, (440, 404), 36, 0), (3, (424, 372), 40, 1), (4, (230, 372), 42, 0), (5, (412, 400), 62, 0)):
         if i == 4: letter, tilt = (507, 380), 23
         n = f"crystal-{i}"; pa, pb, (x, y) = pair(f"{n}-1", f"{n}-lit-1", (n, n + "-lit")); al = pa[..., 3] > 128
+        # asleep: quieter and a little cooler; awake: its own colour, strongest at the root. Moss and stone keep the warm light of the second painting
+        a, b = pa[..., :3].astype(np.float32), pb[..., :3].astype(np.float32); hi, yy = pa.shape[0], np.arange(pa.shape[0])[:, None]; m = (a.mean(2) > 178) & al; cnt, lab, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)), connectivity=4); root = {1: 560, 2: 596, 3: 540, 4: 590, 5: 596}[i] - y; ok = [c for c in range(1, cnt) if st[c, 1] < root - 50 and st[c, 4] > 250]; m = cv2.morphologyEx(np.isin(lab, ok).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); m = low(m * (yy < root + 30), 1)[..., None]
+        glow = np.array({1: (112, 240, 178), 2: (104, 208, 250), 3: (255, 168, 92), 4: (255, 200, 62), 5: (255, 124, 164)}[i], np.float32); up = np.clip((root + 10 - yy) / (root * .95), 0, 1)[..., None]; k = .52 * (1 - up) ** 1.25 + .09; lum = a / 255.
+        lit = a * (1 - k) + lum * glow * k * 1.06 + 14 * m; A = a * np.array((.86, .885, .90)) + np.array((4, 6, 10)); pa[..., :3] = (a * (1 - m) + A * m).clip(0, 255); pb[..., :3] = (b * (1 - m) + lit * m).clip(0, 255); save(n, pa); save(n + "-lit", pb)
         pts[n] = dict(size=[pa.shape[1], pa.shape[0]], letter=[letter[0] - x, letter[1] - y], letterRadius=r, letterTilt=tilt, base=int(np.where(al.sum(1) > 20)[0].max()), other=n + "-lit", note="letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame")
 
 if STEP == "cave":

@@ -265,5 +265,80 @@
   ],
   "base": 1448,
   "note": "steps: tops of the knobs, for hands and feet, from below; place: the whole bare place (x0, y0, x1, y1), room for two or three signs; top: where the crown begins"
+ },
+ "crystal-1": {
+  "size": [
+   507,
+   649
+  ],
+  "letter": [
+   274,
+   303
+  ],
+  "letterRadius": 38,
+  "letterTilt": 0,
+  "base": 639,
+  "other": "crystal-1-lit",
+  "note": "letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame"
+ },
+ "crystal-2": {
+  "size": [
+   521,
+   665
+  ],
+  "letter": [
+   284,
+   315
+  ],
+  "letterRadius": 36,
+  "letterTilt": 0,
+  "base": 652,
+  "other": "crystal-2-lit",
+  "note": "letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame"
+ },
+ "crystal-3": {
+  "size": [
+   578,
+   649
+  ],
+  "letter": [
+   290,
+   273
+  ],
+  "letterRadius": 40,
+  "letterTilt": 1,
+  "base": 638,
+  "other": "crystal-3-lit",
+  "note": "letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame"
+ },
+ "crystal-4": {
+  "size": [
+   486,
+   664
+  ],
+  "letter": [
+   332,
+   295
+  ],
+  "letterRadius": 42,
+  "letterTilt": 23,
+  "base": 654,
+  "other": "crystal-4-lit",
+  "note": "letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame"
+ },
+ "crystal-5": {
+  "size": [
+   622,
+   597
+  ],
+  "letter": [
+   299,
+   285
+  ],
+  "letterRadius": 62,
+  "letterTilt": 0,
+  "base": 582,
+  "other": "crystal-5-lit",
+  "note": "letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame"
  }
 }
