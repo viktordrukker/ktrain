@@ -12,7 +12,7 @@ def inked(f, hole=True):
     """a thing closed all round by a dark line: the wall is what can be reached from the corners; its rim takes the colour of the line"""
     g = cv2.GaussianBlur(f, (0, 0), .7); h, w = g.shape[:2]; m = np.zeros((h + 2, w + 2), np.uint8)
     for p in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)) + (((w // 2, h // 2),) if hole else ()): cv2.floodFill(g, m, p, 0, (3,) * 3, (3,) * 3, 4 | (255 << 8) | cv2.FLOODFILL_MASK_ONLY)
-    g = g.astype(int); v = ((g[..., 2] > g[..., 1] + 16) & (g[..., 2] > g[..., 0] + 4) & (g.min(2) > 120)).astype(np.uint8) if not hole else 0   # the wall between twigs
+    g = g.astype(int); v = ((g[..., 0] > g[..., 1] + 3) & (g[..., 2] > g[..., 1] + 16) & (g[..., 2] > g[..., 0] + 4) & (g.min(2) > 120)).astype(np.uint8) if not hole else 0   # the wall between twigs
     fg = 1 - ((m[1:-1, 1:-1] > 0) | (v > 0)).astype(np.float32); fg = (cv2.GaussianBlur(fg, (0, 0), 1.1) > .62).astype(np.float32); a = cv2.GaussianBlur(fg, (0, 0), .8); inn = cv2.erode(fg, np.ones((3, 3))); k = (inn > 0).astype(np.float32); near = cv2.GaussianBlur(f.astype(np.float32) * k[..., None], (0, 0), 1.6) / np.maximum(cv2.GaussianBlur(k, (0, 0), 1.6)[..., None], 1e-3)
     return np.dstack([np.where(k[..., None] > 0, f, near), a * 255]).clip(0, 255).round().astype(np.uint8)
 def parts(p, n=None, join=0, least=.02):
@@ -105,7 +105,28 @@ def big(W, out, P):
             z = (mask == COL[n]).all(2).astype(np.uint8); d = cv2.distanceTransform(z, cv2.DIST_L2, 5); ys, xs = np.where(z); y, x = np.unravel_index(d.argmax(), d.shape); J["wings"][name][n] = [int(x), int(y)]
         write(Image.fromarray(un(im)), f"{out}/butterfly-big/blank-{name}.webp"); Image.fromarray(mask).save(f"{out}/butterfly-big/mask-{name}.webp", lossless=True, method=6)
     P["butterfly-big"] = J
-GROUPS = dict(big=big, nest=nest, butterflies=butterflies, leaves=leaves, feather=feather, dandelion=dandelion, firefly=firefly)
+def fork(W, out, P):
+    """the tree with the seat for the nest; its thin side twigs, which the picture cuts off, are taken away"""
+    f = load(W, "fork-6"); k = 768 / 450; p = inked(f, False); ed = [[(79, -3), (102, 84), (117, 144), (128, 197), (150, 291)], [(732, -3), (701, 73), (673, 160), (646, 270), (628, 350)]]; m = np.zeros(p.shape[:2], np.uint8); ink = m.copy()
+    for e, x in zip(ed, (-9, 777)): cv2.fillPoly(m, [np.int32([(x, -9), *e, (x, e[-1][1])])], 1); cv2.polylines(ink, [np.int32(e)], False, 255, 3, cv2.LINE_AA)
+    p[..., 3][m > 0] = 0; q = pm(p)
+    a = ink[..., None] / 255. * (cv2.dilate(p[..., 3], np.ones((5, 5))) > 90)[..., None]; q = q * (1 - a) + np.array((52, 38, 30, 255)) * a; p = parts(un(q.astype(np.float32)))[0]; q, (x, y) = p; s = 1.; im = Image.fromarray(un(pm(q))); write(im, f"{out}/air/fork-1.webp"); g = lambda u, v: [round(u * k - x), round(v * k - y)]
+    P["fork-1"] = dict(size=list(im.size), nest=g(226, 290), nestHalf=round(74 * k), base=g(226, 600), cut="top and bottom edges: the tree goes on")
+def kite(W, out, P):
+    f = inked(load(W, "kite-tail-5"), False); f[:int(168 * 512 / 330)] = 0; size, t = save(f, f"{out}/air/kite-tail.webp", H=560); ys, xs = np.where(f[..., 3] > 90); P["kite-tail"] = dict(size=list(size), tie=t((xs[ys == ys.min()].mean(), ys.min())), end=t((xs[ys == ys.max()].mean(), ys.max())))
+def clouds(W, out, P):
+    """white on a blue wall: how far a point is from the blue is how solid the cloud is there"""
+    for i, n in enumerate(("cloud-a-5", "cloud-b-5", "cloud-c-6")):
+        f = load(W, n).astype(np.float32); wall = np.median(np.concatenate([f[:12].reshape(-1, 3), f[-12:].reshape(-1, 3)]), 0); d = f[..., 0] - wall[0]; a = np.clip((d - 22) / 70, 0, 1); b = (a > .5).astype(np.uint8); c, _ = cv2.findContours(b, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); m = np.zeros_like(b); cv2.drawContours(m, [max(c, key=cv2.contourArea)], -1, 1, -1); m = cv2.GaussianBlur(cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))).astype(np.float32), (0, 0), 1.6); a = np.clip(m * 1.6 - .6, 0, 1)
+        k = (cv2.erode((a > .9).astype(np.uint8), np.ones((3, 3))) > 0).astype(np.float32); near = cv2.GaussianBlur(f * k[..., None], (0, 0), 4) / np.maximum(cv2.GaussianBlur(k, (0, 0), 4)[..., None], 1e-3); p = np.dstack([np.where(k[..., None] > 0, f, near), a * 255]).clip(0, 255).astype(np.uint8); size, _ = save(p, f"{out}/air/cloud-{i + 1}.webp", W=(760, 760, 420)[i]); P[f"cloud-{i + 1}"] = dict(size=list(size))
+def scarf(W, out, P):
+    """1, 2 in the wind (one picture, the wave runs along it); 3 on the bush; 4 from a hand, held by its fold"""
+    p = pm(parts(inked(load(W, "scarf-fly-5"), False))[0][0]); p = np.pad(p, ((70, 70), (20, 20), (0, 0))); h, w = p.shape[:2]; yy, xx = np.mgrid[:h, :w].astype(np.float32); s = 620 / w
+    for k, (amp, ph) in ((1, (0, 0)), (2, (46, .5))): q = cv2.remap(p, xx, yy - amp * np.sin(xx / w * 2 * np.pi + ph), cv2.INTER_CUBIC, borderValue=(0, 0, 0, 0)).clip(0, 255); q = cv2.resize(q, (620, round(h * s)), interpolation=cv2.INTER_AREA); write(Image.fromarray(un(q)), f"{out}/air/scarf-{k}.webp"); P[f"scarf-{k}"] = dict(size=[620, round(h * s)], middle=[310, round(h * s / 2)])
+    c, _ = parts(inked(load(W, "scarf-hang-6"), False))[0]; size, t = save(c, f"{out}/air/scarf-4.webp", H=480); x = np.where(c[:30, :, 3].max(0) > 90)[0]; P["scarf-4"] = dict(size=list(size), hold=t((x.mean(), 12)))
+    b = pm(parts(inked(load(W, "bush-6"), False))[0][0]); S = 560 / b.shape[1]; b = cv2.resize(b, None, fx=S, fy=S, interpolation=cv2.INTER_AREA); H, V = b.shape[:2]; k = .62 * H / c.shape[0]; q = cv2.resize(pm(c), None, fx=k, fy=k, interpolation=cv2.INTER_AREA); top = 26; x0 = int(V * .5 - q.shape[1] / 2); pad = 20; z = np.zeros((H + pad, V, 4), np.float32); z[pad:] = b; y0 = pad + top; l = np.zeros_like(z); l[y0:y0 + q.shape[0], x0:x0 + q.shape[1]] = q
+    sh = cv2.GaussianBlur(np.roll(l[..., 3], (6, 7), (0, 1)), (0, 0), 6)[..., None] / 255 * .35; z[..., :3] *= 1 - sh; z = over(z, l); write(Image.fromarray(un(z)), f"{out}/air/scarf-3.webp"); P["scarf-3"] = dict(size=[V, H + pad], foot=[V // 2, H + pad - 8], hold=[round(x0 + q.shape[1] / 2), y0 + 14])
+GROUPS = dict(scarf=scarf, fork=fork, kite=kite, clouds=clouds, big=big, nest=nest, butterflies=butterflies, leaves=leaves, feather=feather, dandelion=dandelion, firefly=firefly)
 def main(W, out, *g):
     J = json.load(open(f"{out}/birds.json")); P = J.setdefault("air", {})
     for k in g or GROUPS: GROUPS[k](W, out, P)

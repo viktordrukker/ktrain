@@ -732,6 +732,36 @@
     360,
     336
    ]
+  },
+  "fork-1": {
+   "size": [
+    655,
+    1024
+   ],
+   "nest": [
+    308,
+    495
+   ],
+   "nestHalf": 126,
+   "base": [
+    308,
+    1024
+   ],
+   "cut": "top and bottom edges: the tree goes on"
+  },
+  "kite-tail": {
+   "size": [
+    95,
+    560
+   ],
+   "tie": [
+    45,
+    5
+   ],
+   "end": [
+    38,
+    554
+   ]
   }
  }
 }
