@@ -1,0 +1,128 @@
+{
+ "ground-top": {
+  "size": [
+   2048,
+   420
+  ],
+  "edge": 44,
+  "foot": 84,
+  "loops": true,
+  "earth": "#382a25",
+  "note": "edge: where the grass begins; foot: the line on which soles stand, the same in all three pieces; below the picture the earth goes on in colour earth"
+ },
+ "ground-right": {
+  "size": [
+   620,
+   420
+  ],
+  "foot": 84,
+  "lastStep": 609,
+  "note": "its left edge continues the right edge of ground-top; lastStep: x where the turf ends"
+ },
+ "ground-left": {
+  "size": [
+   629,
+   420
+  ],
+  "foot": 84,
+  "lastStep": 17,
+  "note": "its right edge continues the left edge of ground-top; lastStep: x where the turf ends"
+ },
+ "mushroom-1": {
+  "size": [
+   842,
+   553
+  ],
+  "foot": [
+   421,
+   26
+  ],
+  "letter": [
+   361,
+   101
+  ],
+  "letterRadius": 64,
+  "base": 539,
+  "other": "mushroom-1-lit",
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground; other: second state, same frame"
+ },
+ "mushroom-2": {
+  "size": [
+   752,
+   663
+  ],
+  "foot": [
+   378,
+   50
+  ],
+  "letter": [
+   368,
+   180
+  ],
+  "letterRadius": 100,
+  "base": 648,
+  "other": "mushroom-2-lit",
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground; other: second state, same frame"
+ },
+ "mushroom-3": {
+  "size": [
+   867,
+   629
+  ],
+  "foot": [
+   438,
+   24
+  ],
+  "letter": [
+   422,
+   120
+  ],
+  "letterRadius": 74,
+  "base": 617,
+  "other": "mushroom-3-lit",
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground; other: second state, same frame"
+ },
+ "turtle": {
+  "size": [
+   939,
+   534
+  ],
+  "foot": [
+   452,
+   30
+  ],
+  "letter": [
+   412,
+   182
+  ],
+  "letterRadius": 104,
+  "base": 523,
+  "other": "turtle-awake",
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground; other: second state, same frame"
+ },
+ "stump": {
+  "size": [
+   979,
+   493
+  ],
+  "foot": [
+   489,
+   85
+  ],
+  "letter": [
+   469,
+   285
+  ],
+  "letterRadius": 86,
+  "base": 470
+ },
+ "sky": {
+  "size": [
+   2400,
+   1600
+  ],
+  "loops": true,
+  "mist": "#ecf1ee",
+  "note": "not transparent; mist: the colour into which all layers sink"
+ }
+}

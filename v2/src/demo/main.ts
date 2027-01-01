@@ -8,6 +8,7 @@ import "./demo.css";
 import { Aya, Sprite, Stage, clamp, drawn, has, lerp, letter } from "./engine";
 import { Pal, butterflies, crane, flowers, leaves } from "./life";
 import { setMusic, setTheme, sfx, unlockAudio } from "../audio";
+import marks from "./points.json";
 import { Ground, windAt } from "../wind";
 
 const el = <K extends keyof HTMLElementTagNameMap>(t: K, c = "") => {
@@ -192,7 +193,8 @@ async function level() {
   // ---------------------------------------------------------------- the picture
   const inCave = () => clamp(Math.min((s.cx - CAVE[0]) / 420, (CAVE[1] - s.cx) / 420), 0, 1);
   const out = () => 1 - inCave();
-  if (has("sky")) await s.layer(F("sky"), 0, 0.03, { show: out });
+  // until the trees are painted in layers the old wood stays
+  if (has("sky") && has("far")) await s.layer(F("sky"), 0, 0.03, { show: out });
   else await s.layer(W, 0, 0, { mist: 0.12, show: out }); // stands still: a mirrored seam looked like a face
   if (has("far")) await s.layer(F("far"), 10, 0.16, { show: out, mist: 0.28 });
   if (has("mid")) await s.layer(F("mid"), 20, 0.36, { show: out, mist: 0.14, sway: 1 });
@@ -201,6 +203,25 @@ async function level() {
   if (has("cave-back")) await s.layer(F("cave-back"), 50, 0.4, { show: inCave });
   else await s.layer(W, 50, 0, { tint: [0.62, 0.62, 0.95], show: inCave });
 
+  // the hollows are full of morning mist
+  const mist = drawn(512, 256, (g) => {
+    const v = g.createLinearGradient(0, 0, 0, 256);
+    v.addColorStop(0, "#f3faf000");
+    v.addColorStop(0.55, "#f3faf0cc");
+    v.addColorStop(1, "#f3faf0");
+    g.fillStyle = v;
+    g.fillRect(0, 0, 512, 256);
+  });
+  LAND.slice(1).forEach(([b], i) => {
+    const a = LAND[i][1];
+    const m = new Sprite(s, mist, (a + b) / 2, -300, b - a + 120, 300, 199, 0);
+    const f = new Sprite(s, mist, (a + b) / 2, -300, b - a + 120, 210, 235, 0);
+    s.on((t) => {
+      f.alpha = 0.85;
+      m.place(1, 1 + 0.05 * Math.sin(t * 0.5));
+      f.place(1, 1 + 0.08 * Math.sin(t * 0.7 + 2));
+    });
+  });
   // a cliff, some lengths of the strip, a cliff: all three continue each other, stretched a little to fit
   for (const [a, b] of LAND) {
     if (!has("ground-top")) {
@@ -285,11 +306,16 @@ async function level() {
       const n = (i % 3) + 1;
       const dull = has(`mushroom-${n}`) ? await s.tex(F(`mushroom-${n}`)) : mush(false, [8, 340, 24][i % 3]);
       const im = dull.image as { width: number; height: number };
-      const w = 330;
+      const w = 345;
       const h = (w * im.height) / im.width;
+      // where soles stand and where the sign lies were marked by the painter
+      const pt = (marks as unknown as Record<string, { size: number[]; foot: number[]; letter: number[] }>)[has(`mushroom-${n}`) ? `mushroom-${n}` : ""];
+      const foot = pt ? 1 - (pt.foot[1] + 16) / pt.size[1] : 0.8;
+      const off = pt ? { x: ((pt.letter[0] - pt.foot[0]) / pt.size[0]) * w, y: ((pt.foot[1] + 16 - pt.letter[1]) / pt.size[1]) * h } : { x: 0, y: -h * 0.16 };
+      const big = pt ? (n === 2 ? 128 : 104) : 150;
       const x = x0 + i * gap;
-      const sp = new Sprite(s, dull, x, high[i % high.length], w, h, 210 + i, 0.8);
-      const sign = new Sprite(s, letter(ch), x, 0, 150, 150, 230 + i);
+      const sp = new Sprite(s, dull, x, high[i % high.length], w, h, 210 + i, foot);
+      const sign = new Sprite(s, pt ? letter(ch, "#5a3277", "#fffaf0") : letter(ch), x, 0, big, big, 230 + i);
       const glow = glowPulse(x, 0, 520);
       const st: Step = { sp, sign, glow, x, y: high[i % high.length], feel: new Ground("cloud"), lit: false, drift: 0, at: () => ({ x: st.sp.x, y: st.sp.y }) };
       s.on((t, dt) => {
@@ -299,7 +325,7 @@ async function level() {
         sp.y = st.y + Math.sin(t * 0.9 + i * 1.3) * (5 + drift * 20) - st.feel.depth * 210;
         const k = clamp(st.feel.depth * 1.3, -0.2, 0.3);
         sp.place(1 + k * 0.5, 1 - k);
-        Object.assign(sign, { x: sp.x, y: sp.y - h * 0.16 });
+        Object.assign(sign, { x: sp.x + off.x, y: sp.y + off.y * (1 - k) });
         sign.place(1 + k * 0.5, 1 - k);
         Object.assign(glow, { x: sp.x, y: sp.y - 40 });
         glow.place();
