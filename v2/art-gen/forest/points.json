@@ -132,5 +132,13 @@
   ],
   "loops": true,
   "mist": "#ecf1ee"
+ },
+ "far": {
+  "size": [
+   3200,
+   1600
+  ],
+  "loops": true,
+  "mist": "#ecf1ee"
  }
 }

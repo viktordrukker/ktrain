@@ -82,4 +82,12 @@ def layer(name, p, **k): save(name, p, 86); pts[name] = dict(size=[p.shape[1], p
 if STEP == "mid":
     f = load("mid-1"); p = ring_matte(f, hole=90, loose=True); hat = cv2.morphologyEx(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY), cv2.MORPH_BLACKHAT, np.ones((9, 9), np.uint8)).astype(np.float32); p[..., :3] = (p[..., :3] + .55 * hat[..., None]).clip(0, 255); p = grow_ring(p)
     layer("mid", misty(p, .42, (176, 198, 196), 820, 1480, .9))
+
+if STEP == "far":   # painted in mist on white: what is darker than white is the layer
+    f = load("farmist-1").astype(np.float32); hat = cv2.morphologyEx(cv2.cvtColor(f.astype(np.uint8), cv2.COLOR_RGB2GRAY), cv2.MORPH_BLACKHAT, np.ones((9, 9), np.uint8)).astype(np.float32); f = (f + .7 * hat[..., None]).clip(0, 255)
+    g = np.hstack([f[:, -64:], f, f[:, :64]]); D = 254 - cv2.GaussianBlur(g, (0, 0), .8).min(2); a = np.clip((D - 5) / 42, 0, 1); full = cv2.morphologyEx(a, cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (25, 25))); crown = np.clip((700 - np.arange(1088)) / 60., 0, 1)[:, None]
+    full = cv2.erode(full, np.ones((3, 3), np.uint8)); w = (cv2.erode(a, np.ones((7, 7), np.uint8)) > .85).astype(np.float32); near = low(g * w[..., None], 7) / (low(w, 7)[..., None] + .01); hole = low(cv2.dilate((a < .8).astype(np.float32), np.ones((7, 7), np.uint8)) * (full > .5) * (low(w, 7) > .15), .8)[..., None] * crown[..., None]; f = (g * (1 - hole) + near * hole)[:, 64:-64]   # white specks inside the crowns take the colour around them
+    a = np.maximum(a, full * crown * (full > .5)); a = a[:, 64:-64, None]; c = np.where(a > .02, (f - 255 * (1 - a)) / np.maximum(a, .25), f).clip(0, 255)
+    p = grow_ring(np.dstack([c, a * 255]).round().astype(np.uint8)); down = 400; q = np.zeros_like(p); q[down:] = p[:-down]; q[:down, :, :3] = p[:1, :, :3]
+    layer("far", misty(q, .26, (190, 212, 214), 1020, 1420, .85))
 t = json.dumps(pts, indent=1, ensure_ascii=False, default=int); open(PJ, "w").write(t + "\n")
