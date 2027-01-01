@@ -147,38 +147,71 @@
  "home": {
   "home-1": {
    "size": [
-    1240,
-    955
+    2048,
+    1300
    ],
+   "top": 880,
    "door": [
-    547,
-    455,
-    683,
-    733
+    916,
+    492,
+    1052,
+    770
    ],
    "step": [
-    617,
-    749
+    986,
+    786
    ],
-   "base": 831
+   "path": [
+    [
+     986,
+     800
+    ],
+    [
+     1000,
+     880
+    ],
+    [
+     1015,
+     950
+    ]
+   ],
+   "ground": 958,
+   "base": 930
   },
   "home-1-open": {
    "size": [
-    1240,
-    955
+    2048,
+    1300
    ],
+   "top": 880,
    "door": [
-    547,
-    455,
-    683,
-    733
+    916,
+    492,
+    1052,
+    770
    ],
    "step": [
-    617,
-    749
+    986,
+    786
    ],
-   "base": 831
-  }
+   "path": [
+    [
+     986,
+     800
+    ],
+    [
+     1000,
+     880
+    ],
+    [
+     1015,
+     950
+    ]
+   ],
+   "ground": 958,
+   "base": 930
+  },
+  "note": "the whole finale place: house, glade and forest turf in one picture. Put it instead of one ground-top piece: its left edge continues the right edge of ground-top, its row `top` is the top row of ground-top. ground: line where Aya walks; path: middle of the path from the step to this line"
  },
  "sister": {
   "size": [

@@ -13,7 +13,7 @@ def far(x):   # the side of the glade goes straight back to the far edge, like t
 # bushes along the side, smaller and smaller, and a low row far away: x, y of the foot, half width, height
 SIDE = [(118, 44, 62, 74), (196, -8, 50, 62), (262, -52, 41, 52), (318, -90, 34, 44), (366, -122, 28, 37), (408, -150, 24, 31), (446, -174, 20, 27)]
 # the house without its old lawn: roof, walls, bushes, step (coordinates of the house picture)
-HOUSE = [(262, 30), (1014, 30), (1014, 415), (930, 415), (930, 700), (972, 740), (970, 790), (900, 800), (850, 792), (760, 786), (744, 801), (530, 801), (528, 776), (440, 788), (380, 800), (312, 792), (302, 750), (346, 712), (346, 415), (262, 415)]
+HOUSE = [(262, 30), (1014, 30), (1014, 415), (930, 415), (930, 700), (972, 740), (970, 790), (900, 800), (850, 792), (760, 786), (744, 801), (530, 801), (528, 776), (440, 788), (380, 800), (312, 792), (302, 750), (346, 712), (346, 516), (300, 404), (262, 404)]
 def mask(poly, w, h, grow=0):
     im = Image.new("L", (w, h)); ImageDraw.Draw(im).polygon(poly, fill=255); m = np.array(im); return cv2.dilate(m, np.ones((grow, grow), np.uint8)) if grow > 0 else cv2.erode(m, np.ones((-grow, -grow), np.uint8)) if grow else m
 def house(pic):
@@ -41,17 +41,18 @@ def lay(b, c, x, y, w, flip=False, tone=None, pale=0.):
 def shade(b, x, y, w, t, k):
     """soft shadow on the grass: multiplied ellipse"""
     yy, xx = np.mgrid[0:b.shape[0], 0:b.shape[1]].astype(np.float32); e = np.clip(1.25 - np.sqrt(((xx - x) / w) ** 2 + ((yy + TOP - y) / t) ** 2), 0, 1)[..., None]; b[:] = (b * (1 - k * np.minimum(e * 1.6, 1) * (1 - np.array((.62, .74, .60))))).astype(np.uint8)
-def tufts(b, rng):
+OFF = 1848
+def tufts(b, rng, plain=False):
     """the tufts of our own turf, multiplied onto the meadow, small far away"""
     R = []
     for x0, y0, x1, y1 in TUFT:
         c = G[y0:y1, x0:x1, :3].astype(np.float32); bg = np.percentile(c, 82, axis=(0, 1)); q = np.clip(c / bg, 0, 1); g = q.min(2); m = cv2.GaussianBlur((g < .86).astype(np.float32), (0, 0), 1.); h = c.shape[0]; fade = np.clip((h - 1 - np.arange(h)) / 7., 0, 1)[:, None] * np.clip(np.minimum(np.arange(c.shape[1]), c.shape[1] - 1 - np.arange(c.shape[1])) / 5., 0, 1)[None]; R.append(1 - (1 - q) * (np.clip(m * 1.3, 0, 1) * fade)[..., None])
     P = sorted([(rng.uniform(0, 1) ** .8, rng.uniform(90, WD - 10)) for _ in range(170)])
     for u, x in P:
-        e = float(far(x)); y = e + 14 + (84 - e) * u
-        if y > 84 or (HX + 300 < x < HX + 980 and y < -60): continue
+        e = float(far(x + OFF * plain)); y = e + 14 + (84 - e) * u
+        if y > 84 or not plain and (HX + 300 < x < HX + 980 and y < -60): continue
         t = (y + 84) / 176.; 
-        if -.05 < t and HX + 637 - 118 - 160 * t < x < HX + 637 + 118 + 200 * t: continue
+        if not plain and -.05 < t and HX + 637 - 118 - 160 * t < x < HX + 637 + 118 + 200 * t: continue
         q = R[rng.integers(len(R))]; z = .30 + .62 * np.clip((y - FAR) / (90 - FAR), 0, 1); q = cv2.resize(q if rng.random() < .5 else q[:, ::-1], None, fx=z, fy=z, interpolation=cv2.INTER_AREA); h, w = q.shape[:2]; X0, Y0 = int(x - w / 2), int(y - TOP - h)
         if X0 < 0 or X0 + w > WD or Y0 < 0: continue
         v = .55 + .45 * np.clip((y - FAR) / (90 - FAR), 0, 1); b[Y0:Y0 + h, X0:X0 + w] = b[Y0:Y0 + h, X0:X0 + w] * (1 - (1 - q) * v)
@@ -79,6 +80,15 @@ def sketch():
     g = G[:BOT]; al = g[..., 3:] / 255.; k = np.zeros((BOT, WD), np.float32); yy, xx = np.mgrid[0:BOT, 0:WD].astype(np.float32); k = np.maximum(step(78, 104, yy), 1 - step(8, 56, xx))[..., None]; z = b[-TOP:].astype(np.float32); own = g[..., :3] * al + np.array(LIL) * (1 - al); b[-TOP:] = z * (1 - k) + own * k
     H = house(Image.fromarray(closed())); y0 = TOP - HY; c = H[y0:y0 + h]; z = b[:c.shape[0], HX:HX + H.shape[1]].astype(np.float32); al = c[..., 3:] / 255.; b[:c.shape[0], HX:HX + H.shape[1]] = z * (1 - al) + c[..., :3] * al
     return Image.fromarray(b)
+def more_sketch(pic):
+    """second sheet of the same glade: its first 200 px are the painted end of the first one"""
+    h = BOT - TOP; rng = np.random.default_rng(9); X = np.arange(WD) + OFF; yy = np.mgrid[0:h, 0:WD][0] + TOP; e = far(X)[None]; t = np.clip((yy - e) / (95 - e), 0, 1)[..., None]; c = lambda *v: np.array(v, float)
+    col = np.where(t < .5, c(176, 192, 142) * (1 - 2 * t) + c(203, 212, 146) * 2 * t, c(203, 212, 146) * (2 - 2 * t) + c(228, 224, 158) * (2 * t - 1)); land = (yy > e)[..., None]; wash = cv2.GaussianBlur(rng.standard_normal((h // 6 + 1, WD // 26 + 1)).astype(np.float32), (0, 0), 1.1); wash = cv2.resize(wash / wash.std(), (WD, h), interpolation=cv2.INTER_CUBIC)[..., None]
+    b = np.where(land, col * (1 + wash * np.array((.045, .026, .05))), np.array(LIL)).clip(0, 255).astype(np.uint8); BU = bushes()
+    for i, x in enumerate(range(0, WD + 30, 27)): lay(b, BU[i * 7 % 3 % 2], x, FAR + 12 + 2 * np.sin(x), 48 + 14 * np.sin(x * 1.7), i % 2, pale=.5)
+    for x, y, w, k in ((620, -120, 84, .2), (700, -112, 66, .2), (1330, -126, 78, .22), (1790, -96, 104, .12), (1880, -84, 82, .12)): shade(b, x + w * .2, y - 2, w * .62, 6, .9); lay(b, BU[int(x) % 3 % 2], x, y + 3, w, x % 4 == 0, pale=k)
+    tufts(b, rng, True); gg = np.roll(G, -OFF, 1)[:BOT]; al = gg[..., 3:] / 255.; k = step(78, 104, np.mgrid[0:BOT, 0:WD][0])[..., None]; b[-TOP:] = b[-TOP:] * (1 - k) + (gg[..., :3] * al + np.array(LIL) * (1 - al)) * k
+    old = pic[TOP - HY:BOT - HY, OFF:].astype(np.float32); old = old[..., :3] * old[..., 3:] / 255 + np.array(LIL) * (1 - old[..., 3:] / 255); n = old.shape[1]; k = (1 - step(150, n, np.arange(n)))[None, :, None]; b[:, :n] = old * k + b[:, :n] * (1 - k); return Image.fromarray(b)
 T = ("This is an unfinished wide drawing for a children's picture book: a little old house at the edge of a forest stands on a broad open glade. The glade is one single continuous ground seen in perspective: it begins at the turf edge at the bottom with grass blades hanging over the dark earth, and goes back evenly into the distance behind the house and behind the fence. "
  "The bushes get smaller and smaller along the left side and far away. The still unfinished meadow, the flat sandy path and the flat cream picket fence are still a rough sketch: finish them exactly in place, in the same manner as the finished parts: thin delicate dark-brown ink lines, soft transparent watercolour washes, muted yellow-green grass, a few small tufts and tiny white and pink flowers, smaller towards the distance. Grass tufts grow at the foot of the house, of the bushes, of the step and of every fence picket, with a soft shade on the grass, so that all stands firmly on the same ground. The path runs from the stone step towards us, gets wider and melts softly into the grass. "
  "No second lawn, no island, no border line across the meadow. The house, the bushes and the earth stay as they are. The plain lilac background above the meadow stays completely flat and empty. No people, no text.")
@@ -86,6 +96,10 @@ EASY = ("Edit image 1, a wide watercolour and ink drawing of a little old house 
  "One single continuous ground. The plain lilac background stays flat and empty. No people, no text.")
 if __name__ == "__main__" and sys.argv[1] == "jobs":
     s = sketch(); s.save(f"{W}/in/glade.png"); json.dump([dict(id=f"glade-{n}", w=s.width, h=s.height, seed=n, ref=[f"{W}/in/glade.png"], prompt=T) for n in (5, 6)] + [dict(id='glade-7', w=s.width, h=s.height, seed=5, ref=[f'{W}/in/glade.png'], prompt=EASY)], open(f"{W}/glade.json", "w"), indent=1)
+def tone(p, sk, gy):
+    """one colour for one ground: broad tones come from our own turf, strokes and grain from the painting"""
+    lil = ((sk - np.array(LIL)) ** 2).sum(2) < 900; lilp = (p[..., 2] > p[..., 1] + 14) & (gy < 60); ok = (~(lil | cv2.dilate(lilp.astype(np.uint8), np.ones((5, 5), np.uint8)).astype(bool))).astype(np.float32); bl = lambda i, r: cv2.GaussianBlur(i * ok[..., None], (0, 0), r) / np.maximum(cv2.GaussianBlur(ok, (0, 0), r), 1e-3)[..., None]
+    q = .35 * bl(sk, 9) / np.maximum(bl(p, 9), 1) + .65 * bl(sk, 34) / np.maximum(bl(p, 34), 1); near = np.clip((gy + 215) / 300, 0, 1)[..., None]; t = p * np.clip(q, .6, 1.25); m = t.mean(2, keepdims=True); t = m + (t - m) * (1.06 + .16 * near); return np.where(ok[..., None] > 0, t, p)
 def join(name):
     from forestcut import matte
     h = BOT - TOP; sk = np.array(sketch()).astype(np.float32); p = np.array(Image.open(f"{W}/raw/{name}.png").convert("RGB").resize((WD, h), 3)).astype(np.float32); H = TOP - HY   # H: rows of the house picture above the painted band
@@ -93,6 +107,7 @@ def join(name):
     gray = lambda i: cv2.cvtColor(i.clip(0, 255).astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32); s0 = (slice(0, 260), slice(HX + 340, HX + 930)); (dx, dy), r = cv2.phaseCorrelate(gray(sk[s0]), gray(p[s0]), cv2.createHanningWindow((590, 260), cv2.CV_32F)); print("shift", round(dx, 2), round(dy, 2), round(r, 2))
     if abs(dx) < 12 and abs(dy) < 12: p = cv2.warpAffine(p, np.float32([[1, 0, -dx], [0, 1, -dy]]), (WD, h), borderMode=cv2.BORDER_REPLICATE)
     yy, xx = np.mgrid[0:h, 0:WD].astype(np.float32); gy = yy + TOP; out = []
+    p = tone(p, sk, gy)
     wall = np.array([(300, 0), (985, 0), (985, 415), (926, 415), (926, 690), (900, 742), (716, 742), (716, 771), (554, 771), (554, 742), (380, 742), (352, 690), (352, 415), (300, 415)]); wm = mask([tuple(v) for v in wall], hw, hs.shape[0]).astype(np.float32) / 255
     step_m = mask([(534, 760), (742, 760), (744, 786), (530, 786)], hw, hs.shape[0]).astype(np.float32) / 255; wm = cv2.GaussianBlur(np.maximum(wm, step_m), (0, 0), 2)   # wall and step stay ours, the bushes' feet are the new ones
     own = np.maximum(step(84, 108, gy), 1 - step(4, 40, xx)); cut = matte(p.clip(0, 255).astype(np.uint8)).astype(np.float32); cut[gy > 70, 3] = 255
@@ -111,4 +126,5 @@ if __name__ == "__main__" and sys.argv[1] == "join":
         for Q in (88, 80, 72): Image.fromarray(f).save(f"{F}/home/{n}.webp", quality=Q, method=6, alpha_quality=92); print(n, Q, os.path.getsize(f"{F}/home/{n}.webp") // 1024, "KB")
         P["home"][n] = dict(size=[WD, f.shape[0]], top=-HY, door=[door.DOOR[0] + HX, door.DOOR[1], door.DOOR[2] + HX, door.DOOR[3]], step=[HX + 636, 786], path=[[HX + 636, 800], [HX + 650, 880], [HX + 665, 950]], ground=-HY + 78, base=-HY + 50)
     P["home"]["note"] = "the whole finale place: house, glade and forest turf in one picture. Put it instead of one ground-top piece: its left edge continues the right edge of ground-top, its row `top` is the top row of ground-top. ground: line where Aya walks; path: middle of the path from the step to this line"
-    m = pics[0][:, 1830:]; Image.fromarray(np.hstack([m[:, ::-1], m])).save(f"{F}/home/glade-more.webp", quality=80, method=6, alpha_quality=92); P["home"]["glade-more"] = dict(size=[2 * m.shape[1], m.shape[0]], top=-HY, note="the glade goes on to the right of home-1; repeats without a seam"); json.dump(P, open(J, "w"), indent=1)
+    s2 = more_sketch(pics[0]); s2.save(f"{W}/in/glade-more.png"); json.dump([dict(id="glade-more", w=WD, h=BOT - TOP, seed=5, ref=[f"{W}/in/glade-more.png"], prompt=EASY.replace("of a little old house on a broad open glade", "of a broad open glade").replace("give the sandy path soft uneven grassy edges, a few small pebbles and light brush marks, give the white picket fence thin ink lines and wood grain, ", ""))], open(f"{W}/glade.json", "w"), indent=1)
+    json.dump(P, open(J, "w"), indent=1)
