@@ -163,28 +163,28 @@
  },
  "bramble-1": {
   "size": [
-   752,
-   419
+   764,
+   426
   ],
-  "base": 406,
+  "base": 413,
   "grows": "bottom",
   "note": "base: the line of the ground; soft and not solid, to jump over"
  },
  "bramble-2": {
   "size": [
-   716,
-   538
+   732,
+   550
   ],
-  "base": 516,
+  "base": 528,
   "grows": "bottom",
   "note": "base: the line of the ground; soft and not solid, to jump over"
  },
  "bramble-4": {
   "size": [
-   626,
-   449
+   623,
+   446
   ],
-  "base": 441,
+  "base": 438,
   "grows": "bottom",
   "note": "base: the line of the ground; soft and not solid, to jump over"
  },
@@ -222,10 +222,10 @@
  },
  "bramble-3": {
   "size": [
-   1153,
-   457
+   1159,
+   459
   ],
-  "base": 430,
+  "base": 432,
   "grows": "bottom",
   "note": "base: the line of the ground; soft and not solid, to jump over"
  },
@@ -506,5 +506,45 @@
   "base": 775,
   "grows": "bottom",
   "note": "cup: the middle of the cup, things are put there; base: the line of the ground"
+ },
+ "vine-1": {
+  "size": [
+   359,
+   900
+  ],
+  "grip": [
+   179,
+   847
+  ],
+  "tops": [
+   [
+    64,
+    4
+   ],
+   [
+    295,
+    4
+   ]
+  ],
+  "grows": "top",
+  "note": "a swing of one liana; grip: the lowest part, to hold on to or to sit on; tops: where it hangs"
+ },
+ "vine-2": {
+  "size": [
+   234,
+   900
+  ],
+  "grip": [
+   125,
+   721
+  ],
+  "tops": [
+   [
+    113,
+    3
+   ]
+  ],
+  "grows": "top",
+  "note": "grip: middle of the knob of moss, to hold on to; tops: where it hangs"
  }
 }

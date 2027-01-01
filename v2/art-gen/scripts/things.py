@@ -22,8 +22,8 @@ def thing(id, text, w, h, seeds=(1, 2), ref="moss", **k): return job(id, text + 
 SAME = " Everything else stays exactly as it is: the same place, size, outline, details and pencil lines, and the flat plain lilac background, without any glow on the background."
 def edit(id, src, text, w, h, seeds=(1,)): return [dict(id=f"{id}-{s}", prompt="Edit this painting. " + text + SAME, w=w, h=h, seed=s, ref=[f"{R}/{src}.png"]) for s in seeds]
 PICK = json.load(open(f"{W}/things-pick.json")) if os.path.exists(f"{W}/things-pick.json") else {}   # chosen paintings that get a second state
-ORDER = ("log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines lanterns lanterns-lit a7-stars a7-stars-lit a6-planks a4-lilies a5-turtles a5-turtles-awake holds cliff seats blooms blooms-bud a2-logs a3-stones "
-         "splash a0-7-burrow a0-7-burrow-back play t4-rope t4-bridge t7-earth t8-rail t8-a flowers").split()   # crystals and boughs are painted in the branch v2-art, butterflies, fireflies and leaves in v2-art-birds
+ORDER = ("lamps lamps-lit bells bells-2 planks3 posts t4-rope hide hide-front hide-open log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a4-lilies a5-turtles a5-turtles-awake holds cliff seats blooms blooms-bud a2-logs a3-stones "
+         "splash a0-7-burrow a0-7-burrow-back play  t7-earth t8-rail t8-a flowers").split()   # crystals and boughs are painted in the branch v2-art, butterflies, fireflies and leaves in v2-art-birds
 def put(name, jobs):
     if name in ORDER: json.dump(jobs, open(os.path.join(W, "things-jobs", f"{ORDER.index(name):02d}-{name}.json"), "w"), indent=1, ensure_ascii=False); print(name, len(jobs))
 
@@ -206,6 +206,58 @@ POT = " Its blossom is one wide open cup turned upwards, very broad and shallow 
 put("petals", v(thing("petals-pot-1", "One single big flower like an open poppy with four very broad round petals." + POT.format("warm bright red"), 704, 1024), thing("petals-pot-2", "One single big flower like a marsh marigold with many round petals in two rows." + POT.format("sunny yellow"), 704, 1024),
   thing("petals-pot-3", "One single big flower like a wide bellflower turned upwards, with five softly pointed tips." + POT.format("clear rose pink"), 704, 1024), thing("petals-pot-4", "One single big flower like a wide open tulip with six long rounded petals and a slightly bent stem." + POT.format("clear rose pink"), 704, 1024)))
 
+# ---- orders-2.md, part C (after the owner's remarks): paper lanterns, bell flowers instead of crystals, parts of the bridge, bushes to hide in
+def draw(name, size, f):
+    """a rough colour sketch for image 2"""
+    g = Image.new("RGB", size, WALL); f(ImageDraw.Draw(g)); g.filter(ImageFilter.GaussianBlur(1.5)).save(f"{G}/{name}.png")
+ROPE = (124, 88, 56); WOOD = (96, 62, 40); CREAM = (232, 220, 192); DARK = (206, 180, 140)
+def lamp(d, x, y, kind, k=1.):
+    """rope end at (x, y), paper body below it"""
+    r = lambda a, b, c, e, f: d.rounded_rectangle((x + a * k, y + b * k, x + c * k, y + e * k), 9 * k, fill=f)
+    w, h = dict(ball=(150, 290), tall=(95, 350), flat=(165, 200), pear=(125, 300), barrel=(118, 260))[kind]; top, bot = y + 26 * k, y + (26 + h) * k
+    if kind in ("ball", "flat"): d.ellipse((x - w * k, top, x + w * k, bot), fill=CREAM)
+    elif kind == "pear": d.ellipse((x - w * k, bot - 2 * w * k, x + w * k, bot), fill=CREAM); d.polygon([(x - 42 * k, top), (x + 42 * k, top), (x + w * .92 * k, bot - w * 1.35 * k), (x - w * .92 * k, bot - w * 1.35 * k)], fill=CREAM)
+    else: d.rounded_rectangle((x - w * k, top, x + w * k, bot), (30 if kind == "tall" else 74) * k, fill=CREAM)
+    r(-44, 8, 44, 34, WOOD); d.rounded_rectangle((x - 44 * k, bot - 10 * k, x + 44 * k, bot + 14 * k), 9 * k, fill=WOOD); d.polygon([(x - 7 * k, bot + 14 * k), (x + 7 * k, bot + 14 * k), (x + 20 * k, bot + 72 * k), (x - 20 * k, bot + 72 * k)], fill=ROPE)
+def ropes(d, top, *ends):
+    for x, y in ends: d.line([top, (top[0] + (x - top[0]) * .8, top[1] + (y - top[1]) * .45), (x, y + 12)], fill=ROPE, width=11, joint="curve")
+    d.ellipse((top[0] - 24, top[1] - 24, top[0] + 24, top[1] + 24), fill=ROPE)
+draw("lamps-1", (704, 1024), lambda d: (ropes(d, (352, 60), (352, 380)), lamp(d, 352, 380, "ball", 1.25)))
+draw("lamps-2", (832, 1024), lambda d: (ropes(d, (416, 60), (236, 250), (580, 470)), lamp(d, 236, 250, "tall", 1.15), lamp(d, 580, 470, "flat", 1.2)))
+draw("lamps-3", (1024, 1024), lambda d: (ropes(d, (512, 60), (200, 330), (520, 530), (820, 250)), lamp(d, 200, 330, "barrel", 1.1), lamp(d, 520, 530, "ball", 1.05), lamp(d, 820, 250, "pear", 1.15)))
+SKETCH = "Image 2 is a rough colour sketch: paint it as a finished painting with exactly the same place, size and outline of every part. "
+LAMPS = " Warm cream paper over thin bamboo hoops, a small dark wooden ring at the top and the bottom of each, one short soft tassel below. The ropes come together at the top in one small round knot. The lanterns are not lit, calm pale paper in soft shade, honey brown towards the sides."
+put("lamps", v(job("lamps-1", SKETCH + "One big round paper lantern hanging on one thin brown rope; a faint painted pattern of three fern leaves low on its paper." + LAMPS + SIDE + CUT, 704, 1024, (1, 2), "moss lamps-1"),
+  job("lamps-2", SKETCH + "Two paper lanterns hanging on thin brown ropes: a tall slender cylinder with a faint painted pattern of soft waves, and lower a wide flat one like a pumpkin with soft vertical ribs." + LAMPS + SIDE + CUT, 832, 1024, (1, 2), "moss lamps-2"),
+  job("lamps-3", SKETCH + "Three paper lanterns hanging on thin brown ropes at different heights: at the left a plump barrel with a faint pattern of small leaves, in the middle and lowest a round ball with a faint pattern of little blossoms, at the right one like a pear with faint horizontal stripes." + LAMPS + SIDE + CUT, 1024, 1024, (1, 2), "moss lamps-3")))
+
+ROSE, LEAF, STEM = (226, 150, 166), (110, 146, 76), (122, 150, 80)
+def bell(d, x, y, k=1., tilt=0):
+    """open bell, hanging; (x, y): where the stem holds it"""
+    c, s_ = np.cos(np.radians(tilt)), np.sin(np.radians(tilt)); P = lambda a: [(x + (X * c - Y * s_) * k, y + (X * s_ + Y * c) * k) for X, Y in a]
+    d.polygon(P([(-40, 14), (40, 14), (82, 60), (98, 150), (150, 232), (96, 222), (52, 262), (0, 226), (-52, 262), (-96, 222), (-150, 232), (-98, 150), (-82, 60)]), fill=ROSE); d.polygon(P([(-46, 30), (0, -12), (46, 30), (20, 62), (0, 40), (-20, 62)]), fill=LEAF)
+def leaf(d, x, y, dx, dy, w=46): n = np.array((-dy, dx)) / np.hypot(dx, dy) * w; d.polygon([(x, y), (x + dx * .45 + n[0], y + dy * .45 + n[1]), (x + dx, y + dy), (x + dx * .45 - n[0], y + dy * .45 - n[1])], fill=LEAF)
+def stem(d, *p): d.line(p, fill=STEM, width=24, joint="curve"); [d.ellipse((a - 12, b - 12, a + 12, b + 12), fill=STEM) for a, b in p]
+draw("bells-1", (704, 1024), lambda d: (stem(d, (300, 975), (285, 700), (280, 400), (310, 210), (380, 130), (450, 150), (470, 210)), bell(d, 470, 220, 1.2), leaf(d, 292, 860, -210, -250, 56), leaf(d, 292, 900, 260, -190, 56)))
+draw("bells-2", (832, 1024), lambda d: (stem(d, (410, 975), (420, 700), (410, 420), (350, 190), (270, 120), (215, 150), (205, 200)), stem(d, (415, 560), (480, 400), (560, 340), (615, 370), (625, 420)), bell(d, 205, 210, 1.05), bell(d, 625, 430, 1.05), leaf(d, 412, 900, -300, -110, 50), leaf(d, 414, 930, 260, -150, 50), leaf(d, 418, 700, -190, -130, 38)))
+draw("bells-3", (1024, 1024), lambda d: (stem(d, (512, 975), (512, 700), (512, 380), (520, 90), (560, 50), (600, 90)), stem(d, (512, 480), (400, 300), (290, 250), (215, 290), (210, 330)), stem(d, (512, 620), (640, 500), (750, 450), (825, 490), (830, 530)), bell(d, 600, 100, .92), bell(d, 210, 340, .98), bell(d, 830, 540, .98), leaf(d, 510, 940, -330, -90, 44), leaf(d, 514, 940, 250, -60, 44), leaf(d, 512, 800, -210, -160, 36)))
+BELL = " Every bell hangs down, is big, wide open at its lower rim with five softly rolled tips, smooth petals, a small green cup of sepals on top. Friendly and rounded."
+put("bells", v(job("bells-1", SKETCH + "One big forest bellflower: a bent green stem with exactly one huge hanging bell of clear rose pink, two broad leaves at the foot." + BELL + SIDE + CUT, 704, 1024, (1, 2), "moss bells-1"),
+  job("bells-2", SKETCH + "One forest bellflower with one forked green stem and exactly two big hanging bells of clear rose pink, one high at the left and one lower at the right, long leaves." + BELL + SIDE + CUT, 832, 1024, (1, 2), "moss bells-2"),
+  job("bells-3", SKETCH + "One forest bellflower with one green stem and two side stems and exactly three big hanging bells of clear rose pink, one at the top, one at the left, one lower at the right, narrow leaves." + BELL + SIDE + CUT, 1024, 1024, (1, 2), "moss bells-3")))
+
+draw("plank", (960, 416), lambda d: (d.rounded_rectangle((66, 90, 894, 330), 30, fill=(160, 126, 88)), d.rounded_rectangle((66, 90, 894, 160), 26, fill=(196, 168, 124))))
+put("planks3", [j for n, t in ((1, "grey-brown wood with calm fine grain and a little moss at its left end"), (2, "honey brown wood with two soft waves of grain around one small knot near the right end"), (3, "reddish brown wood, its right end worn round and lower"), (4, "pale silvery driftwood with long wavy grain and a slightly wavy lower edge"), (5, "a split half log: smooth light wood on top, dark brown bark along the whole front"), (6, "olive brown wood with soft moss along the whole front edge and one tiny clover leaf"))
+  for j in job(f"plank-{n}", SKETCH + f"One single long thick wooden board of a small footbridge, lying exactly level, seen from the side: a narrow light top edge and below it the broad front; {t}. Old soft wood, rounded worn ends. No nails, no holes, no rope, no second board." + SIDE + CUT, 960, 416, (1, 2), "moss plank")])
+put("posts", v(thing("post-1", "One single upright round wooden post, the railing post of a small rope bridge: straight, sturdy, about five times as high as wide, with a rounded top, two turns of brown rope tied around its upper part, short grass at its foot.", 448, 1024), thing("post-2", "One single upright post of a small rope bridge, made of a natural birch trunk: straight, pale bark with a few soft grey strokes, cut level at the top, two turns of brown rope tied around its upper part, moss at its foot.", 448, 1024),
+  thing("post-3", "One single upright square wooden post, the railing post of a small rope bridge: straight, sturdy, a small carved round wooden knob on top, two turns of brown rope tied around its upper part, one thin ivy with few leaves winding up around it.", 448, 1024)))
+
+HIDE = ((1, "One single big lush round forest bush with many soft small leaves in many close greens, a few tiny white blossoms, dense, broad and friendly, standing on the ground", "a low wide part of the same bush: soft small leaves in many close greens, a few tiny white blossoms", 1024, 896), (2, "One single thick wide sheaf of tall cattail reeds, long narrow leaves standing close together like a fan, six brown velvety heads, dense", "a low wide row of the same reeds: many long narrow green leaves of different height, close together, two small brown heads", 960, 1024), (3, "One single wide thick tuft of high soft meadow grass with yellow buttercups, white daisies and small red clover heads between the blades, dense", "a low wide row of the same meadow grass with yellow buttercups, white daisies and small red clover heads", 1024, 896))
+put("hide", v(*[thing(f"hide-{n}-back", a + ". Big enough for a small animal to hide in it. Its upper outline is soft and uneven. No holes, no dark places, no animal.", w, h) for n, a, b, w, h in HIDE]))
+put("hide-front", v(*[job(f"hide-{n}-front", f"Image 2 shows a plant. Paint only {b}, as the front part of it: as wide as the plant in image 2, standing on the same ground line, but only half as high, with a soft uneven upper outline, a little lighter than in image 2. Above it there is only the plain wall." + SIDE + CUT, w, h, (1, 2), "moss") for n, a, b, w, h in HIDE]))
+for p_ in ("hide-front",):
+    q_ = os.path.join(W, "things-jobs", f"{ORDER.index(p_):02d}-{p_}.json"); js = json.load(open(q_)); [j["ref"].append(f"{R}/{PICK.get(j['id'][:6] + '-back', j['id'][:6] + '-back-1')}.png") for j in js]; json.dump(js, open(q_, "w"), indent=1)
+
 SIZE = lambda i: Image.open(f"{R}/{i}.png").size
 second = lambda n, t: [j for k, i in PICK.items() if k.startswith(n) for j in edit(k + ("-awake" if n == "turtle" else "-lit"), i, t, *SIZE(i))]
 put("a5-turtles-awake", second("turtle", AW)); put("a7-stars-lit", second("star", LITSTAR)); put("t2-crystals-lit", second("crystal", GLOW))
@@ -213,3 +265,8 @@ put("lanterns-lit", second("lantern", "The paper lantern is now lit: soft warm g
 put("t8-flower-lit", second("big-flower", "The blossom now glows softly from inside like a paper lantern in warm golden light, brightest in the broad middle, which stays clean and empty; a little golden light falls on the petals and the stem. Still watercolour, no rays, no sparks."))
 put("a0-7-burrow-back", [j for k, i in PICK.items() if k == "burrow-1" for j in edit("burrow-1-back", i, "Behind the opening between the roots one now sees the cosy inside of a small earth burrow: soft warm light honey brown earth walls with a few fine roots and two small round stones, lit by gentle daylight, no darkness at all. It fills the opening completely.", *SIZE(i), (1, 2))])
 put("blooms-bud", [j for k, i in PICK.items() if k.startswith("bloom") for j in edit(k + "-bud", i, "The flower is closed: all its petals are folded together upwards into one big plump round bud of the same colours, with a green base, on the same stem. The stem and the leaves do not change.", *SIZE(i), (1, 2))])
+put("lamps-lit", second("lamps", "All the paper lanterns are now lit: soft warm golden light shines through the paper of each lantern from inside, brightest in its middle, the painted pattern still faintly visible. The ropes, rings and tassels do not change. Still watercolour, no rays, no sparks."))
+put("bells-2", [j for k, i in PICK.items() if k.startswith("bells") for st, t in (("lit", "Every bell flower now glows softly from inside like a little lamp: warm golden yellow light fills the opening of each bell and shines through the petals, brightest at the lower rim. The petals keep their rose colour at the top. Still watercolour, no rays, no sparks."),
+  ("half", "Every bell flower is now only half open: its petals are still close together, a narrow slender bell with a small opening at its lower end, half as wide as before, at the same place on the same stem."), ("shut", "Every bell flower is now closed and asleep: each one is a plump drop-shaped closed bud of the same rose colour, hanging down at the same place on the same stem, all petals folded together to a soft tip, no opening."))
+  for j in edit(f"{k}-{st}", i, t + " Stem and leaves do not change.", *SIZE(i), (1, 2) if st != "lit" else (1,))])
+put("hide-open", [j for k, i in PICK.items() if k.startswith("hide") and k.endswith("front") for j in edit(k.replace("front", "open"), i, "The plants are now parted in the middle like a curtain: the left half leans to the left, the right half leans to the right, and between them is a wide open gap down to the ground, through which one sees only the plain lilac background.", *SIZE(i), (1, 2))])

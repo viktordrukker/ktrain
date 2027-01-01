@@ -11,8 +11,11 @@ def low(a, s): return cv2.GaussianBlur(a.astype(np.float32), (0, 0), s)
 def pack(p, q):
     b = io.BytesIO(); Image.fromarray(p).save(b, "WEBP", quality=q, method=4, alpha_quality=100, exact=True); return b.getvalue()
 def quiet(p):
-    """what is far outside the outline gets one colour, it only costs weight"""
-    p = p.copy(); far = cv2.dilate(p[..., 3], np.ones((9, 9), np.uint8)) == 0; p[far, :3] = p[p[..., 3] > 200, :3].mean(0); return p
+    """transparent points are zero in all channels; only the 4 points beside the outline keep their colour, or the lossy file would darken the edge"""
+    p = p.copy(); p[..., 3][p[..., 3] < 3] = 0; p[cv2.dilate(p[..., 3], np.ones((9, 9), np.uint8)) == 0] = 0; return p
+def one(p, least=400):
+    """only the thing itself: loose spots of light from the wall go away"""
+    k, lab, st, _ = cv2.connectedComponentsWithStats((p[..., 3] > 20).astype(np.uint8)); keep_ = lab == 1 + st[1:, 4].argmax(); p = p.copy(); p[..., 3][cv2.dilate(keep_.astype(np.uint8), np.ones((5, 5), np.uint8)) == 0] = 0; return p
 def save(n, p):
     for q in (90, 84, 78, 72):
         b = pack(p, q)
@@ -115,6 +118,8 @@ if STEP == "banks":   # the land end is the old strip itself, so the bank stands
         solid = (p[..., 3] > 128).astype(np.uint8); solid[-1] = 1; far = np.clip((cv2.distanceTransform(cv2.copyMakeBorder(solid, 0, 60, 60, 0, cv2.BORDER_REPLICATE), cv2.DIST_L2, 5)[:H, 60:] - 60) / 90, 0, 1)
         t = np.clip((y - 338) / 118., 0, 1); t = (t * t * (3 - 2 * t) * far)[..., None]; p[..., :3] = p[..., :3] * (1 - t) + EARTH * t; deep = np.clip((y - 430) / 200., 0, 1)[..., None] * .55 * (1 - t); p[..., :3] = p[..., :3] * (1 - deep) + EARTH * deep
         k = np.clip((x - 96) / 190., 0, 1)[..., None]; k = k * k * (3 - 2 * k); A = old[..., 3:] * (1 - k) + p[..., 3:] * k; rgb = (old[..., :3] * old[..., 3:] * (1 - k) + p[..., :3] * p[..., 3:] * k) / np.maximum(A, 1e-3); q = np.dstack([rgb, A]).clip(0, 255).round().astype(np.uint8)[TOP:]
+        for cx, cy, rx, ry in (((702, 266, 47, 25), (807, 325, 73, 44)) if side == "left" else ((806, 322, 73, 45), (904, 404, 48, 31))):      # grey stones have almost the colour of the wall: they are filled by hand
+            e = np.hypot((x - cx) / rx, (y[:H - TOP] - cy) / ry); e = (np.clip((1 - e) * 12, 0, 1) * (q[..., 3] < 250))[..., None]; q = (q * (1 - e) + np.dstack([f[TOP:], np.full((H - TOP, W), 255)]) * e).round().astype(np.uint8)
         x1 = int(min(W, np.where(q[..., 3].max(0) > 8)[0].max() + 8)); q = q[:, :x1]; q = quiet(q); end = lambda u: int(u) if side == "left" else x1 - 1 - int(u); q = q if side == "left" else q[:, ::-1]; print(side, "fit", round(r, 3)); save("bank-" + side, q)
         pts["bank-" + side] = dict(size=[x1, H - TOP], foot=84, lastStep=end(384), water=350, slope=[[end(a), b] for a, b in ((384, 84), (600, 200), (730, 276), (860, 350))], note=("its left edge continues the right edge of ground-top" if side == "left" else "its right edge continues the left edge of ground-top") +
             "; foot: the line on which soles stand on the land; lastStep: x where the slope begins; slope: points of the way down; water: a good line for the surface, put water-top in front of the bank")
@@ -140,3 +145,6 @@ if STEP == "petals":
         p = cut(n + "-1", green=True, hole=24, fruit=True)
         if turn_: p = hue(p, n + "-1", *turn_)
         write([n], [p], cup=cup, base=base, grows="bottom", note="cup: the middle of the cup, things are put there; base: the line of the ground")
+if STEP == "vines":   # both are cut off at the upper edge, the game hangs them from a branch or from above the screen
+    write(["vine-1"], [one(cut("vine-1-3", green=True, hole=24))], grip=(320, 940), tops=[(192, 4), (448, 4)], grows="top", note="a swing of one liana; grip: the lowest part, to hold on to or to sit on; tops: where it hangs")
+    write(["vine-2"], [one(cut("vine-2-4", green=True, hole=24))], grip=(238, 956), tops=[(222, 4)], grows="top", note="grip: middle of the knob of moss, to hold on to; tops: where it hangs")
