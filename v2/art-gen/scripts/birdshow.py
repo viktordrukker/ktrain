@@ -27,9 +27,10 @@ def points(out):
         if not os.path.isdir(f"{out}/{b}"): continue
         have = [k for k in FR[b] if os.path.exists(f"{out}/{b}/{k}.webp")]; h = {}
         for k in have: p = FR[b][k][0]; t = np.array(p.get("at", (0, 0))); a = B[b]["at"]; r = p.get("pitch", 0); q = V(N / 2 + p.get("x", -20), GROUND - B[b]["stand"][1] - p.get("up", 0)) + (D(r) * a[0] - D(r + 90) * a[1] if rigid(b, p.get("wn"), t) else a + t); h[k] = f(q)
-        P[b] = dict(size=[round((x1 - x0) * s), H], foot=f((hx + 24, GROUND)), ground=f((0, GROUND))[1], head=f(hd), headRadius=round(B[b]["head"][0] * B[b]["zoom"] * K * s), heads=h, frames=have)
+        P[b] = dict(size=[round((x1 - x0) * s), H], foot=f((hx + 24, GROUND)), ground=f((0, GROUND))[1], head=f(hd), headRadius=round(B[b]["head"][0] * B[b]["zoom"] * K * s), heads=h, frames=have + [f"turn-{i}" for i in (1, 2, 3, 4) if os.path.exists(f"{out}/{b}/turn-{i}.webp")])
         if b in ("duck", "goose"): P[b]["water"] = f((0, GROUND - B[b]["leg"] + 22))[1]
-    P["note"] = "points of a picture: foot = where the soles stand (middle of both feet), ground = the line of the ground, the same in all frames; head = middle of the head at rest, heads = in every frame; water = the line of the water in swim-1 and swim-2, the feet paddle below it. Looks to the right"; json.dump(P, open(f"{out}/birds.json", "w"), indent=1); return P
+    if os.path.isdir(f"{out}/bunny"): P["bunny"] = dict(size=[662, 560], foot=[338, 500], ground=500, frames=[f"turn-{i}" for i in (1, 2, 3, 4)])   # its other frames were painted before, elsewhere
+    P["turn"] = "turn-1 head to the viewer, turn-2 from the front, turn-3 stepping to the left, turn-4 settling, looks to the left; then sit mirrored round foot x"; P["note"] = "points of a picture: foot = where the soles stand (middle of both feet), ground = the line of the ground, the same in all frames; head = middle of the head at rest, heads = in every frame; water = the line of the water in swim-1 and swim-2, the feet paddle below it. Looks to the right"; json.dump(P, open(f"{out}/birds.json", "w"), indent=1); return P
 def show(out, sheets, b, P):
     size, c = P["size"], .42; w, h = int(size[0] * c), int(H * c * 1.25); im = {k: Image.open(f"{out}/{b}/{k}.webp").convert("RGBA").resize((w, int(H * c)), Image.LANCZOS) for k in P["frames"]}; im["sit<"] = im["sit"].transpose(0); C = [(n, s) for n, s in CYC[b] if all(x[0] in im for x in s)]; n = min(4, len(C))
     if not C: return

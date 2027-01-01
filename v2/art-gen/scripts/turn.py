@@ -1,6 +1,7 @@
 """The turn round of the duck, chick, bunny, goose and dove: first the head, then the body, then the feet.
 python turn.py jobs <work dir> <bunny sit.webp>     -> turn.json for gen.py: every animal from its own resting picture, in three new views"""
 import json, os, sys
+import cv2, numpy as np
 from PIL import Image
 from birds import LOOK, WALL, LINE, CUT
 LOOK = dict(LOOK, bunny="a young brown hare, soft light-brown fur, white breast and belly, white round tail, two long upright ears with dark tips and pink inside, big round shiny dark eye with a white glint, soft pink cheek, small pink nose")
@@ -21,4 +22,44 @@ def jobs(W, bunny):
         o.save(f"{G}/{b}.png")
         for v in "abc": J.append(dict(id=f"turn-{b}-{v}-1", w=768, h=768, seed=1, ref=[f"{G}/{b}.png"], prompt=LINE + SAME.format(LOOK[b]) + view(b, v) + "Gentle calm friendly face, kind and a little shy, mouth closed. No claws." + CUT.replace("whole bird", f"whole {WHO[b]}")))
     json.dump(J, open(f"{W}/turn.json", "w"), indent=1)
-if __name__ == "__main__": {"jobs": jobs}[sys.argv[1]](*sys.argv[2:])
+U = 768 / 500
+SEED = {}                                   # the chosen painting, 1 where nothing is said
+HEAD = {"duck": [(185, 78), (315, 78), (318, 180), (291, 207), (285, 224), (221, 224), (221, 207), (185, 180)], "chick": [(155, 78), (355, 78), (343, 198), (324, 226), (300, 238), (255, 246), (192, 234), (164, 205)], "bunny": [(160, 45), (330, 45), (330, 208), (296, 209), (281, 221), (243, 227), (206, 221), (190, 209), (160, 208)]}
+NECK = {"duck": (482, 411, 1.0), "chick": (452, 436, 1.04), "bunny": (384, 303, .97)}   # where the lower edge of the head sits on the body in side view
+SIZE = {"duck": (.90, .94), "chick": (.92, .915), "bunny": (.88, .82)}
+def cutout(W, b, v):
+    from birdcut import cut
+    f = np.asarray(Image.open(f"{W}/raw/turn-{b}-{v}-{SEED.get(f'{b}-{v}', 1)}.png").convert("RGB")); p = cut(f); ys = np.where(p[..., 3] > 60)[0]; low = ys.max() - (110 if b != "bunny" else -999)
+    dark = cv2.morphologyEx((f.max(2) < 105).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); dark[:max(0, low)] = 0; dark = cv2.dilate(dark, np.ones((5, 5), np.uint8)) * (p[..., 3] > 0)   # claws become soft toes
+    if b != "bunny" and dark.any(): q = cv2.inpaint(f, ((dark > 0) | (p[..., 3] < 200)).astype(np.uint8), 5, cv2.INPAINT_TELEA); p[..., :3] = np.where(dark[..., None] > 0, (q * .9).astype(np.uint8), p[..., :3])
+    if b + v == "chickb":   # the painter gave it three legs: the two at the right go, the left one stands there mirrored, a little lifted
+        m = np.zeros((768, 768), np.uint8); cv2.fillPoly(m, [np.int32(np.array([(290, 396), (306, 392), (318, 385), (332, 371), (346, 352), (351, 335), (400, 335), (400, 460), (290, 460)]) * U)], 255); q = pm(p); q *= 1 - (cv2.GaussianBlur(m, (0, 0), 1)[..., None] / 255.)
+        y, x = int(390 * U), (int(155 * U), int(240 * U)); leg = q[y:int(455 * U), x[0]:x[1]][:, ::-1].copy(); z = np.zeros_like(q); a = int(508 * U) - x[1]; z[y - 12:y - 12 + leg.shape[0], a:a + leg.shape[1]] = leg; p = un(over(z, q).astype(np.float32))   # behind the belly
+    return p
+def pm(p): p = p.astype(np.float32).copy(); p[..., :3] *= p[..., 3:] / 255; return p
+def un(p): q = p.copy(); q[..., :3] /= np.maximum(q[..., 3:] / 255, .004); return q.round().clip(0, 255).astype(np.uint8)
+def over(a, b): return a * (1 - b[..., 3:] / 255) + b
+def put(p, k, frm, to, size): return cv2.warpAffine(cv2.GaussianBlur(p, (0, 0), .35), np.float32([[k, 0, to[0] - k * frm[0]], [0, k, to[1] - k * frm[1]]]), size, flags=cv2.INTER_CUBIC).clip(0, 255)
+def frames(W, out, *names):
+    from birdpuppet import puppet, area
+    from birdfinal import save, clean, H
+    from birdbox import BOX
+    from birdpose import GROUND, N, B as BB
+    for b in names:
+        V = {v: pm(cutout(W, b, v)) for v in "bc"}; kb, kc = SIZE[b]; m = area([(x * U, y * U) for x, y in HEAD[b]])[..., None]; hd = V["b"] * m; low = max(y for _, y in HEAD[b]) * U; mid = np.average(np.where(hd[..., 3] > 128)[1]); hare = b == "bunny"; size = (662, 560) if hare else (768, 768)
+        if hare:
+            side = pm(np.asarray(Image.open(f"{W}/raw/bunny-crouch.webp").convert("RGBA"))); sit = pm(np.asarray(Image.open(f"{W}/raw/bunny-sit.webp").convert("RGBA"))); g = Image.new("L", size); from PIL import ImageDraw; ImageDraw.Draw(g).polygon([(0, 0), (661, 0), (661, 330), (462, 322), (432, 300), (404, 288), (374, 268), (352, 240), (300, 236), (0, 200)], fill=255); body = sit * (1 - cv2.GaussianBlur(np.asarray(g).astype(np.float32) / 255, (0, 0), 1)[..., None]); last = side; ground, foot = 501, 338
+        else:
+            body = pm(puppet(W, b, bare=True, at=(-4, 4))[2]); last = pm(puppet(W, b, pitch=-4, up=-12, at=(6, 8), fat=(1.03, .97), near=(6, 0, "flat"), far=(-4, 0, "flat"), wag=10)[2]); z = pm(puppet(W, b)[2]); ground = np.where(z[..., 3] > 60)[0].max(); P = json.load(open(f"{out}/birds.json"))[b]; x0, y0, x1, y1 = BOX[b]; foot = P["foot"][0] * (y1 - y0) / H + x0
+        bot = lambda p: np.where(p[..., 3] > 60)[0].max(); cx = lambda p: np.average(np.where(p[..., 3] > 128)[1]); nx, ny, nk = NECK[b]; top = np.mgrid[:size[1], :size[0]]; body = body * (1 - np.clip((np.interp(top[1], (nx - 125, nx - 50, nx + 40, nx + 75), (ny - 75, ny - 28, ny - 24, ny + 14)) - top[0]) / 3, 0, 1))[..., None] if b == 'duck' else body; one = over(body.astype(np.float32), put(hd, nk, (mid, low), (nx, ny), size)); v = V["b"]
+        if hare: yy, xx = np.mgrid[:768, :768].astype(np.float32); a, e, k = 300 * U, 400 * U, .6; d = (e - a) * (1 - k); v = cv2.remap(v, xx, np.where(yy < a, yy, np.where(yy < e - d, a + (yy - a) / k, yy + d)).astype(np.float32), cv2.INTER_CUBIC).clip(0, 255)
+        two = put(v, kb, (cx(v), bot(v)), (foot, ground - (18 if hare else 0)), size); three = put(V["c"], kc, (cx(V["c"]), bot(V["c"])), (foot, ground), size); four = cv2.warpAffine(last, np.float32([[-1, 0, 2 * foot], [0, 1, 0]]), size); os.makedirs(f"{out}/{b}", exist_ok=True)
+        for i, q in enumerate((one, two, three, four)):
+            path = f"{out}/{b}/turn-{i + 1}.webp"
+            if hare:
+                q = clean(un(q)); q[q[..., 3] < 3] = 0; im = Image.fromarray(q)
+                for ql in range(92, 50, -4):
+                    im.save(path, quality=ql, method=6, alpha_quality=95, exact=True)
+                    if os.path.getsize(path) < 60000: break
+            else: save(un(q), path, BOX[b])
+if __name__ == "__main__": {"jobs": jobs, "frames": frames}[sys.argv[1]](*sys.argv[2:])
