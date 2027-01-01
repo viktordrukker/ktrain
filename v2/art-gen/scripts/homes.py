@@ -13,6 +13,11 @@ class Draw:
     def __init__(s, w, h): s.w, s.h = w, h; s.im = Image.new("RGB", (w * S, h * S), WALL); s.d = ImageDraw.Draw(s.im)
     def q(s, p): return [(x * S, y * S) for x, y in p]
     def poly(s, p, c, ink=4): s.d.polygon(s.q(p), fill=c); ink and s.d.line(s.q(p + p[:2]), fill=INK, width=ink * S, joint="curve")
+    def soft(s, p, c, ink=4):
+        """the same outline without corners"""
+        p = [np.array(q, float) for q in p]
+        for _ in range(4): p = [r for a, b in zip(p, p[1:] + p[:1]) for r in (a * .75 + b * .25, a * .25 + b * .75)]
+        s.poly([tuple(q) for q in p], c, ink)
     def oval(s, x, y, a, b, c, ink=4): s.d.ellipse([(x - a) * S, (y - b) * S, (x + a) * S, (y + b) * S], fill=c, outline=INK if ink else None, width=ink * S)
     def rect(s, x0, y0, x1, y1, r, c, ink=4): s.d.rounded_rectangle([x0 * S, y0 * S, x1 * S, y1 * S], r * S, fill=c, outline=INK if ink else None, width=ink * S)
     def moss(s, *spots): [s.oval(x, y, a, b, MOSS, 0) for x, y, a, b in spots]
@@ -48,10 +53,10 @@ for n, s in (("key", (448, 448)), ("key-long", (1024, 384)), ("key-erase", (576,
 SIDE = "Seen from the side at eye level. "
 def nut(k):
     d = Draw(448, 448)
-    if k == 1: d.oval(224, 262, 122, 140, (190, 130, 76)); d.poly([(96, 214), (110, 120), (190, 84), (264, 84), (338, 120), (352, 214), (290, 190), (224, 214), (160, 190)], (128, 158, 84))
+    if k == 1: d.oval(224, 262, 122, 140, (190, 130, 76)); d.soft([(96, 214), (110, 120), (190, 84), (264, 84), (338, 120), (352, 214), (290, 190), (224, 214), (160, 190)], (128, 158, 84))
     if k == 2: d.oval(224, 276, 104, 140, (186, 138, 70)); d.oval(224, 168, 124, 76, (132, 100, 66)); d.rect(212, 52, 234, 104, 8, (112, 84, 56))
     if k == 3: d.oval(224, 236, 138, 150, (206, 168, 116)); d.d.arc([170 * S, 92 * S, 286 * S, 380 * S], 90, 270, fill=INK, width=5 * S)
-    if k == 4: d.poly([(224, 82), (284, 120), (352, 190), (368, 270), (320, 342), (224, 362), (128, 342), (80, 270), (96, 190), (164, 120)], (140, 82, 54)); d.oval(224, 318, 116, 44, (222, 190, 146), 3)
+    if k == 4: d.soft([(224, 82), (284, 120), (352, 190), (368, 270), (320, 342), (224, 362), (128, 342), (80, 270), (96, 190), (164, 120)], (140, 82, 54)); d.oval(224, 318, 116, 44, (222, 190, 146), 3)
     return d
 for k, t in enumerate(("one ripe hazelnut, smooth warm brown, sitting in its fresh green leafy husk", "one acorn standing upright, honey-brown, with a rough scaly cap and a short stalk on top", "one whole walnut with a pale wrinkled shell and one seam", "one shiny chestnut, deep red-brown, with a pale flat spot low down"), 1): job("nuts", f"nut-{k}", f"It is {t}. " + SIDE, nut(k).save(f"nut-{k}"))
 def hollow():
@@ -60,15 +65,19 @@ job("nuts", "hollow-1", "It is the lower part of one huge old tree trunk with fu
 def brook():
     d = Draw(1024, 384); d.poly([(0, 150), (1024, 150), (1024, 384), (0, 384)], (126, 176, 182)); [d.oval(x, y, a, b, c) for x, y, a, b, c in ((110, 262, 100, 62, (168, 164, 152)), (270, 306, 70, 40, (190, 176, 156)), (520, 318, 110, 40, (150, 152, 148)), (690, 300, 60, 36, (196, 180, 160)), (900, 268, 110, 64, (164, 162, 156)))]; return d
 job("nuts", "brook", "It is a shallow clear forest brook cut from the side like a strip: the calm light blue-green water has a level upper edge with fine white ripples, on its bed lie smooth rounded grey and sandy pebbles, some with moss. Above the water there is only the flat lilac background. ", brook().save("brook"))
+def bend(p):
+    """a smooth line led by these points"""
+    for _ in range(4): p = [p[0]] + [(a[0] * (1 - k) + b[0] * k, a[1] * (1 - k) + b[1] * k) for a, b in zip(p, p[1:]) for k in (.25, .75)] + [p[-1]]
+    return p
 def leaf():
-    d = Draw(960, 640); d.poly([(60, 150), (130, 84), (260, 84), (420, 170), (600, 320), (760, 430), (910, 470), (900, 500), (740, 520), (560, 470), (380, 360), (220, 270), (100, 230)], (122, 160, 86)); d.d.line(d.q([(70, 150), (260, 176), (440, 272), (620, 400), (780, 474), (906, 486)]), fill=(196, 208, 140), width=9 * S); d.d.line(d.q([(66, 150), (70, 380), (40, 610)]), fill=(104, 136, 72), width=20 * S); return d
+    d = Draw(960, 640); d.soft([(60, 150), (130, 84), (260, 84), (420, 170), (600, 320), (760, 430), (910, 470), (900, 500), (740, 520), (560, 470), (380, 360), (220, 270), (100, 230)], (122, 160, 86)); d.d.line(d.q(bend([(70, 150), (260, 176), (440, 272), (620, 400), (780, 474), (880, 490)])), fill=(196, 208, 140), width=9 * S); d.d.line(d.q(bend([(76, 156), (84, 380), (40, 610)])), fill=(104, 136, 72), width=20 * S); return d
 job("nuts", "leaf-slide", "It is one gigantic fresh green leaf on a thick curved stalk, bent into a long smooth slide that runs down from the upper left to the lower right, with a raised rounded rim on both sides, a pale middle vein and a few round raindrops on it. " + SIDE, leaf().save("leaf-slide"))
 def roof():
-    d = Draw(960, 832); d.rect(420, 360, 540, 800, 40, (226, 212, 186)); d.poly([(40, 400), (70, 260), (200, 130), (400, 66), (560, 66), (760, 130), (890, 260), (920, 400)], (172, 104, 76)); d.oval(480, 402, 440, 46, (232, 216, 190)); d.moss((300, 110, 90, 30), (480, 800, 150, 24), (820, 250, 50, 40)); return d
+    d = Draw(960, 832); d.rect(420, 360, 540, 800, 40, (226, 212, 186)); d.soft([(40, 430), (40, 400), (70, 260), (200, 130), (400, 66), (560, 66), (760, 130), (890, 260), (920, 400), (920, 430)], (172, 104, 76)); d.oval(480, 402, 440, 46, (232, 216, 190)); d.moss((300, 110, 90, 30), (480, 800, 150, 24), (820, 250, 50, 40)); return d
 job("nuts", "mushroom-roof", "It is one very tall forest mushroom that gives shelter from the rain: a huge wide domed cap of muted rose-brown, clean without spots, fine gills below, a slim tall pale stem and plenty of free dry room under the cap on both sides; moss on the cap and at the foot. " + SIDE, roof().save("mushroom-roof"))
 def drops():
     d = Draw(640, 320)
-    for x, y, r in ((110, 176, 44), (300, 190, 62), (510, 180, 36)): t = np.linspace(-.75 * np.pi, .75 * np.pi, 40) + np.pi / 2; d.poly([(x, y - r * 2.1)] + [(x + r * np.cos(a), y + r * np.sin(a)) for a in t[::-1]], (150, 200, 220))
+    for x, y, r in ((110, 176, 44), (300, 190, 62), (510, 180, 36)): t = np.linspace(0, 2 * np.pi, 120); d.poly([(x + 1.3 * r * np.sin(a) * np.sin(a / 2) ** 1.6, y - r * .55 - 1.55 * r * np.cos(a)) for a in t], (150, 200, 220))
     return d
 job("nuts", "drops", "These are three separate clear raindrops of different size, pale blue, round below and pointed at the top, each with one soft light spot. ", drops().save("drops"))
 # ---- mother's house
