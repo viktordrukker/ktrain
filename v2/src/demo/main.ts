@@ -6,6 +6,7 @@ import "@fontsource/andika/cyrillic-700.css";
 import "@fontsource/andika/latin-700.css";
 import "./demo.css";
 import { Aya, Sprite, Stage, clamp, drawn, has, lerp, letter } from "./engine";
+import { Pal, butterflies, crane, flowers, leaves } from "./life";
 import { setMusic, setTheme, sfx, unlockAudio } from "../audio";
 import { Ground, windAt } from "../wind";
 
@@ -155,7 +156,7 @@ const W = "./assets/worlds/cubs-land.webp";
 const F = (id: string) => `./assets/forest/${id}.webp`;
 const CAVE = [5250, 7450];
 /** Solid ground; between the pieces the way is open. */
-const LAND: [number, number][] = [[-1400, 1500], [2560, 3900], [4800, 8250], [9420, 13000]];
+const LAND: [number, number][] = [[-1800, 1500], [2560, 3900], [4800, 8250], [9420, 13000]];
 
 async function level() {
   const s = new Stage();
@@ -200,13 +201,20 @@ async function level() {
   if (has("cave-back")) await s.layer(F("cave-back"), 50, 0.4, { show: inCave });
   else await s.layer(W, 50, 0, { tint: [0.62, 0.62, 0.95], show: inCave });
 
-  const top = has("ground-top") ? await s.tex(F("ground-top"), "repeat") : soil();
-  if (!has("ground-top")) top.wrapS = 1000 as never;
-  const line = has("ground-top") ? 0.2 : 0.1;
+  // a cliff, some lengths of the strip, a cliff: all three continue each other, stretched a little to fit
   for (const [a, b] of LAND) {
-    const g = new Sprite(s, top, (a + b) / 2, 0, b - a, 420, 200, 1 - line);
-    const uv = g.mesh.geometry.attributes.uv;
-    for (let i = 0; i < uv.count; i++) uv.setX(i, (uv.getX(i) * (b - a)) / (has("ground-top") ? 2048 : 1024));
+    if (!has("ground-top")) {
+      new Sprite(s, soil(), (a + b) / 2, 0, b - a, 420, 200, 0.9);
+      continue;
+    }
+    const [L, R, M] = [630, 621, 2048];
+    const n = Math.max(0, Math.round((b - a - L - R) / M));
+    const k = (b - a) / (L + R + n * M);
+    let x = a;
+    for (const [id, w] of [["ground-left", L], ...Array.from({ length: n }, () => ["ground-top", M]), ["ground-right", R]] as [string, number][]) {
+      new Sprite(s, await s.tex(F(id)), x + (w * k) / 2, 0, w * k + 1, 420, 200, 0.8);
+      x += w * k;
+    }
   }
   for (let i = 0; i < 26; i++) {
     const id = `bush-${(i % 5) + 1}`;
@@ -247,6 +255,22 @@ async function level() {
   });
 
   /** Light behind a thing: the sign on it stays the clearest place of the picture. */
+  // ---------------------------------------------------------------- what goes on around her
+  const bird = await crane(s, aya);
+  leaves(s);
+  butterflies(s, aya, [620, 2950, 4980, 7900, 10150]);
+  await flowers(s, aya, [60, 330, 420, 800, 980, 1210, 2760, 3050, 3300, 3420, 3660, 4960, 5080, 7560, 7700, 7930, 8060, 9560, 9800, 10080, 10250, 10420, 10600]);
+  // mushrooms and bridges are ground for the little ones too
+  const held: { at(): Point; lit: boolean }[] = [];
+  const under = (x: number) => {
+    const g = aya.ground(x);
+    return g > -200 ? g : Math.max(g, ...held.filter((h) => h.lit && Math.abs(h.at().x - x) < 125).map((h) => h.at().y));
+  };
+  // somebody is already on the way: seen ahead, then gone behind the trees, until they meet
+  const chick = await Pal.load(s, aya, "chick", "1f425", 1120, 100, under, -1);
+  const duck = await Pal.load(s, aya, "duck", "1f986", 5120, 125, under, 1);
+  const hare = await Pal.load(s, aya, "bunny", "1f430", 7860, 175, under, -1);
+
   const glowPulse = (x: number, y: number, r = 360) => {
     const l = s.light(x, y, r, 205);
     l.alpha = 0;
@@ -281,6 +305,7 @@ async function level() {
         glow.place();
       });
       list.push(st);
+      held.push(st);
     }
     return list;
   }
@@ -566,6 +591,11 @@ async function level() {
 
   // 1. one, two, three: every number is a jump
   const ones = await steps(["1", "2", "3"], 1735, 290, [70, 150, 90], 0);
+  await aya.runTo(940);
+  chick.joy();
+  sfx.chime();
+  await aya.joy(0.9);
+  chick.lag = 150;
   await aya.runTo(1400);
   follow = false;
   s.aim = 2030;
@@ -576,10 +606,19 @@ async function level() {
 
   // 2. the bridge is as she draws it
   follow = false;
+  bird.ahead = 760;
+  bird.high = 430;
   s.aim = 4350;
   await s.wait(0.5);
   await drawing(3900, 4800);
   follow = true;
+  bird.ahead = 430;
+  bird.high = 520;
+  await aya.runTo(4960, 380);
+  duck.joy();
+  sfx.chime();
+  await aya.joy(0.9);
+  duck.lag = 270;
   await aya.runTo(5750, 380);
 
   // 3. the cave: a light in her hand
@@ -596,13 +635,18 @@ async function level() {
   await aya.joy(1.1);
   onMove = null;
   follow = true;
-  const walk = aya.runTo(8130);
+  const walk = aya.runTo(7690);
   await s.wait(2.4);
   bug.on = false;
   await s.tween(1.2, (k) => (s.dark = 0.18 * (1 - k)));
   cave.stop();
   s.lights.length = 2;
   await walk;
+  hare.joy();
+  sfx.chime();
+  await aya.joy(0.9);
+  hare.lag = 400;
+  await aya.runTo(8130);
 
   // 4. the word is the way, and now the way floats
   const word = ["К", "О", "Т"];
@@ -612,16 +656,16 @@ async function level() {
   await s.wait(0.5);
   await typing(word, turn, ["А", "М", "Л", "С", "И"], { x: 9540, y: 0 });
   // what was spelled comes out of the bushes
-  const cat = new Sprite(s, await s.tex("./assets/img/1f431.webp").catch(() => gem(30)), 9900, -4, 190, 190, 295, 0);
+  const cat = await Pal.load(s, aya, "kitten", "1f431", 9900, 165, under, -1);
   s.burst(9900, 90, 26, 320);
   sfx.chime();
-  await s.tween(0.5, (k) => cat.place(1, Math.sin(k * 2.2) / Math.sin(2.2)));
+  cat.joy();
   await aya.joy();
+  cat.lag = 190;
+  chick.lag = 320;
+  duck.lag = 430;
+  hare.lag = 550;
   follow = true;
-  s.on((t) => {
-    cat.x = lerp(cat.x, Math.max(cat.x, aya.x - 190), 0.06);
-    cat.place(1, 1 + 0.02 * Math.sin(t * 3), 0);
-  });
 
   // 5. the big moment: three lanterns, three hands
   await aya.runTo(10750);
@@ -765,19 +809,11 @@ async function level() {
   sfx.lullaby();
 
   // the little ones come to the light one by one
-  for (const [n, [id, x, h]] of ([["1f425", 11330, 105], ["1f430", 11500, 190], ["1f986", 11700, 130]] as [string, number, number][]).entries()) {
-    const pal = new Sprite(s, await s.tex(`./assets/img/${id}.webp`), x + 700, -4, h, h, 294, 0);
-    void s.wait(n * 0.45).then(async () => {
-      await s.tween(1.5, (k) => {
-        pal.x = x + 700 * (1 - k);
-        pal.y = -4 + Math.abs(Math.sin(k * Math.PI * 5)) * 34;
-        pal.place();
-      });
-      s.on((t) => pal.place(1, 1 + 0.02 * Math.sin(t * 3 + n)));
-    });
-  }
-  await s.wait(2);
+  const all = [cat, chick, duck, hare];
+  all.forEach((p, i) => void s.wait(i * 0.5).then(() => ((p.lag = null), (p.goal = 11270 + i * 135))));
+  await s.wait(2.6);
   await aya.runTo(11080, 300);
+  all.forEach((p) => p.joy());
   await aya.joy(2.2);
   s.zoomAim = 1.12;
   await s.wait(2.6);
