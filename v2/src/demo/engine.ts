@@ -81,6 +81,10 @@ export class Stage {
   zoom = 1;
   zoomAim = 1;
   t = 0;
+  /** light of the hour: the same wood is seen in the morning, in the shade, in the evening; it changes continuously with the way */
+  mood: [number, number, number] = [1, 1, 1];
+  private speed = { x: 0, y: 0 };
+  private wash!: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   dark = 0;
   dusk = 0;
   lights: { x: number; y: number; r: number }[] = [];
@@ -107,9 +111,11 @@ export class Stage {
         vec2 e = v - 0.5;
         float edge = smoothstep(0.42, 0.98, length(e * vec2(1.0, 0.92)) * 1.25);
         float a = max(dark * (1.0 - lit) * 0.93, max(dusk * 0.6 * (1.0 - lit * 0.85), edge * 0.34));
-        vec3 c = mix(vec3(0.05, 0.11, 0.1), vec3(0.17, 0.15, 0.36), max(dark, dusk));
+        vec3 c = vec3(0.17, 0.15, 0.36);
         gl_FragColor = vec4(c, a);
       }`, { dark: { value: 0 }, dusk: { value: 0 }, W: { value: 1 }, H: { value: 1 }, X: { value: 0 }, Y: { value: 0 }, lamp: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) } });
+    this.wash = this.sheet(450, "uniform vec3 mood; varying vec2 v; void main() { gl_FragColor = vec4(mix(vec3(1.0), mood, 0.55), 1.0); }", { mood: { value: new THREE.Vector3(1, 1, 1) } });
+    Object.assign(this.wash.material, { blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor });
     const N = 260;
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 3), 3));
@@ -157,15 +163,15 @@ export class Stage {
   async layer(src: string, order: number, f: number, o: { wrap?: "repeat" | "mirror"; mist?: number; tint?: [number, number, number]; sway?: number; show?: () => number; shift?: number; size?: number } = {}) {
     const map = await this.tex(src, o.wrap ?? "repeat");
     const im = map.image as HTMLImageElement;
-    const mesh = this.sheet(order, `uniform sampler2D map; uniform float off, wide, time, blow, mist, sway, alpha, tall; uniform vec3 tint; varying vec2 v;
+    const mesh = this.sheet(order, `uniform sampler2D map; uniform float off, wide, time, blow, mist, sway, alpha, tall; uniform vec3 tint, mood; varying vec2 v;
       void main() {
         float b = sway * v.y * v.y * (blow * 0.0035 + sin(time * 0.7 + v.x * 9.0) * 0.0008);
         vec4 c = texture2D(map, vec2(off + v.x * wide + b, v.y * 0.985 * tall));
         // the air between the layers: cool and light, thicker near the ground
         c.rgb = mix(c.rgb * tint, vec3(0.72, 0.86, 0.80), mist * (0.35 + 0.65 * (1.0 - v.y)));
-        gl_FragColor = vec4(c.rgb, c.a * alpha * step(v.y * tall, 1.0));
+        gl_FragColor = vec4(c.rgb * mood, c.a * alpha * step(v.y * tall, 1.0));
         #include <colorspace_fragment>
-      }`, { map: { value: map }, tall: { value: 1 / (o.size ?? 1) }, off: { value: 0 }, wide: { value: 1 }, time: { value: 0 }, blow: { value: 0 }, mist: { value: o.mist ?? 0 }, sway: { value: o.sway ?? 0 }, alpha: { value: 1 }, tint: { value: new THREE.Vector3(...(o.tint ?? [1, 1, 1])) } });
+      }`, { map: { value: map }, tall: { value: 1 / (o.size ?? 1) }, off: { value: 0 }, wide: { value: 1 }, time: { value: 0 }, blow: { value: 0 }, mist: { value: o.mist ?? 0 }, sway: { value: o.sway ?? 0 }, alpha: { value: 1 }, tint: { value: new THREE.Vector3(...(o.tint ?? [1, 1, 1])) }, mood: { value: new THREE.Vector3(1, 1, 1) } });
     this.layers.push({ mesh, f, span: (im.width / im.height) * (o.size ?? 1), shift: o.shift ?? 0, fixed: f === 0, show: o.show ?? (() => 1) });
   }
   /** Long soft beams through the crowns. */
@@ -179,6 +185,43 @@ export class Stage {
         gl_FragColor = vec4(vec3(1.0, 0.93, 0.68) * a * 0.2, 1.0);
       }`, { time: { value: 0 }, off: { value: 0 }, alpha: { value: 1 } }, true);
     this.layers.push({ mesh: m, f: 0.35, span: 0, fixed: false, show });
+  }
+  /** A stream: bands of light run along it, its edge is never still. */
+  water(a: number, b: number, top: number, deep: number, order: number, alpha: number) {
+    const m = this.sheet(order, `uniform float time, W, H, alpha; varying vec2 v;
+      void main() {
+        vec2 p = vec2(v.x * W, (1.0 - v.y) * H);
+        float edge = 7.0 + 5.0 * sin(p.x * 0.021 + time * 1.7) + 3.0 * sin(p.x * 0.053 - time * 2.3);
+        float d = p.y - edge;
+        float far = clamp(d / 190.0, 0.0, 1.0);
+        vec3 c = mix(vec3(0.66, 0.86, 0.85), vec3(0.27, 0.53, 0.60), sqrt(far));
+        float s = sin(p.x * 0.018 + sin(p.y * 0.06) * 2.0 - time * 1.9) * sin(p.y * 0.16 + sin(p.x * 0.01 + time * 0.6) * 2.2);
+        c += vec3(0.20, 0.20, 0.17) * smoothstep(0.55, 0.8, s);
+        c -= vec3(0.06, 0.05, 0.03) * smoothstep(0.5, 0.75, -s);
+        c = mix(c, vec3(0.97, 1.0, 0.98), 1.0 - smoothstep(3.0, 9.0, d));
+        c = mix(vec3(0.24, 0.36, 0.42), c, smoothstep(0.0, 3.0, d));
+        float side = smoothstep(0.0, 50.0, p.x) * smoothstep(0.0, 50.0, W - p.x);
+        gl_FragColor = vec4(c, alpha * smoothstep(-1.5, 1.0, d) * side);
+      }`, { time: { value: 0 }, W: { value: b - a }, H: { value: deep }, alpha: { value: alpha } });
+    m.position.set(a, top - deep, 0);
+    m.scale.set(b - a, deep, 1);
+    this.on((t) => void (m.material.uniforms.time.value = t));
+  }
+  /** Everything goes to the graphics card before the curtain opens: nothing may appear or stutter on the way. */
+  async prime(more: Iterable<THREE.Texture> = []) {
+    const all = new Set<THREE.Texture>(more);
+    for (const p of this.cache.values()) all.add(await p);
+    const shown: THREE.Object3D[] = [];
+    this.scene.traverse((o) => {
+      const m = (o as THREE.Mesh).material as (THREE.MeshBasicMaterial & THREE.ShaderMaterial) | undefined;
+      if (!m) return;
+      if (m.map) all.add(m.map);
+      for (const u of Object.values(m.uniforms ?? {})) if ((u.value as THREE.Texture)?.isTexture) all.add(u.value);
+      if (!o.visible) (o.visible = true), shown.push(o);
+    });
+    for (const t of all) this.gl.initTexture(t);
+    this.gl.compile(this.scene, this.cam);
+    shown.forEach((o) => (o.visible = false));
   }
   light(x: number, y: number, size: number, order: number, color = 0xffc95a) {
     const s = new Sprite(this, GLOW, x, y, size, size, order, 0.5, true);
@@ -230,8 +273,12 @@ export class Stage {
         this.slow = 0.016;
         this.fit();
       }
-      this.cx = lerp(this.cx, this.aim, 1 - Math.exp(-dt * 2.6));
-      this.low = lerp(this.low, this.lowAim, 1 - Math.exp(-dt * 2));
+      // a heavy camera on a spring: it starts and stops softly and never jerks
+      const [wx, wy] = [3.6, 3];
+      this.speed.x += (wx * wx * (this.aim - this.cx) - 2 * wx * this.speed.x) * dt;
+      this.speed.y += (wy * wy * (this.lowAim - this.low) - 2 * wy * this.speed.y) * dt;
+      this.cx += this.speed.x * dt;
+      this.low += this.speed.y * dt;
       this.zoom = lerp(this.zoom, this.zoomAim, 1 - Math.exp(-dt * 1.6));
       for (const f of this.every.slice()) if (f(this.t, dt)) this.every = this.every.filter((x) => x !== f);
       this.draw(dt);
@@ -249,7 +296,8 @@ export class Stage {
       l.mesh.position.set(x0, this.low, 0);
       l.mesh.scale.set(w, h, 1);
       const u = l.mesh.material.uniforms;
-      u.alpha.value = a;
+      u.alpha.value = l.span ? a : a * clamp((this.mood[0] + this.mood[1]) * 1.4 - 1.8, 0, 1);
+      u.mood?.value.set(...this.mood);
       u.time.value = this.t;
       if (l.span) {
         u.wide.value = w / h / l.span;
@@ -257,6 +305,9 @@ export class Stage {
         u.blow.value = windAt(this.t, 0.5);
       } else u.off.value = (x0 * l.f) / h;
     }
+    this.wash.position.set(x0, this.low, 0);
+    this.wash.scale.set(w, h, 1);
+    this.wash.material.uniforms.mood.value.set(...this.mood);
     const n = this.night.material.uniforms;
     this.night.position.set(x0, this.low, 0);
     this.night.scale.set(w, h, 1);
@@ -346,6 +397,7 @@ export class Aya {
   }
   /** The picture follows the ground she has covered, so her soles do not slide. */
   runTo(x: number, speed = 430) {
+    this.halt();
     const from = this.x;
     const way = Math.abs(x - from);
     if (way < 4) return Promise.resolve();
@@ -382,68 +434,82 @@ export class Aya {
       });
     });
   }
+  get pics() {
+    return (this.fig as unknown as { pics: Map<string, THREE.Texture> }).pics.values();
+  }
   get free() {
     return !this.busy;
   }
-  /** The child leads her: input gives -1…1. Done when she has come to `to`; she cannot go back behind `from`. */
-  lead(from: number, to: number, input: () => number) {
-    this.ride = null;
+  private going = false;
+  /**
+   * The child leads her all the time: input gives -1…1. Before a place where the way is not open yet she slows down by herself
+   * and stops softly at its very edge; pushed on, she says why (wall).
+   */
+  roam(input: () => number, limits: () => [number, number], wall: () => void) {
     const stride = TALL * 1.2;
     let went = 0;
     let v = 0;
     let last = -1;
-    return new Promise<void>((done) => {
-      this.s.on((_, dt) => {
-        if (this.acting) return void (v = 0);
-        const want = input() * 440;
-        v += (want - v) * Math.min(1, dt * (want ? 6 : 11));
-        const x = clamp(this.x + v * dt, from, to);
-        const moved = Math.abs(x - this.x);
-        this.x = x;
-        const y = this.ground(x);
-        this.y = y;
-        if (Math.abs(v) > 45 && moved > 0.1) {
-          this.busy = true;
-          this.side = Math.sign(v);
-          went += moved;
-          const slope = ((this.ground(x + this.side * 18) - y) / 18) * 1;
-          const i = Math.floor((went / stride) * 8) % 8;
-          if (i !== last) {
-            this.fig.show(run(slope < -0.12 ? "down" : "up", i + 1));
-            if (i % 4 === 1) sfx.step();
-            last = i;
-          }
-          if (i === 3 || i === 7) this.y += 9;
-          this.lean = -this.side * 0.05 * Math.min(1, Math.abs(v) / 440);
-          this.squash = 1;
-        } else if (this.busy) {
-          this.busy = false;
-          this.fig.show(hop("stand"));
+    let push = 0;
+    let quiet = 0;
+    this.s.on((_, dt) => {
+      quiet -= dt;
+      if (this.busy && !this.going) return void (v = 0);
+      const [from, to] = limits();
+      const ask = input();
+      if (ask) this.ride = null;
+      else if (this.ride) return void (v = 0);
+      const want = clamp(ask * 440, Math.min(0, (from - this.x) * 4.5), Math.max(0, (to - this.x) * 4.5));
+      v += (want - v) * Math.min(1, dt * (Math.abs(want) > Math.abs(v) ? 6 : 11));
+      const x = this.x + v * dt;
+      const moved = Math.abs(x - this.x);
+      this.x = x;
+      this.y = this.ground(x);
+      push = ask > 0.3 && to - x < 30 ? push + dt : 0;
+      if (push > 0.25 && quiet <= 0) (quiet = 7), wall();
+      if (Math.abs(v) > 38) {
+        this.busy = this.going = true;
+        this.side = Math.sign(v);
+        went += moved;
+        const slope = (this.ground(x + this.side * 18) - this.y) / 18;
+        const i = Math.floor((went / stride) * 8) % 8;
+        if (i !== last) {
+          this.fig.show(run(slope < -0.12 ? "down" : "up", i + 1));
+          if (i % 4 === 1) sfx.step();
+          last = i;
         }
-        if (x < to - 4) return;
-        this.busy = false;
+        if (i === 3 || i === 7) this.y += 9;
+        this.lean = -this.side * 0.05 * Math.min(1, Math.abs(v) / 440);
+        this.squash = 1;
+      } else if (this.going) {
+        this.busy = this.going = false;
+        last = -1;
         this.fig.show(hop("stand"));
-        done();
-        return true;
-      });
+      }
     });
+  }
+  /** a script takes her over from the child */
+  halt() {
+    if (this.going) this.fig.show(hop("stand"));
+    this.busy = this.going = false;
   }
   acting = false;
   private turn = 0;
   /** Something she does by herself when she is touched. What is painted is used; the rest is played with the poses she has. */
   async act(name?: string) {
+    if (name && this.going) this.halt();
     if (this.busy || this.acting) return;
     const plays: Record<string, [Pose, number, (k: number) => void]> = {
       look: ["look", 1.1, (k) => (this.lean = 0.05 * Math.sin(k * 6.3))],
       bow: ["crouch", 0.9, (k) => (this.squash = 1 - 0.07 * Math.sin(Math.PI * k))],
-      cheer: ["joy", 1.0, (k) => (this.y = base + Math.abs(Math.sin(k * 6.3)) * 34)],
       twirl: ["stand", 0.9, (k) => (this.side = Math.cos(k * Math.PI * 4) >= 0 ? side : -side)],
       dance: ["up", 1.5, (k) => ((this.lean = 0.09 * Math.sin(k * 19)), (this.squash = 1 + 0.05 * Math.sin(k * 38)))],
       tiptoe: ["stand", 0.9, (k) => (this.squash = 1 + 0.1 * Math.sin(Math.PI * k))],
       balance: ["land", 1.2, (k) => (this.lean = 0.06 * Math.sin(k * 15))],
+      give: ["up", 0.9, (k) => (this.squash = 1 + 0.05 * Math.sin(Math.PI * k))],
       kneel: ["both", 2.6, (k) => (this.squash = 1 - 0.05 * Math.min(1, k * 6))],
     };
-    const names = Object.keys(plays).slice(0, 7);
+    const names = Object.keys(plays).slice(0, 6);
     const [pose, sec, move] = plays[name ?? names[this.turn++ % names.length]];
     const [base, side] = [this.y, this.side];
     this.acting = this.busy = true;
@@ -456,6 +522,7 @@ export class Aya {
   hit = (p: { x: number; y: number }) => Math.abs(p.x - this.x) < 105 && p.y > this.y - 30 && p.y < this.y + TALL + 30;
   /** to: where she lands; it may move while she is in the air. */
   async jump(to: () => { x: number; y: number }, high = 110) {
+    this.halt();
     this.busy = true;
     const a = { x: this.x, y: this.y };
     this.side = to().x >= a.x ? 1 : -1;
@@ -490,16 +557,58 @@ export class Aya {
     this.fig.show(hop("stand"));
     this.busy = false;
   }
-  async joy(sec = 1.5) {
-    this.busy = true;
-    const y = this.y;
-    this.fig.show(hop("joy"));
+  private async move(sec: number, x: number, y: number, pose: Pose, f: (k: number) => void = () => {}) {
+    const a = { x: this.x, y: this.y };
+    this.fig.show(hop(pose));
     await this.s.tween(sec, (k) => {
-      this.y = y + Math.abs(Math.sin(k * sec * 5.4)) * 42;
-      this.squash = 1;
+      const e = ease(k);
+      this.x = lerp(a.x, x, e);
+      this.y = lerp(a.y, y, e);
+      f(k);
     });
-    this.y = y;
+  }
+  /** Up to a bough: she leaps, takes hold of it with both hands, swings once, pulls herself up and stands on it. */
+  async grab(to: () => { x: number; y: number }) {
+    this.halt();
+    this.busy = true;
+    this.ride = null;
+    this.side = to().x >= this.x ? 1 : -1;
+    this.fig.show(hop("crouch"));
+    await this.s.tween(0.1, (k) => (this.squash = 1 - 0.14 * ease(k)));
+    sfx.leap();
+    const low = () => to().y - TALL * 0.97;
+    await this.move(0.32, to().x - this.side * 16, low(), "joy", (k) => ((this.squash = 1 + 0.08 * Math.sin(Math.PI * k)), (this.lean = -this.side * 0.12 * Math.sin(Math.PI * k))));
+    sfx.plank();
+    // the body hangs under the hands and swings: its feet go round them
+    const hands = { x: this.x, y: to().y };
+    await this.s.tween(0.5, (k) => {
+      this.lean = this.side * 0.3 * Math.sin(k * Math.PI * 2) * (1 - k * 0.5);
+      this.x = hands.x + Math.sin(this.lean) * TALL * 0.97;
+      this.y = hands.y - Math.cos(this.lean) * TALL * 0.97;
+    });
+    this.lean = 0;
+    await this.move(0.3, to().x, to().y - TALL * 0.42, "joy", (k) => (this.squash = 1 - 0.1 * k));
+    await this.move(0.18, to().x, to().y, "both");
+    sfx.land(0.4);
+    await this.s.tween(0.14, (k) => (this.squash = 0.93 + 0.07 * k));
     this.fig.show(hop("stand"));
+    this.ride = to;
+    this.busy = false;
+  }
+  /** One rung or ledge higher: hand over hand, the body goes from side to side. */
+  async climb(to: () => { x: number; y: number }) {
+    this.halt();
+    this.busy = true;
+    this.ride = null;
+    const mid = { x: this.x, y: (this.y + to().y) / 2 };
+    if (Math.abs(to().x - this.x) > 60) this.side = to().x > this.x ? 1 : -1;
+    await this.move(0.15, lerp(mid.x, to().x, 0.35), mid.y, "joy", (k) => (this.lean = 0.07 * Math.sin(Math.PI * k)));
+    sfx.step();
+    await this.move(0.16, to().x, to().y, "rise", (k) => (this.lean = -0.07 * Math.sin(Math.PI * k)));
+    sfx.land(0.3);
+    this.lean = 0;
+    this.fig.show(hop("stand"));
+    this.ride = to;
     this.busy = false;
   }
   /** Not that one: she starts and stops. */

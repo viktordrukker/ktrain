@@ -25,3 +25,14 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; t
 .pad.down { transform: scale(0.9); background: #ffe9a8; }
 .pad.glow { animation: breathe 1.2s ease-in-out infinite; background: #ffe08a; box-shadow: 0 0 5vmin #ffd25f; }
 .pad.away { opacity: 0; pointer-events: none; }
+.cap { position: relative; }
+.cap.wide { width: min(34vmin, 30vw); }
+.cap svg { width: 62%; height: 62%; display: block; margin: auto; }
+.cap.wide svg { width: 70%; }
+.cap i { position: absolute; left: 0; right: 0; bottom: 0.7vmin; font-style: normal; font-size: min(2.5vmin, 2.2vw); line-height: 1; color: #e0982a; letter-spacing: 0.2vmin; }
+.cap.stars { padding-bottom: 2vmin; }
+.cap.done { transform: scale(0.78); opacity: 0.55; background: linear-gradient(#f4f9e8, #cfe6b4); box-shadow: 0 0.5vmin 0 #93ad76; }
+.cap { transition: transform 0.25s, opacity 0.25s, background 0.25s; }
+.keys, .pad, .home, .say { z-index: 5; }
+.fade { z-index: 9; }
+.start { z-index: 8; }

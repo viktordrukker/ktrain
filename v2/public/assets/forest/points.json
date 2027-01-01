@@ -148,5 +148,53 @@
   ],
   "loops": true,
   "mist": "#ecf1ee"
+ },
+ "front-1": {
+  "size": [
+   1298,
+   1017
+  ],
+  "grows": "bottom",
+  "note": "put the side it grows from a little outside the screen"
+ },
+ "front-2": {
+  "size": [
+   1223,
+   847
+  ],
+  "grows": "bottom",
+  "note": "put the side it grows from a little outside the screen"
+ },
+ "front-3": {
+  "size": [
+   853,
+   958
+  ],
+  "grows": "top-left",
+  "note": "put the side it grows from a little outside the screen"
+ },
+ "front-4": {
+  "size": [
+   1554,
+   702
+  ],
+  "grows": "top",
+  "note": "put the side it grows from a little outside the screen"
+ },
+ "front-5": {
+  "size": [
+   1471,
+   553
+  ],
+  "grows": "bottom",
+  "note": "put the side it grows from a little outside the screen"
+ },
+ "front-6": {
+  "size": [
+   1170,
+   725
+  ],
+  "grows": "bottom",
+  "note": "put the side it grows from a little outside the screen"
  }
 }

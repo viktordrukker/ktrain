@@ -24,6 +24,9 @@ export class Pal {
   private idle = 0;
   private frames = new Map<string, import("three").Texture>();
   private glad = 0;
+  private spin = 0;
+  /** nobody runs past the place where the way is not open yet */
+  static edge = Infinity;
   sp!: Sprite;
   /** place it keeps behind the leader; null: it stays where it is */
   lag: number | null = null;
@@ -33,7 +36,7 @@ export class Pal {
   }
   static async load(s: Stage, aya: Aya, id: string, flat: string, x: number, h: number, ground: (x: number) => number, looks: 1 | -1 = 1) {
     const p = new Pal(s, aya, x, h, ground);
-    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "leap", "fly", "land", "sit", "blink", "joy", "hop-1", "hop-2", "hop-3"].filter((f) => has(`${id}/${f}`));
+    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "leap", "fly", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
     await Promise.all(set.map(async (f) => p.frames.set(f, await s.tex(F(`${id}/${f}`)))));
     const map = p.frames.get("sit") ?? (await s.tex(`./assets/img/${flat}.webp`));
     const im = map.image as HTMLImageElement;
@@ -62,9 +65,15 @@ export class Pal {
     else if (kind === "chick") voice.peep();
     if (name === "scratch") voice.rub();
   }
-  joy() {
-    this.glad = 1.6;
+  /** The little ones are glad for everybody: each in its own way, for so many seconds. */
+  party(kind: "cat" | "duck" | "chick" | "hare", sec = 2.2) {
+    this.glad = sec;
+    this.kind = kind;
+    if (kind === "cat") voice.meow();
+    else if (kind === "duck") voice.quack();
+    else if (kind === "chick") voice.peep();
   }
+  private kind: "cat" | "duck" | "chick" | "hare" = "chick";
   private jump(v: number) {
     this.vy = v;
     this.air = true;
@@ -72,7 +81,7 @@ export class Pal {
     sfx.step();
   }
   private step(t: number, dt: number) {
-    const want = this.goal ?? (this.lag === null ? this.x : this.aya.x - this.aya.side * this.lag);
+    const want = this.goal ?? (this.lag === null ? this.x : Math.min(Pal.edge, this.aya.x - this.aya.side * this.lag));
     const d = want - this.x;
     const far = Math.abs(d);
     const run = far > 26 ? clamp(far * 3.2, 120, 620) * Math.sign(d) : 0;
@@ -84,6 +93,7 @@ export class Pal {
       this.vy -= 1700 * dt;
       this.y += this.vy * dt;
       // it does not fall into an open place: it bounces off what is there and flies on
+      if (this.y <= g - 70 && this.vy < 0) this.vy = 760;
       if (this.y <= g && this.vy < 0 && this.y > g - 70) {
         this.y = g;
         this.air = false;
@@ -97,7 +107,12 @@ export class Pal {
       if (Math.abs(this.vx) > 60 && next > g + 50) this.jump(Math.sqrt(2 * 1700 * (next - g + 70)));
       else if (Math.abs(this.vx) > 60 && next < g - 50) this.jump(300);
       else if (!this.frames.has("run-1") && !this.frames.has("walk-1") && Math.abs(this.vx) > 60) this.jump(170 + Math.abs(this.vx) * 0.12);
-      else if (this.glad > 0) this.jump(430);
+      else if (this.glad > 0) {
+        // the hare leaps high and turns in the air, the chick bounces quickly, the duck beats its wings, the cat springs to both sides
+        this.jump({ hare: 720, chick: 400, duck: 360, cat: 540 }[this.kind]);
+        this.spin = this.kind === "hare" || this.kind === "cat" ? 1 : 0;
+        this.s.burst(this.x, this.y + this.h, 5, 200, 26, -60);
+      }
     }
     this.glad = Math.max(0, this.glad - dt);
     // a soft body: a spring between tall and flat
@@ -106,7 +121,8 @@ export class Pal {
     const going = Math.abs(this.vx) > 40;
     this.gait += (Math.abs(this.vx) * dt) / (this.h * 1.5);
     this.idle = going || this.air ? 0 : this.idle + dt;
-    if (this.air) this.show(...(this.vy > 220 ? ["leap", "hop-2"] : this.vy > -260 ? ["fly", "hop-2"] : ["land", "hop-3"]));
+    if (this.glad > 0 && this.frames.has("joy-1")) this.show(`joy-${(Math.floor(t * 9) % 6) + 1}`, `joy-${(Math.floor(t * 9) % 4) + 1}`, "joy-1");
+    else if (this.air) this.show(...(this.vy > 220 ? ["leap", "hop-2"] : this.vy > -260 ? ["fly", "hop-2"] : ["land", "hop-3"]));
     else if (going) this.show(`run-${(Math.floor(this.gait * 6) % 6) + 1}`, "hop-1");
     else this.show((this.idle * 0.37) % 1 < 0.04 ? "blink" : "sit", "sit");
     Object.assign(this.sp, { x: this.x, y: this.y });
@@ -114,6 +130,16 @@ export class Pal {
     let sy = this.squash + breath;
     let wide = 1;
     let roll = 0;
+    let turn = 1;
+    if (this.glad > 0 || this.spin > 0) {
+      if (this.air && this.spin > 0) turn = Math.cos(clamp((this.vy + 560) / 1120, 0, 1) * Math.PI * 2);
+      else if (!this.air) this.spin = 0;
+      if (this.air && !this.frames.has("joy-1")) {
+        if (this.kind === "chick" || this.kind === "duck") wide = 1 + 0.17 * Math.abs(Math.sin(t * 19));
+        roll = 0.16 * Math.sin(t * 9 + this.h);
+      }
+      if (Math.abs(turn) < 0.12) turn = 0.12 * (Math.sign(turn) || 1);
+    }
     if (this.doing) {
       const a = this.doing;
       a.t += dt;
@@ -126,7 +152,7 @@ export class Pal {
       this.show(`${a.name}-${(Math.floor(a.t * 9) % 3) + 1}`, `${a.name}-${(Math.floor(a.t * 9) % 2) + 1}`, a.name, "sit");
       if (k >= 1) this.doing = null;
     }
-    this.sp.place((2 - sy) * wide * this.side * this.looks, sy, roll * this.side + clamp(this.air ? this.vy * 0.00022 * this.side : 0, -0.3, 0.3));
+    this.sp.place((2 - sy) * wide * turn * this.side * this.looks, sy, roll * this.side + clamp(this.air ? this.vy * 0.00022 * this.side : 0, -0.3, 0.3));
   }
 }
 
