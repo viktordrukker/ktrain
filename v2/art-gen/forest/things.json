@@ -106,5 +106,59 @@
   "letterTilt": 0,
   "base": 713,
   "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground"
+ },
+ "log-2": {
+  "size": [
+   1037,
+   356
+  ],
+  "foot": [
+   533,
+   42
+  ],
+  "letter": [
+   533,
+   160
+  ],
+  "letterRadius": 76,
+  "letterTilt": 0,
+  "base": 314,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground or in the water; the whole upper side can be walked on"
+ },
+ "log-3": {
+  "size": [
+   1011,
+   349
+  ],
+  "foot": [
+   531,
+   50
+  ],
+  "letter": [
+   530,
+   169
+  ],
+  "letterRadius": 78,
+  "letterTilt": 0,
+  "base": 304,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground or in the water; the whole upper side can be walked on"
+ },
+ "log-4": {
+  "size": [
+   1118,
+   401
+  ],
+  "foot": [
+   555,
+   188
+  ],
+  "letter": [
+   592,
+   277
+  ],
+  "letterRadius": 56,
+  "letterTilt": 0,
+  "base": 375,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground or in the water; the whole upper side can be walked on"
  }
 }

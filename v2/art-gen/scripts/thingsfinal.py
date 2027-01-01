@@ -42,3 +42,10 @@ if STEP == "stones":
 if STEP == "stumps":
     for n, raw, foot, letter, r, base in (("stump-2", "stump-2-1", (388, 142), (393, 478), 55, 985), ("stump-3", "stump-3-2", (570, 206), (606, 375), 112, 655), ("stump-4", "stump-4-1", (490, 308), (474, 440), 76, 812)):
         write([n], [cut(raw)], foot=foot, letter=letter, letterRadius=r, letterTilt=0, base=base, note=NOTE + "; base: the line that stands on the ground")
+
+def turn(p, deg):
+    """turns a cut thing clockwise, for paintings that lean"""
+    h, w = p.shape[:2]; M = cv2.getRotationMatrix2D((w / 2, h / 2), -deg, 1); q = p.astype(np.float32); q[..., :3] *= q[..., 3:] / 255; q = cv2.warpAffine(q, M, (w, h), flags=cv2.INTER_CUBIC); q[..., :3] /= np.maximum(q[..., 3:] / 255, .004); return q.clip(0, 255).round().astype(np.uint8)
+if STEP == "logs":
+    for n, raw, foot, letter, r, base, lean in (("log-2", "log-2-2", (590, 208), (590, 326), 76, 480, 0), ("log-3", "log-3-1", (560, 268), (559, 387), 78, 522, 2.5), ("log-4", "log-4-2", (600, 240), (637, 329), 56, 427, 0)):
+        write([n], [turn(cut(raw), lean) if lean else cut(raw)], foot=foot, letter=letter, letterRadius=r, letterTilt=0, base=base, note=NOTE + "; base: the line that stands on the ground or in the water; the whole upper side can be walked on")
