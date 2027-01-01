@@ -72,3 +72,5 @@ if STEP == "brambles":
 if STEP == "ladder":
     write(["ladder-1"], [cut("ladder-1-4", hole=24)], rungs=[(316, 948), (366, 704), (415, 460), (465, 217)], letterRadius=42, letterTilt=0, top=(465, 166), base=1142,
           note="rungs: middles of the clean places on the steps, from the lowest to the highest; feet stand 41 points above such a middle; top: upper edge of the highest step; base: the line of the ground")
+    write(["ladder-2"], [cut("ladder-2-1", hole=24)], rungs=[(325, 768), (372, 494), (412, 220)], letterRadius=82, letterTilt=0, top=(412, 124), base=958,
+          note="rungs: middles of the clean places on the steps, from the lowest to the highest; feet stand 91 points above such a middle; top: upper edge of the highest step; base: the line of the ground")

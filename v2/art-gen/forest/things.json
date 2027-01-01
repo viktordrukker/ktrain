@@ -228,5 +228,33 @@
   "base": 430,
   "grows": "bottom",
   "note": "base: the line of the ground; soft and not solid, to jump over"
+ },
+ "ladder-2": {
+  "size": [
+   626,
+   900
+  ],
+  "rungs": [
+   [
+    259,
+    690
+   ],
+   [
+    303,
+    435
+   ],
+   [
+    340,
+    180
+   ]
+  ],
+  "letterRadius": 76,
+  "letterTilt": 0,
+  "top": [
+   340,
+   90
+  ],
+  "base": 867,
+  "note": "rungs: middles of the clean places on the steps, from the lowest to the highest; feet stand 91 points above such a middle; top: upper edge of the highest step; base: the line of the ground"
  }
 }
