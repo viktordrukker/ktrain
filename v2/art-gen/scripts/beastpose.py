@@ -68,7 +68,12 @@ def snail(P):
     m.patch(part("snail", MASK["snail"]), (314, 428), (314 + sh, 428 - lift * .7), sh * .25); m.chain([(556 + hx, 308 - lift, 8), (556 + hx, 250 - lift, 7), (562 + hx - lift * 2, 212 - lift, 7)], B); m.dot(564 + hx - lift * 2, 203 - lift, 14, B, ink=2)
     m.eye(584 + hx, 342 - lift, 17); m.dot(556 + hx, 374 - lift, 14, (240, 190, 168), 9); m.line([(588 + hx, 376 - lift), (602 + hx, 383 - lift), (616 + hx, 374 - lift)], 2.6); return m
 def hide():
-    m = Man(768, 576); m.chain([(210, 462, 8), (300, 454, 16), (430, 452, 18), (492, 462, 9)], (222, 214, 180)); m.patch(part("snail", MASK["snail"]), (314, 428), (326, 448), 6); return m
+    """only the shell, resting on the ground: cut from the calm picture, nothing is painted again"""
+    p = part("snail", [(100, 300), (100, 120), (500, 120), (488, 334), (489, 354), (458, 372), (400, 394), (320, 413), (300, 430), (262, 448), (215, 456), (170, 436), (130, 400)]); f = cv2.GaussianBlur(p[..., :3], (0, 0), 1.5).astype(int); yy, xx = np.mgrid[0:576, 0:768]
+    soft = (f[..., 0] - f[..., 2] < 78) & (f[..., 0] - f[..., 1] < 14) & (f.max(2) > 90) & ((yy > 352) & (xx > 250) | (yy > 392)); soft = cv2.morphologyEx(soft.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); p[soft > 0, 3] = 0
+    n, l, st, _ = cv2.connectedComponentsWithStats(cv2.erode((p[..., 3] > 60).astype(np.uint8), np.ones((3, 3), np.uint8))); k = 1 + st[1:, 4].argmax(); p[..., 3] = np.where(cv2.dilate((l == k).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0, p[..., 3], 0)
+    a = (p[..., 3] > 60).astype(np.uint8); p[..., 3] = np.where(cv2.dilate(cv2.morphologyEx(a, cv2.MORPH_OPEN, cv2.getStructuringElement(2, (7, 7))), np.ones((3, 3), np.uint8)) > 0, p[..., 3], 0)
+    m = Man(768, 576); m.patch(p, (314, 428), (330, 462), 9); return m
 
 # ---- frog
 F_ = {
@@ -93,7 +98,7 @@ LOOK = dict(
  squirrel="the same baby red squirrel as in image 2: the same round head with tufted ears, {eye}, small smile, slim rust-orange body, cream-white chest and belly, one big fluffy tail with a soft fluffy outline; exactly two front legs and two hind legs with soft paws",
  snail="the same baby snail as in image 2: the same honey-brown shell, smooth warm cream-olive body, {eye}, small smile, two long feelers with round ends",
  frog="the same baby frog as in image 2: the same big round head, {eye}, gentle closed smile, matt fresh leaf-green skin, cream-white throat and belly; exactly two slim front legs and two long hind legs, small rounded toes")
-WHO = dict(hedgehog="a baby hedgehog with a soft brush of a coat, cream face and {eye}", snail="a baby snail")
+WHO = dict(hedgehog="a baby hedgehog with a soft brush of a coat, cream face and {eye}", snail="a baby snail", frog="a tiny baby frog with {eye}", squirrel="a baby red squirrel with {eye}")
 OPEN, SHUT = "big round dark friendly eye", "the eye gently closed, one happy curved dark line"
 SAY = {"run": "It runs, the legs are wide apart in the middle of a step.", "carry": "It walks and carries one small red apple with a leaf on top of its back.", "happy": "It lifts its nose, happy.", "joy": "It hops for joy.", "curl": "It has rolled itself up into one soft round ball of tufts: the legs are hidden, only the sleeping face with its closed eye peeps out.", "leap": "It jumps up steeply, the hind legs stretched down and back to the toes.",
  "fly": "It flies through the air, body long and level.", "climb": "It climbs straight up, belly to the right, nose up, all paws reach to the right as if to a tree; the tree itself is not drawn.", "nibble": "It sits upright and nibbles a small brown nut held in both front paws.", "crawl": "It crawls.", "hide": "The snail hides inside its shell: no head, no feelers, only the shell standing on the ground with a narrow soft edge of the body below.",
@@ -101,13 +106,15 @@ SAY = {"run": "It runs, the legs are wide apart in the middle of a step.", "carr
 PROMPT = ("Image 1 is a rough mannequin sketch of a baby animal. Image 2 shows how this animal really looks. Paint image 1 as a finished drawing of {}. {} Exactly the pose of the sketch: the head, the body and every leg and paw at the same place, with the same angle and the same size as in image 1, seen from the side, facing right. "
  "Thin delicate dark-brown ink lines, soft transparent watercolour washes, no claws, no teeth. The background is one completely flat even plain lilac colour #C8A8F0 everywhere, no ground, no shadow, no light, nothing else.")
 # where the calm picture is too much like the pose the painter copies it instead of the sketch: there it gets the sketch alone
-ALONE = ("hedgehog", "snail")
-FINISH = ("This is an unfinished drawing of {}. {} The head and the back are already finished and stay exactly as they are. The flat coloured parts are still a rough sketch: paint them as finished parts of the same drawing, each at exactly the same place, with the same angle, length and outline as in the sketch: {}. "
+ALONE = os.environ.get("ALONE", "hedgehog snail frog").split()
+FINISH = ("This is an unfinished drawing of {}. {} {} already finished and stays exactly as it is. The flat coloured parts are still a rough sketch: paint them as finished parts of the same drawing, each at exactly the same place, with the same angle, length and outline as in the sketch: {}. "
  "Thin delicate dark-brown ink lines, soft transparent watercolour washes, no claws, no teeth. The background is one completely flat even plain lilac colour #C8A8F0 everywhere, no ground, no shadow, no light, nothing else.")
-REST = dict(hedgehog="the four short brown legs, soft and a little furry, with small round paws, each leg in its own step, and the soft cream belly", snail="the smooth soft cream-olive body")
+REST = dict(hedgehog=("The head with the furry back is", "the four short brown legs, soft and a little furry, with small round paws, each leg in its own step, and the soft cream belly"), snail=("The shell is", "the smooth soft cream-olive body"),
+ frog=("The head is", "the smooth matt leaf-green back and legs in the same soft green watercolour as the head, with gentle light and shade, the cream-white belly, the small rounded toes"),
+ squirrel=("The head is", "the slim body in soft rust-orange fur like the head, with fine fur strokes, the cream-white belly, the legs with small soft round paws, and the big fluffy bushy tail of long soft rust-orange hair with a light tip"))
 ALL = dict(hedgehog=(hedgehog, HEDGE, {"curl": curl}), squirrel=(squirrel, S_, {}), snail=(snail, SNAIL, {"hide": hide}), frog=(frog, F_, {}))
 if __name__ == "__main__":
     n = sys.argv[2]; fn, T, X = ALL[n]; only = sys.argv[3].split(",") if len(sys.argv) > 3 else list(T) + list(X); J = []
     look = f"{K}/raw/{n}-calm.png"; look = look if os.path.exists(look) else f"{K}/in/calm-{n}.png"; ImageOps.contain(Image.open(look).convert("RGB"), (512, 512)).save(f"{K}/in/{n}-look.png")
-    for p in only: m = X[p]() if p in X else fn(T[p]); m.done().save(f"{K}/in/{n}-{p}.png"); s = p not in X and isinstance(T[p], dict) and T[p].get("shut"); J.append(dict(id=f"{n}-{p}", w=m.w, h=m.h, seed=11, ref=[f"{K}/in/{n}-{p}.png"] + [f"{K}/in/{n}-look.png"] * (n not in ALONE), prompt=(FINISH.format(WHO[n].format(eye=SHUT if s else OPEN), SAY[p.split("-")[0]], REST[n]) if n in ALONE else PROMPT.format(LOOK[n].format(eye=SHUT if s else OPEN), SAY[p.split("-")[0]]))))
+    for p in only: m = X[p]() if p in X else fn(T[p]); m.done().save(f"{K}/in/{n}-{p}.png"); s = p not in X and isinstance(T[p], dict) and T[p].get("shut"); J.append(dict(id=f"{n}-{p}", w=m.w, h=m.h, seed=11, ref=[f"{K}/in/{n}-{p}.png"] + [f"{K}/in/{n}-look.png"] * (n not in ALONE), prompt=(FINISH.format(WHO[n].format(eye=SHUT if s else OPEN), SAY[p.split("-")[0]], *REST[n]) if n in ALONE else PROMPT.format(LOOK[n].format(eye=SHUT if s else OPEN), SAY[p.split("-")[0]]))))
     json.dump(J, open(f"{K}/{n}.json", "w"), indent=1)

@@ -23,10 +23,19 @@ def tone(p):
 def same_coat(p, want):
     """the painter mixes the fur a little warmer or cooler each time: back to the tone of the calm picture"""
     lab, w, m = tone(p); q = cv2.cvtColor((lab + (want - m).clip(-9, 9) * w).astype(np.float32), cv2.COLOR_LAB2RGB); return np.dstack([(q.clip(0, 1) * 255).round().astype(np.uint8), p[..., 3]])
+def known(RAW, K, a, n, c):
+    """lays the known finished piece (hedgehog: face, snail: shell) from the sketch over the painted frame, with a soft seam"""
+    import sys as _s; _s.argv = ["", K]; import beastpose as b
+    f = f"{K}/in/{a}-{n}.png"; im = (a, n) != ("snail", "hide") and Image.open(f"{RAW}/{a}-{n}.png").convert("RGB")
+    if a == "hedgehog" and n in b.HEDGE: P = b.HEDGE[n]; t = np.deg2rad(P["a"]); poly = [(350 + (x - 350) * np.cos(t) - (y - 400) * np.sin(t), 400 + (x - 350) * np.sin(t) + (y - 400) * np.cos(t) + P["y"]) for x, y in b.MASK[a]]
+    elif (a, n) == ("snail", "hide"): return f
+    else: return None
+    A, B = np.array(im).astype(np.float32), np.array(Image.open(f).convert("RGB")).astype(np.float32); m = np.zeros(A.shape[:2], np.uint8); cv2.fillPoly(m, [np.int32(poly)], 255)
+    wall = np.abs(B - np.array((200, 168, 240))).max(2) < 14; m[cv2.dilate(wall.astype(np.uint8), np.ones((5, 5))) > 0] = 0; k = cv2.GaussianBlur(cv2.erode(m, np.ones((5, 5))), (0, 0), 2)[..., None] / 255.; o = f"{RAW}/{a}-{n}-known.png"; Image.fromarray((A * (1 - k) + B * k).astype(np.uint8)).save(o); return o
 # canvas, ground line, points of the calm picture (foot, head, for the hedgehog back), where a smaller picture lies on the canvas; all in painted pixels
 SET = dict(
  bunny=dict(size=(832, 704), ground=628, foot=(425, 628), head=(496, 285), raw={"sit": "bunny-base-1", "blink": "bunny-blink"}, shift={"sit": (96, 0), "blink": (96, 0)}, air="leap fly joy-2 joy-3 joy-4"),
- hedgehog=dict(size=(768, 576), ground=482, foot=(385, 482), head=(540, 330), back=(300, 214), raw={"sit": "hedgehog-calm"}, air="joy-3"),
+ hedgehog=dict(size=(768, 576), ground=482, foot=(385, 482), head=(540, 330), back=(300, 214), raw={"sit": "hedgehog-calm", "blink": "hedgehog-blink"}, air="joy-3"),
  squirrel=dict(size=(768, 704), ground=630, foot=(400, 630), head=(490, 300), raw={"sit": "squirrel-calm"}, air="fly joy-3 climb-1 climb-2 climb-3 climb-4"),
  snail=dict(size=(768, 576), ground=470, foot=(330, 470), head=(570, 345), raw={}, air=""),
  frog=dict(size=(704, 576), ground=496, foot=(330, 496), head=(440, 220), raw={"sit": "frog-calm"}, air="fly joy-3"))
@@ -46,7 +55,8 @@ if __name__ == "__main__":
     for n in sys.argv[4].split(","):
         src = f"{RAW}/{c['raw'].get(n, a + '-' + n)}.png"
         if not os.path.exists(src): print("missing", n); continue
-        p = load(src, c["size"], c["ground"], c.get("shift", {}).get(n)); p = same_coat(p, want); d = c["ground"] - low(p); print(n, "moved", 0 if n in c["air"].split() else d, end=" ")
+        src = (known(RAW, os.path.dirname(os.path.abspath(RAW)), a, n, c) if n not in c["raw"] else None) or src
+        p = load(src, c["size"], c["ground"], c.get("shift", {}).get(n)); p = p if n == "hide" else same_coat(p, want); d = c["ground"] - low(p); print(n, "moved", 0 if n in c["air"].split() else d, end=" ")
         if n not in c["air"].split() and d: p = np.roll(p, d, 0); p[:d] = 0 if d > 0 else p[:d]; p[d:] = 0 if d < 0 else p[d:]
         ys, xs = np.where(p[..., 3] > 20); edge = min(xs.min(), ys.min(), W - 1 - xs.max(), H - 1 - ys.max()); print("free edge", edge, *save(p, f"{F}/{a}/{n}.webp"), "KB")
     have = sorted(f[:-5] for f in os.listdir(f"{F}/{a}") if f.endswith(".webp")); Q = lambda q: [round(q[0] * z), round(q[1] * z)]

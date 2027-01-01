@@ -66,5 +66,53 @@
    "blank-3"
   ],
   "note": "foot and ground: lowest point of the body in fly-1, it never stands; hinge: root of the wings. fly-1 wings up, 2 level, 3 down; play 1 2 3 2"
+ },
+ "snail": {
+  "size": [
+   747,
+   560
+  ],
+  "foot": [
+   321,
+   457
+  ],
+  "ground": 457,
+  "head": [
+   554,
+   335
+  ],
+  "air": [],
+  "frames": [
+   "crawl-1",
+   "crawl-2",
+   "crawl-3",
+   "hide"
+  ]
+ },
+ "hedgehog": {
+  "size": [
+   747,
+   560
+  ],
+  "foot": [
+   374,
+   469
+  ],
+  "ground": 469,
+  "head": [
+   525,
+   321
+  ],
+  "back": [
+   292,
+   208
+  ],
+  "air": [],
+  "frames": [
+   "blink",
+   "run-1",
+   "run-2",
+   "sit"
+  ]
  }
 }
