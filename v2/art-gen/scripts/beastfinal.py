@@ -30,7 +30,17 @@ SET = dict(
  squirrel=dict(size=(768, 704), ground=630, foot=(400, 630), head=(490, 300), raw={"sit": "squirrel-calm"}, air="fly joy-3 climb-1 climb-2 climb-3 climb-4"),
  snail=dict(size=(768, 576), ground=470, foot=(330, 470), head=(570, 345), raw={}, air=""),
  frog=dict(size=(704, 576), ground=496, foot=(330, 496), head=(440, 220), raw={"sit": "frog-calm"}, air="fly joy-3"))
+def butterfly(D, F):
+    os.makedirs(f"{F}/butterfly", exist_ok=True); J = f"{F}/beasts.json"; P = json.load(open(J)) if os.path.exists(J) else {}; N = [f"{k}-{i}" for k in ("fly", "blank") for i in (1, 2, 3)]
+    for n in N:
+        p = np.array(Image.open(f"{D}/{n}.png"))
+        for q in (90, 80, 70):
+            Image.fromarray(p).save(f"{F}/butterfly/{n}.webp", quality=q, method=6, alpha_quality=95)
+            if os.path.getsize(f"{F}/butterfly/{n}.webp") < 60000: break
+    P["butterfly"] = dict(size=[640, 500], foot=[336, 416], ground=416, head=[462, 290], hinge=[402, 302], air=N, frames=N, note="foot and ground: lowest point of the body in fly-1, it never stands; hinge: root of the wings. fly-1 wings up, 2 level, 3 down; play 1 2 3 2")
+    json.dump(P, open(J, "w"), indent=1); print({n: os.path.getsize(f"{F}/butterfly/{n}.webp") // 1024 for n in N})
 if __name__ == "__main__":
+    if sys.argv[3] == "butterfly": butterfly(sys.argv[1], sys.argv[2]); raise SystemExit
     RAW, F, a = sys.argv[1:4]; c = SET[a]; W, H = c["size"]; z = HIGH / H; os.makedirs(f"{F}/{a}", exist_ok=True); J = f"{F}/beasts.json"; P = json.load(open(J)) if os.path.exists(J) else {}
     first = next(iter(c["raw"].values()), a + "-" + sys.argv[4].split(",")[0]); want = tone(load(f"{RAW}/{first}.png", c["size"], 0))[2]
     for n in sys.argv[4].split(","):

@@ -30,5 +30,41 @@
    "sit"
   ]
  },
- "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground"
+ "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
+ "butterfly": {
+  "size": [
+   640,
+   500
+  ],
+  "foot": [
+   336,
+   416
+  ],
+  "ground": 416,
+  "head": [
+   462,
+   290
+  ],
+  "hinge": [
+   402,
+   302
+  ],
+  "air": [
+   "fly-1",
+   "fly-2",
+   "fly-3",
+   "blank-1",
+   "blank-2",
+   "blank-3"
+  ],
+  "frames": [
+   "fly-1",
+   "fly-2",
+   "fly-3",
+   "blank-1",
+   "blank-2",
+   "blank-3"
+  ],
+  "note": "foot and ground: lowest point of the body in fly-1, it never stands; hinge: root of the wings. fly-1 wings up, 2 level, 3 down; play 1 2 3 2"
+ }
 }
