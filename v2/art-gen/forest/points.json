@@ -115,5 +115,14 @@
   ],
   "letterRadius": 86,
   "base": 470
+ },
+ "sky": {
+  "size": [
+   2400,
+   1600
+  ],
+  "loops": true,
+  "mist": "#ecf1ee",
+  "note": "not transparent; mist: the colour into which all layers sink"
  }
 }

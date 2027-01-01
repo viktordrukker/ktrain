@@ -57,4 +57,14 @@ if STEP == "jump":   # foot and letter are read off the paintings (coordinates o
     M2 = low(cv2.dilate(w, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))) * (yy > 349), 2)[..., None]; f = (o * (1 - M2) + c * M2).clip(0, 255).astype(np.uint8)
     q = matte(f); ys, xs = np.where(q[..., 3] > 8); x, y = max(0, xs.min() - 10), max(0, ys.min() - 10); p = trim(q, 10); save("stump", p); ys, xs = np.where(w > 0); print("bare place", xs.min() - x, ys.min() - y, xs.max() - x, ys.max() - y)
     pts["stump"] = dict(size=[p.shape[1], p.shape[0]], foot=[512 - x, 262 - y], letter=[int(xs.mean()) - x, int(ys.mean()) - y], letterRadius=int((xs.max() - xs.min()) / 2) - 6, base=int(np.where((p[..., 3] > 128).sum(1) > 20)[0].max()))
+MIST = np.array((236, 241, 238), np.float32)
+def unline(f, pad=64, size=15, t=9, grow=5):
+    """far things have no pencil line: thin dark strokes are painted over with the colours beside them"""
+    x = np.hstack([f[:, -pad:], f, f[:, :pad]]); hat = cv2.GaussianBlur(cv2.morphologyEx(cv2.cvtColor(x, cv2.COLOR_RGB2GRAY), cv2.MORPH_BLACKHAT, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (size, size))), (0, 0), .8)
+    m = cv2.dilate((hat > t).astype(np.uint8), np.ones((grow, grow), np.uint8)); return cv2.inpaint(x, m, 4, cv2.INPAINT_TELEA)[:, pad:-pad]
+
+if STEP == "sky":
+    f = load("sky-1"); g = np.vstack([unline(f)[:425], unline(f, size=9, t=26, grow=3)[425:]]).astype(np.float32); g[425:520, 1390:1570] = unline(f)[425:520, 1390:1570]; g = np.array(Image.fromarray(np.hstack([g[:, -64:], g, g[:, :64]]).astype(np.uint8)).resize((round(1760 * 2400 / 1632), 1600), 3)).astype(np.float32); e = (g.shape[1] - 2400) // 2; g = g[:, e:e + 2400]
+    y = np.arange(1600)[:, None, None]; k = .16 + .55 * np.clip((y - 760) / 500., 0, 1) + .2 * np.clip((y - 1250) / 300., 0, 1); w = 1 / (1 + np.exp(-(y - 620) / 50.)); g = g * (1 - k * w) + MIST * k * w   # distance: paler towards the mist
+    save("sky", g.round().clip(0, 255).astype(np.uint8)); pts["sky"] = dict(size=[2400, 1600], loops=True, mist="#%02x%02x%02x" % tuple(int(v) for v in MIST), note="not transparent; mist: the colour into which all layers sink")
 t = json.dumps(pts, indent=1, ensure_ascii=False, default=int); open(PJ, "w").write(t + "\n")
