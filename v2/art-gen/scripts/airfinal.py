@@ -44,7 +44,39 @@ def butterflies(W, out, P):
             for t in ([L[0][0], b, L[1][0]] if L[1][1] < 0 else [L[0][0], L[1][0], b]): im = over(im, t)
             write(Image.fromarray(un(im)), f"{out}/air/butterfly-{name}-{k}.webp")
         P[f"butterfly-{name}"] = dict(size=[S, S], body=c.astype(int).tolist(), frames=[f"butterfly-{name}-{k}" for k in POSE], note="1 folded, 2 half open, 3 open; flies 3 2 1 2")
-GROUPS = dict(butterflies=butterflies)
+def leaves(W, out, P):
+    L = [q for q, _ in parts(inked(load(W, "leaves-5")))]; M = [q for q, _ in parts(inked(load(W, "leaves2-7")))]
+    for i, q in enumerate((L[0], L[1], M[0], M[1], L[4], L[5])): size, _ = save(q, f"{out}/air/leaf-{i + 1}.webp", H=300, W=300); P[f"leaf-{i + 1}"] = dict(size=list(size))
+def feather(W, out, P): q, _ = parts(cut(load(W, "feather-5")), join=5)[0]; size, _ = save(q, f"{out}/air/feather-1.webp", W=420); P["feather-1"] = dict(size=list(size))
+def parachute(s, at, r, turn, k=1.):
+    """a dandelion seed: at the middle of the umbrella, r its radius, turn 0 = upright"""
+    c, n = np.cos(np.deg2rad(turn)), np.sin(np.deg2rad(turn)); R = np.array([[c, -n], [n, c]]); p = lambda x, y: np.array(at) + R @ (np.array((x, y)) * r); rim = [p(np.cos(a) * (1 + .05 * np.sin(a * 23)), -.15 + np.sin(a) * (.62 if np.sin(a) < 0 else .24) * (1 + .05 * np.cos(a * 19))) for a in np.linspace(0, 2 * np.pi, 90)]
+    hair = []
+    for i, a in enumerate(np.linspace(-172, -8, 17)): a = np.deg2rad(a); e = (np.cos(a) * .96, -.15 + np.sin(a) * .58); hair.append((np.array([p(0, .1), p(e[0] * .55, .1 + (e[1] - .1) * .62), p(*e)]), .8 * k, 120)); hair += [(np.array([p(*e), p(e[0] + np.cos(a + d) * .07, e[1] + np.sin(a + d) * .07)]), .7 * k, 130) for d in (-.6, 0, .6)]
+    s.shape(rim, (252, 251, 247), 0, r * .1, .05, hair)
+    s.shape([p(-.03, .1), p(.03, .1), p(.035, 1.5), p(-.02, 1.5)], (214, 206, 180), .9 * k, 1, .1); s.shape([p(.0 + .09 * np.sin(u) * (1 - .25 * np.cos(u)), 1.72 - .27 * np.cos(u)) for u in np.linspace(0, 2 * np.pi, 24)], (150, 104, 70), 1.2 * k, 2, .2)
+def dandelion(W, out, P):
+    """1 whole, 2 the wind takes the seeds (the same flower, bent), 3 one seed"""
+    from birdwings import Wash
+    f = load(W, "dandelions-5"); q, (x0, y0) = parts(cut(f), join=5)[0]; h, w = q.shape[:2]; c = (305 - x0, 243 - y0); yy, xx = np.mgrid[:h, :w]; d = np.hypot(xx - c[0], yy - c[1]).astype(np.float32); an = np.rad2deg(np.arctan2(yy - c[1], xx - c[0])); s = 540 / h; pad = 40
+    m = (xx - c[0] > 13) & (d < 116) & ((yy < c[1] + 40) | (xx - c[0] > 30)); q[m] = q[yy[m], (2 * c[0] - xx[m]).clip(0, w - 1)]   # the beam of light had eaten the right half of the down
+    z = (d < 116) & (q[..., 2] > q[..., 1].astype(int) - 12) & (q[..., :3].min(2) > 90); g = q[..., :3].max(2, keepdims=True); q[..., :3] = np.where(z[..., None], g * np.array((.995, .985, .955)), q[..., :3]).astype(np.uint8)
+    R = 104; stray = (d > R) & (yy < c[1] + R) & ((np.abs(xx - c[0]) > 14) | (yy < c[1])); q[..., 3] = np.where(stray, (q[..., 3] * np.clip(R + 4 - d, 0, 1)), q[..., 3]).astype(np.uint8)
+    def fluff(p, keep): u = np.zeros((h, w, 4), np.float32); u[..., 3] = 225 * np.clip((98 - d) / 12, 0, 1) * keep; u[..., :3] = np.array((250, 249, 244)) * u[..., 3:] / 255; return un(over(u, pm(p)))   # no wall is seen through the down
+    def frame(p, seeds, bend):
+        H, Wd = h + 2 * pad, w + 260; X, Y = np.meshgrid(np.arange(Wd, dtype=np.float32), np.arange(H, dtype=np.float32)); up = np.clip((h - 40 + pad - Y) / (h - 40), 0, 1.2); o = cv2.remap(pm(p), X - pad - bend * up ** 1.8, Y - pad - bend * .16 * up ** 2, cv2.INTER_LINEAR)
+        if seeds:
+            t = Wash(5); g = 768 / max(Wd, H)
+            for x, y, r, a in seeds: parachute(t, ((x + pad) * g, (y + pad) * g), r * g, a, .9)
+            t = cv2.resize(t.done(), None, fx=1 / g, fy=1 / g, interpolation=cv2.INTER_AREA); z = np.zeros_like(o); hh, ww = min(H, t.shape[0]), min(Wd, t.shape[1]); z[:hh, :ww] = t[:hh, :ww]; o = over(o, z)
+        return Image.fromarray(un(cv2.resize(o, (round(Wd * s), round(H * s)), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC).clip(0, 255)))
+    a = frame(fluff(q, 1), [], 0); write(a, f"{out}/air/dandelion-1.webp"); half = q.copy(); gone = np.clip((d - 30) / 5, 0, 1) * np.clip((62 - np.abs(an + 14) ) / 7, 0, 1) * (d < 125); half[..., 3] = (half[..., 3] * (1 - gone)).astype(np.uint8)
+    write(frame(fluff(half, 1 - gone), [(c[0] + 168, c[1] - 62, 23, 24), (c[0] + 205, c[1] + 16, 25, 40), (c[0] + 262, c[1] - 92, 21, 30), (c[0] + 285, c[1] - 20, 19, 52), (c[0] + 150, c[1] + 72, 20, 46)], 64), f"{out}/air/dandelion-2.webp")
+    f2 = lambda x, y: [round((x + pad) * s), round((y + pad) * s)]
+    for k in (1, 2): P[f"dandelion-{k}"] = dict(size=list(a.size), foot=f2(c[0], h), head=f2(c[0] + 64 * (k - 1), c[1] + 10 * (k - 1)))
+    t = Wash(4); parachute(t, (380, 300), 190, 0, 2.2); size, _ = save(un(t.done()), f"{out}/air/dandelion-3.webp", H=320); P["dandelion-3"] = dict(size=list(size))
+def firefly(W, out, P): q, _ = parts(cut(load(W, "firefly-7")), join=5)[0]; size, _ = save(q, f"{out}/air/firefly-1.webp", W=360); P["firefly-1"] = dict(size=list(size))
+GROUPS = dict(butterflies=butterflies, leaves=leaves, feather=feather, dandelion=dandelion, firefly=firefly)
 def main(W, out, *g):
     J = json.load(open(f"{out}/birds.json")); P = J.setdefault("air", {})
     for k in g or GROUPS: GROUPS[k](W, out, P)

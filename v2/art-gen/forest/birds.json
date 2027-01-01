@@ -516,6 +516,46 @@
     "butterfly-d-3"
    ],
    "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  },
+  "feather-1": {
+   "size": [
+    420,
+    274
+   ]
+  },
+  "dandelion-1": {
+   "size": [
+    608,
+    612
+   ],
+   "foot": [
+    313,
+    576
+   ],
+   "head": [
+    313,
+    221
+   ]
+  },
+  "dandelion-2": {
+   "size": [
+    608,
+    612
+   ],
+   "foot": [
+    313,
+    576
+   ],
+   "head": [
+    371,
+    230
+   ]
+  },
+  "dandelion-3": {
+   "size": [
+    240,
+    320
+   ]
   }
  }
 }
