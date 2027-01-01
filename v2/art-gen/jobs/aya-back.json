@@ -1,0 +1,35 @@
+[
+ {
+  "id": "aya-back-1",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/aya.png"
+  ],
+  "prompt": "Edit this drawing. The same girl in the same drawing style and the same size, standing on the same place, but turned round: we see her exactly from behind, her back is towards us. Her face is not visible at all, only the back of her smooth black bob hair with a small yellow clip at the side. The rust-red knitted scarf is one closed ring round her neck without any loose end. Ochre jacket with ribbed hem and cuffs, plain smooth back without pockets or buttons. The brown leather strap runs across her back from the right shoulder down to the left hip, where the brown leather bag hangs. Dark-green trousers with soft folds, brown boots seen from behind. Arms hang loosely, natural small hands. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no text."
+ },
+ {
+  "id": "aya-back-2",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/aya.png"
+  ],
+  "prompt": "Edit this drawing. The same girl in the same drawing style and the same size, standing on the same place, but turned round: we see her exactly from behind, her back is towards us. Her face is not visible at all, only the back of her smooth black bob hair with a small yellow clip at the side. The rust-red knitted scarf is one closed ring round her neck without any loose end. Ochre jacket with ribbed hem and cuffs, plain smooth back without pockets or buttons. The brown leather strap runs across her back from the right shoulder down to the left hip, where the brown leather bag hangs. Dark-green trousers with soft folds, brown boots seen from behind. Arms hang loosely, natural small hands. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no text."
+ },
+ {
+  "id": "aya-back-3",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 3,
+  "ref": [
+   "ref/aya.png"
+  ],
+  "prompt": "Edit this drawing. The same girl in the same drawing style and the same size, standing on the same place, but turned round: we see her exactly from behind, her back is towards us. Her face is not visible at all, only the back of her smooth black bob hair with a small yellow clip at the side. The rust-red knitted scarf is one closed ring round her neck without any loose end. Ochre jacket with ribbed hem and cuffs, plain smooth back without pockets or buttons. The brown leather strap runs across her back from the right shoulder down to the left hip, where the brown leather bag hangs. Dark-green trousers with soft folds, brown boots seen from behind. Arms hang loosely, natural small hands. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no text."
+ }
+]
