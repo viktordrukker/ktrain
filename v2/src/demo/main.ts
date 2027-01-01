@@ -211,11 +211,12 @@ const floor = (x: number) => {
 const GLADE = has("home/home-1") ? GEOS.filter((g) => g.kind === "knock").map((g) => ({ a: glade(g.x0), b: glade(g.x0) + 2048 + (has("home/glade-more") ? 1848 : 0) }))[0] : undefined;
 
 async function level() {
+  let ayaPose = (): string | null => null;
   const s = new Stage();
   (window as never as { __d: () => unknown }).__d = () => {
     const px = (p: Point) => [((p.x - s.cx) * s.zoom / s.vw + 0.5) * innerWidth, (1 - ((p.y - s.low) * s.zoom) / s.vh) * innerHeight];
     const n = need;
-    return { skill, t: s.t, x: Math.round(s.cx), end: (window as never as { __end?: boolean }).__end, need: !n ? null : n.kind === "key" ? { ...n, at: px(n.at()) } : n.kind === "draw" ? { kind: n.kind, path: n.path.map(px) } : n.kind === "walk" ? n : "ats" in n ? { ...n, ats: n.ats.map(px) } : n.kind === "drag" ? { kind: n.kind, from: px(n.from), to: px(n.to) } : "at" in n ? { ...n, at: px(n.at as Point), r: "r" in n ? (n.r * innerHeight) / s.vh : 0 } : n };
+    return { skill, t: s.t, pose: ayaPose(), x: Math.round(s.cx), end: (window as never as { __end?: boolean }).__end, need: !n ? null : n.kind === "key" ? { ...n, at: px(n.at()) } : n.kind === "draw" ? { kind: n.kind, path: n.path.map(px) } : n.kind === "walk" ? n : "ats" in n ? { ...n, ats: n.ats.map(px) } : n.kind === "drag" ? { kind: n.kind, from: px(n.from), to: px(n.to) } : "at" in n ? { ...n, at: px(n.at as Point), r: "r" in n ? (n.r * innerHeight) / s.vh : 0 } : n };
   };
   const fade = el("div", "fade on");
   const home = el("button", "home");
@@ -370,6 +371,7 @@ async function level() {
     s.on((time) => p.place(1, 1, windAt(time, clamp((x - s.cx) / s.vw + 0.5, 0, 1)) * -0.05 + Math.sin(time + i) * 0.01));
   }
   const aya = await Aya.load(s);
+  ayaPose = () => aya.shows;
   // arrows of a keyboard, two round arrows on the glass, or simply a pen or a finger held where she should go
   const held2 = { l: false, r: false };
   let goal: number | null = null;

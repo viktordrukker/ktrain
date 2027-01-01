@@ -45,6 +45,9 @@ export class Figure {
   /** eyes closing: 0 open, 1 half, 2 shut */
   lid = 0;
   private src: string;
+  /** a picture shown instead of all the others for a while: turning round, braking */
+  over: string | null = null;
+  private covered = false;
   /** how the picture lies round the figure: height of the figure in it, its middle, the ground under it (shares of the picture) */
   fit: { tall: number; x: number; ground: number; hands: [number, number] | null } = { tall: 1, x: 0.5, ground: 0, hands: null };
   private next = 1.6 + Math.random() * 2;
@@ -201,6 +204,9 @@ export class Figure {
   step(t: number, dt: number, x: number, bx = 0, by = 0, side = 1) {
     this.poser?.step(dt);
     const u = this.mesh.material.uniforms;
+    if (this.over) this.paint(this.over), (u.mk.value = 1);
+    else if (this.covered) this.poser ? this.poser.again() : this.paint(this.src);
+    this.covered = !!this.over;
     const air = windAt(t, x);
     const { scarf, hair, hem } = this.cloth;
     scarf.step(dt, air, bx, by);

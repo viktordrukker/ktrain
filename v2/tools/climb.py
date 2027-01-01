@@ -52,6 +52,14 @@ for i, q in RUN.items():
     p = json.load(open(f"{B}/run/points.json"))[f"run-{i}"]
     out[f"go-{i}"] = {"knot": [round(p["knot"][0] / 900, 4), round(p["knot"][1] / 1100, 4)], "body": [0.498, 0.52], "foot": [0.498, round(1040 / 1100, 4)], "k": 1}
     M[f"go-{i}"] = [list(z) for z in q]
+# turning round, braking and starting: clean changes of paintings, as in a film; the end of the scarf is behind her back while she turns
+for d in ("run", "turn"):
+    for name, p in json.load(open(f"{B}/{d}/points.json")).items():
+        if d == "run" and name not in ("start", "stop"): continue
+        a = np.array(Image.open(f"{B}/{d}/{name}.webp").convert("RGBA")); a[a[..., 3] == 0] = 0
+        Image.fromarray(a).save(f"{D}/{name}.webp", quality=90, alpha_quality=95, method=6, exact=True)
+        knot = p.get("knot") or ([p["body"][0], 335] if name == "skid" else None)
+        out[name] = {"knot": [round(knot[0] / 900, 4), round(knot[1] / 1100, 4)] if knot else [-3, -3], "body": [round(p["body"][0] / 900, 4), 0.52], "foot": [round(p["body"][0] / 900, 4), round(1040 / 1100, 4)], "k": 1}
 pairs += [f"go-{i}>go-{i % 8 + 1}" for i in (1, 3, 4, 5, 7, 8)] + [f"01>go-{i}" for i in (3, 4, 5, 6)] + ["04>go-5"]  # where the legs cross one another a clean change of paintings is better
 M["pairs"] = [q for q in M["pairs"] if "climb" not in q and "back" not in q and "go-" not in q and "down-" not in q] + pairs
 json.dump(M, open(f"{R}/tools/motion/aya.json", "w"))

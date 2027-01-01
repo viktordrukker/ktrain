@@ -1152,7 +1152,7 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
       const strides = Array.from({ length: 8 }, (_, i) => `free-${i + 1}`);
       const light = await actor(s, "sister", ["free", ...strides], 0, H, tall, 295);
       const SEAT = { x: T + 505, y: H + 4 };
-      const sitting = await actor(s, "sister", ["down-2", "sit"], SEAT.x, SEAT.y, tall, 211.5, wider.sit);
+      const sitting = await actor(s, "sister", ["down-1", "down-2", "sit"], SEAT.x, SEAT.y, tall, 211.5, wider.sit);
       // her own stool waits for her at the table
       const stool = await actor(s, "sister", ["stool"], SEAT.x, SEAT.y, tall, 211.4, wider.sit);
       stool.place(-1, 1);
@@ -1211,7 +1211,7 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         await s.wait(3.2);
         still();
         // all go to the table: behind it the glade rises a little
-        w.over(T - 1000, T + 900, (x) => H + DEEP * soft(clamp((x - T + 1000) / 420, 0, 1)));
+        w.over(T - 1000, T + 900, (x) => H + DEEP * soft(clamp((x - T + 1000) / 420, 0, 1)) * (1 - soft(clamp((x - T - 350) / 130, 0, 1))));
         s.aim = T;
         aya.depth(208.3);
         places.forEach((p, i) => void s.wait(0.3 + i * 0.55).then(seats[i].go));
@@ -1243,8 +1243,8 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         light.place();
         light.alpha = 1;
         giving.alpha = 0;
-        aya.depth(300);
-        void aya.runTo(T + 620, 330).then(() => (aya.side = -1));
+        void aya.runTo(T + 530, 300).then(() => (aya.side = -1));
+        s.on(() => aya.x > T + 365 && (aya.depth(300), true));
         await walk({ x: T + 380, y: H - 40 }, 1, 1, 175, light, strides, "free");
         await s.wait(0.5);
         // the next picture of the tale: the pie is on the table, and the two sisters have found each other
@@ -1267,11 +1267,20 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
           aya.seen(true);
           aya.depth(208.3);
           aya.x = T + 92;
-          stool.alpha = 0;
-          sitting.alpha = 1;
-          sitting.place(-1, 1);
+          Object.assign(light, { x: SEAT.x - 120 * px, y: SEAT.y });
+          light.mesh.renderOrder = 211.5;
+          light.show("free");
+          light.place(-1, 1);
+          light.alpha = 1;
         });
+        // she sits down on her stool, and then she takes her cup
+        await s.wait(0.7);
+        light.alpha = stool.alpha = 0;
+        sitting.alpha = 1;
+        sitting.place(-1, 1);
         s.on((t) => sitting.place(-1, 1 + 0.005 * Math.sin(t * 1.9)));
+        await s.wait(0.3);
+        sitting.show("down-2", 0.4);
         await s.wait(0.9);
         sitting.show("sit", 0.6);
         w.party(0, 1, 2, 3);

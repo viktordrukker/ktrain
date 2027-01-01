@@ -363,6 +363,10 @@ const UP = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => run("up", i));
 /** the run: she lands, sinks, pushes off from her toes and flies, twice; the flight is in the paintings. One painting is 30 units of the way, so the foot stays where it stands */
 const GO = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `./assets/climb/sky/go-${i}.webp`);
 const STRIDE = 242;
+/** she looks back, steps round and stands the other way; at full speed she brakes first */
+const TURN = [1, 2, 3, 4].map((i) => `./assets/climb/sky/turn-${i}.webp`);
+const [SKID, STOP, START] = ["skid", "stop", "start"].map((n) => `./assets/climb/sky/${n}.webp`);
+const FRAME = 0.062;
 const HOLD = ["grab-1", "hang-1", "hang-2"].map((n) => `./assets/climb/sky/${n}.webp`);
 const [REACH, SWING, HANG] = HOLD;
 /** seen from behind: hand over hand, one round is two holds; the hands stay where they are and the body goes up past them */
@@ -377,7 +381,12 @@ const rise = (phase: number) => 9 * Math.max(0, 1 - Math.abs((phase % 4) - 3.5))
 export class Aya {
   x = 0;
   y = 0;
+  /** where she is going; the painting follows it by turning round */
   side = 1;
+  private facing = 1;
+  private spin: { t: number; all: string[] } | null = null;
+  private brake: string | null = null;
+  private off = 0;
   private squash = 1;
   private lean = 0;
   private busy = false;
@@ -400,7 +409,7 @@ export class Aya {
     s.on((t, dt) => this.step(t, dt));
   }
   static async load(s: Stage) {
-    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...GO, ...HOLD, ...CLIMB]);
+    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...GO, ...HOLD, ...CLIMB, ...TURN, SKID, STOP, START]);
     await fig.flow(THREE, "aya");
     return new Aya(s, fig);
   }
@@ -411,19 +420,34 @@ export class Aya {
       this.lean = Math.sin(t * 0.62) * Math.sin(t * 0.23 + 1) * 0.012;
       this.fig.blink(t);
     }
+    if (this.side !== this.facing && !this.spin) {
+      const g = this.ride ? this.y : this.ground(this.x);
+      if (this.back || this.grip || !this.shown || Math.abs(this.y - g) > 12) this.facing = this.side;
+      else this.spin = { t: 0, all: this.brake === SKID ? TURN.slice(1, 3) : TURN };
+    }
+    if (this.spin) {
+      const i = Math.floor((this.spin.t += dt) / FRAME);
+      if (i < this.spin.all.length) this.fig.over = this.spin.all[i];
+      else {
+        this.spin = null;
+        this.facing = this.side;
+        this.off = this.going ? 0.1 : 0;
+      }
+    }
+    if (!this.spin) this.fig.over = (this.off -= dt) > 0 ? START : this.brake;
     const h = TALL;
-    this.fig.step(t, dt, clamp((this.x - this.s.cx) / this.s.vw + 0.5, 0, 1), (this.x - this.was.x) / dt / h, (this.y - this.was.y) / dt / h, this.side);
+    this.fig.step(t, dt, clamp((this.x - this.s.cx) / this.s.vw + 0.5, 0, 1), (this.x - this.was.x) / dt / h, (this.y - this.was.y) / dt / h, this.facing);
     this.was = { x: this.x, y: this.y };
     const give = 1 + (this.squash - 1) * 0.4;
     const full = (h / this.fig.fit.tall) * give;
     const wide = (h / this.fig.fit.tall) * this.fig.ratio * (2 - give) ** 0.8;
     const m = this.fig.mesh;
-    m.position.set(this.x + this.side * (0.5 - this.fig.fit.x) * wide, this.y - this.fig.fit.ground * full, 0);
-    m.scale.set(wide * this.side, full, 1);
+    m.position.set(this.x + this.facing * (0.5 - this.fig.fit.x) * wide, this.y - this.fig.fit.ground * full, 0);
+    m.scale.set(wide * this.facing, full, 1);
     m.rotation.z = this.lean;
     const hands = this.fig.fit.hands;
     if (this.grip && hands) {
-      const [hx, hy] = [(hands[0] - 0.5) * wide * this.side, hands[1] * full];
+      const [hx, hy] = [(hands[0] - 0.5) * wide * this.facing, hands[1] * full];
       const [c, n] = [Math.cos(this.lean), Math.sin(this.lean)];
       m.position.set(this.grip.x - (hx * c - hy * n), this.grip.y - (hx * n + hy * c), 0);
       const fy = (hands[1] - this.fig.fit.ground) * full;
@@ -451,9 +475,12 @@ export class Aya {
     let went = 0;
     let v = 90;
     let last = -1;
+    if (!beam && this.side === this.facing) this.off = 0.1;
     return new Promise<void>((done) => {
       this.s.on((_, dt) => {
+        if (this.spin || this.side !== this.facing) return;
         const left = way - went;
+        this.brake = !beam && left < 42 ? STOP : null;
         if (beam?.go && !beam.go()) {
           // led no more: she stops where she is and keeps her balance
           if (last >= 0) this.fig.show(hop("stand"));
@@ -479,6 +506,7 @@ export class Aya {
         this.lean = (beam ? beam.sway * Math.sin(went / 21) : 0);
         this.squash = 1;
         if (went < way) return;
+        this.brake = null;
         this.y = y;
         this.lean = 0;
         this.busy = false;
@@ -487,6 +515,17 @@ export class Aya {
         return true;
       });
     });
+  }
+  /** to the other side before a leap */
+  private async turnTo(side: number) {
+    if (side === this.facing) return void (this.side = side);
+    this.side = side;
+    const on = this.ride;
+    await this.s.tween(FRAME * TURN.length + 0.03, () => void (on && Object.assign(this, on())));
+  }
+  /** for the checks: what she is doing with her feet now */
+  get shows() {
+    return this.fig.over;
   }
   get pics() {
     return (this.fig as unknown as { pics: Map<string, THREE.Texture> }).pics.values();
@@ -513,6 +552,7 @@ export class Aya {
       const ask = input();
       if (ask) this.ride = null;
       else if (this.ride) return void (v = 0);
+      if (this.spin) return void (v = 0);
       const want = clamp(ask * 440, Math.min(0, (from - this.x) * 4.5), Math.max(0, (to - this.x) * 4.5));
       v += (want - v) * Math.min(1, dt * (Math.abs(want) > Math.abs(v) ? 6 : 11));
       const x = this.x + v * dt;
@@ -522,7 +562,8 @@ export class Aya {
       push = ask > 0.3 && to - x < 30 ? push + dt : 0;
       if (push > 0.25 && quiet <= 0) (quiet = 7), wall();
       if (Math.abs(v) > 38) {
-        if (!this.going) went = STRIDE / 4; // she starts with the push
+        if (!this.going) (went = STRIDE / 4), (this.off = 0.1); // she starts with the push
+        this.brake = want * v < 0 ? SKID : Math.abs(want) < Math.abs(v) && Math.abs(v) < 210 ? STOP : null;
         this.busy = this.going = true;
         this.side = Math.sign(v);
         went += moved;
@@ -537,6 +578,7 @@ export class Aya {
         this.squash = 1;
       } else if (this.going) {
         this.busy = this.going = false;
+        this.brake = null;
         last = -1;
         this.fig.show(hop("stand"));
       }
@@ -546,6 +588,8 @@ export class Aya {
   halt() {
     if (this.going) this.fig.show(hop("stand"));
     this.busy = this.going = false;
+    this.brake = null;
+    this.off = 0;
   }
   acting = false;
   private turn = 0;
@@ -577,6 +621,7 @@ export class Aya {
   async jump(to: () => { x: number; y: number }, high = 110) {
     this.halt();
     this.busy = true;
+    if (!this.grip) await this.turnTo(to().x >= this.x ? 1 : -1);
     const a = { x: this.x, y: this.y };
     this.side = to().x >= a.x ? 1 : -1;
     if (this.grip) {
@@ -632,8 +677,8 @@ export class Aya {
   async grab(to: () => { x: number; y: number }) {
     this.halt();
     this.busy = true;
+    await this.turnTo(to().x >= this.x ? 1 : -1);
     this.ride = null;
-    this.side = to().x >= this.x ? 1 : -1;
     this.fig.show(hop("crouch"));
     await this.s.tween(0.1, (k) => (this.squash = 1 - 0.14 * ease(k)));
     sfx.leap();
@@ -675,7 +720,7 @@ export class Aya {
     this.busy = true;
     this.ride = null;
     const mid = { x: this.x, y: (this.y + to().y) / 2 };
-    if (Math.abs(to().x - this.x) > 60) this.side = to().x > this.x ? 1 : -1;
+    if (Math.abs(to().x - this.x) > 60) await this.turnTo(to().x > this.x ? 1 : -1);
     await this.move(0.15, lerp(mid.x, to().x, 0.35), mid.y, "joy", (k) => (this.lean = 0.07 * Math.sin(Math.PI * k)));
     sfx.step();
     await this.move(0.16, to().x, to().y, "rise", (k) => (this.lean = -0.07 * Math.sin(Math.PI * k)));
@@ -696,7 +741,7 @@ export class Aya {
     if (!this.back) {
       // she comes up to it and lifts her hands
       const x = this.x;
-      if (Math.abs(at().x - x) > 20) this.side = at().x > x ? 1 : -1;
+      if (Math.abs(at().x - x) > 20) await this.turnTo(at().x > x ? 1 : -1);
       this.fig.show(hop("joy"), 0.12);
       await this.s.tween(0.24, (k) => (this.x = lerp(x, at().x, ease(k) * 0.8)));
       this.back = true;

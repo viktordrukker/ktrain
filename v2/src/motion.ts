@@ -59,6 +59,10 @@ export class Poser {
     Object.assign(this, { a, b, k: way ? k : 1 });
     this.paint(a, b, this.k, way);
   }
+  /** the same once more, after something else was shown instead */
+  again() {
+    this.put(this.a, this.b, this.k);
+  }
   /** a pose to come to, in so many seconds */
   show(name: string, sec = 0.09) {
     if (this.b === name) return;
