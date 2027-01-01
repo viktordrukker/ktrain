@@ -18,7 +18,20 @@ def put4(R, O):
     edge = np.array([np.max(np.where((a[:632, x, 3] > 128) & (a[:632, x, 0] > a[:632, x, 2] + 9))[0], initial=0) for x in range(640)]); edge = np.array([np.median(edge[max(0, x - 6):x + 7]) for x in range(640)]) + 3
     a *= np.clip(edge[None] + 1 - yy, 0, 1)[..., None]; return over(legs, a)
 def down2(R, O): return load(f"{R}/sis-down2-1.png", -3 * K, (680, 880))
-def stool(R, O): return load(f"{R}/sis-stool-1.png", -3 * K, (680, 880))
+Z = 4
+def wood(pts, col, grain, seed=1):
+    """one flat side of a board: colour, a few fine streaks along the grain (x, y), dark pencil outline"""
+    m = np.zeros((880 * Z, 680 * Z), np.uint8); P = np.int32(np.array(pts) * Z); cv2.fillPoly(m, [P], 255); o = np.zeros((880 * Z, 680 * Z, 3), np.float32) + np.array(col, np.float32); r = np.random.default_rng(seed); g = np.array(grain, float); g /= np.hypot(*g); n = np.array((-g[1], g[0])); c = np.mean(pts, 0); R = np.ptp(pts, 0).max()
+    for _ in range(int(R * 1.2)): k = r.uniform(.84, 1.12); a = c + n * r.uniform(-R / 2, R / 2) + g * r.uniform(-R, R); b = a + g * r.uniform(8, 34) + n * r.uniform(-.6, .6); cv2.line(o, tuple(int(v * Z) for v in a), tuple(int(v * Z) for v in b), tuple(float(v) * k for v in col), int(r.integers(2, 6)), cv2.LINE_AA)
+    o = cv2.GaussianBlur(o, (0, 0), 1.6); ln = np.zeros_like(m); cv2.polylines(ln, [P], True, 255, 6, cv2.LINE_AA); l = ln[..., None] / 255.; o = o * (1 - l) + np.array((30, 22, 20)) * l; a = np.maximum(m, ln)[..., None].astype(np.float32); return cv2.resize(np.dstack([o * a / 255, a]), (680, 880), interpolation=cv2.INTER_AREA).astype(np.float32)
+def stool(R, O):
+    """the stool of `sit`: what is seen of it stays as painted, what the sister covers is drawn on in the same wood"""
+    q = old(O, "sit"); D, M = (98, 72, 62), (110, 80, 67); o = np.zeros_like(q)
+    for w in (wood([(326, 570), (338, 568), (396, 781), (386, 777)], D, (17, 60), 2), wood([(338, 568), (347, 570), (407, 774), (396, 781)], M, (17, 60), 3), wood([(297, 586), (334, 574), (336, 590), (298, 604)], D, (70, -25), 4),
+              wood([(150, 544), (222, 518), (363, 553), (290, 578)], (106, 78, 67), (140, 34), 5), wood([(290, 578), (363, 553), (363, 568), (290, 589)], M, (73, -25), 6), wood([(271, 586), (285, 588), (285, 660), (271, 660)], M, (1, 60), 7), wood([(285, 588), (298, 589), (299, 660), (285, 660)], M, (1, 60), 8), wood([(150, 544), (290, 578), (290, 589), (150, 560)], M, (140, 32), 9)): o = over(o, w)
+    keep = np.zeros((880, 680), np.uint8)
+    for k in ([(140, 536), (184, 522), (188, 535), (196, 548), (212, 558), (235, 565), (258, 572), (270, 580), (278, 592), (288, 606), (302, 618), (306, 640), (306, 820), (128, 820), (128, 560)], [(298, 650), (350, 664), (357, 668), (361, 683), (298, 722)]): cv2.fillPoly(keep, [np.int32(k)], 255)
+    return over(o, q * (cv2.GaussianBlur(keep, (0, 0), 1.1)[..., None] / 255.)).astype(np.float32)
 MAKE = {"put-3": put3, "put-4": put4, "down-2": down2, "stool": stool}
 if __name__ == "__main__":
     R, O, F = sys.argv[1:4]
