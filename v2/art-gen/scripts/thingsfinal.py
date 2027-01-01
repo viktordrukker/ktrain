@@ -91,6 +91,13 @@ if STEP == "water":   # the strip of the surface goes over into the deep water, 
     y0 = int(line.min()) - 6; ring = np.hstack([f[:, -64:], f, f[:, :64]]); m = cv2.dilate((hat(ring, 13) > 14).astype(np.uint8), np.ones((3, 3), np.uint8)); soft = cv2.inpaint(ring.astype(np.uint8), m, 4, cv2.INPAINT_TELEA).astype(np.float32); f2 = (ring * .25 + soft * .75)[:, 64:-64]     # pencil lines on water only as a hint
     yy = np.arange(384)[:, None] - line[None]; grass = (yy > 0) & (yy < 16); src = np.clip(np.arange(384)[:, None] + np.where(yy < 12, 12 - yy, 0), 0, 383).astype(int); f2 = np.take_along_axis(f2, np.repeat(src[..., None], 3, 2), 0)      # the brown outline is replaced by the water under it
     f2 += (deep.mean((0, 1)) - f2[130:330].mean((0, 1))) * .65; top = np.exp(-((yy - 7) / 4.) ** 2)[..., None]; f2 = f2 * (1 - .5 * top) + np.array((240, 246, 236)) * .5 * top      # one light line of sky along the surface
+    f2 += (deep.mean((0, 1)) - wrap(f2, 45)) * .6       # no big yellow or grey clouds
+    rs = np.random.RandomState(11); g = np.zeros((384, N + 800), np.float32); X = np.arange(N + 800)[None]; Y = np.arange(384)[:, None]; wob = low(rs.randn(384, N + 800), 5); wob = wob / wob.std()
+    for k in range(64):      # glints: thin pale strokes, long and dense at the surface, rare and short below
+        cy = 12 + 120 * rs.rand() ** 1.7; w = rs.uniform(40, 150) * (1 - cy / 260); h_ = rs.uniform(1.8, 4.6); cx = rs.uniform(0, N); w0 = np.sin(X / rs.uniform(30, 60) + k) * 2.2; s_ = np.zeros_like(g)
+        for o_ in (-N, 0, N): s_ = np.maximum(s_, np.clip(1.15 - ((X - 400 - cx - o_) / w) ** 2 - ((Y - 70 - cy - w0 - (line.mean() - 70)) / h_) ** 2 + .22 * wob, 0, .5) * 2)
+        g = np.maximum(g, s_ * (.72 - cy / 300))
+    g = low(g[:, 400:-400], .7)[..., None]; f2 = f2 * (1 - g) + np.array((242, 248, 238)) * g
     a = np.clip(yy / 9., 0, 1); a = a * a * (3 - 2 * a) * 255; p = np.dstack([f2, a])[y0:y0 + H]; k = np.clip((np.arange(H) - 110) / 104., 0, 1); k = (k * k * (3 - 2 * k))[:, None, None]; d2 = np.hstack([deep, deep])[-H:]; p[..., :3] = p[..., :3] * (1 - k) + d2 * k
     save("water-top", p.clip(0, 255).round().astype(np.uint8)); save("water-deep", np.dstack([deep, np.full(deep.shape[:2], 255.)]).round().astype(np.uint8))
     pts["water-top"] = dict(size=[N, H], loops=True, surface=int(line.mean()) - y0 + 7, below="water-deep", note="surface: the line of the water; its lower edge continues in water-deep: put water-deep directly below, x counted from the same place")
