@@ -400,6 +400,24 @@
    ]
   }
  },
+ "bunny": {
+  "size": [
+   662,
+   560
+  ],
+  "foot": [
+   338,
+   500
+  ],
+  "ground": 500,
+  "frames": [
+   "turn-1",
+   "turn-2",
+   "turn-3",
+   "turn-4"
+  ]
+ },
+ "turn": "turn-1 head to the viewer, turn-2 from the front, turn-3 stepping to the left, turn-4 settling, looks to the left; then sit mirrored round foot x",
  "chick": {
   "size": [
    518,
@@ -986,7 +1004,11 @@
    "fly-6",
    "down-1",
    "down-2",
-   "down-3"
+   "down-3",
+   "turn-1",
+   "turn-2",
+   "turn-3",
+   "turn-4"
   ],
   "water": 500
  },
@@ -1102,25 +1124,11 @@
    "fly-6",
    "down-1",
    "down-2",
-   "down-3"
-  ]
- },
- "bunny": {
-  "size": [
-   662,
-   560
-  ],
-  "foot": [
-   338,
-   500
-  ],
-  "ground": 500,
-  "frames": [
+   "down-3",
    "turn-1",
    "turn-2",
    "turn-3",
    "turn-4"
   ]
- },
- "turn": "turn-1 head to the viewer, turn-2 from the front, turn-3 stepping to the left, turn-4 settling, looks to the left; then sit mirrored round foot x"
+ }
 }
