@@ -74,3 +74,10 @@ if STEP == "ladder":
           note="rungs: middles of the clean places on the steps, from the lowest to the highest; feet stand 41 points above such a middle; top: upper edge of the highest step; base: the line of the ground")
     write(["ladder-2"], [cut("ladder-2-1", hole=24)], rungs=[(325, 768), (372, 494), (412, 220)], letterRadius=82, letterTilt=0, top=(412, 124), base=958,
           note="rungs: middles of the clean places on the steps, from the lowest to the highest; feet stand 91 points above such a middle; top: upper edge of the highest step; base: the line of the ground")
+
+if STEP == "islet":
+    write(["islet-1"], [cut("islet-1-1")], foot=(590, 182), letter=(600, 342), letterRadius=74, letterTilt=0, base=436, note=NOTE + "; base: the line of the water")
+if STEP == "basket":   # she sits between the two: basket-1, then she, then basket-1-front
+    p = cut("basket-1-2"); h, w = p.shape[:2]; rim = np.interp(np.arange(w), [0, 80, 90, 112, 145, 210, 328, 442, 573, 680, 742, 782, 806, 822, w], [372, 372, 402, 424, 447, 468, 483, 488, 483, 468, 448, 426, 404, 340, 300]); q = p.copy()
+    q[..., 3] = (q[..., 3] * np.clip(np.arange(h)[:, None] - rim[None], 0, 1)).astype(np.uint8); write(["basket-1", "basket-1-front"], [p, q], sit=(450, 560), rim=(450, 488), letter=(447, 610), letterRadius=108, letterTilt=0, base=790,
+        note="other: the front wall, lies exactly on basket-1; put the girl between the two; sit: where she sits, hidden by the front wall; rim: upper edge of the front wall")

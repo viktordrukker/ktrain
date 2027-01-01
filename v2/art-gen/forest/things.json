@@ -256,5 +256,46 @@
   ],
   "base": 867,
   "note": "rungs: middles of the clean places on the steps, from the lowest to the highest; feet stand 91 points above such a middle; top: upper edge of the highest step; base: the line of the ground"
+ },
+ "islet-1": {
+  "size": [
+   981,
+   376
+  ],
+  "foot": [
+   509,
+   66
+  ],
+  "letter": [
+   519,
+   226
+  ],
+  "letterRadius": 74,
+  "letterTilt": 0,
+  "base": 320,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the water"
+ },
+ "basket-1": {
+  "size": [
+   832,
+   550
+  ],
+  "sit": [
+   423,
+   295
+  ],
+  "rim": [
+   423,
+   223
+  ],
+  "letter": [
+   420,
+   345
+  ],
+  "letterRadius": 108,
+  "letterTilt": 0,
+  "base": 525,
+  "other": "basket-1-front",
+  "note": "other: the front wall, lies exactly on basket-1; put the girl between the two; sit: where she sits, hidden by the front wall; rim: upper edge of the front wall"
  }
 }
