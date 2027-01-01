@@ -90,4 +90,17 @@ if STEP == "far":   # painted in mist on white: what is darker than white is the
     a = np.maximum(a, full * crown * (full > .5)); a = a[:, 64:-64, None]; c = np.where(a > .02, (f - 255 * (1 - a)) / np.maximum(a, .25), f).clip(0, 255)
     p = grow_ring(np.dstack([c, a * 255]).round().astype(np.uint8)); down = 400; q = np.zeros_like(p); q[down:] = p[:-down]; q[:down, :, :3] = p[:1, :, :3]
     layer("far", misty(q, .26, (190, 212, 214), 1020, 1420, .85))
+
+if STEP == "near":   # three painted trunks and a branch put together on a ring; where a painting was cut by its frame the edge becomes leafy
+    def torn(p, l, r, seed):
+        rs = np.random.RandomState(seed); h, w = p.shape[:2]; o = p.astype(np.float32); n = low(rs.randn(h, w), 9); n = n / n.std(); x = np.arange(w)[None]
+        if l: o[..., 3] *= np.clip((x - 42 - 16 * n) / 3, 0, 1)
+        if r: o[..., 3] *= np.clip((w - x - 42 - 16 * n) / 3, 0, 1)
+        return o.astype(np.uint8)
+    C = np.zeros((H3, W3, 4), np.float32)
+    def lay(p, X, Y=0):
+        global C; q = np.zeros_like(C); h = min(p.shape[0], H3 - Y); q[Y:Y + h, :p.shape[1]] = p[:h]; q = np.roll(q, X, 1); a, b = C[..., 3:] / 255, q[..., 3:] / 255; A = b + a * (1 - b); C = np.dstack([(q[..., :3] * b + C[..., :3] * a * (1 - b)) / np.maximum(A, 1e-4), A * 255])
+    m = lambda n: matte(load(n), hole=90, loose=True, keep=.0008)
+    lay(m("crown-1")[:, :1262], 715 - 1262); lay(torn(m("trunk-3-1"), 1, 1, 3), 2330); lay(torn(m("trunk-2-1"), 1, 1, 2), 1230); t1 = m("trunk-1-1"); t1[:278, :267, 3] = 0; lay(torn(t1, 1, 1, 1), 350)   # the left branch was lost in a painted sunbeam
+    layer("near", misty(C.round().astype(np.uint8), .07, (176, 198, 196), 900, 1440, .96))
 t = json.dumps(pts, indent=1, ensure_ascii=False, default=int); open(PJ, "w").write(t + "\n")
