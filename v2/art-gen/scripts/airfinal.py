@@ -46,7 +46,7 @@ def butterflies(W, out, P):
             write(Image.fromarray(un(im)), f"{out}/air/butterfly-{name}-{k}.webp")
         P[f"butterfly-{name}"] = dict(size=[S, S], body=c.astype(int).tolist(), frames=[f"butterfly-{name}-{k}" for k in POSE], note="1 folded, 2 half open, 3 open; flies 3 2 1 2")
 def leaves(W, out, P):
-    L = [q for q, _ in parts(inked(load(W, "leaves-5")))]; M = [q for q, _ in parts(inked(load(W, "leaves2-7")))]
+    L = [q for q, _ in parts(inked(load(W, "leaves-5"), False))]; M = [q for q, _ in parts(inked(load(W, "leaves2-7"), False))]
     for i, q in enumerate((L[0], L[1], M[0], M[1], L[4], L[5])): size, _ = save(q, f"{out}/air/leaf-{i + 1}.webp", H=300, W=300); P[f"leaf-{i + 1}"] = dict(size=list(size))
 def feather(W, out, P): q, _ = parts(cut(load(W, "feather-5")), join=5)[0]; size, _ = save(q, f"{out}/air/feather-1.webp", W=420); P["feather-1"] = dict(size=list(size))
 def parachute(s, at, r, turn, k=1.):
