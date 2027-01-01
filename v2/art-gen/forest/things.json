@@ -824,5 +824,18 @@
   "loops": true,
   "middle": 28,
   "note": "no seam from the right end to the left end: repeat it along the length, do not stretch it"
+ },
+ "post-2": {
+  "size": [
+   370,
+   796
+  ],
+  "tie": [
+   173,
+   239
+  ],
+  "base": 749,
+  "grows": "bottom",
+  "note": "tie: where the rope of the railing is tied; base: the line of the ground"
  }
 }
