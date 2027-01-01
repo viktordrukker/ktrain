@@ -44,5 +44,5 @@ def coat(m, B, col, dark, n=420, size=46, seed=3, line_y=None):
         if line_y and p[1] > line_y(p[0]) or any((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < (size * .24) ** 2 for q in T): continue
         T.append(p)
     for p in sorted(T, key=lambda p: p[0] - .25 * p[1]):
-        o = (p - c0) / np.array([1.3, 1.]); o /= np.hypot(*o) + 1e-6; u = .5 * o + np.array([-.8, -.05]) + rng.normal(0, .09, 2); u /= np.hypot(*u); q = p + u * size * rng.uniform(.8, 1.1); t = rng.uniform(0, 1)
+        o = (p - c0) / np.array([1.3, 1.]); o /= np.hypot(*o) + 1e-6; u = np.array([-.9, .75 * max(0, -o[0]) - .45 * max(0, o[0])]) + rng.normal(0, .07, 2); u /= np.hypot(*u); q = p + u * size * rng.uniform(.8, 1.1); t = rng.uniform(0, 1)
         m.chain([(*p, size * .09), (*((p + q) / 2), size * .085), (*q, size * .05)], tuple(int(x * (1 - t * .5) + y * t * .5) for x, y in zip(col, dark)), ink=.9, smooth=False)

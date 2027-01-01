@@ -9,7 +9,7 @@ from forestcut import matte
 K = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else "."
 def moved(poly, a, d, k): return [((x - a[0]) * k + d[0], (y - a[1]) * k + d[1]) for x, y in poly]
 MASK = dict(squirrel=[(x, min(y, 358)) for x, y in moved(HEADS, (440, 280), (428, 352), 1.25)], hedgehog=moved(FACE, (450, 290), (482, 352), 1.22), snail=moved(SHELL, (300, 380), (316, 430), 1.07),
- frog=[(330, 220), (326, 150), (350, 104), (400, 92), (440, 118), (480, 100), (530, 130), (532, 180), (552, 230), (545, 285), (480, 322), (420, 326), (360, 318), (322, 280)])
+ frog=[(300, 250), (306, 205), (332, 176), (328, 140), (350, 106), (390, 92), (424, 106), (442, 120), (462, 98), (500, 98), (528, 126), (530, 176), (546, 225), (540, 262), (526, 276), (496, 306), (440, 320), (404, 322), (356, 310), (318, 285)])
 _c = {}
 def part(n, poly, shut=0):
     f = next(p for p in ([f"{K}/raw/{n}-blink.png"] if shut else []) + [f"{K}/raw/{n}-calm.png", f"{K}/in/calm-{n}.png"] if os.path.exists(p))
@@ -77,7 +77,7 @@ F_ = {
 F_.update({"joy-1": dict(F_["crouch"], shut=1), "joy-2": dict(F_["leap"], shut=1, fore=[(424, 320), (470, 300), (500, 270), (516, 250)], fore2=[(452, 296), (506, 270), (536, 236), (552, 216)]),
  "joy-3": dict(B=[(272, 330, 60), (332, 284, 72), (388, 240, 68)], H=(402, 236, -8), fore=[(426, 316), (478, 312), (512, 286), (530, 266)], fore2=[(452, 290), (512, 284), (552, 254), (570, 234)], hind=[(216, 402), (134, 392), (84, 440)], hind2=[(300, 420), (246, 456), (300, 486)], shut=1), "joy-4": dict(F_["land"], shut=1)})
 def frog(P):
-    m = Man(704, 576); C, D = (142, 184, 104), (112, 152, 82); B = P["B"]; hip, chest = B[0], B[2]
+    m = Man(704, 576); C, D = (150, 192, 134), (120, 162, 106); B = P["B"]; hip, chest = B[0], B[2]
     def toes(p, q, c, k=1.): u = np.array(q, float) - p; u /= np.hypot(*u) + 1e-6; n = np.array([-u[1], u[0]]); [m.chain([(*q, 7), (*(np.array(q) + (u * 20 + n * s * 11) * k), 6)], c) for s in (-1, 0, 1)]
     def hind(k, c, dx=0): m.chain([(*k[0], 20), (*k[1], 13)], c); toes(k[1], k[2], c); m.chain([(*k[1], 13), (*k[2], 9)], c); m.chain([(hip[0] - 6 + dx, hip[1] + 18, 48), (*k[0], 30 if "hind2" in P else 40)], c, smooth=False)
     def fore(k, c, dx=0): toes(k[2], k[3], c, .8); m.chain([(chest[0] + 2 + dx, chest[1] + 40, 26), (*k[0], 20), (*k[1], 15), (*k[2], 12), (*k[3], 9)], c)
