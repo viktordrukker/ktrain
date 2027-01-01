@@ -1123,7 +1123,8 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
       const px = TALL / S.tall;
       const giving = await actor(s, "sister", ["put-1", "put-2"], 0, H, tall, 295, wider["put-1"]);
       const sitting = await actor(s, "sister", ["sit"], 0, H, tall, 211.5, wider.sit);
-      giving.alpha = sitting.alpha = 0;
+      const hug = await actor(s, "sister", ["hug-1", "hug-2"], 0, H, tall, 300, wider["hug-1"]);
+      giving.alpha = sitting.alpha = hug.alpha = 0;
 
       return { stage: [x0 + 640, H - 200], edge: x0 + 110, play: async () => {
         w.ask({ kind: "click", at: door }, "knock");
@@ -1197,11 +1198,26 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         for (let i = 0; i < 40 && !places.every((p) => p.pal.seated); i++) await s.wait(0.25);
         w.party(0, 1, 2, 3);
         await s.wait(0.7);
-        // the next picture of the tale: she sits with them
+        // the next picture of the tale: the pie is on the table, and the two sisters have found each other
         await w.cut(() => {
           giving.alpha = 0;
           laid.alpha = 1;
           bare.alpha = 0;
+          aya.seen(false);
+          Object.assign(hug, { x: T + 560, y: H - 10 });
+          hug.alpha = 1;
+          hug.place();
+        });
+        const warm = s.on((t) => hug.place(1, 1 + 0.005 * Math.sin(t * 1.9), 0.008 * Math.sin(t * 1.1)));
+        await s.wait(1.2);
+        hug.show("hug-2", 0.5);
+        s.burst(hug.x - 40, H + 330, 12, 150);
+        await s.wait(3);
+        // and the last one: everybody at the table
+        await w.cut(() => {
+          warm();
+          hug.alpha = 0;
+          aya.seen(true);
           Object.assign(sitting, { x: T + 505, y: H + 4 });
           sitting.alpha = 1;
           sitting.place(-1, 1);

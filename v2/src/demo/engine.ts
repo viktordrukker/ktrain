@@ -429,6 +429,7 @@ export class Aya {
     const high = clamp((this.y - g) / 320, 0, 1);
     Object.assign(this.shade, { x: this.x, y: g + 4, w: 190 * (1 - high * 0.5) });
     this.shade.alpha = g < -200 ? 0 : 0.5 * (1 - high);
+    if (!this.shown) this.shade.alpha = 0;
     this.shade.place();
   }
   /** The picture follows the ground she has covered, so her soles do not slide. */
@@ -733,6 +734,12 @@ export class Aya {
     this.ride = to;
     this.busy = false;
   }
+  /** in some pictures she is painted together with somebody: then she herself is not shown */
+  seen(on: boolean) {
+    this.fig.mesh.visible = this.shade.mesh.visible = on;
+    this.shown = on;
+  }
+  private shown = true;
   /** before or behind the things of a place */
   depth(order: number) {
     this.fig.mesh.renderOrder = order;

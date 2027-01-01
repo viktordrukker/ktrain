@@ -66,7 +66,8 @@ for path in sorted(glob.glob(f"{ROOT}/tools/motion/*.json")):
                 m = np.clip((k - .3) / .4, 0, 1); m = m * m * (3 - 2 * m)
                 r.append(pull(A, big[..., :2].copy(), k) * (1 - m) + pull(B, big[..., 2:].copy(), 1 - k) * m)
             r = np.hstack([x[..., :3] + (1 - x[..., 3:]) * np.array([.75, .85, .8]) for x in r + [B]])
-            rows.append(cv2.resize(r, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA))
+            r = cv2.resize(r, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA)
+            rows.append(r if not rows else cv2.resize(r, rows[0].shape[1::-1]))
     os.makedirs(f"{ROOT}/public/assets/motion", exist_ok=True)
     open(f"{ROOT}/public/assets/motion/{who}.bin", "wb").write(b"".join(out))
     index[who] = {"w": gw, "h": gh, "pairs": names}

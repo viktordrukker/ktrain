@@ -39,7 +39,7 @@ export class Pal {
   }
   static async load(s: Stage, aya: Aya, id: string, flat: string, x: number, h: number, ground: (x: number) => number, looks: 1 | -1 = 1) {
     const p = new Pal(s, aya, x, h, ground);
-    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "stand", "leap", "fly", "fly-1", "fly-2", "fly-3", "fly-4", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "hop-4", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
+    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "stand", "leap", "fly", "fly-1", "fly-2", "fly-3", "fly-4", "fly-5", "fly-6", "take-1", "take-2", "take-3", "down-1", "down-2", "down-3", "turn-1", "turn-2", "turn-3", "turn-4", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "hop-4", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
     await Promise.all(set.map(async (f) => p.frames.set(f, await s.tex(F(`${id}/${f}`)))));
     const tea = id === "kitten" ? "cat" : id;
     if (has(`${tea}/tea-1`)) await Promise.all(["tea-1", "tea-2"].map(async (f) => p.frames.set(f, await s.tex(F(`${tea}/${f}`)))));
@@ -51,6 +51,7 @@ export class Pal {
     const tall = p.frames.size ? h * 1.28 : h;
     p.sp = new Sprite(s, map, x, 0, (tall * im.width) / im.height, tall, 296, p.frames.size && m?.ground ? 1 - m.ground / m.size[1] : 0);
     while (p.frames.has(`run-${p.runs + 1}`)) p.runs++;
+    while (p.frames.has(`fly-${p.beats + 1}`)) p.beats++;
     if (p.frames.size) {
       const turn = soften(p.sp.mesh.material);
       p.poser = new Poser(await Motion.load(THREE, id), "sit", (a, b, k, way) => turn(p.frames.get(a)!, p.frames.get(b)!, k, way));
@@ -104,6 +105,11 @@ export class Pal {
     this.sp.place(2 - sy, sy, 0);
   }
   private runs = 0;
+  private beats = 0;
+  /** seconds since it took off */
+  private aloft = 0;
+  /** it is turning round: first the head, then the body, its feet step over; 0…1, and nothing else meanwhile */
+  private turning = -1;
   private poser: Poser | null = null;
   private show(...names: string[]) {
     const n = names.find((x) => this.frames.has(x));
@@ -174,13 +180,23 @@ export class Pal {
     const d = want - this.x;
     const far = Math.abs(d);
     const run = far > 26 ? clamp(far * 3.2, 120, 620) * Math.sign(d) : 0;
-    const leaper = this.frames.has("hop-4");
+    const leaper = this.frames.has("crouch") && this.frames.has("hop-4");
+    const turns = this.frames.has("turn-3");
+    if (turns && this.turning < 0 && !this.air && run && Math.sign(run) !== this.side) this.turning = 0;
+    if (this.turning >= 0) {
+      this.turning += dt / 0.4;
+      this.vx = 0;
+      if (this.turning >= 1) (this.side *= -1), (this.turning = -1), this.poser?.show("sit", 0.06);
+    }
+    const busy = this.turning >= 0;
     this.rest += dt;
-    if (!leaper) this.vx = lerp(this.vx, run, Math.min(1, dt * (this.air ? 2 : 8)));
+    if (busy) this.vx = 0;
+    else if (!leaper) this.vx = lerp(this.vx, run, Math.min(1, dt * (this.air ? 2 : 8)));
     else if (!this.air) this.vx = lerp(this.vx, run * 0.12, Math.min(1, dt * 14)); // on the ground it only gathers itself
-    if (Math.abs(this.vx) > (leaper ? 8 : 30)) this.side = Math.sign(this.vx);
+    if (!turns && Math.abs(this.vx) > (leaper ? 8 : 30)) this.side = Math.sign(this.vx);
     this.x += this.vx * dt;
     const g = this.ground(this.x);
+    this.aloft = this.air ? this.aloft + dt : 0;
     if (this.air) {
       this.vy -= 1700 * dt;
       this.y += this.vy * dt;
@@ -198,7 +214,7 @@ export class Pal {
       // a step ahead: as much push as its height needs; the cat does not hop while it sits, it goes
       const next = this.ground(this.x + Math.sign(this.vx) * 105);
       if (leaper) {
-        const ready = this.rest > (this.glad > 0 ? 0.2 : 0.24);
+        const ready = !busy && this.rest > (this.glad > 0 ? 0.2 : 0.24);
         if (ready && Math.abs(run) > 0) {
           const up = Math.max(0, next - g);
           this.jump(Math.sqrt(2 * 1700 * (up + 46 + Math.min(40, far * 0.12))));
@@ -208,7 +224,7 @@ export class Pal {
       } else if (Math.abs(this.vx) > 60 && next > g + 50) this.jump(Math.sqrt(2 * 1700 * (next - g + 70)));
       else if (Math.abs(this.vx) > 60 && next < g - 50) this.jump(300);
       else if (!this.frames.has("run-1") && !this.frames.has("walk-1") && Math.abs(this.vx) > 60) this.jump(170 + Math.abs(this.vx) * 0.12);
-      else if (this.glad > 0) {
+      else if (this.glad > 0 && !busy) {
         // the hare leaps high, the chick bounces quickly, the duck beats its wings, the cat springs to both sides
         this.jump({ hare: 720, chick: 400, duck: 360, cat: 540 }[this.kind]);
         this.s.burst(this.x, this.y + this.h, 5, 200, 26, -60);
@@ -221,8 +237,11 @@ export class Pal {
     const going = Math.abs(this.vx) > 40;
     this.gait += (Math.abs(this.vx) * dt) / (this.h * 1.5);
     this.idle = going || this.air ? 0 : this.idle + dt;
-    if (this.glad > 0 && this.frames.has("joy-1")) this.round("joy", 6, t * 9);
-    else if (this.air && this.frames.has("fly-1")) this.round("fly", 4, t * 14); // wings beat as long as it is in the air
+    if (busy) this.show(`turn-${Math.min(3, 1 + Math.floor(this.turning * 3))}`);
+    else if (this.glad > 0 && this.frames.has("joy-1")) this.round("joy", 6, t * 9);
+    else if (this.air && this.frames.has("take-1") && this.aloft < 0.16) this.poser?.show(`take-${Math.min(3, 1 + Math.floor(this.aloft / 0.054))}`, 0.05);
+    else if (this.air && this.frames.has("down-1") && this.vy < -120 && this.y - g < 46) this.poser?.show(this.y - g > 20 ? "down-1" : "down-2", 0.05);
+    else if (this.air && this.frames.has("fly-1")) this.round("fly", this.beats, t * 3.5 * this.beats); // wings beat as long as it is in the air
     else if (this.air) this.show(...(this.vy > 220 ? ["leap", "hop-2"] : this.vy > -210 ? ["fly", "hop-2"] : ["land", "hop-3"]));
     else if (leaper && (this.rest < 0.24 || Math.abs(run) > 0)) this.show(this.rest < 0.04 ? "land" : this.rest < 0.13 ? "hop-4" : "crouch");
     else if (going && this.round("run", this.runs, this.gait * 6)) void 0;

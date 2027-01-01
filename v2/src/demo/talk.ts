@@ -64,23 +64,24 @@ export const fact = () => {
 };
 
 /**
- * The elder sister is always with the girl: in the corner over the wood, knitting a scarf like Aya's. She looks at the picture, shows with her hand
+ * The elder sister is always with the girl: in the corner over the wood, drawing the tale into her album. She looks at the picture, speaks
  * when something is to be done, is glad when it is done, and a tap on her is a question.
  */
-type Mood = "1-calm" | "2-hint" | "3-smile" | "4-blink";
+type Mood = "calm" | "smile" | "blink" | "cheer" | "talk-1" | "talk-2" | "talk-3" | "draw-1" | "draw-2" | "draw-3";
 const GLAD = new Set(["thanks", "trace2", "chord2", "spin2", "paint2", "overit", "saved", "safe", "home", "hands2"]);
 const sis = document.createElement("button");
 sis.className = "sister";
 sis.setAttribute("aria-label", "Сестра подскажет");
-const faces = new Map((["1-calm", "2-hint", "3-smile", "4-blink"] as Mood[]).map((m) => {
+const faces = new Map((["calm", "smile", "blink", "cheer", "talk-1", "talk-2", "talk-3", "draw-1", "draw-2", "draw-3"] as Mood[]).map((m) => {
   const i = new Image();
-  i.src = `./assets/mama/${m}.webp`;
+  i.src = `./assets/forest/sister/face-${m}.webp`;
   i.alt = "";
   i.draggable = false;
   sis.append(i);
   return [m, i] as const;
 }));
-let mood: Mood = "1-calm";
+let mood: Mood = "calm";
+let talking = false;
 let until = 0;
 const face = (m: Mood) => faces.forEach((i, k) => i.classList.toggle("on", k === m));
 export const sister = {
@@ -91,18 +92,26 @@ export const sister = {
     // she does not take the finger away from the game
     sis.addEventListener("pointerdown", (e) => e.stopPropagation());
     const blink = () => {
-      if (mood === "1-calm") face("4-blink"), window.setTimeout(() => face(mood), 130);
+      if (mood === "calm" && !talking) face("blink"), window.setTimeout(() => talking || face(mood), 130);
       window.setTimeout(blink, 2400 + Math.random() * 3200);
     };
     window.setTimeout(blink, 2000);
+    // her lips move while she speaks; when it is quiet the pencil goes along the page
+    let n = 0;
+    window.setInterval(() => {
+      n++;
+      if (talking) face((["talk-1", "talk-2", "talk-1", "talk-3", mood] as Mood[])[(n * 3 + Math.floor(Math.random() * 2)) % 5]);
+      else if (mood === "calm" && n % 70 > 42) face((["draw-1", "draw-2", "draw-3", "draw-2"] as Mood[])[Math.floor(n / 2) % 4]);
+      else if (mood === "calm" && n % 70 === 0) face(mood);
+    }, 130);
   },
   mood(m: Mood, sec: number) {
     mood = m;
     face(m);
     const mine = (until = performance.now() + sec * 1000);
-    window.setTimeout(() => mine === until && ((mood = "1-calm"), face(mood)), sec * 1000);
+    window.setTimeout(() => mine === until && ((mood = "calm"), face(mood)), sec * 1000);
   },
-  glad: (sec = 2.4) => sister.mood("3-smile", sec),
+  glad: (sec = 2.4) => sister.mood(Math.random() < 0.5 ? "cheer" : "smile", sec),
   /** she is there herself: the picture in the corner goes */
   away: () => sis.classList.add("away"),
 };
@@ -131,6 +140,7 @@ export async function speak(id: string) {
   box.textContent = LINES[id];
   box.classList.add("on");
   sis.classList.add("talks");
-  sister.mood(GLAD.has(id) ? "3-smile" : /^f\d/.test(id) ? "1-calm" : "2-hint", long);
-  timer = window.setTimeout(() => (box.classList.remove("on"), sis.classList.remove("talks")), long * 1000);
+  sister.mood(GLAD.has(id) ? "smile" : "calm", long);
+  talking = true;
+  timer = window.setTimeout(() => (box.classList.remove("on"), sis.classList.remove("talks"), (talking = false), face(mood)), long * 1000);
 }
