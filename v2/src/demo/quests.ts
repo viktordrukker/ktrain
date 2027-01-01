@@ -153,9 +153,10 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
       row(["М", "О", "Х"]);
       for (const [i, q] of steps.entries()) {
         await press(q.sign, () => q, i ? "up2" : "thorns", i, q.glow);
-        await aya.climb(() => ({ x: rungs[i].x - 6, y: rungs[i].y + 91 * lk }));
+        const on = (n: number) => () => ({ x: rungs[n].x - 6, y: rungs[n].y + 91 * lk });
+        await aya.ladder(i, 3, on(i), on(2), H);
       }
-      await aya.climb(() => ({ x: A - 60, y: top }));
+      await aya.jump(() => ({ x: A - 60, y: top }), 50);
       // along the trunk over the thorns, as long as the arrow is held
       await aya.jump(() => ({ x: A + 110, y: ridge }), 60);
       w.strip(["→"], () => {});

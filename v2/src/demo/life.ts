@@ -13,6 +13,7 @@ import { voice } from "./voices";
 
 const F = (id: string) => `./assets/forest/${id}.webp`;
 
+interface Cup { size: number[]; foot: number[]; paw: number[] }
 /** A small animal. It goes the way Aya went, a little later, and jumps where it has to, by the same law of falling. */
 export class Pal {
   x: number;
@@ -40,6 +41,9 @@ export class Pal {
     const p = new Pal(s, aya, x, h, ground);
     const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "stand", "leap", "fly", "fly-1", "fly-2", "fly-3", "fly-4", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "hop-4", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
     await Promise.all(set.map(async (f) => p.frames.set(f, await s.tex(F(`${id}/${f}`)))));
+    const tea = id === "kitten" ? "cat" : id;
+    if (has(`${tea}/tea-1`)) await Promise.all(["tea-1", "tea-2"].map(async (f) => p.frames.set(f, await s.tex(F(`${tea}/${f}`)))));
+    p.cup = (points as unknown as Record<string, { tea?: Cup }>)[tea]?.tea ?? null;
     const map = p.frames.get("sit") ?? (await s.tex(`./assets/img/${flat}.webp`));
     const im = map.image as HTMLImageElement;
     // painted frames have air around the body: the body keeps the height it had, the soles stand on the ground
@@ -56,6 +60,49 @@ export class Pal {
     return p;
   }
   private looks: 1 | -1 = 1;
+  private cup: Cup | null = null;
+  private seat: { x: number; y: number; order: number; from: { x: number; y: number } | null; k: number } | null = null;
+  /** To the table: its paw is to lie at this place. It runs up, leaps on its seat and drinks tea. Tells where the seat is. */
+  tea(paw: { x: number; y: number }, order: number, run: number) {
+    const c = this.cup;
+    if (!c) return null;
+    const q = (this.h * 1.28) / c.size[1];
+    const at = { x: paw.x - (c.paw[0] - c.foot[0]) * q, y: paw.y - (c.foot[1] - c.paw[1]) * q };
+    return { ...at, go: () => {
+      this.goal = at.x - run;
+      this.seat = { ...at, order, from: null, k: 0 };
+      this.glad = 0;
+      this.doing = null;
+    } };
+  }
+  get seated() {
+    return !this.cup || (this.seat?.k ?? 0) >= 1;
+  }
+  private drink(t: number, dt: number) {
+    const z = this.seat!;
+    const c = this.cup!;
+    z.from ??= { x: this.x, y: this.y };
+    const was = z.k;
+    z.k = Math.min(1, z.k + dt / 0.55);
+    const k = z.k;
+    this.side = 1;
+    this.x = lerp(z.from.x, z.x, k);
+    this.y = lerp(z.from.y, z.y, k) + Math.sin(Math.PI * k) * 120;
+    if (k > 0.4) this.sp.mesh.renderOrder = z.order;
+    if (k < 1) this.show(...(k < 0.45 ? ["leap", "fly-1"] : k < 0.8 ? ["fly", "fly-3"] : ["land", "hop-3"]));
+    else {
+      if (was < 1) sfx.land(0.3), this.s.burst(this.x, this.y + 10, 5, 110, 22);
+      this.poser?.show((t * 0.45 + this.h * 0.13) % 1 < 0.35 ? "tea-2" : "tea-1", 0.3);
+    }
+    this.poser?.step(dt);
+    const q = (this.h * 1.28) / c.size[1];
+    const on = k < 1 ? 0 : 1;
+    const ground = (1 - this.sp.foot) * c.size[1];
+    Object.assign(this.sp, { x: this.x + on * (c.size[0] / 2 - c.foot[0]) * q, y: this.y + on * (c.foot[1] - ground) * q });
+    this.glad = Math.max(0, this.glad - dt);
+    const sy = 1 + 0.012 * Math.sin(t * 2.6 + this.h) + (this.glad ? 0.035 * Math.sin(t * 13) : 0);
+    this.sp.place(2 - sy, sy, 0);
+  }
   private runs = 0;
   private poser: Poser | null = null;
   private show(...names: string[]) {
@@ -122,6 +169,7 @@ export class Pal {
     return want;
   }
   private step(t: number, dt: number) {
+    if (this.seat && !this.air && (this.seat.from || Math.abs(this.x - this.goal!) < 45)) return this.drink(t, dt);
     const want = this.firm(this.goal ?? (this.lag === null ? this.x : Math.min(Pal.edge, this.aya.x - this.aya.side * this.lag)), dt);
     const d = want - this.x;
     const far = Math.abs(d);
@@ -204,8 +252,8 @@ export class Pal {
 }
 
 /** A painted animal of a scene: one size, soles on the ground, frames by name. Its height is that of the picture without the air around it. */
-export async function actor(s: Stage, id: string, names: string[], x: number, y: number, h: number, order: number) {
-  const m = (points as unknown as Record<string, { size: number[]; ground: number }>)[id];
+export async function actor(s: Stage, id: string, names: string[], x: number, y: number, h: number, order: number, other?: { size: number[]; ground: number }) {
+  const m = other ?? (points as unknown as Record<string, { size: number[]; ground: number }>)[id];
   const pics = new Map(await Promise.all(names.map(async (n) => [n, await s.tex(F(`${id}/${n}`))] as const)));
   const tall = h * 1.5;
   const sp = new Sprite(s, pics.get(names[0])!, x, y, (tall * m.size[0]) / m.size[1], tall, order, 1 - m.ground / m.size[1]);

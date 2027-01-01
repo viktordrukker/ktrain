@@ -65,6 +65,8 @@ export interface World {
   free(on: boolean): void;
   over(a: number, b: number, f: (x: number) => number): void;
   party(...who: number[]): void;
+  /** the picture goes dark for a moment, as between two shots of a film */
+  cut(f: () => void): Promise<void>;
 }
 const far = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const soft = (k: number) => k * k * (3 - 2 * k);
@@ -1084,7 +1086,46 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
       const TALL = 400;
       const sis = await actor(s, "sister", ["stand", ...steps], door.x, H, (TALL * 880) / S.tall / 1.5, 203);
       sis.alpha = 0;
-      return { stage: [Math.min(x0 + 640, glade(x0) + M.size[0] - s.vw / 2), H - 200], edge: x0 + 110, play: async () => {
+
+      // to the right of the house the same glade goes on: the table, five seats, each of another stump
+      const B = (points as unknown as { home: Record<string, { size: number[]; base: number; seat: number[]; top: number[]; back: number; pie: number[] }> }).home;
+      const more = B["glade-more"];
+      const end = glade(x0) + M.size[0];
+      new Sprite(s, await s.tex("./assets/forest/home/glade-more.webp"), end + more.size[0] / 2 - 1, H, more.size[0], more.size[1], 200.2, 1 - line / more.size[1]).place();
+      const T = end + 380;
+      const SIZE = 0.7;
+      const tb = B["tea-table"];
+      const low = H + 20;
+      const [bare, laid] = await Promise.all(["tea-table", "tea-table-pie"].map(async (id, i) => {
+        const q = new Sprite(s, await s.tex(`./assets/forest/home/${id}.webp`), T, low, tb.size[0] * SIZE, tb.size[1] * SIZE, 210 + i * 0.1, 1 - tb.base / tb.size[1]);
+        q.place();
+        return q;
+      }));
+      laid.alpha = 0;
+      const back = low + (tb.base - tb.back) * SIZE;
+      const DEEP = 150;
+      // where every paw lies, and the stump under everyone
+      const places = [
+        { pal: w.hare, paw: { x: T - 352, y: low + 160 }, base: H + 30, order: 211, run: 70, id: 1 },
+        { pal: w.cat, paw: { x: T - 212, y: back + 8 }, base: H + DEEP, order: 208, run: 120, id: 2 },
+        { pal: w.chick, paw: { x: T - 14, y: back + 8 }, base: H + DEEP, order: 208.2, run: 120, id: 3 },
+        { pal: w.duck, paw: { x: T + 300, y: back + 8 }, base: H + DEEP, order: 208.4, run: 120, id: 5 },
+      ];
+      const seats = await Promise.all(places.map(async (p) => {
+        const at = p.pal.tea(p.paw, p.order, p.run)!;
+        const m = B[`stool-${p.id}`];
+        const k = (at.y - p.base) / (m.base - m.seat[1]);
+        new Sprite(s, await s.tex(`./assets/forest/home/stool-${p.id}.webp`), at.x + (m.size[0] / 2 - m.seat[0]) * k, p.base, m.size[0] * k, m.size[1] * k, p.order - 0.1, 1 - m.base / m.size[1]).place();
+        return at;
+      }));
+      const wider = (points as unknown as { sister: { more: Record<string, { size: number[]; foot: number[]; ground: number }> } }).sister.more;
+      const tall = (TALL * 880) / S.tall / 1.5;
+      const px = TALL / S.tall;
+      const giving = await actor(s, "sister", ["put-1", "put-2"], 0, H, tall, 295, wider["put-1"]);
+      const sitting = await actor(s, "sister", ["sit"], 0, H, tall, 211.5, wider.sit);
+      giving.alpha = sitting.alpha = 0;
+
+      return { stage: [x0 + 640, H - 200], edge: x0 + 110, play: async () => {
         w.ask({ kind: "click", at: door }, "knock");
         const beat = s.on((t) => ((call.alpha = 0.55 + 0.3 * Math.sin(t * 3.2)), call.place(1 + 0.06 * Math.sin(t * 3.2), 1.3 + 0.06 * Math.sin(t * 3.2))));
         await new Promise<void>((ok) => {
@@ -1098,37 +1139,76 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         beat();
         quiet();
         w.free(false);
+        Pal.edge = Infinity;
         sfx.plank();
         void s.tween(0.5, (e) => (call.alpha = 0.6 * (1 - e)));
         // the door opens, and the light of the house falls on the path
         await s.tween(0.7, (e) => ((open.alpha = soft(e)), (shine.alpha = 0.5 * e), (s.dusk = 0.16 * e)));
         sfx.chime();
-        // out of the door, down the path, nearer and nearer: she grows as she comes
-        const from = spot(M.step[0], M.step[1] - 8);
-        const to = { x: aya.x + 330, y: H - 4 };
-        const way = Math.hypot(to.x - from.x, to.y - from.y);
-        const small = (M.door[3] - M.door[1]) * 0.9 / TALL;
         sister.away();
+        /** she walks: nearer and nearer she grows, and her feet stay where she has put them */
         let phase = 0;
-        let was = 0;
-        await s.tween(way / 92, (e) => {
-          const z = lerp(small, 1, Math.min(1, e * 1.5));
-          Object.assign(sis, { x: lerp(from.x, to.x, e), y: lerp(from.y, to.y, Math.min(1, e * 1.5)) });
-          // her feet stay where she has put them
-          phase += ((e - was) * way) / ((S.stride[0] / S.tall) * TALL * z / 8);
-          was = e;
-          sis.alpha = Math.min(1, e * 14);
-          if (e > 0.55) sis.mesh.renderOrder = 295;
-          sis.round(steps, phase);
-          sis.place(-z, z);
-        });
-        sis.show("stand", 0.25);
+        const walk = async (to: Point, z0: number, z1: number, speed: number, seen = () => {}) => {
+          const from = { x: sis.x, y: sis.y };
+          const way = Math.hypot(to.x - from.x, to.y - from.y);
+          let was = 0;
+          await s.tween(way / speed, (e) => {
+            const z = lerp(z0, z1, Math.min(1, e * 1.5));
+            Object.assign(sis, { x: lerp(from.x, to.x, e), y: lerp(from.y, to.y, Math.min(1, e * 1.5)) });
+            phase += ((e - was) * way) / ((S.stride[0] / S.tall) * TALL * z / 8);
+            was = e;
+            sis.alpha = Math.min(1, sis.alpha + 0.1);
+            if (e > 0.55) sis.mesh.renderOrder = 295;
+            sis.round(steps, phase);
+            sis.place(z, z);
+            seen();
+          });
+          sis.show("stand", 0.25);
+        };
+        // Aya runs to meet her at the path, the friends are around
+        void aya.runTo(door.x + 420, 330).then(() => (aya.side = -1));
+        Object.assign(sis, spot(M.step[0], M.step[1] - 8));
+        await walk({ x: door.x + 130, y: H - 4 }, ((M.door[3] - M.door[1]) * 0.9) / TALL, 1, 92);
         w.say("home");
         sfx.lullaby();
-        s.on((t) => sis.place(-1, 1 + 0.006 * Math.sin(t * 2), 0.006 * Math.sin(t * 1.1)));
+        const still = s.on((t) => sis.place(1, 1 + 0.006 * Math.sin(t * 2), 0.006 * Math.sin(t * 1.1)));
         await s.wait(0.8);
         w.party(0, 1, 2, 3);
-        await s.wait(5);
+        await s.wait(3.2);
+        still();
+        // all go to the table: behind it the glade rises a little
+        w.over(T - 1000, T + 900, (x) => H + DEEP * soft(clamp((x - T + 1000) / 420, 0, 1)));
+        s.aim = T;
+        aya.depth(208.3);
+        places.forEach((p, i) => void s.wait(0.3 + i * 0.55).then(seats[i].go));
+        void aya.runTo(T + 92, 330);
+        await walk({ x: T - 50, y: H - 46 }, 1, 1, 165);
+        // the pie goes on the table under her own hands
+        const m1 = wider["put-1"];
+        Object.assign(giving, { x: sis.x + (m1.size[0] / 2 - m1.foot[0]) * px, y: sis.y });
+        giving.place();
+        giving.alpha = 1;
+        sis.alpha = 0;
+        await s.wait(0.25);
+        giving.show("put-2", 0.7);
+        await s.wait(0.9);
+        sfx.plank();
+        s.burst(T + 24, back, 14, 200);
+        for (let i = 0; i < 40 && !places.every((p) => p.pal.seated); i++) await s.wait(0.25);
+        w.party(0, 1, 2, 3);
+        await s.wait(0.7);
+        // the next picture of the tale: she sits with them
+        await w.cut(() => {
+          giving.alpha = 0;
+          laid.alpha = 1;
+          bare.alpha = 0;
+          Object.assign(sitting, { x: T + 505, y: H + 4 });
+          sitting.alpha = 1;
+          sitting.place(-1, 1);
+        });
+        s.on((t) => sitting.place(-1, 1 + 0.005 * Math.sin(t * 1.9)));
+        w.party(0, 1, 2, 3);
+        await s.wait(6);
       } };
     }
   }

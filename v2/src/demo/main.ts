@@ -235,7 +235,7 @@ const floor = (x: number) => {
 };
 
 /** The glade with the house is one piece of the ground itself: the strip ends where its picture begins. */
-const GLADE = has("home/home-1") ? GEOS.filter((g) => g.kind === "knock").map((g) => ({ a: glade(g.x0), b: glade(g.x0) + 2048 }))[0] : undefined;
+const GLADE = has("home/home-1") ? GEOS.filter((g) => g.kind === "knock").map((g) => ({ a: glade(g.x0), b: glade(g.x0) + 2048 + (has("home/glade-more") ? 1848 : 0) }))[0] : undefined;
 
 async function level() {
   const s = new Stage();
@@ -491,8 +491,8 @@ async function level() {
   // ---------------------------------------------------------------- what goes on around her
   const bird = await crane(s, aya);
   leaves(s);
-  await butterflies(s, aya, MORE ? GEOS.map((p) => p.end + 380) : TWO ? PLANS.flatMap((p) => [p.land.x + 330]) : [620, 2950, 4980, 7900, 10150, 12100, 14250], base);
-  await flowers(s, aya, MORE ? [60, 240, 410, 590, 740, ...GEOS.flatMap((p) => [150, 330, 470, 640].map((d) => p.end + d))] : TWO ? [60, 210, 380, 540, ...PLANS.filter((p) => p.kind === "stumps").flatMap((p) => Array.from({ length: Math.floor((p.far - p.x0) / 62) }, (_, i) => p.x0 + 40 + i * 62)), ...PLANS.flatMap((p) => [140, 250, 420, 590].map((d) => p.land.x + d))] : [60, 330, 420, 800, 980, 1210, 2760, 3070, 3300, 3420, 3660, 4960, 5080, 7560, 7700, 7930, 8060, 9560, 9800, 10080, 10250, 10420, 10600, 11720, 11900, 12230, 12380, 12560, 13960, 14130, 14420, 14610, 14840, 15240, 15480, 15700], base, GEOS.filter((g) => g.kind === "paint").flatMap((g) => ["1f337", "1f33b", "1fabb", "1f33c"].map((id) => ({ x: g.x0 + 640, id }))));
+  await butterflies(s, aya, MORE ? GEOS.filter((p) => !GLADE || p.kind !== "knock").map((p) => p.end + 380) : TWO ? PLANS.flatMap((p) => [p.land.x + 330]) : [620, 2950, 4980, 7900, 10150, 12100, 14250], base);
+  await flowers(s, aya, MORE ? [60, 240, 410, 590, 740, ...GEOS.filter((p) => !GLADE || p.kind !== "knock").flatMap((p) => [150, 330, 470, 640].map((d) => p.end + d))] : TWO ? [60, 210, 380, 540, ...PLANS.filter((p) => p.kind === "stumps").flatMap((p) => Array.from({ length: Math.floor((p.far - p.x0) / 62) }, (_, i) => p.x0 + 40 + i * 62)), ...PLANS.flatMap((p) => [140, 250, 420, 590].map((d) => p.land.x + d))] : [60, 330, 420, 800, 980, 1210, 2760, 3070, 3300, 3420, 3660, 4960, 5080, 7560, 7700, 7930, 8060, 9560, 9800, 10080, 10250, 10420, 10600, 11720, 11900, 12230, 12380, 12560, 13960, 14130, 14420, 14610, 14840, 15240, 15480, 15700], base, GEOS.filter((g) => g.kind === "paint").flatMap((g) => ["1f337", "1f33b", "1fabb", "1f33c"].map((id) => ({ x: g.x0 + 640, id }))));
   // mushrooms and bridges are ground for the little ones too
   const held: { at(): Point; lit: boolean }[] = [];
   const under = (x: number) => {
@@ -646,7 +646,7 @@ async function level() {
         if (!i && Math.abs(aya.x - p.x0) > 240) await aya.runTo(p.x0 - 60, 620);
         list[i - 1]?.feel.leave();
         if (p.kind === "branches") await aya.grab(st.at);
-        else if (p.climb) await aya.climb(st.at);
+        else if (p.climb) await aya.ladder(i, list.length, st.at, list[list.length - 1].at, p.H);
         else await aya.jump(st.at, p.high);
         st.feel.touch(2.2);
       });
@@ -1094,6 +1094,14 @@ async function level() {
     ask: (a, id = "") => ((need = a), (tell = id)),
     free: (on) => ((led = on), (goal = null), on && (aya.ride = null)),
     over: (a, b, f) => void bridges.push({ a, b, f }),
+    cut: async (f) => {
+      fade.classList.add("on");
+      await s.wait(1);
+      f();
+      await s.wait(0.25);
+      fade.classList.remove("on");
+      await s.wait(0.9);
+    },
   };
   const scenes = await Promise.all(GEOS.map((g) => scene(world, g)));
   await s.prime(aya.pics);

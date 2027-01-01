@@ -361,6 +361,11 @@ const G = 1500;
 const [UP, DOWN] = ["up", "down"].map((d) => [1, 2, 3, 4, 5, 6, 7, 8].map((i) => run(d, i)));
 const HOLD = ["grab-1", "hang-1", "hang-2"].map((n) => `./assets/climb/sky/${n}.webp`);
 const [REACH, SWING, HANG] = HOLD;
+/** seen from behind: hand over hand, one round is two holds; the hands stay where they are and the body goes up past them */
+const CLIMB = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `./assets/climb/sky/climb-${i}.webp`);
+const HOLDS = 94;
+/** from her soles to the higher hand, when she climbs */
+const REACHES = 283;
 /** from the soles to the hands over her head, in heights of her */
 const ARM = 1.14;
 /** the body rises a little in the middle of a step */
@@ -375,6 +380,9 @@ export class Aya {
   private was = { x: 0, y: 0 };
   /** the place her hands hold: then the whole body hangs from it, and not one pixel of the grip slides */
   private grip: { x: number; y: number } | null = null;
+  /** she is on a ladder with her back to us */
+  private back = false;
+  private rung = 0;
   private shade: Sprite;
   /** height of the ground under a place */
   ground: (x: number) => number = () => 0;
@@ -388,7 +396,7 @@ export class Aya {
     s.on((t, dt) => this.step(t, dt));
   }
   static async load(s: Stage) {
-    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...DOWN, ...HOLD]);
+    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...DOWN, ...HOLD, ...CLIMB]);
     await fig.flow(THREE, "aya");
     return new Aya(s, fig);
   }
@@ -671,6 +679,64 @@ export class Aya {
     this.fig.show(hop("stand"));
     this.ride = to;
     this.busy = false;
+  }
+  /**
+   * Up a ladder or a rock with her back to us: every hold is taken and kept until the body has gone past it, and she stays there, holding on.
+   * Her hands never go over the top: with the last of the n steps she pulls herself up and stands on it.
+   */
+  async ladder(i: number, n: number, at: () => { x: number; y: number }, top: () => { x: number; y: number }, low: number) {
+    this.halt();
+    this.busy = true;
+    this.ride = null;
+    if (!this.back) {
+      // she comes up to it and lifts her hands
+      const x = this.x;
+      if (Math.abs(at().x - x) > 20) this.side = at().x > x ? 1 : -1;
+      this.fig.show(hop("joy"), 0.12);
+      await this.s.tween(0.24, (k) => (this.x = lerp(x, at().x, ease(k) * 0.8)));
+      this.back = true;
+      this.rung = 0;
+      this.side = 1;
+    }
+    if (i === n - 1) {
+      await this.move(0.34, top().x, top().y - TALL * 0.42, "joy", (k) => (this.squash = 1 - 0.1 * k));
+      this.back = false;
+      await this.move(0.18, top().x, top().y, "both");
+      sfx.land(0.4);
+      await this.s.tween(0.14, (k) => (this.squash = 0.93 + 0.07 * k));
+      this.fig.show(hop("stand"));
+      this.ride = top;
+      this.busy = false;
+      return;
+    }
+    const up = low + Math.max(44, top().y - REACHES - low) * ((i + 1) / (n - 1));
+    const to = () => ({ x: at().x, y: up });
+    const a = { x: this.x, y: this.y };
+    const way = Math.max(1, to().y - a.y);
+    // whole holds only: she stops with one hand high and both hands closed
+    const turns = Math.max(1, Math.round(way / (HOLDS / 2))) * 4;
+    const first = this.rung;
+    let last = first;
+    await this.s.tween(turns * 0.062, (k) => {
+      const e = k < 1 ? k + 0.12 * Math.sin(Math.PI * 2 * k) * -0.5 : 1;
+      this.rung = first + turns * e;
+      this.fig.round(CLIMB, this.rung);
+      if (Math.floor(this.rung / 4) !== Math.floor(last / 4)) sfx.step();
+      last = this.rung;
+      this.x = lerp(a.x, to().x, e);
+      this.y = lerp(a.y, to().y, e);
+      // the weight goes over from side to side
+      this.lean = 0.03 * Math.sin((this.rung / 4) * Math.PI);
+    });
+    this.rung = first + turns;
+    this.lean = 0;
+    this.ride = to;
+    this.busy = false;
+  }
+  /** before or behind the things of a place */
+  depth(order: number) {
+    this.fig.mesh.renderOrder = order;
+    this.shade.mesh.renderOrder = order - 0.5;
   }
   /** She hangs by her hands from a place that moves. */
   hang(x: number, y: number, lean: number) {
