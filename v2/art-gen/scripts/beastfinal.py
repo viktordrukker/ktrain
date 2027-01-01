@@ -8,6 +8,8 @@ HIGH = 560
 def load(path, size, ground, shift=None):
     """RGBA on the animal's canvas; shift: where the picture's own corner lies on the canvas"""
     p = matte(np.array(Image.open(path).convert("RGB"))); n, l, st, _ = cv2.connectedComponentsWithStats((p[..., 3] > 30).astype(np.uint8)); k = 1 + st[1:, 4].argmax(); ok = cv2.dilate((l == k).astype(np.uint8), np.ones((5, 5), np.uint8)); p[..., 3] *= ok
+    f = p[..., :3].astype(int); v = cv2.morphologyEx(((f[..., 2] > f[..., 1] + 30) & (f[..., 2] > f[..., 0] + 6)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); p[cv2.dilate(v, np.ones((5, 5), np.uint8)) > 0, 3] = 0   # a shaded bit of wall shut in between the legs: no animal is violet
+    if "frog" in os.path.basename(path): a = (p[..., 3] > 60).astype(np.uint8); p[cv2.dilate(cv2.morphologyEx(a, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))), np.ones((3, 3), np.uint8)) == 0, 3] = 0   # loose ends of ink; a frog has no hair
     c = np.zeros((size[1], size[0], 4), np.uint8); x, y = shift or (0, 0); h, w = p.shape[:2]; X0, Y0, X1, Y1 = max(x, 0), max(y, 0), min(x + w, size[0]), min(y + h, size[1]); c[Y0:Y1, X0:X1] = p[Y0 - y:Y1 - y, X0 - x:X1 - x]; return c
 def low(p): return int(np.where((p[..., 3] > 128).sum(1) > 3)[0].max())
 def save(p, path):

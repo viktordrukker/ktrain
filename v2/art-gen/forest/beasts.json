@@ -117,5 +117,31 @@
    "run-4",
    "sit"
   ]
+ },
+ "frog": {
+  "size": [
+   684,
+   560
+  ],
+  "foot": [
+   321,
+   482
+  ],
+  "ground": 482,
+  "head": [
+   428,
+   214
+  ],
+  "air": [
+   "fly"
+  ],
+  "frames": [
+   "blink",
+   "crouch",
+   "fly",
+   "land",
+   "leap",
+   "sit"
+  ]
  }
 }
