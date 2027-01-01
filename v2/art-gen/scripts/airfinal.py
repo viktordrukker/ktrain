@@ -24,9 +24,9 @@ def save(p, path, H=None, W=None, pad=6):
     ys, xs = np.where(p[..., 3] > 8); p = np.pad(p[ys.min():ys.max() + 1, xs.min():xs.max() + 1], ((pad, pad), (pad, pad), (0, 0))); s = min((H or 9e9) / p.shape[0], (W or 9e9) / p.shape[1]); s = 1 if s > 9e5 else s
     im = Image.fromarray(un(cv2.resize(pm(p), (round(p.shape[1] * s), round(p.shape[0] * s)), interpolation=cv2.INTER_AREA if s < 1 else cv2.INTER_CUBIC).clip(0, 255))); write(im, path); return im.size, lambda q: [round((q[0] - xs.min() + pad) * s), round((q[1] - ys.min() + pad) * s)]
 def write(im, path):
-    os.makedirs(os.path.dirname(path), exist_ok=True)
+    os.makedirs(os.path.dirname(path), exist_ok=True); a = np.array(im.convert("RGBA")); a[a[..., 3] < 3] = 0; im = Image.fromarray(a)   # nothing hides in the clear points
     for q in range(92, 50, -4):
-        im.save(path, quality=q, method=6, alpha_quality=95)
+        im.save(path, quality=q, method=6, alpha_quality=95, exact=True)
         if os.path.getsize(path) < 60000: break
 POSE = {1: ("folded", 80, 14), 2: ("half", 27, 52), 3: ("open", 4, 62)}   # how far the wings are raised, from how high we look
 def butterflies(W, out, P):
