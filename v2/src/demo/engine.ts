@@ -366,6 +366,8 @@ const STRIDE = 242;
 /** she looks back, steps round and stands the other way; at full speed she brakes first */
 const TURN = [1, 2, 3, 4].map((i) => `./assets/climb/sky/turn-${i}.webp`);
 const [SKID, STOP, START] = ["skid", "stop", "start"].map((n) => `./assets/climb/sky/${n}.webp`);
+const AWAY = [1, 2, 3].map((i) => `./assets/climb/sky/away-${i}.webp`);
+const OVER = [1, 2, 3, 4].map((i) => `./assets/climb/sky/over-${i}.webp`);
 const FRAME = 0.062;
 const HOLD = ["grab-1", "hang-1", "hang-2"].map((n) => `./assets/climb/sky/${n}.webp`);
 const [REACH, SWING, HANG] = HOLD;
@@ -409,7 +411,7 @@ export class Aya {
     s.on((t, dt) => this.step(t, dt));
   }
   static async load(s: Stage) {
-    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...GO, ...HOLD, ...CLIMB, ...TURN, SKID, STOP, START]);
+    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...GO, ...HOLD, ...CLIMB, ...TURN, ...AWAY, ...OVER, SKID, STOP, START]);
     await fig.flow(THREE, "aya");
     return new Aya(s, fig);
   }
@@ -742,18 +744,26 @@ export class Aya {
       // she comes up to it and lifts her hands
       const x = this.x;
       if (Math.abs(at().x - x) > 20) await this.turnTo(at().x > x ? 1 : -1);
-      this.fig.show(hop("joy"), 0.12);
-      await this.s.tween(0.24, (k) => (this.x = lerp(x, at().x, ease(k) * 0.8)));
+      const y = this.y;
+      await this.s.tween(0.27, (k) => {
+        this.fig.show(AWAY[Math.min(2, Math.floor(k * 3))]);
+        this.x = lerp(x, at().x, ease(k) * 0.8);
+        this.y = y;
+      });
       this.back = true;
       this.rung = 0;
       this.side = 1;
     }
     if (i === n - 1) {
-      await this.move(0.34, top().x, top().y - TALL * 0.42, "joy", (k) => (this.squash = 1 - 0.1 * k));
+      // hands on the edge, a knee, both knees, and up: the edge keeps its place, she goes over it
+      const x = this.x;
+      await this.s.tween(0.46, (k) => {
+        this.fig.show(OVER[Math.min(3, Math.floor(k * 4))]);
+        this.x = lerp(x, top().x, ease(k));
+        this.y = top().y;
+      });
       this.back = false;
-      await this.move(0.18, top().x, top().y, "both");
       sfx.land(0.4);
-      await this.s.tween(0.14, (k) => (this.squash = 0.93 + 0.07 * k));
       this.fig.show(hop("stand"));
       this.ride = top;
       this.busy = false;

@@ -119,6 +119,8 @@ export const sister = {
     window.setTimeout(() => mine === until && ((mood = "calm"), face(mood)), sec * 1000);
   },
   glad: (sec = 2.4) => sister.mood(Math.random() < 0.5 ? "cheer" : "smile", sec),
+  /** something to be touched lies under her corner: she leans out of the picture until it is done */
+  aside: (on: boolean) => void sis.classList.toggle("aside", on),
   /** she is there herself: the picture in the corner goes */
   away: () => sis.classList.add("away"),
 };

@@ -52,6 +52,18 @@ for i, q in RUN.items():
     p = json.load(open(f"{B}/run/points.json"))[f"run-{i}"]
     out[f"go-{i}"] = {"knot": [round(p["knot"][0] / 900, 4), round(p["knot"][1] / 1100, 4)], "body": [0.498, 0.52], "foot": [0.498, round(1040 / 1100, 4)], "k": 1}
     M[f"go-{i}"] = [list(z) for z in q]
+# she turns her back to us before a ladder, and climbs over its upper edge; there the line of the edge is her ground, so that it stays in its place
+for d, new in (("back", "away"), ("over", "over")):
+    for name, p in json.load(open(f"{B}/{d}/points.json")).items():
+        n = name.replace(d, new)
+        im = Image.open(f"{B}/{d}/{name}.webp").convert("RGBA")
+        w, h = im.size
+        W = round(h * 900 / 1100); dx = (W - w) // 2
+        c = Image.new("RGBA", (W, h)); c.paste(im, (dx, 0))
+        a = np.array(c); a[a[..., 3] == 0] = 0
+        Image.fromarray(a).save(f"{D}/{n}.webp", quality=90, alpha_quality=95, method=6, exact=True)
+        x = round(((510 if name == "over-4" else p["body"][0]) + dx) / W, 4)
+        out[n] = {"knot": [-3, -3], "body": [x, 0.5], "foot": [x, round(p.get("edge", p["foot"][1]) / h, 4)], "k": round(1100 / h, 4)}
 # turning round, braking and starting: clean changes of paintings, as in a film; the end of the scarf is behind her back while she turns
 for d in ("run", "turn"):
     for name, p in json.load(open(f"{B}/{d}/points.json")).items():

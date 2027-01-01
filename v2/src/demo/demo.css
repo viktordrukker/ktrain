@@ -22,6 +22,7 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; t
 .sister img { position: absolute; right: 0; top: 0; width: 100%; max-width: none; height: auto; visibility: hidden; pointer-events: none; }
 .sister img.on { visibility: visible; }
 .sister.talks { transform: scale(1.22); }
+.sister.aside { transform: translate(72%, -30%); pointer-events: none; }
 .sister.away { opacity: 0; pointer-events: none; }
 @keyframes breath { 50% { translate: 0 0.4vmin; } }
 .say { position: fixed; right: 29vmin; top: 6vmin; transform: translateX(3vmin) scale(0.95); max-width: min(52vw, 80vmin); padding: 1.8vmin 3.2vmin; border-radius: 3.4vmin; background: #fffaf0f2; color: #4b3b62; font-size: 3.5vmin; line-height: 1.25; text-align: center; box-shadow: 0 0.6vmin 2vmin #0003; opacity: 0; transform-origin: 100% 50%; transition: opacity 0.25s, transform 0.3s cubic-bezier(0.2, 1.5, 0.5, 1); pointer-events: none; }

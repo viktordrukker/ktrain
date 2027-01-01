@@ -487,6 +487,12 @@ async function level() {
   // the sister tells the next step; when nothing is to be done, something about the wood
   const advise = () => say(tell && (tell !== "go" || asked++ % 3 === 2) ? tell : fact());
   sister.show(advise);
+  // whatever has to be touched is never covered by her: she makes room
+  s.on(() => {
+    const n = need as { at?: Point | (() => Point); ats?: Point[]; path?: Point[]; from?: Point; to?: Point } | null;
+    const all = !n ? [] : [typeof n.at === "function" ? n.at() : n.at, ...(n.ats ?? []), ...(n.path ?? []), n.from, n.to];
+    sister.aside(all.some((q) => q && (q.x - s.cx) * s.zoom + s.vw / 2 > s.vw - 350 && (q.y - s.low) * s.zoom > s.vh - 390));
+  });
   touched = (p) => {
     if (cat.hit(p)) {
       if (aya.free && Math.abs(cat.x - aya.x) < 330 && (pets++ % 2 === 0)) {
@@ -545,6 +551,8 @@ async function level() {
       if (!on) return true;
       s.aim = r2 - l < 1480 ? (l + r2) / 2 : clamp(aya.x + 260, l + 740, r2 - 740);
       s.lowAim = still ? low : clamp(aya.y - 300, lo - 230, hi - 940);
+      // the star of the last step must not come under the sister's corner
+      if (w.end.alpha > 0 && w.end.y > s.lowAim + 600) s.aim = Math.max(s.aim, w.end.x - s.vw / 2 + 400);
     });
     return () => void (on = false);
   };
