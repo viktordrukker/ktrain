@@ -1,0 +1,80 @@
+{
+ "run-1": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 600,
+  "inAir": true,
+  "body": [
+   457,
+   427
+  ]
+ },
+ "run-2": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   446,
+   438
+  ]
+ },
+ "run-3": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   466,
+   430
+  ]
+ },
+ "run-4": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 618,
+  "inAir": true,
+  "body": [
+   466,
+   424
+  ]
+ },
+ "run-5": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   455,
+   429
+  ]
+ },
+ "run-6": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   457,
+   411
+  ]
+ }
+}

@@ -1,4 +1,4 @@
-"""Cuts the kitten out and lays all frames on one sheet size: python kittenfinal.py <raw> <kitten picture> <forest/kitten dir> name=rawname ...
+"""Cuts the kitten out and lays all frames on one sheet size: python kittenfinal.py <raw> <kitten picture> <forest/kitten dir> name=rawname[:y of the lowest paw] ...
 The head was the same picture in every sketch, so it is found again in the painting and brought back to its planned place and size: nothing jumps from frame to frame."""
 import json, os, sys
 import cv2, numpy as np
@@ -17,12 +17,14 @@ def fit(f, k):
             if v > best[0]: best = (v, s, dt, p[0] - x0 + 190 / 400 * n, p[1] - y0 + 205 / 400 * n)
     v, s, dt, cx, cy = best; return v, 1 / s, dt, np.array([cx, cy]), plan
 for a in sys.argv[4:]:
-    k, raw = a.split("="); f = np.array(Image.open(f"{RAW}/{raw}.png").convert("RGB")); p = matte(f).astype(np.float32); p[..., :3] *= p[..., 3:] / 255
+    k, raw = a.split("="); raw, _, want = raw.partition(":"); f = np.array(Image.open(f"{RAW}/{raw}.png").convert("RGB")); p = matte(f).astype(np.float32); p[..., :3] *= p[..., 3:] / 255
     if k in G.K: v, s, dt, c, plan = fit(f, k)
     else: v, s, dt, c, plan = 1, 1, 0, np.zeros(2), np.zeros(2)
     if v < .5: print("!! head not found", k, v); continue
     M = np.array([[S * s, 0, S * (plan[0] - c[0] * s) + OX], [0, S * s, S * (plan[1] - c[1] * s) + OY]]); q = cv2.warpAffine(p, M, (W, H), flags=cv2.INTER_AREA if S * s < 1 else cv2.INTER_CUBIC).clip(0, 255)
     q[..., :3] = np.where(q[..., 3:] > 1, q[..., :3] * 255 / np.maximum(q[..., 3:], 1), 0).clip(0, 255); q = q.round().astype(np.uint8); m = q[..., 3] > 60; ys, xs = np.where(m); low = int(ys.max())
+    n, l, st, _ = cv2.connectedComponentsWithStats((q[..., 3] > 30).astype(np.uint8)); q[(l != 1 + st[1:, 4].argmax()) & (l > 0)] = 0      # a whisker that lost its root
+    if want: q = np.roll(q, int(want) - low, 0); low = int(want); m = q[..., 3] > 60; ys, xs = np.where(m)      # where his lowest paw has to be
     edge = bool(m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any()); Image.fromarray(q).save(f"{OUT}/{k}.webp", quality=90, method=6)
-    pts[k] = dict(size=[W, H], ground=640, lowest=low, body=[round(float(xs.mean())), round(float(ys.mean()))]); print(k, f"fit {v:.3f} scale {s:.2f} turn {dt} lowest {low}", "TOUCHES EDGE" if edge else "")
+    pts[k] = dict(size=[W, H], ground=640, lowest=low, inAir=low < 630, body=[round(float(xs.mean())), round(float(ys.mean()))]); print(k, f"fit {v:.3f} scale {s:.2f} turn {dt} lowest {low}", "TOUCHES EDGE" if edge else "")
 json.dump(pts, open(F, "w"), indent=1, default=int)
