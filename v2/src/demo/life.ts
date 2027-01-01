@@ -288,6 +288,10 @@ export async function actor(s: Stage, id: string, names: string[], x: number, y:
 /** The paper crane flies ahead with an invitation, waits where something is to be done, and comes back to look at her. */
 export async function crane(s: Stage, aya: Aya) {
   const wings = await Promise.all([1, 2, 3, 4].map((i) => s.tex(`./assets/crane/0${i}.webp`)));
+  const bank = await Promise.all([1, 2, 3].map((i) => s.tex(F(`crane/turn-${i}`))));
+  // a paper bird does not flip over: it banks and comes round in a curve
+  let side = 1;
+  let curve = 0;
   const im = wings[0].image as HTMLImageElement;
   const c = new Sprite(s, wings[0], aya.x + 900, 640, (120 * im.width) / im.height, 120, 300);
   // the big one with a little stick in its feet: for holding on to
@@ -327,7 +331,10 @@ export async function crane(s: Stage, aya: Aya) {
     const beat = Math.abs(v) > 150 || Math.sin(t * 0.7) > 0.3;
     c.mesh.material.map = wings[beat ? Math.floor(t * 9) % 4 : 1];
     Object.assign(c, { x: me.x, y: me.y });
-    c.place(v < -60 ? -1 : 1, 1, clamp(v * -0.0006, -0.22, 0.22) + Math.sin(t * 1.4) * 0.05);
+    if (!curve && (side > 0 ? v < -70 : v > 30)) curve = 0.001;
+    if (curve && (curve += dt) > 0.39) (curve = 0), (side = -side);
+    if (curve) c.mesh.material.map = bank[Math.min(2, Math.floor(curve / 0.13))];
+    c.place(side, 1, clamp(v * -0.0006, -0.22, 0.22) * (curve ? 0.4 : 1) + Math.sin(t * 1.4) * 0.05);
     if (Math.random() < dt * 3) s.burst(me.x - 30, me.y, 1, 30, 20, -60);
   });
   return me;

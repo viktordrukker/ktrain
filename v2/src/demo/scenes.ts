@@ -95,7 +95,7 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
   switch (g.kind) {
     // ---------------------------------------------------------------- mouse: take, carry, let go
     case "drag": {
-      const hedge = await actor(s, "hedgehog", ["sit", "blink", "happy", "run-1", "run-2", "run-3", "run-4"], x0 + 930, H, 190, 296);
+      const hedge = await actor(s, "hedgehog", ["sit", "blink", "happy", "turn-1", "turn-2", "turn-3", "run-1", "run-2", "run-3", "run-4"], x0 + 930, H, 190, 296);
       const from = [250, 430, 610].map((d, i) => ({ x: x0 + d, y: H + [14, 20, 10][i] }));
       const apples = await Promise.all(from.map((q, i) => pic(["1f34e", "1f350", "1f353"][i], q.x, q.y, [104, 122, 92][i], 302)));
       const back = [[-92, 128], [-34, 146], [20, 128]];
@@ -151,15 +151,19 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         quiet();
         sfx.done();
         w.say("thanks");
-        void s.tween(4.2, (k) => {
-          const e = k < 0.15 ? 0 : (k - 0.15) / 0.85;
+        void s.tween(4.9, (q) => {
+          // glad, then it turns round on its feet, and off it goes
+          const glad = q < 0.14;
+          const turn = clamp((q - 0.14) / 0.1, 0, 1);
+          const k = clamp((q - 0.24) / 0.76, 0, 1);
+          const e = k;
           const x = x0 + 930 + e * 1900;
           const hop = Math.abs(Math.sin(k * 40)) * 5;
-          hedge.show(k < 0.15 ? "happy" : `run-${(Math.floor(k * 46) % 4) + 1}`);
+          hedge.show(glad ? "happy" : turn < 1 ? `turn-${Math.floor(turn * 3) + 1}` : `run-${(Math.floor(k * 46) % 4) + 1}`);
           hedge.x = x;
           hedge.y = H + hop;
-          hedge.place(1, 1, 0.03 * Math.sin(k * 40));
-          apples.forEach((a, n) => ((a.x = x + back[n][0]), (a.y = H + back[n][1] + hop), a.place(0.86, 0.86)));
+          hedge.place(turn < 1 ? -1 : 1, 1, 0.03 * Math.sin(k * 40));
+          apples.forEach((a, n) => ((a.x = x + back[n][0] * (2 * turn - 1)), (a.y = H + back[n][1] + hop), a.place(0.86, 0.86)));
         }).then(() => [hedge, ...apples].forEach((q) => (q.alpha = 0)));
       } };
     }
@@ -1156,6 +1160,13 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
       // her own stool waits for her at the table
       const stool = await actor(s, "sister", ["stool"], SEAT.x, SEAT.y, tall, 211.4, wider.sit);
       stool.place(-1, 1);
+      // Aya's place is behind the table, between the chick and the duck: a light stool, and later her own cup
+      const girl = { size: [900, 1100], ground: 1040 };
+      const HIGH = (1100 * 285) / (0.838 * 1100) / 1.5;
+      const perch = await actor(s, "aya/tea", ["stool"], T + 92, H + DEEP, HIGH, 208.25, girl);
+      const sips = await actor(s, "aya/tea", ["sit-1", "sit-2"], T + 92, H + DEEP, HIGH, 208.3, girl);
+      sips.alpha = 0;
+      perch.place();
       const hug = await actor(s, "sister", ["hug-1", "hug-2"], 0, H, tall, 300, wider["hug-1"]);
       light.alpha = giving.alpha = sitting.alpha = hug.alpha = 0;
 
@@ -1264,9 +1275,7 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         await w.cut(() => {
           warm();
           hug.alpha = 0;
-          aya.seen(true);
-          aya.depth(208.3);
-          aya.x = T + 92;
+          sips.alpha = 1;
           Object.assign(light, { x: SEAT.x - 120 * px, y: SEAT.y });
           light.mesh.renderOrder = 211.5;
           light.show("free");
@@ -1283,6 +1292,8 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         sitting.show("down-2", 0.4);
         await s.wait(0.9);
         sitting.show("sit", 0.6);
+        // she drinks, puts the cup lower, looks at her sister, drinks again
+        s.on((t) => (sips.show(t % 5.2 < 1.3 ? "sit-2" : "sit-1", 0.25), sips.place(1, 1 + 0.005 * Math.sin(t * 2.1))));
         w.party(0, 1, 2, 3);
         await s.wait(5.5);
         // the last page: the whole tale was drawn by the two of them together

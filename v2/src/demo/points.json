@@ -1474,9 +1474,16 @@
    "hop-2",
    "hop-3",
    "hop-4",
+   "joy-4",
+   "joy-5",
+   "joy-6",
    "land",
    "leap",
-   "sit"
+   "listen",
+   "sit",
+   "tea-1",
+   "tea-2",
+   "wash-1"
   ],
   "head": [
    395,
@@ -1484,7 +1491,8 @@
   ],
   "air": [
    "leap",
-   "fly"
+   "fly",
+   "joy-4"
   ],
   "tea": {
    "size": [
@@ -2440,6 +2448,173 @@
    0
   ]
  },
+ "album": {
+  "pic-2": {
+   "at": [
+    112,
+    592
+   ],
+   "size": [
+    420,
+    540
+   ]
+  },
+  "note": "open.webp is the empty album; every picture appears first as pic-N-pencil, then pic-N is faded in over it; butterflies: middle, size, turn in degrees; her own colours mixed with paper (252,244,226) by soften, pose is the one of butterfly-big",
+  "size": [
+   2048,
+   1220
+  ],
+  "pages": {
+   "pic-1": {
+    "at": [
+     112,
+     40
+    ],
+    "size": [
+     860,
+     540
+    ]
+   },
+   "pic-2": {
+    "at": [
+     112,
+     592
+    ],
+    "size": [
+     420,
+     540
+    ]
+   },
+   "pic-3": {
+    "at": [
+     552,
+     592
+    ],
+    "size": [
+     420,
+     540
+    ]
+   },
+   "pic-4": {
+    "at": [
+     1064,
+     40
+    ],
+    "size": [
+     420,
+     540
+    ]
+   },
+   "pic-5": {
+    "at": [
+     1504,
+     40
+    ],
+    "size": [
+     420,
+     540
+    ]
+   },
+   "pic-6": {
+    "at": [
+     1064,
+     592
+    ],
+    "size": [
+     860,
+     540
+    ]
+   }
+  },
+  "butterflies": [
+   {
+    "at": [
+     1718,
+     182
+    ],
+    "size": 230,
+    "turn": -12,
+    "pose": "open"
+   },
+   {
+    "at": [
+     1618,
+     696
+    ],
+    "size": 150,
+    "turn": 16,
+    "pose": "half"
+   },
+   {
+    "at": [
+     288,
+     182
+    ],
+    "size": 136,
+    "turn": 14,
+    "pose": "half"
+   }
+  ],
+  "soften": 0.32
+ },
+ "crane-small": {
+  "size": [
+   512,
+   512
+  ],
+  "body": [
+   256,
+   316
+  ],
+  "frames": [
+   "turn-1",
+   "turn-2",
+   "turn-3"
+  ],
+  "ms": 140,
+  "note": "files forest/crane/turn-1..3.webp for the small crane assets/crane/01..04: one curve from right to left, after turn-3 the mirrored 04 or 01; from left to right the same frames mirrored"
+ },
+ "hedgehog": {
+  "size": [
+   747,
+   560
+  ],
+  "foot": [
+   374,
+   469
+  ],
+  "ground": 469,
+  "frames": [
+   "blink",
+   "carry-1",
+   "carry-2",
+   "carry-3",
+   "carry-4",
+   "happy",
+   "joy-1",
+   "joy-2",
+   "joy-3",
+   "joy-4",
+   "run-1",
+   "run-2",
+   "run-3",
+   "run-4",
+   "sit"
+  ],
+  "ms": 170,
+  "note": "same canvas as hedgehog/sit of beasts.json; after turn-3 show sit mirrored round foot x",
+  "head": [
+   525,
+   321
+  ],
+  "back": [
+   292,
+   208
+  ],
+  "air": [
+   "joy-3"
+  ]
+ },
  "butterfly": {
   "size": [
    640,
@@ -2498,35 +2673,6 @@
    "hide"
   ]
  },
- "hedgehog": {
-  "size": [
-   747,
-   560
-  ],
-  "foot": [
-   374,
-   469
-  ],
-  "ground": 469,
-  "head": [
-   525,
-   321
-  ],
-  "back": [
-   292,
-   208
-  ],
-  "air": [],
-  "frames": [
-   "blink",
-   "happy",
-   "run-1",
-   "run-2",
-   "run-3",
-   "run-4",
-   "sit"
-  ]
- },
  "frog": {
   "size": [
    684,
@@ -2542,12 +2688,18 @@
    214
   ],
   "air": [
-   "fly"
+   "fly",
+   "joy-3"
   ],
   "frames": [
    "blink",
+   "croak",
    "crouch",
    "fly",
+   "joy-1",
+   "joy-2",
+   "joy-3",
+   "joy-4",
    "land",
    "leap",
    "sit"
@@ -2722,6 +2874,21 @@
     25
    ],
    "base": 203
+  },
+  "gate-1": {
+   "size": [
+    800,
+    509
+   ],
+   "ground": 500,
+   "board": [
+    400,
+    278
+   ],
+   "boardSize": [
+    275,
+    200
+   ]
   }
  },
  "sister": {
@@ -2892,6 +3059,7 @@
   ],
   "air": [
    "fly",
+   "joy-3",
    "climb-1",
    "climb-2",
    "climb-3",
@@ -2904,7 +3072,12 @@
    "climb-3",
    "climb-4",
    "fly",
+   "joy-1",
+   "joy-3",
+   "joy-4",
    "leap",
+   "nibble-1",
+   "nibble-2",
    "run-1",
    "run-2",
    "run-3",
@@ -2912,103 +3085,228 @@
    "sit"
   ]
  },
- "album": {
-  "size": [
-   2048,
-   1220
-  ],
-  "pages": {
-   "pic-1": {
-    "at": [
-     112,
-     40
-    ],
-    "size": [
-     860,
-     540
-    ]
-   },
-   "pic-2": {
-    "at": [
-     112,
-     592
-    ],
-    "size": [
-     420,
-     540
-    ]
-   },
-   "pic-3": {
-    "at": [
-     552,
-     592
-    ],
-    "size": [
-     420,
-     540
-    ]
-   },
-   "pic-4": {
-    "at": [
-     1064,
-     40
-    ],
-    "size": [
-     420,
-     540
-    ]
-   },
-   "pic-5": {
-    "at": [
-     1504,
-     40
-    ],
-    "size": [
-     420,
-     540
-    ]
-   },
-   "pic-6": {
-    "at": [
-     1064,
-     592
-    ],
-    "size": [
-     860,
-     540
-    ]
-   }
+ "ui": {
+  "play": {
+   "size": [
+    388,
+    400
+   ],
+   "ground": 391
   },
-  "butterflies": [
-   {
-    "at": [
-     1718,
-     182
-    ],
-    "size": 230,
-    "turn": -12,
-    "pose": "open"
-   },
-   {
-    "at": [
-     1618,
-     696
-    ],
-    "size": 150,
-    "turn": 16,
-    "pose": "half"
-   },
-   {
-    "at": [
-     288,
-     182
-    ],
-    "size": 136,
-    "turn": 14,
-    "pose": "half"
-   }
-  ],
-  "soften": 0.32,
-  "note": "open.webp is the empty album; every picture appears first as pic-N-pencil, then pic-N is faded in over it; butterflies: middle, size, turn in degrees; her own colours mixed with paper (252,244,226) by soften, pose is the one of butterfly-big"
+  "home": {
+   "size": [
+    389,
+    400
+   ],
+   "ground": 391
+  },
+  "left": {
+   "size": [
+    400,
+    262
+   ],
+   "ground": 254
+  },
+  "right": {
+   "size": [
+    400,
+    261
+   ],
+   "ground": 254
+  },
+  "key": {
+   "size": [
+    360,
+    356
+   ],
+   "ground": 348,
+   "letter": [
+    180,
+    145
+   ],
+   "letterRadius": 95,
+   "press": 32
+  },
+  "key-wait": {
+   "size": [
+    360,
+    356
+   ],
+   "ground": 348,
+   "letter": [
+    180,
+    145
+   ],
+   "letterRadius": 95,
+   "press": 32
+  },
+  "key-press": {
+   "size": [
+    360,
+    356
+   ],
+   "ground": 348,
+   "letter": [
+    180,
+    177
+   ],
+   "letterRadius": 95,
+   "press": 32
+  },
+  "key-long": {
+   "size": [
+    840,
+    281
+   ],
+   "ground": 272,
+   "letter": [
+    420,
+    107
+   ],
+   "letterRadius": 65,
+   "press": 30
+  },
+  "key-long-wait": {
+   "size": [
+    840,
+    281
+   ],
+   "ground": 272,
+   "letter": [
+    420,
+    107
+   ],
+   "letterRadius": 65,
+   "press": 30
+  },
+  "key-long-press": {
+   "size": [
+    840,
+    281
+   ],
+   "ground": 272,
+   "letter": [
+    420,
+    137
+   ],
+   "letterRadius": 65,
+   "press": 30
+  },
+  "key-erase": {
+   "size": [
+    460,
+    346
+   ],
+   "ground": 337,
+   "letter": [
+    287,
+    140
+   ],
+   "letterRadius": 90,
+   "press": 30
+  },
+  "key-erase-wait": {
+   "size": [
+    460,
+    346
+   ],
+   "ground": 337,
+   "letter": [
+    287,
+    140
+   ],
+   "letterRadius": 90,
+   "press": 30
+  },
+  "key-erase-press": {
+   "size": [
+    460,
+    346
+   ],
+   "ground": 337,
+   "letter": [
+    287,
+    170
+   ],
+   "letterRadius": 90,
+   "press": 30
+  }
+ },
+ "nuts": {
+  "nut-2": {
+   "size": [
+    203,
+    300
+   ],
+   "ground": 292
+  },
+  "nut-3": {
+   "size": [
+    273,
+    300
+   ],
+   "ground": 291
+  },
+  "hollow-1": {
+   "size": [
+    660,
+    900
+   ],
+   "ground": 891,
+   "hollow": [
+    334,
+    360
+   ],
+   "hollowSize": [
+    210,
+    255
+   ],
+   "ledge": [
+    334,
+    489
+   ]
+  },
+  "brook": {
+   "size": [
+    1000,
+    242
+   ],
+   "ground": 241,
+   "water": 8
+  }
+ },
+ "rain": {
+  "mushroom-roof": {
+   "size": [
+    860,
+    722
+   ],
+   "ground": 712,
+   "under": [
+    429,
+    377
+   ]
+  },
+  "drop-1": {
+   "size": [
+    102,
+    150
+   ],
+   "ground": 141
+  },
+  "drop-2": {
+   "size": [
+    101,
+    150
+   ],
+   "ground": 144
+  },
+  "drop-3": {
+   "size": [
+    91,
+    132
+   ],
+   "ground": 122
+  }
  }
 }
