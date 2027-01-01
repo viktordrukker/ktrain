@@ -176,3 +176,9 @@ if STEP == "bells":   # stem and leaves are the same picture in all states, only
             p = one(flood(raw)); L = lab(p); m = low(np.clip((L[..., 1] - 3) / 8, 0, 1), .7)[..., None]; L += m * (mo - L[pink(p, L)].mean(0)) * np.array((.6, .9, .9), np.float32); p[..., :3] = (cv2.cvtColor(L, cv2.COLOR_LAB2RGB) * 255).clip(0, 255).round().astype(np.uint8)
             a, b = o[..., 3:] * (1 - box), p[..., 3:] * box; A = a + b; ps.append(one(np.dstack([(o[..., :3] * a + p[..., :3] * b) / np.maximum(A, 1e-3), A]).clip(0, 255).round().astype(np.uint8)))
         write([n, n + "-half", n + "-lit"], ps + [lit(o, f"{n}-lit-1")], cups=[(x, y + 135 * k) for x, y, k in bells], base=965, grows="bottom", note="cups: middle of each flower, from the first to the last; base: the line of the ground; states on the same canvas: asleep, half open, open and glowing")
+if STEP == "bridge":
+    for n, raw in (("plank-1", "plank-1-2"), ("plank-2", "plank-2-plain-1"), ("plank-3", "plank-3-1"), ("plank-4", "plank-4-2"), ("plank-5", "plank-5-1"), ("plank-6", "plank-6-2")):
+        if os.path.exists(f"{RAW}/{raw}.png"): write([n], [one(flood(raw))], high=180, foot=(480, 118), ropes=[(120, 190), (840, 190)], note="foot: where soles stand; ropes: good places for the ropes that carry the board")
+    for n, raw, tie, base in (("post-1", "post-1-1", (224, 282), 895), ("post-2", "post-2-3", (224, 300), 880), ("post-3", "post-3-2", (224, 340), 880)):
+        if os.path.exists(f"{RAW}/{raw}.png"): write([n], [one(cut(raw))], tie=tie, base=base, grows="bottom", note="tie: where the rope of the railing is tied; base: the line of the ground")
+    p = one(cut("rope-1")); ys = np.where(p[..., 3].max(1) > 8)[0]; p = quiet(p[ys.min() - 4:ys.max() + 5]); save("rope-1", p); pts["rope-1"] = dict(size=[p.shape[1], p.shape[0]], loops=True, middle=p.shape[0] // 2, note="no seam from the right end to the left end: repeat it along the length, do not stretch it"); keep()
