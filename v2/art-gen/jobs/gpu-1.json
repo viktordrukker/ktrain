@@ -3096,50 +3096,6 @@
   "prompt": "Edit this drawing. The same kitten in the same drawing style, the same size of the head, seen at his own height, in a new pose. He sits upright in side view facing right, front paws together, tail round his paws, looking ahead. He looks as in the picture: the same very young soft kitten with a big round head, short rounded ears, cream-white fluffy fur, apricot head with a cream stripe down the forehead, exactly two apricot patches on the back and plain cream shoulders, belly and legs, fluffy tail with apricot and cream rings and a white tip, big round friendly grey-green eyes, a tiny pink nose, a small closed smiling mouth, no teeth, no claws, no collar. Natural kitten anatomy with exactly four legs, two front and two hind, soft round paws, one tail. Thin delicate dark-brown pencil lines, soft watercolour and gouache shading, as in the picture. The background is one completely flat, even, plain lilac colour #C8A8F0, no floor, no shadow, no gradient, nothing else. No text."
  },
  {
-  "id": "kitten-blink-1",
-  "w": 960,
-  "h": 768,
-  "steps": 4,
-  "seed": 1,
-  "ref": [
-   "ref/kitten.png"
-  ],
-  "prompt": "Edit this drawing. The same kitten in the same drawing style, the same size of the head, seen at his own height, in a new pose. He sits upright in side view facing right, front paws together, tail round his paws, both eyes gently closed. He looks as in the picture: the same very young soft kitten with a big round head, short rounded ears, cream-white fluffy fur, apricot head with a cream stripe down the forehead, exactly two apricot patches on the back and plain cream shoulders, belly and legs, fluffy tail with apricot and cream rings and a white tip, big round friendly grey-green eyes, a tiny pink nose, a small closed smiling mouth, no teeth, no claws, no collar. Natural kitten anatomy with exactly four legs, two front and two hind, soft round paws, one tail. Thin delicate dark-brown pencil lines, soft watercolour and gouache shading, as in the picture. The background is one completely flat, even, plain lilac colour #C8A8F0, no floor, no shadow, no gradient, nothing else. No text."
- },
- {
-  "id": "kitten-blink-2",
-  "w": 960,
-  "h": 768,
-  "steps": 4,
-  "seed": 2,
-  "ref": [
-   "ref/kitten.png"
-  ],
-  "prompt": "Edit this drawing. The same kitten in the same drawing style, the same size of the head, seen at his own height, in a new pose. He sits upright in side view facing right, front paws together, tail round his paws, both eyes gently closed. He looks as in the picture: the same very young soft kitten with a big round head, short rounded ears, cream-white fluffy fur, apricot head with a cream stripe down the forehead, exactly two apricot patches on the back and plain cream shoulders, belly and legs, fluffy tail with apricot and cream rings and a white tip, big round friendly grey-green eyes, a tiny pink nose, a small closed smiling mouth, no teeth, no claws, no collar. Natural kitten anatomy with exactly four legs, two front and two hind, soft round paws, one tail. Thin delicate dark-brown pencil lines, soft watercolour and gouache shading, as in the picture. The background is one completely flat, even, plain lilac colour #C8A8F0, no floor, no shadow, no gradient, nothing else. No text."
- },
- {
-  "id": "kitten-blink-3",
-  "w": 960,
-  "h": 768,
-  "steps": 4,
-  "seed": 3,
-  "ref": [
-   "ref/kitten.png"
-  ],
-  "prompt": "Edit this drawing. The same kitten in the same drawing style, the same size of the head, seen at his own height, in a new pose. He sits upright in side view facing right, front paws together, tail round his paws, both eyes gently closed. He looks as in the picture: the same very young soft kitten with a big round head, short rounded ears, cream-white fluffy fur, apricot head with a cream stripe down the forehead, exactly two apricot patches on the back and plain cream shoulders, belly and legs, fluffy tail with apricot and cream rings and a white tip, big round friendly grey-green eyes, a tiny pink nose, a small closed smiling mouth, no teeth, no claws, no collar. Natural kitten anatomy with exactly four legs, two front and two hind, soft round paws, one tail. Thin delicate dark-brown pencil lines, soft watercolour and gouache shading, as in the picture. The background is one completely flat, even, plain lilac colour #C8A8F0, no floor, no shadow, no gradient, nothing else. No text."
- },
- {
-  "id": "kitten-blink-4",
-  "w": 960,
-  "h": 768,
-  "steps": 4,
-  "seed": 4,
-  "ref": [
-   "ref/kitten.png"
-  ],
-  "prompt": "Edit this drawing. The same kitten in the same drawing style, the same size of the head, seen at his own height, in a new pose. He sits upright in side view facing right, front paws together, tail round his paws, both eyes gently closed. He looks as in the picture: the same very young soft kitten with a big round head, short rounded ears, cream-white fluffy fur, apricot head with a cream stripe down the forehead, exactly two apricot patches on the back and plain cream shoulders, belly and legs, fluffy tail with apricot and cream rings and a white tip, big round friendly grey-green eyes, a tiny pink nose, a small closed smiling mouth, no teeth, no claws, no collar. Natural kitten anatomy with exactly four legs, two front and two hind, soft round paws, one tail. Thin delicate dark-brown pencil lines, soft watercolour and gouache shading, as in the picture. The background is one completely flat, even, plain lilac colour #C8A8F0, no floor, no shadow, no gradient, nothing else. No text."
- },
- {
   "id": "kitten-scratch-1-1",
   "w": 960,
   "h": 768,
@@ -3402,6 +3358,50 @@
    "ref/kitten.png"
   ],
   "prompt": "Edit this drawing. The same kitten in the same drawing style, the same size of the head, seen at his own height, in a new pose. He lies on his side, playful, belly to us, front paws reaching up to catch something, head to the right, happy round eyes. He looks as in the picture: the same very young soft kitten with a big round head, short rounded ears, cream-white fluffy fur, apricot head with a cream stripe down the forehead, exactly two apricot patches on the back and plain cream shoulders, belly and legs, fluffy tail with apricot and cream rings and a white tip, big round friendly grey-green eyes, a tiny pink nose, a small closed smiling mouth, no teeth, no claws, no collar. Natural kitten anatomy with exactly four legs, two front and two hind, soft round paws, one tail. Thin delicate dark-brown pencil lines, soft watercolour and gouache shading, as in the picture. The background is one completely flat, even, plain lilac colour #C8A8F0, no floor, no shadow, no gradient, nothing else. No text."
+ },
+ {
+  "id": "kitten-blink-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "out:kitten-sit-1"
+  ],
+  "prompt": "Edit this drawing. Both eyes of the kitten are gently closed: two soft thin dark curved lines, as when he blinks, calm and happy. Everything else stays exactly as it is: head, ears, fur, colours, body, tail, paws, size, place and the plain lilac background."
+ },
+ {
+  "id": "kitten-blink-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "out:kitten-sit-2"
+  ],
+  "prompt": "Edit this drawing. Both eyes of the kitten are gently closed: two soft thin dark curved lines, as when he blinks, calm and happy. Everything else stays exactly as it is: head, ears, fur, colours, body, tail, paws, size, place and the plain lilac background."
+ },
+ {
+  "id": "kitten-blink-3",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 3,
+  "ref": [
+   "out:kitten-sit-3"
+  ],
+  "prompt": "Edit this drawing. Both eyes of the kitten are gently closed: two soft thin dark curved lines, as when he blinks, calm and happy. Everything else stays exactly as it is: head, ears, fur, colours, body, tail, paws, size, place and the plain lilac background."
+ },
+ {
+  "id": "kitten-blink-4",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 4,
+  "ref": [
+   "out:kitten-sit-4"
+  ],
+  "prompt": "Edit this drawing. Both eyes of the kitten are gently closed: two soft thin dark curved lines, as when he blinks, calm and happy. Everything else stays exactly as it is: head, ears, fur, colours, body, tail, paws, size, place and the plain lilac background."
  },
  {
   "id": "aya-grab-1-1",

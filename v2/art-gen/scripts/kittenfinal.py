@@ -1,4 +1,4 @@
-"""Cuts the kitten out and lays all frames on one sheet size: python kittenfinal.py <raw> <kitten picture> <forest/kitten dir> name=rawname[:y of the lowest paw] ...
+"""Cuts the kitten out and lays all frames on one sheet size: python kittenfinal.py <raw> <kitten picture> <forest/kitten dir> name=rawname[:y of the lowest paw[:scale]] ...
 The head was the same picture in every sketch, so it is found again in the painting and brought back to its planned place and size: nothing jumps from frame to frame."""
 import json, os, sys
 import cv2, numpy as np
@@ -17,8 +17,10 @@ def fit(f, k):
             if v > best[0]: best = (v, s, dt, p[0] - x0 + 190 / 400 * n, p[1] - y0 + 205 / 400 * n)
     v, s, dt, cx, cy = best; return v, 1 / s, dt, np.array([cx, cy]), plan
 for a in sys.argv[4:]:
-    k, raw = a.split("="); raw, _, want = raw.partition(":"); f = np.array(Image.open(f"{RAW}/{raw}.png").convert("RGB")); p = matte(f).astype(np.float32); p[..., :3] *= p[..., 3:] / 255
-    if k in G.K: v, s, dt, c, plan = fit(f, k)
+    k, raw = a.split("="); raw, want, size = (raw + "::").split(":")[:3]; f = np.array(Image.open(f"{RAW}/{raw}.png").convert("RGB")); p = matte(f).astype(np.float32); v = np.clip((p[..., 2] - np.maximum(p[..., 1], p[..., 0] - 6) - 14) / 14, 0, 1); p[..., 3] *= 1 - cv2.GaussianBlur(cv2.morphologyEx(v, cv2.MORPH_OPEN, np.ones((3, 3))), (0, 0), .8)      # what is left of a violet shadow between his paws
+    p[..., :3] *= p[..., 3:] / 255
+    if size: ys, xs = np.where(p[..., 3] > 60); s = float(size); v, dt, c, plan = 1, 0, np.array([(xs.min() + xs.max()) / 2, ys.max()]), np.array([(W / 2 - OX) / S, G.GY])      # size measured by hand, he stands in the middle
+    elif k in G.K: v, s, dt, c, plan = fit(f, k)
     else: v, s, dt, c, plan = 1, 1, 0, np.zeros(2), np.zeros(2)
     if v < .5: print("!! head not found", k, v); continue
     M = np.array([[S * s, 0, S * (plan[0] - c[0] * s) + OX], [0, S * s, S * (plan[1] - c[1] * s) + OY]]); q = cv2.warpAffine(p, M, (W, H), flags=cv2.INTER_AREA if S * s < 1 else cv2.INTER_CUBIC).clip(0, 255)

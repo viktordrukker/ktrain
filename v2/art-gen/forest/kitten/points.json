@@ -128,5 +128,31 @@
    467,
    425
   ]
+ },
+ "stand": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   471,
+   430
+  ]
+ },
+ "sit": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   483,
+   450
+  ]
  }
 }
