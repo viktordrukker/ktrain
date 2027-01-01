@@ -14,10 +14,13 @@ def toned(f):
     T = tones(f); o = np.zeros(f.shape, np.float32)
     for c in range(3): o[..., c] = np.polyval(np.polyfit([0] + [t[c] for t in T] + [255], [0] + [t[c] for t in WANT] + [255], 2, w=[2, 1, 1.2, 1, 1.5, 2]), f[..., c].astype(np.float32))
     return o.clip(0, 255).astype(np.uint8)
-def cut(f):
+def cut(f, top=0, low=10 ** 6):
+    """top: above this row there are only hands, everything grey there is a bar she was given to hold; low: below it grey is a shadow"""
     s = cv2.GaussianBlur(f, (0, 0), 1).astype(np.float32); B = np.median(s[:30].reshape(-1, 3), 0); d = np.abs(s - B).max(2); flat = (d < 15).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(flat, connectivity=4); bg = np.zeros(flat.shape, bool)
     for i in range(1, n):
         x, y, w, h, a = st[i]; bg |= (l == i) & (x == 0 or y == 0 or x + w == f.shape[1] or y + h == f.shape[0] or a > 260)
+    q = cv2.medianBlur(f, 5).astype(np.int16); sat = q.max(2) - q.min(2); yy = np.arange(f.shape[0])[:, None]; warm = cv2.morphologyEx((sat > 26).astype(np.uint8), cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)); keep = cv2.dilate(warm, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))) > 0
+    bg |= (yy < top) & ~keep | (yy > low) & (sat < 11) & (q.mean(2) > 105) & ~keep
     fg = (~bg).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(fg); fg = l == 1 + st[1:, 4].argmax(); e = cv2.erode(fg.astype(np.uint8), np.ones((5, 5), np.uint8)) > 0; z = np.clip((np.linalg.norm(f - B, axis=2) - 8) / 60, 0, 1); a = np.where(e, 1, np.where(cv2.dilate(fg.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0, z, 0)); A = a[..., None]
     return np.dstack([((f - B * (1 - A)) / np.maximum(A, .2)).clip(0, 255), a * 255]).astype(np.float32)
 def fit(f, neck):
@@ -49,7 +52,7 @@ if __name__ == "__main__":
     for a in sys.argv[5:]:
         k, raw = a.split("="); f = toned(np.array(Image.open(f"{RAW}/{raw}.png").convert("RGB"))); p = plan(k) or back(k); v, s, neck = fit(f, p["neck"]) if k in G.C else (1, 1, p["neck"])
         if v < .55: print("!! head not found", k, round(v, 2)); continue
-        z = 1 / s; M = np.array([[z, 0, p["neck"][0] - neck[0] * z + X0], [0, z, p["neck"][1] - neck[1] * z + Y0]]); q = cut(f); q[..., :3] *= q[..., 3:] / 255; q = cv2.warpAffine(q, M, (W, H), flags=cv2.INTER_CUBIC).clip(0, 255); q[..., :3] = np.where(q[..., 3:] > 1, q[..., :3] * 255 / np.maximum(q[..., 3:], 1), 0).clip(0, 255); q = q.round().astype(np.uint8)
+        z = 1 / s; M = np.array([[z, 0, p["neck"][0] - neck[0] * z + X0], [0, z, p["neck"][1] - neck[1] * z + Y0]]); q = cut(f, neck[1] - 268 * s, neck[1] + 500 * s) if k in G.C else cut(f); q[..., :3] *= q[..., 3:] / 255; q = cv2.warpAffine(q, M, (W, H), flags=cv2.INTER_CUBIC).clip(0, 255); q[..., :3] = np.where(q[..., 3:] > 1, q[..., :3] * 255 / np.maximum(q[..., 3:], 1), 0).clip(0, 255); q = q.round().astype(np.uint8)
         Image.fromarray(q).save(f"{OUT}/{k}.webp", quality=90, method=6); r = lambda c: [round(float(c[0]) + X0), round(float(c[1]) + Y0)]; m = q[..., 3] > 60; ys, xs = np.where(m); o = np.array((X0, Y0)); h2, s2 = seen(q, [c + o for c in p["hands"]], [c + o for c in p["soles"]], p["neck"] + o + (40, -95) if k in G.C else None); p["hands"] = [h if h is None else np.array(h) - o for h in h2]; p["soles"] = [np.array(c) - o for c in s2]; D[k] = dict(size=[W, H], hands=[None if c is None else r(c) for c in p["hands"]], soles=[r(c) for c in p["soles"]], knot=r(p["knot"]), lowest=int(ys.max()), body=[int(xs.mean()), int(ys.mean())])
         print(k, f"fit {v:.2f} scale {z:.2f} lowest {ys.max()}", "TOUCHES EDGE" if m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any() else "")
     json.dump(D, open(F, "w"), indent=1)
