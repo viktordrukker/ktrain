@@ -1,6 +1,6 @@
 """Paints the pictures described in a job file with FLUX.2 [klein] 4B on a plain CPU.
 Usage: python gen.py <jobs.json> <out dir> [--only id,id]
-A job: {"id","prompt","w","h","seed", "ref": [pictures to edit], "steps": 4}. Pictures that exist are skipped, so a
+A job: {"id","prompt","w","h","seed", "ref": [pictures to edit], "steps": 4, "tile": seamless left to right}. Pictures that exist are skipped, so a
 stopped run simply continues (`touch yield` in the working folder stops it politely). The text encoder and the painter never sit in memory together (15 GB is enough)."""
 import argparse, gc, hashlib, json, os, time
 import torch
@@ -23,6 +23,17 @@ def encode(prompts):
             torch.save(e.clone(), emb_path(p) + ".tmp"); os.replace(emb_path(p) + ".tmp", emb_path(p))
     del pipe; gc.collect(); print(f"read {len(todo)} prompts in {time.time()-t:.0f}s", flush=True)
 
+def ring(w, h):
+    """a picture whose right edge continues its left edge: between the steps the unfinished picture is turned like a drum, so no column stays an edge"""
+    W, H = w // 16, h // 16
+    def turn(pipe, i, t, kw):
+        x = kw["latents"]; b, n, c = x.shape; kw["latents"] = x.view(b, H, W, c).roll(round(W * .382), 2).reshape(b, n, c); return kw
+    return turn
+
+def unring(pipe, x, pad=8):
+    """decodes with a piece of the other edge on both sides"""
+    x = torch.cat([x[..., -pad:], x, x[..., :pad]], -1); im = pipe.image_processor.postprocess(pipe.vae.decode(x, return_dict=False)[0])[0]; return im.crop((pad * 8, 0, im.width - pad * 8, im.height))
+
 def main():
     a = argparse.ArgumentParser(); a.add_argument("jobs"); a.add_argument("out"); a.add_argument("--only"); a = a.parse_args()
     jobs = json.load(open(a.jobs)); only = set(a.only.split(",")) if a.only else None
@@ -37,8 +48,10 @@ def main():
         if os.path.exists("yield"): print("stopped between pictures", flush=True); break  # `touch yield` lets other work in
         t = time.time(); ref = [Image.open(r).convert("RGB") for r in j.get("ref", [])] or None
         with torch.inference_mode():
+            tile = dict(callback_on_step_end=ring(j["w"], j["h"]), output_type="latent") if j.get("tile") else {}
             im = pipe(image=ref, prompt_embeds=torch.load(emb_path(j["prompt"])), width=j["w"], height=j["h"], guidance_scale=1.0,
-                      num_inference_steps=j.get("steps", 4), generator=torch.Generator("cpu").manual_seed(j["seed"])).images[0]
+                      num_inference_steps=j.get("steps", 4), generator=torch.Generator("cpu").manual_seed(j["seed"]), **tile).images
+            im = unring(pipe, im) if tile else im[0]
         im.save(path(j)); print(f"{j['id']} {time.time()-t:.0f}s", flush=True)
 
 if __name__ == "__main__": main()

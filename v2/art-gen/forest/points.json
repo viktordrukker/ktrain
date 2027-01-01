@@ -1,0 +1,31 @@
+{
+ "ground-top": {
+  "size": [
+   2048,
+   420
+  ],
+  "edge": 44,
+  "foot": 84,
+  "loops": true,
+  "earth": "#382a25",
+  "note": "edge: where the grass begins; foot: the line on which soles stand, the same in all three pieces; below the picture the earth goes on in colour earth"
+ },
+ "ground-right": {
+  "size": [
+   621,
+   420
+  ],
+  "foot": 84,
+  "lastStep": 609,
+  "note": "its left edge continues the right edge of ground-top; lastStep: x where the turf ends"
+ },
+ "ground-left": {
+  "size": [
+   630,
+   420
+  ],
+  "foot": 84,
+  "lastStep": 18,
+  "note": "its right edge continues the left edge of ground-top; lastStep: x where the turf ends"
+ }
+}
