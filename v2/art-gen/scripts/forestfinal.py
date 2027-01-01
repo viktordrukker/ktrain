@@ -116,6 +116,22 @@ if STEP == "front":   # dark soft shapes close to the camera
         q = q.round().clip(0, 255).astype(np.uint8); al = q[..., 3] > 3; xs = np.where(al.any(0))[0]; ys = np.where(al.any(1))[0]; q = q[0 if "top" in grows else ys[0]:q.shape[0] if grows == "bottom" else ys[-1] + 1, 0 if "left" in grows else xs[0]:xs[-1] + 1]
         save(f"front-{i}", q, 84); pts[f"front-{i}"] = dict(size=[q.shape[1], q.shape[0]], grows=grows, note="put the side it grows from a little outside the screen")
 
+if STEP == "cave":
+    f = load("cave-1"); p = matte(f, hole=90, green=False).astype(np.float32); h, w = p.shape[:2]; rs = np.random.RandomState(4); n = low(rs.randn(h, w), 8); n = n / n.std(); x = np.arange(w)[None]; y = np.arange(h)[:, None]
+    bend = 10 + np.abs(y - 800) ** 2 / 900. * (y > 700); p[..., 3] *= np.clip((np.minimum(x, w - 1 - x) - bend - 7 * n) / 3, 0, 1)      # the roots ran out of the picture: round, mossy ends instead of a straight cut
+    p = p.round().astype(np.uint8); ys = np.where(p[..., 3].max(1) > 8)[0]; t = max(0, ys[0] - 10); p = p[t:ys[-1] + 11]
+    gate = np.array([(455, 590), (470, 520), (520, 430), (590, 362), (690, 312), (735, 294), (800, 312), (905, 345), (980, 405), (1014, 480), (1044, 556), (1072, 640), (1082, 720), (1040, 800), (985, 850), (940, 884), (680, 892), (600, 830), (535, 775), (490, 700), (460, 630)], np.float32) - (0, t)
+    m = np.zeros(p.shape[:2], np.uint8); cv2.fillPoly(m, [np.int32(gate)], 255); m = low(m / 255., 1.6); front = p.copy(); front[..., 3] = (p[..., 3] * (1 - m)).astype(np.uint8); save("cave", p); save("cave-front", front)
+    pts["cave"] = dict(size=[w, p.shape[0]], foot=[790, 896 - t], gate=[570, 394 - t, 995, 824 - t], base=925 - t, front="cave-front", note="foot: where she stands on the sill; gate: the dark inside (x0, y0, x1, y1); cave-front lies exactly on cave and has the opening cut out: put her between the two and she walks in behind the roots. Stand a bush at the outer ends of the roots")
+
+if STEP == "caveback":
+    # night inside: everything darker and bluer, only the crystals keep their light and give a little of it to the stones around
+    f = load("cave-back-1").astype(np.float32); w3 = lambda x: np.hstack([x[:, -200:], x, x[:, :200]]); lo = lambda x, s: low(w3(x), s)[:, 200:-200]; r, g, b = f[..., 0], f[..., 1], f[..., 2]; y = np.arange(1088)[:, None]
+    c = np.clip((np.minimum(g, b) - r - 14) / 22, 0, 1) * np.clip((f.mean(2) - 128) / 30, 0, 1) * (y > 560) * (y < 1040); c = cv2.morphologyEx(c.astype(np.float32), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)); c = cv2.morphologyEx(c, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)); c = lo(c, 1.2)
+    grey = f.mean(2, keepdims=True); d = (grey + (f - grey) * .62); d = 255 * (d / 255) ** 1.35 * np.array((.44, .60, .66)) + np.array((6, 14, 20)); k = np.clip((y - 800) / 230., 0, 1)[..., None]; k = k * k * (3 - 2 * k); fog = np.array((52, 78, 88), np.float32) + (lo(grey[..., 0], 22)[..., None] - 150) * .10; d = d * (1 - k) + fog * k
+    glow = (lo(c, 60) * 1.5 + lo(c, 18) * .55)[..., None]; d = d + glow * np.array((52, 120, 118)); o = d * (1 - c[..., None]) + np.minimum(f * np.array((.86, 1.0, 1.0)) + 8, 255) * c[..., None]
+    p = grow_ring(np.dstack([o.clip(0, 255).round().astype(np.uint8), np.full((1088, 1632), 255, np.uint8)]), 2400, 1600)[..., :3]; save("cave-back", p, 88); pts["cave-back"] = dict(size=[2400, 1600], loops=True, note="not transparent")
+
 def base(p): return int(np.where((p[..., 3] > 128).sum(1) > 20)[0].max())
 if STEP == "life":
     for i in range(1, 6): p = trim(matte(load(f"bush-{i}-1"), hole=60, green=i != 5), 10); save(f"bush-{i}", p); al = np.where(p[-60:, :, 3].max(0) > 128)[0]; pts[f"bush-{i}"] = dict(size=[p.shape[1], p.shape[0]], root=[int(al.mean()), base(p)])
