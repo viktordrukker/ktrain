@@ -15,7 +15,8 @@
   ],
   "air": [
    "leap",
-   "fly"
+   "fly",
+   "joy-4"
   ],
   "frames": [
    "blink",
@@ -25,25 +26,17 @@
    "hop-2",
    "hop-3",
    "hop-4",
+   "joy-4",
+   "joy-5",
+   "joy-6",
    "land",
    "leap",
-   "sit"
-  ],
-  "tea": {
-   "size": [
-    662,
-    560
-   ],
-   "foot": [
-    286,
-    509
-   ],
-   "paw": [
-    517,
-    350
-   ],
-   "note": "canvas and scale of its calm frames; foot goes to `seat` of a stool, paw to the edge of the table"
-  }
+   "listen",
+   "sit",
+   "tea-1",
+   "tea-2",
+   "wash-1"
+  ]
  },
  "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
  "butterfly": {
@@ -122,10 +115,20 @@
    292,
    208
   ],
-  "air": [],
+  "air": [
+   "joy-3"
+  ],
   "frames": [
    "blink",
+   "carry-1",
+   "carry-2",
+   "carry-3",
+   "carry-4",
    "happy",
+   "joy-1",
+   "joy-2",
+   "joy-3",
+   "joy-4",
    "run-1",
    "run-2",
    "run-3",
@@ -148,12 +151,18 @@
    214
   ],
   "air": [
-   "fly"
+   "fly",
+   "joy-3"
   ],
   "frames": [
    "blink",
+   "croak",
    "crouch",
    "fly",
+   "joy-1",
+   "joy-2",
+   "joy-3",
+   "joy-4",
    "land",
    "leap",
    "sit"
@@ -547,6 +556,7 @@
   ],
   "air": [
    "fly",
+   "joy-3",
    "climb-1",
    "climb-2",
    "climb-3",
@@ -559,7 +569,12 @@
    "climb-3",
    "climb-4",
    "fly",
+   "joy-1",
+   "joy-3",
+   "joy-4",
    "leap",
+   "nibble-1",
+   "nibble-2",
    "run-1",
    "run-2",
    "run-3",
