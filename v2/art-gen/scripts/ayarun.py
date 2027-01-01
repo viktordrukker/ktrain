@@ -9,7 +9,7 @@ from hopjoin import lift
 FLOOR = 965
 #        leg that carries        the other leg       arm of the carrying side, other arm   lean  hip over the floor (None: from the leg)  hair up, back
 RUN = [((27, -7, -2), (-12, -98, 100), (-46, 44), (34, 126), 9, None, .15, .45), ((25, -25, 0), (16, -122, 112), (-4, 88), (-4, 90), 8, None, .0, .5), ((-22, -31, 46), (62, -12, 8), (34, 126), (-50, 36), 11, None, .2, .6), ((-18, -64, 70), (44, 10, -6), (24, 116), (-38, 48), 9, 412, .5, .6)]
-MORE = {"start": ((-34, -40, 48), (52, -28, 12), (40, 128), (-56, 24), 17, None, .1, .3), "stop": ((44, 34, -24), (10, -42, 10), (-70, -48), (60, 100), -12, 352, .0, .0)}
+MORE = {"up": ((72, -40, 0), (58, -52, 4), (-44, -12), (46, 74), 16, None, .0, .0), "start": ((-34, -40, 48), (52, -28, 12), (40, 128), (-56, 24), 17, None, .1, .3), "stop": ((44, 34, -24), (10, -42, 10), (-70, -48), (60, 100), -12, 352, .0, .0)}
 def leg(d, hip, t, s, foot, c, b):
     """trousers wide at the shin and gathered over the boot, no turn-up"""
     k = rot(hip, 172, t); a = rot(k, 158, s); f = np.deg2rad(foot); u, v = np.array([np.cos(f), np.sin(f)]), np.array([-np.sin(f), np.cos(f)]); A = np.array(a); base = A + v * 34
@@ -37,6 +37,6 @@ TEXT = ("Her head with the scarf and the blown-back hair and her brown bag are a
 DO = ["is running fast to the right and just touches the ground with the front foot, the other shin folded up behind her", "is running fast to the right, standing for a moment on one bent leg, the other leg folded so that the heel is at her seat", "is running fast to the right and pushes off from the toes of the leg behind her, the other knee high in front", "is running fast to the right and flies, both feet off the ground"]
 if __name__ == "__main__":
     J = sys.argv[1]; BAG = bag(J); head = Image.open(f"{J}/ref/aya-head.png").convert("RGBA"); out = []
-    for k, (P, sw, do) in ({f"run-{i + 1}": (RUN[i % 4], i > 3, DO[i % 4]) for i in range(8)} | {"start": (MORE["start"], False, "starts to run to the right: she leans far forward and pushes off from the toes behind her"), "stop": (MORE["stop"], False, "stops after a run: she leans back and brakes with the heel in front of her, both arms out for balance, one behind her, one in front of her; one single strap crosses her jacket")}).items():
+    for k, (P, sw, do) in ({f"run-{i + 1}": (RUN[i % 4], i > 3, DO[i % 4]) for i in range(8)} | {"start": (MORE["start"], False, "starts to run to the right: she leans far forward and pushes off from the toes behind her"), "up": (MORE["up"], False, "has just climbed up and is rising from a deep crouch to the right, both boots on the floor, arms a little out for balance"), "stop": (MORE["stop"], False, "stops after a run: she leans back and brakes with the heel in front of her, both arms out for balance, one behind her, one in front of her; one single strap crosses her jacket")}).items():
         draw(P, sw, head).save(f"{J}/ref/aya-r-{k}.png"); out += [dict(id=f"ayar-{k}-{s}", w=832, h=1024, steps=4, seed=s, ref=[f"ref/aya-r-{k}.png"], prompt=f"This picture is a sketch of a girl who {do}. " + TEXT) for s in (1, 2, 3)]
     json.dump(out, open(f"{J}/aya-run.json", "w"), indent=1)

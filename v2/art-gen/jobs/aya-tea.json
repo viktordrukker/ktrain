@@ -1,0 +1,24 @@
+[
+ {
+  "id": "ayas-drink-1",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/aya-tea.png"
+  ],
+  "prompt": "This is a finished picture of a girl who sits on a wooden stool with a cup of tea. Change only one thing: now she drinks. She has lifted the cup with both hands to her lips and takes a sip, her head is bent a little down over the cup, her eyes are calmly closed, soft dark lashes. Everything else stays exactly the same: her dark bob with the small yellow clip, red knitted scarf, ochre jacket, brown bag behind her, dark-green trousers, brown boots, the stool, the same places and the same size. Exactly two arms. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background. No text."
+ },
+ {
+  "id": "ayas-drink-2",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/aya-tea.png"
+  ],
+  "prompt": "This is a finished picture of a girl who sits on a wooden stool with a cup of tea. Change only one thing: now she drinks. She has lifted the cup with both hands to her lips and takes a sip, her head is bent a little down over the cup, her eyes are calmly closed, soft dark lashes. Everything else stays exactly the same: her dark bob with the small yellow clip, red knitted scarf, ochre jacket, brown bag behind her, dark-green trousers, brown boots, the stool, the same places and the same size. Exactly two arms. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background. No text."
+ }
+]

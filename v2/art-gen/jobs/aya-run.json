@@ -297,6 +297,39 @@
   "prompt": "This picture is a sketch of a girl who starts to run to the right: she leans far forward and pushes off from the toes behind her. Her head with the scarf and the blown-back hair and her brown bag are already finished: keep them exactly as they are, the same place, the same size, the same face, the scarf rust-red. Her body, arms, hands, legs and boots are only a rough mannequin of simple shapes: paint them as real ones in the same drawing style as the head, every elbow, hand, knee and boot exactly where it is in the sketch, at the same angle. Ochre jacket with a row of buttons, a flap pocket at the hip, ribbed hem and cuffs, its hem lifted a little by the wind; dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow knitted band; brown laced boots; the thin brown strap of the bag across her jacket. Natural small hands, loosely closed, with five fingers; exactly two arms, one in front and one behind, and two legs. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground, no speed lines. No text."
  },
  {
+  "id": "ayar-up-1",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/aya-r-up.png"
+  ],
+  "prompt": "This picture is a sketch of a girl who has just climbed up and is rising from a deep crouch to the right, both boots on the floor, arms a little out for balance. Her head with the scarf and the blown-back hair and her brown bag are already finished: keep them exactly as they are, the same place, the same size, the same face, the scarf rust-red. Her body, arms, hands, legs and boots are only a rough mannequin of simple shapes: paint them as real ones in the same drawing style as the head, every elbow, hand, knee and boot exactly where it is in the sketch, at the same angle. Ochre jacket with a row of buttons, a flap pocket at the hip, ribbed hem and cuffs, its hem lifted a little by the wind; dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow knitted band; brown laced boots; the thin brown strap of the bag across her jacket. Natural small hands, loosely closed, with five fingers; exactly two arms, one in front and one behind, and two legs. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground, no speed lines. No text."
+ },
+ {
+  "id": "ayar-up-2",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/aya-r-up.png"
+  ],
+  "prompt": "This picture is a sketch of a girl who has just climbed up and is rising from a deep crouch to the right, both boots on the floor, arms a little out for balance. Her head with the scarf and the blown-back hair and her brown bag are already finished: keep them exactly as they are, the same place, the same size, the same face, the scarf rust-red. Her body, arms, hands, legs and boots are only a rough mannequin of simple shapes: paint them as real ones in the same drawing style as the head, every elbow, hand, knee and boot exactly where it is in the sketch, at the same angle. Ochre jacket with a row of buttons, a flap pocket at the hip, ribbed hem and cuffs, its hem lifted a little by the wind; dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow knitted band; brown laced boots; the thin brown strap of the bag across her jacket. Natural small hands, loosely closed, with five fingers; exactly two arms, one in front and one behind, and two legs. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground, no speed lines. No text."
+ },
+ {
+  "id": "ayar-up-3",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 3,
+  "ref": [
+   "ref/aya-r-up.png"
+  ],
+  "prompt": "This picture is a sketch of a girl who has just climbed up and is rising from a deep crouch to the right, both boots on the floor, arms a little out for balance. Her head with the scarf and the blown-back hair and her brown bag are already finished: keep them exactly as they are, the same place, the same size, the same face, the scarf rust-red. Her body, arms, hands, legs and boots are only a rough mannequin of simple shapes: paint them as real ones in the same drawing style as the head, every elbow, hand, knee and boot exactly where it is in the sketch, at the same angle. Ochre jacket with a row of buttons, a flap pocket at the hip, ribbed hem and cuffs, its hem lifted a little by the wind; dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow knitted band; brown laced boots; the thin brown strap of the bag across her jacket. Natural small hands, loosely closed, with five fingers; exactly two arms, one in front and one behind, and two legs. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground, no speed lines. No text."
+ },
+ {
   "id": "ayar-stop-1",
   "w": 832,
   "h": 1024,
