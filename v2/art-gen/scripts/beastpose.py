@@ -8,7 +8,7 @@ from beastcalm import CREAM, FACE, HEADS, SHELL
 from forestcut import matte
 K = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else "."
 def moved(poly, a, d, k): return [((x - a[0]) * k + d[0], (y - a[1]) * k + d[1]) for x, y in poly]
-MASK = dict(squirrel=moved(HEADS, (440, 280), (428, 352), 1.25), hedgehog=moved(FACE, (450, 290), (482, 352), 1.22), snail=moved(SHELL, (300, 380), (314, 428), 1.0),
+MASK = dict(squirrel=[(x, min(y, 358)) for x, y in moved(HEADS, (440, 280), (428, 352), 1.25)], hedgehog=moved(FACE, (450, 290), (482, 352), 1.22), snail=moved(SHELL, (300, 380), (316, 430), 1.07),
  frog=[(330, 220), (326, 150), (350, 104), (400, 92), (440, 118), (480, 100), (530, 130), (532, 180), (552, 230), (545, 285), (480, 322), (420, 326), (360, 318), (322, 280)])
 _c = {}
 def part(n, poly, shut=0):
