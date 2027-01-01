@@ -14,7 +14,7 @@ SET = dict(
   "gate-1": ("gate-1", "gate-1", 800, dict(board=[480, 423], boardSize=[330, 240])), "table-1": ("table-1", "table-1", 860, dict(top=[544, 292], topWidth=760)),
   **{f"mama-{n}": (f"mama-{n}", f"mama-{n}", 760, {}) for n in ("stand", "sit", "hug-1", "hug-2")}},
  nuts={**{f"nut-{k}": (f"nut-{k}", f"nut-{k}", 300, {}) for k in (1, 2, 3, 4)}, "hollow-1": ("hollow-1", "hollow-1", 900, dict(hollow=[356, 384], hollowSize=[224, 272], ledge=[356, 522])), "brook": ("brook", "brook", 1024, dict(water=150))},
- rain={"leaf-slide": ("leaf-slide", "leaf-slide", 900, dict(slide=[[130, 120], [420, 260], [600, 390], [760, 470], [900, 490]])), "mushroom-roof": ("mushroom-roof", "mushroom-roof", 860, dict(under=[480, 440])), **{f"drop-{i}": ("drops", f"drop-{i}", 150, {}) for i in (1, 2, 3)}})
+ rain={"leaf-slide": ("leaf-slide", "leaf-slide", 900, dict(slide=[[80, 154], [247, 172], [375, 225], [495, 300], [645, 398], [780, 458], [890, 484]])), "mushroom-roof": ("mushroom-roof", "mushroom-roof", 860, dict(under=[480, 440])), **{f"drop-{i}": ("drops", f"drop-{i}", 150, {}) for i in (1, 2, 3)}})
 def cut(path):
     p = matte(np.array(Image.open(path).convert("RGB"))); f = p[..., :3].astype(int); v = cv2.morphologyEx(((f[..., 2] > f[..., 1] + 34) & (f[..., 2] > f[..., 0] + 14)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)); p[cv2.dilate(v, np.ones((5, 5), np.uint8)) > 0, 3] = 0; return p
 def press(p, h, d=34):
