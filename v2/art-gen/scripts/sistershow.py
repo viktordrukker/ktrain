@@ -7,13 +7,14 @@ P["sister-more"] = {n: dict(size=list(Image.open(f"{F}/sister/{n}.webp").size), 
 P["sister-more"]["note"] = "the same scale and ground as sister/stand, put-1 and sit. free-1..8 goes frame for frame as walk-1..8, the same stride; free: she stands with empty hands"; json.dump(P, open(J, "w"), indent=1, ensure_ascii=False)
 def sheet(path, rows, k=.5, w=340):
     """rows: lists of (frame, milliseconds), each row in its own column, one after another in the same time"""
-    im = lambda n: Image.open(f"{O}/old-{n[4:]}.webp" if n.startswith("old-") else f"{F}/sister/{n}.webp").convert("RGBA"); foot = lambda n: {"old-stand": 261, "old-sit": 340, "old-put-1": 250, "old-put-2": 250}.get(n) or FOOT[n]; step = 20; line = [[n for n, d in r for _ in range(d // step)] for r in rows]; T = max(map(len, line)); R, D, last = [], [], None
+    im = lambda n: im(n[:-1]).transpose(0) if n.endswith("<") else Image.open(f"{O}/old-{n[4:]}.webp" if n.startswith("old-") else f"{F}/sister/{n}.webp").convert("RGBA"); foot = lambda n: {"old-stand": 261, "old-sit": 340, "old-put-1": 250, "old-put-2": 250}.get(n) or FOOT[n]; step = 20; line = [[n for n, d in r for _ in range(d // step)] for r in rows]; T = max(map(len, line)); R, D, last = [], [], None
     for t in range(T):
         now = [r[t % len(r)] for r in line]
         if now == last: D[-1] += step; continue
         o = Image.new("RGB", (w * len(rows), 470), (222, 232, 220))
-        for i, n in enumerate(now): p = im(n); p = p.resize((round(p.width * k), round(p.height * k)), 3); o.paste(p, (round(i * w + w * .45 - foot(n) * k), 20), p)
+        for i, n in enumerate(now): p = im(n); fx = foot(n.rstrip("<")); fx = p.width - fx if n.endswith("<") else fx; p = p.resize((round(p.width * k), round(p.height * k)), 3); o.paste(p, (round(i * w + w * .45 - fx * k), 20), p)
         R.append(o); D.append(step); last = now
     R[0].save(path, save_all=True, append_images=R[1:], duration=D, loop=0, quality=80); print(path, len(R))
 sheet(f"{S}/sister-free.webp", [[("free", 600)] + [(n, 100) for n in WALK * 3]])
 sheet(f"{S}/sister-put.webp", [[("old-put-1", 400), ("old-put-2", 500), ("put-3", 400), ("put-4", 900)]])
+sheet(f"{S}/sister-turn.webp", [[("free", 700), ("turn-1", 200), ("turn-2", 200), ("turn-3", 200), ("free<", 900), ("turn-1<", 200), ("turn-2<", 200), ("turn-3<", 200)]])
