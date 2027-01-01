@@ -133,6 +133,13 @@ if STEP == "tree":
     P = lambda *v: [[a - x, b - y] for a, b in v]
     pts["climb-tree"] = dict(size=[p.shape[1], p.shape[0]], letter=P(((x0 + x1) // 2, (y0 + y1) // 2))[0], letterRadius=int((x1 - x0) / 2) - 8, letterTilt=0, place=[int(x0 - x), int(y0 - y), int(x1 - x), int(y1 - y)], steps=P((590, 716), (238, 572), (576, 524), (238, 398)), top=P((430, 110))[0], base=int(np.where(al.sum(1) > 60)[0].max()), note="steps: tops of the knobs, for hands and feet, from below; place: the whole bare place (x0, y0, x1, y1), room for two or three signs; top: where the crown begins")
 
+if STEP == "branch":
+    for i, disc, r, foot, grip, root in ((1, (600, 295), 60, (354, 268), (408, 386), 347), (2, (593, 316), 62, (449, 290), (313, 422), 398), (3, (619, 316), 49, (408, 299), (408, 407), 396)):
+        f = load(f"branch-{i}-1").astype(np.float32); hue = np.clip((f[..., 0] - f[..., 1]) / 14, 0, 1) * np.clip((f[..., 0] - f[..., 2]) / 14, 0, 1); k = low(hue, 1.5)[..., None]; f = f * (1 - k) + 255 * (f / 255) ** .8 * np.array((1.0, .985, .95)) * k       # bark as light as on the tree
+        yy, xx = np.mgrid[:f.shape[0], :f.shape[1]]; d = np.hypot(xx - disc[0], yy - disc[1]); w = (np.clip((r - d) / 8, 0, 1) * .6)[..., None]; f = f * (1 - w) + (low(f, 9) * .6 + np.array((247, 232, 201)) * .4) * w      # year rings so pale that a letter reads well
+        q = matte(f.clip(0, 255).round().astype(np.uint8)); ys, xs = np.where(q[..., 3] > 8); y = max(0, ys.min() - 8); q = q[y:ys.max() + 9, :xs.max() + 9]; n = f"branch-{i}"; save(n, q)
+        pts[n] = dict(size=[q.shape[1], q.shape[0]], letter=[disc[0], disc[1] - y], letterRadius=r, letterTilt=0, foot=[foot[0], foot[1] - y], grip=[grip[0], grip[1] - y], root=[0, root - y], note="root: middle of the thick end at the left edge, lay it behind the trunk, mirror the picture for the other side; foot: where soles stand; grip: the lower side, where hands hold")
+
 if STEP == "crystal":   # the sign lies on the broad facet; tilt in degrees, clockwise
     for i, letter, r, tilt in ((1, (438, 398), 38, 0), (2, (440, 404), 36, 0), (3, (424, 372), 40, 1), (4, (230, 372), 42, 0), (5, (412, 400), 62, 0)):
         if i == 4: letter, tilt = (507, 380), 23

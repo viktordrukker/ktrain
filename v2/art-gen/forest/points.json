@@ -340,5 +340,80 @@
   "base": 582,
   "other": "crystal-5-lit",
   "note": "letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame"
+ },
+ "branch-1": {
+  "size": [
+   1170,
+   502
+  ],
+  "letter": [
+   600,
+   184
+  ],
+  "letterRadius": 60,
+  "letterTilt": 0,
+  "foot": [
+   354,
+   157
+  ],
+  "grip": [
+   408,
+   275
+  ],
+  "root": [
+   0,
+   236
+  ],
+  "note": "root: middle of the thick end at the left edge, lay it behind the trunk, mirror the picture for the other side; foot: where soles stand; grip: the lower side, where hands hold"
+ },
+ "branch-2": {
+  "size": [
+   1195,
+   467
+  ],
+  "letter": [
+   593,
+   253
+  ],
+  "letterRadius": 62,
+  "letterTilt": 0,
+  "foot": [
+   449,
+   227
+  ],
+  "grip": [
+   313,
+   359
+  ],
+  "root": [
+   0,
+   335
+  ],
+  "note": "root: middle of the thick end at the left edge, lay it behind the trunk, mirror the picture for the other side; foot: where soles stand; grip: the lower side, where hands hold"
+ },
+ "branch-3": {
+  "size": [
+   1184,
+   567
+  ],
+  "letter": [
+   619,
+   247
+  ],
+  "letterRadius": 49,
+  "letterTilt": 0,
+  "foot": [
+   408,
+   230
+  ],
+  "grip": [
+   408,
+   338
+  ],
+  "root": [
+   0,
+   327
+  ],
+  "note": "root: middle of the thick end at the left edge, lay it behind the trunk, mirror the picture for the other side; foot: where soles stand; grip: the lower side, where hands hold"
  }
 }
