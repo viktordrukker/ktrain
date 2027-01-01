@@ -2,8 +2,8 @@
  "format": "mp3, mono, 44100 Hz, 128 kbit/s, -18 LUFS",
  "voices": [
   {
-   "id": "vox-mama",
-   "role": "рассказчица (мама)",
+   "id": "vox-aya",
+   "role": "Айя (девочка 8 лет)",
    "model": "VoxCPM2 (openbmb/VoxCPM2)",
    "license": "Apache-2.0",
    "source": "https://huggingface.co/openbmb/VoxCPM2",
@@ -11,61 +11,61 @@
    "synthetic": true,
    "clips": [
     {
-     "file": "vox-mama/01.mp3",
+     "file": "vox-aya/01.mp3",
      "text": "Привет! Я Айя. Пойдём со мной через лес?",
      "stressed": "Приве́т! Я А́йя. Пойдём со мно́й че́рез ле́с?",
      "kind": "фраза"
     },
     {
-     "file": "vox-mama/02.mp3",
+     "file": "vox-aya/02.mp3",
      "text": "Ой! Грибы уснули. Найди букву К.",
      "stressed": "Ой! Грибы́ усну́ли. Найди́ бу́кву К.",
      "kind": "фраза"
     },
     {
-     "file": "vox-mama/03.mp3",
+     "file": "vox-aya/03.mp3",
      "text": "Ура, получилось! Смотри, они светятся.",
      "stressed": "Ура́, получи́лось! Смотри́, они́ све́тятся.",
      "kind": "фраза"
     },
     {
-     "file": "vox-mama/04.mp3",
+     "file": "vox-aya/04.mp3",
      "text": "Ничего страшного. Попробуем ещё раз вместе.",
      "stressed": "Ничего́ стра́шного. Попро́буем ещё ра́з вме́сте.",
      "kind": "фраза"
     },
     {
-     "file": "vox-mama/05.mp3",
+     "file": "vox-aya/05.mp3",
      "text": "Кот. К, О, Т. Кот!",
      "stressed": "Кот. [к], [о], [т]. Кот!",
      "kind": "слово по звукам"
     },
     {
-     "file": "vox-mama/06.mp3",
+     "file": "vox-aya/06.mp3",
      "text": "к",
      "stressed": "[к]",
      "kind": "звук"
     },
     {
-     "file": "vox-mama/07.mp3",
+     "file": "vox-aya/07.mp3",
      "text": "о",
      "stressed": "[о]",
      "kind": "звук"
     },
     {
-     "file": "vox-mama/08.mp3",
+     "file": "vox-aya/08.mp3",
      "text": "т",
      "stressed": "[т]",
      "kind": "звук"
     },
     {
-     "file": "vox-mama/09.mp3",
+     "file": "vox-aya/09.mp3",
      "text": "м-м-ма",
      "stressed": "[м-м-ма́]",
      "kind": "слог"
     },
     {
-     "file": "vox-mama/10.mp3",
+     "file": "vox-aya/10.mp3",
      "text": "Один, два, три, четыре, пять",
      "stressed": "Оди́н, два, три, четы́ре, пять",
      "kind": "цифры"
@@ -144,8 +144,8 @@
    ]
   },
   {
-   "id": "vox-aya",
-   "role": "Айя (девочка 8 лет)",
+   "id": "vox-mama",
+   "role": "рассказчица (мама)",
    "model": "VoxCPM2 (openbmb/VoxCPM2)",
    "license": "Apache-2.0",
    "source": "https://huggingface.co/openbmb/VoxCPM2",
@@ -153,61 +153,203 @@
    "synthetic": true,
    "clips": [
     {
-     "file": "vox-aya/01.mp3",
+     "file": "vox-mama/01.mp3",
      "text": "Привет! Я Айя. Пойдём со мной через лес?",
      "stressed": "Приве́т! Я А́йя. Пойдём со мно́й че́рез ле́с?",
      "kind": "фраза"
     },
     {
-     "file": "vox-aya/02.mp3",
+     "file": "vox-mama/02.mp3",
      "text": "Ой! Грибы уснули. Найди букву К.",
      "stressed": "Ой! Грибы́ усну́ли. Найди́ бу́кву К.",
      "kind": "фраза"
     },
     {
-     "file": "vox-aya/03.mp3",
+     "file": "vox-mama/03.mp3",
      "text": "Ура, получилось! Смотри, они светятся.",
      "stressed": "Ура́, получи́лось! Смотри́, они́ све́тятся.",
      "kind": "фраза"
     },
     {
-     "file": "vox-aya/04.mp3",
+     "file": "vox-mama/04.mp3",
      "text": "Ничего страшного. Попробуем ещё раз вместе.",
      "stressed": "Ничего́ стра́шного. Попро́буем ещё ра́з вме́сте.",
      "kind": "фраза"
     },
     {
-     "file": "vox-aya/05.mp3",
+     "file": "vox-mama/05.mp3",
      "text": "Кот. К, О, Т. Кот!",
      "stressed": "Кот. [к], [о], [т]. Кот!",
      "kind": "слово по звукам"
     },
     {
-     "file": "vox-aya/06.mp3",
+     "file": "vox-mama/06.mp3",
      "text": "к",
      "stressed": "[к]",
      "kind": "звук"
     },
     {
-     "file": "vox-aya/07.mp3",
+     "file": "vox-mama/07.mp3",
      "text": "о",
      "stressed": "[о]",
      "kind": "звук"
     },
     {
-     "file": "vox-aya/08.mp3",
+     "file": "vox-mama/08.mp3",
      "text": "т",
      "stressed": "[т]",
      "kind": "звук"
     },
     {
-     "file": "vox-aya/09.mp3",
+     "file": "vox-mama/09.mp3",
      "text": "м-м-ма",
      "stressed": "[м-м-ма́]",
      "kind": "слог"
     },
     {
-     "file": "vox-aya/10.mp3",
+     "file": "vox-mama/10.mp3",
+     "text": "Один, два, три, четыре, пять",
+     "stressed": "Оди́н, два, три, четы́ре, пять",
+     "kind": "цифры"
+    }
+   ]
+  },
+  {
+   "id": "esp-aya",
+   "role": "Айя (девочка 8 лет)",
+   "model": "ESpeech-TTS-1 RL-V2 (ESpeech/ESpeech-TTS-1_RL-V2)",
+   "license": "Apache-2.0",
+   "source": "https://huggingface.co/ESpeech/ESpeech-TTS-1_RL-V2",
+   "note": "Образец голоса синтетический, придуман VoxCPM2. Ударения заданы знаком +.",
+   "synthetic": true,
+   "clips": [
+    {
+     "file": "esp-aya/01.mp3",
+     "text": "Привет! Я Айя. Пойдём со мной через лес?",
+     "stressed": "Приве́т! Я А́йя. Пойдём со мно́й че́рез ле́с?",
+     "kind": "фраза"
+    },
+    {
+     "file": "esp-aya/02.mp3",
+     "text": "Ой! Грибы уснули. Найди букву К.",
+     "stressed": "Ой! Грибы́ усну́ли. Найди́ бу́кву К.",
+     "kind": "фраза"
+    },
+    {
+     "file": "esp-aya/03.mp3",
+     "text": "Ура, получилось! Смотри, они светятся.",
+     "stressed": "Ура́, получи́лось! Смотри́, они́ све́тятся.",
+     "kind": "фраза"
+    },
+    {
+     "file": "esp-aya/04.mp3",
+     "text": "Ничего страшного. Попробуем ещё раз вместе.",
+     "stressed": "Ничего́ стра́шного. Попро́буем ещё ра́з вме́сте.",
+     "kind": "фраза"
+    },
+    {
+     "file": "esp-aya/05.mp3",
+     "text": "Кот. К, О, Т. Кот!",
+     "stressed": "Кот. [к], [о], [т]. Кот!",
+     "kind": "слово по звукам"
+    },
+    {
+     "file": "esp-aya/06.mp3",
+     "text": "к",
+     "stressed": "[к]",
+     "kind": "звук"
+    },
+    {
+     "file": "esp-aya/07.mp3",
+     "text": "о",
+     "stressed": "[о]",
+     "kind": "звук"
+    },
+    {
+     "file": "esp-aya/08.mp3",
+     "text": "т",
+     "stressed": "[т]",
+     "kind": "звук"
+    },
+    {
+     "file": "esp-aya/09.mp3",
+     "text": "м-м-ма",
+     "stressed": "[м-м-ма́]",
+     "kind": "слог"
+    },
+    {
+     "file": "esp-aya/10.mp3",
+     "text": "Один, два, три, четыре, пять",
+     "stressed": "Оди́н, два, три, четы́ре, пять",
+     "kind": "цифры"
+    }
+   ]
+  },
+  {
+   "id": "esp-mama",
+   "role": "рассказчица (мама)",
+   "model": "ESpeech-TTS-1 RL-V2 (ESpeech/ESpeech-TTS-1_RL-V2)",
+   "license": "Apache-2.0",
+   "source": "https://huggingface.co/ESpeech/ESpeech-TTS-1_RL-V2",
+   "note": "Образец голоса синтетический, придуман VoxCPM2. Ударения заданы знаком +.",
+   "synthetic": true,
+   "clips": [
+    {
+     "file": "esp-mama/01.mp3",
+     "text": "Привет! Я Айя. Пойдём со мной через лес?",
+     "stressed": "Приве́т! Я А́йя. Пойдём со мно́й че́рез ле́с?",
+     "kind": "фраза"
+    },
+    {
+     "file": "esp-mama/02.mp3",
+     "text": "Ой! Грибы уснули. Найди букву К.",
+     "stressed": "Ой! Грибы́ усну́ли. Найди́ бу́кву К.",
+     "kind": "фраза"
+    },
+    {
+     "file": "esp-mama/03.mp3",
+     "text": "Ура, получилось! Смотри, они светятся.",
+     "stressed": "Ура́, получи́лось! Смотри́, они́ све́тятся.",
+     "kind": "фраза"
+    },
+    {
+     "file": "esp-mama/04.mp3",
+     "text": "Ничего страшного. Попробуем ещё раз вместе.",
+     "stressed": "Ничего́ стра́шного. Попро́буем ещё ра́з вме́сте.",
+     "kind": "фраза"
+    },
+    {
+     "file": "esp-mama/05.mp3",
+     "text": "Кот. К, О, Т. Кот!",
+     "stressed": "Кот. [к], [о], [т]. Кот!",
+     "kind": "слово по звукам"
+    },
+    {
+     "file": "esp-mama/06.mp3",
+     "text": "к",
+     "stressed": "[к]",
+     "kind": "звук"
+    },
+    {
+     "file": "esp-mama/07.mp3",
+     "text": "о",
+     "stressed": "[о]",
+     "kind": "звук"
+    },
+    {
+     "file": "esp-mama/08.mp3",
+     "text": "т",
+     "stressed": "[т]",
+     "kind": "звук"
+    },
+    {
+     "file": "esp-mama/09.mp3",
+     "text": "м-м-ма",
+     "stressed": "[м-м-ма́]",
+     "kind": "слог"
+    },
+    {
+     "file": "esp-mama/10.mp3",
      "text": "Один, два, три, четыре, пять",
      "stressed": "Оди́н, два, три, четы́ре, пять",
      "kind": "цифры"
