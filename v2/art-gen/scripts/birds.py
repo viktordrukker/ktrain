@@ -3,7 +3,7 @@ python birds.py sit <work dir>     -> birds-sit.json for gen.py"""
 import json, os, sys
 from PIL import Image
 from birdpose import draw
-from birdframes import FR
+from birdframes import FIRST, FR, PAINT
 from birdpuppet import puppet
 HERE = os.path.dirname(os.path.abspath(__file__)); FOREST = os.path.join(HERE, "..", "forest")
 WALL = (200, 168, 240); HEXW = "#C8A8F0"
@@ -38,16 +38,16 @@ def fix(W):
     """the chosen resting poses once more: no claws, no shadow on the wall"""
     json.dump([dict(id=f"{b}-sit-31", w=Q, h=Q, seed=31, ref=[f"{W}/raw/{b}-sit-11.png"], prompt="Keep this picture of a young bird exactly as it is: the same pose, size, place, feathers, ink lines and watercolour. Change only this: the toes are soft and rounded, without any claws or nails; the shadow under the feet is gone, the lilac background is one flat even colour everywhere, also around the feet. " + FIX[b]) for b in LOOK], open(f"{W}/birds-fix.json", "w"), indent=1)
 PICK = {"duck": 41, "chick": 41, "goose": 41, "dove": 41}   # the seed of the chosen resting pose
-def frames(W, birds="chick,duck,goose,dove", only="", seed=21):
-    """python birds.py frames <work dir> chick,duck run-1,run-2 21    image 1 the mannequin of the pose, image 2 the resting bird"""
+def frames(W, seed=23):
+    """image 1 the puppet of the pose, image 2 the resting bird; first the frames the game cannot do without"""
     G = os.path.join(W, "birds-in"); J = []
-    for b in birds.split(","):
-        for k, (pose, words) in FR[b].items():
-            if only and k not in only.split(","): continue
-            puppet(W, b, **pose)[0].save(f"{G}/{b}-{k}.png"); eye = "the eye closed" if pose.get("eye", "open") != "open" else "the same big round dark eye with one white glint"; bill = "the bill open only a little, no teeth" if pose.get("open_") else "the bill closed"
-            J.append(dict(id=f"{b}-{k}-{seed}", w=Q, h=Q, seed=int(seed), ref=[f"{G}/{b}-{k}.png", f"{G}/{b}-ref.png"], prompt=LINE + "Image 1 is an unfinished painting of a young bird: the head and the body are already painted and stay exactly as they are, at the same place and the same size. "
-                "The legs, the feet and the open wings are still flat rough shapes, and some places on the neck and breast are empty flat colour. Finish the picture: paint the legs, feet, wings, neck and breast with real soft feathers, fine ink lines and watercolour like in image 2, at exactly the same place, with the same angle and the same length as the rough shapes. Smooth soft joins between head, neck and body. "
-                + f"Image 2 shows the same bird finished, resting: {LOOK[b]}. "
-                + f"Here the bird is {words or "resting, standing calmly on both feet, both wings folded"}; {eye}, {bill}. Exactly two wings and two feet, soft rounded toes without claws. Side view facing right. Gentle calm friendly face." + CUT))
+    for must in (True, False):
+        for b in ("chick", "duck", "goose", "dove"):
+            for k, (pose, words) in FR[b].items():
+                if not PAINT(b, k) or (k in FIRST[b].split()) != must: continue
+                puppet(W, b, **pose)[0].save(f"{G}/{b}-{k}.png"); eye = "the eye closed" if pose.get("eye", "open") != "open" else "the same big round dark eye with one white glint"; bill = "the bill open only a little, no teeth" if pose.get("open_") else "the bill closed"
+                J.append(dict(id=f"{b}-{k}-{seed}", w=Q, h=Q, seed=int(seed), ref=[f"{G}/{b}-{k}.png", f"{G}/{b}-ref.png"], prompt=LINE + "Image 1 is an unfinished painting of a young bird: the head, the body, the legs and the feet are already painted and stay exactly as they are, at the same place and the same size, every foot where it is. "
+                    "Only the open wings are still flat rough shapes, and some places on the neck and breast are empty flat colour. Finish the picture: paint the wings, neck and breast with real soft feathers, fine ink lines and watercolour like in image 2, at exactly the same place, with the same angle and the same length as the rough shapes. Smooth soft joins between head, neck and body. "
+                    f"Image 2 shows the same bird finished, resting: {LOOK[b]}. Here the bird is {words}; {eye}, {bill}. Exactly two wings and two feet, soft rounded toes without claws. Side view facing right. Gentle calm friendly face. The background stays the same bright flat lilac, without any shadow." + CUT))
     json.dump(J, open(f"{W}/birds-frames.json", "w"), indent=1); print(len(J))
 if __name__ == "__main__": {"sit": sit, "fix": fix, "frames": frames}[sys.argv[1]](*sys.argv[2:])
