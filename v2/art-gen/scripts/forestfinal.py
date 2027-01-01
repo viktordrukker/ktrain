@@ -10,6 +10,8 @@ def ring_matte(f, pad=96, **k): return matte(np.hstack([f[:, -pad:], f, f[:, :pa
 def low(a, s=30): return cv2.GaussianBlur(a.astype(np.float32), (0, 0), s)
 EARTH = np.array((56, 42, 37), np.float32)   # the earth gets this one colour at the lower edge, the game can go on with it
 
+FIRE, LIFE = "fire-1", (("flower", "flower-closed-1", "flower-open-1", "-open"), ("lantern", "lantern-dark-1", "lantern-lit-1", "-lit"), ("owl", "owl-closed-1", "owl-open-1", "-open"))
+
 if STEP == "ground":
     GUIDES = "forest-guides"; SRC, TOP, H, N, M = "ground-5", 48, 420, 768, 96; FOOT = 84     # N: width of a cliff painting; M: what is surely the old strip
     def sink(p):  # down to one even dark tone
@@ -103,4 +105,20 @@ if STEP == "near":   # three painted trunks and a branch put together on a ring;
     m = lambda n: matte(load(n), hole=90, loose=True, keep=.0008)
     lay(m("crown-1")[:, :1262], 715 - 1262); lay(torn(m("trunk-3-1"), 1, 1, 3), 2330); lay(torn(m("trunk-2-1"), 1, 1, 2), 1230); t1 = m("trunk-1-1"); t1[:278, :267, 3] = 0; lay(torn(t1, 1, 1, 1), 350)   # the left branch was lost in a painted sunbeam
     layer("near", misty(C.round().astype(np.uint8), .07, (176, 198, 196), 900, 1440, .96))
+
+if STEP == "front":   # dark soft shapes close to the camera
+    for i, grows in enumerate(("bottom", "bottom", "top-left", "top", "bottom", "bottom"), 1):
+        p = matte(load(f"front-{i}-1"), hole=90, loose=True, keep=.004, green=i in (1, 5)).astype(np.float32); a = p[..., 3:] / 255; g = p[..., :3].mean(2, keepdims=True); c = np.array((20, 44, 42)) + (g - 90) * .16 * np.array((.75, 1, .9))
+        h, w = a.shape[:2]; y = np.arange(h)[:, None, None] / h; c = c * (1 - .35 * (y if grows == "bottom" else 1 - y))      # darker where it grows from
+        q = resize(np.dstack([c, a * 255]).clip(0, 255).astype(np.uint8), round(w * 1.5), round(h * 1.5)).astype(np.float32); q[..., :3] *= q[..., 3:] / 255
+        m = 24; side = [0 if "bottom" not in grows and "top" in grows else m, 0 if grows == "bottom" else m, 0 if "left" in grows else m, m]   # no margin at the side it grows from
+        q = cv2.copyMakeBorder(cv2.copyMakeBorder(q, side[0], side[1], side[2], side[3], cv2.BORDER_CONSTANT, value=(0, 0, 0, 0)), m, m, m, m, cv2.BORDER_REPLICATE); q = cv2.GaussianBlur(q, (0, 0), 4.5)[m:-m, m:-m]; q[..., :3] = q[..., :3] / np.maximum(q[..., 3:] / 255, .004)
+        q = q.round().clip(0, 255).astype(np.uint8); al = q[..., 3] > 3; xs = np.where(al.any(0))[0]; ys = np.where(al.any(1))[0]; q = q[0 if "top" in grows else ys[0]:q.shape[0] if grows == "bottom" else ys[-1] + 1, 0 if "left" in grows else xs[0]:xs[-1] + 1]
+        save(f"front-{i}", q, 84); pts[f"front-{i}"] = dict(size=[q.shape[1], q.shape[0]], grows=grows, note="put the side it grows from a little outside the screen")
+
+def base(p): return int(np.where((p[..., 3] > 128).sum(1) > 20)[0].max())
+if STEP == "life":
+    for i in range(1, 6): p = trim(matte(load(f"bush-{i}-1"), hole=60, green=i != 5), 10); save(f"bush-{i}", p); al = np.where(p[-60:, :, 3].max(0) > 128)[0]; pts[f"bush-{i}"] = dict(size=[p.shape[1], p.shape[0]], root=[int(al.mean()), base(p)])
+    for n, a, b, two in LIFE: pa, pb, o = pair(a, b, (n, n + two)); al = np.where(pa[-60:, :, 3].max(0) > 128)[0]; pts[n] = dict(size=[pa.shape[1], pa.shape[0]], root=[int(al.mean()), base(pa)], other=n + two)
+    p = trim(matte(load(FIRE), hole=60), 10); save("fire", p); pts["fire"] = dict(size=[p.shape[1], p.shape[0]], root=[p.shape[1] // 2, base(p)])
 t = json.dumps(pts, indent=1, ensure_ascii=False, default=int); open(PJ, "w").write(t + "\n")
