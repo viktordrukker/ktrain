@@ -36,13 +36,13 @@ class Man:
         if ring: s.dot(x, y, r + 4.5, ring, ink=1.5)
         s.dot(x, y, r, (40, 30, 32)); s.dot(x + r * .22, y - r * .38, r * .34, (255, 253, 248)); s.dot(x - r * .3, y + r * .4, r * .16, (190, 170, 165))
 
-def coat(m, B, col, dark, n=230, size=30, seed=3, line_y=None):
-    """a soft brush of blunt tufts over the body B (chain of circles), lying back; the seam with the face is left to the head patch"""
-    rng = np.random.default_rng(seed); C = curve(B); m.chain(B, col); T = []; c0 = C[len(C) // 2, :2]
-    for _ in range(n * 6):
+def coat(m, B, col, dark, n=420, size=46, seed=3, line_y=None):
+    """a soft brush over the body B (chain of circles): long blunt strokes lying back, light and dark, without hard outlines"""
+    rng = np.random.default_rng(seed); C = curve(B); m.chain(B, dark); T = []; c0 = C[len(C) // 2, :2]
+    for _ in range(n * 8):
         i = rng.integers(len(C)); a = rng.uniform(0, 2 * np.pi); k = np.sqrt(rng.uniform(0, 1)); p = C[i, :2] + C[i, 2] * k * np.array([np.cos(a), np.sin(a)])
-        if line_y and p[1] > line_y(p[0]) or any((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < (size * .52) ** 2 for q in T): continue
+        if line_y and p[1] > line_y(p[0]) or any((p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 < (size * .24) ** 2 for q in T): continue
         T.append(p)
     for p in sorted(T, key=lambda p: p[0] - .25 * p[1]):
-        o = (p - c0) / np.array([1.3, 1.]); o /= np.hypot(*o) + 1e-6; u = .55 * o + np.array([-.75, -.05]); u /= np.hypot(*u); q = p + u * size; t = rng.uniform(.0, 1); c = tuple(int(x * (1 - t * .35) + y * t * .35) for x, y in zip(col, dark))
-        m.chain([(*p, size * .30), (*((p + q) / 2), size * .27), (*q, size * .13)], c, ink=1.3)
+        o = (p - c0) / np.array([1.3, 1.]); o /= np.hypot(*o) + 1e-6; u = .5 * o + np.array([-.8, -.05]) + rng.normal(0, .09, 2); u /= np.hypot(*u); q = p + u * size * rng.uniform(.8, 1.1); t = rng.uniform(0, 1)
+        m.chain([(*p, size * .09), (*((p + q) / 2), size * .085), (*q, size * .05)], tuple(int(x * (1 - t * .5) + y * t * .5) for x, y in zip(col, dark)), ink=.9, smooth=False)
