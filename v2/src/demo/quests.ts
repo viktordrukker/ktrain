@@ -164,7 +164,7 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
       w.cap(0)?.classList.add("glow");
       const go = held();
       w.ask({ kind: "walk" }, "beam");
-      await aya.runTo(B - 70, 190, { y: () => ridge, sway: 0.11, go });
+      await aya.runTo(B - 70, 130, { y: () => ridge, sway: 0.11, go });
       quiet();
       await aya.jump(() => ({ x: B + 60, y: top }), 50);
       // the tree stands close: from bough to bough

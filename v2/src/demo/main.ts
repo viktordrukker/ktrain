@@ -652,6 +652,7 @@ async function level() {
   }
 
   // ---------------------------------------------------------------- the bridge: her own line becomes the way
+  const heads = new Map<number, [Point, Point]>();
   async function drawing(a: number, b: number, via: Point[] = []) {
     const began = s.t;
     let slips = 0;
@@ -801,43 +802,30 @@ async function level() {
     });
     await s.wait(0.5);
     // … and becomes a bridge: plank after plank flies in from both banks, knocks into its place, the light goes out behind it
-    const wood = drawn(120, 64, (g) => {
-      const c = g.createLinearGradient(0, 0, 0, 64);
-      c.addColorStop(0, "#e6bd80");
-      c.addColorStop(1, "#a8713d");
-      g.fillStyle = c;
-      g.strokeStyle = "#5f3d22";
-      g.lineWidth = 5;
-      g.beginPath();
-      g.roundRect(5, 6, 110, 46, 14);
-      g.fill();
-      g.stroke();
-      g.lineWidth = 2;
-      g.strokeStyle = "#8a5b30";
-      for (const y of [20, 34]) g.beginPath(), g.moveTo(18, y), g.bezierCurveTo(46, y - 5, 74, y + 5, 102, y), g.stroke();
-    });
-    const count = Math.round((b - a) / 35);
+    // every board is another one; the second time it comes with its other side to us
+    const count = Math.round((b - a) / 104);
     const step = (to.x - from.x) / count;
-    const planks = Array.from({ length: count }, (_, i) => {
+    const kinds = [1, 3, 4, 5, 6];
+    const M = points as unknown as Record<string, { size: number[]; foot: number[] }>;
+    const planks = await Promise.all(Array.from({ length: count }, async (_, i) => {
       const x = from.x + (i + 0.5) * step;
-      const p = new Sprite(s, wood, x, 0, step * 1.12, 36, 207);
+      const m = M[`plank-${kinds[(i * 2 + (via.length ? 1 : 0)) % kinds.length]}`];
+      const map = await s.tex(F(`plank-${kinds[(i * 2 + (via.length ? 1 : 0)) % kinds.length]}`));
+      const wide = step * 1.05;
+      const p = new Sprite(s, map, x, 0, wide, (wide * m.size[1]) / m.size[0], 207, 1 - m.foot[1] / m.size[1]);
       p.alpha = 0;
-      return { p, x, give: 0, v: 0, in: false };
-    });
-    const rope = Array.from({ length: 2 }, (_, side) => Array.from({ length: count + 1 }, (_, i) => {
-      const post = new Sprite(s, wood, from.x + i * step, 0, 11, 78, side ? 330 : 206, 0);
-      post.alpha = 0;
-      return post;
+      return { p, x, give: 0, v: 0, in: false, flip: Math.floor(i / kinds.length) % 2 ? -1 : 1 };
     }));
+    const DIP = 3;
     s.on((t, dt) => planks.forEach((q, i) => {
       if (!q.in) return;
       // it bends a little under whoever is on it and swings back
       const load = Math.max(0, 1 - Math.abs(aya.x - q.x) / 190) * (Math.abs(aya.y - bridge!(aya.x)) < 30 ? 1 : 0);
       q.v += (-130 * (q.give - load * 13) - 9 * q.v) * dt;
       q.give += q.v * dt;
-      q.p.y = bridge!(q.x) - 15 - q.give + Math.sin(t * 1.3 + i * 0.4) * 1.6;
+      q.p.y = bridge!(q.x) - DIP - q.give + Math.sin(t * 1.3 + i * 0.4) * 1.6;
       const rise = (bridge!(q.x + step / 2) - bridge!(q.x - step / 2)) / step;
-      q.p.place(Math.hypot(1, rise), 1, Math.atan(rise));
+      q.p.place(Math.hypot(1, rise) * q.flip, 1, Math.atan(rise));
     }));
     const put = (i: number) => {
       const q = planks[i];
@@ -846,8 +834,8 @@ async function level() {
         const e = k * k * (3 - 2 * k);
         q.p.alpha = Math.min(1, k * 4);
         q.p.x = lerp(sx, q.x, e);
-        q.p.y = lerp(sy, bridge!(q.x) - 15, e) + Math.sin(Math.PI * k) * 120;
-        q.p.place(1, 1, (1 - e) * 7);
+        q.p.y = lerp(sy, bridge!(q.x) - DIP, e) + Math.sin(Math.PI * k) * 120;
+        q.p.place(q.flip, 1, (1 - e) * 3.2);
       }).then(() => {
         q.p.x = q.x;
         q.in = true;
@@ -860,15 +848,25 @@ async function level() {
     const all: Promise<void>[] = [];
     for (let i = 0; i < count / 2; i++) {
       all.push(put(i), put(count - 1 - i));
-      await s.wait(0.085);
+      await s.wait(0.17);
     }
     await Promise.all(all);
-    // the railing grows out of it
-    rope.forEach((row, side) => row.forEach((p, i) => {
-      if (i % 3) return;
-      p.y = bridge!(p.x) - 18 - side * 12;
-      void s.tween(0.35, (k) => ((p.alpha = 1), p.place(1, k)));
+    // a rope runs from post to post along the bridge, and holds every board
+    const [left, right] = heads.get(a)!;
+    const RAIL = 92;
+    const rail = Array.from({ length: 61 }, (_, i): Point => {
+      const x = lerp(left.x, right.x, i / 60);
+      const k = Math.min(1, i / 7, (60 - i) / 7);
+      const sag = 7 * Math.abs(Math.sin(((x - from.x) / step) * Math.PI));
+      return { x, y: lerp(x < (a + b) / 2 ? left.y : right.y, bridge!(clamp(x, from.x, to.x)) + RAIL - sag, k * k * (3 - 2 * k)) };
+    });
+    const cord = await s.rope(rail, 9, 206.5);
+    const ties = await Promise.all(Array.from({ length: count - 1 }, async (_, i) => {
+      const x = from.x + (i + 1) * step;
+      const top = rail.reduce((m, q) => (Math.abs(q.x - x) < Math.abs(m.x - x) ? q : m));
+      return s.rope([{ x, y: top.y }, { x: x + 1, y: bridge!(x) - 14 }], 6, 206.4);
     }));
+    void s.tween(0.9, cord).then(() => ties.forEach((grow, i) => void s.wait(i * 0.05).then(() => (sfx.step(), s.tween(0.25, grow)))));
     sfx.chime();
     ends.forEach((e) => void s.tween(0.8, (k) => (e.alpha = 0.3 * (1 - k))));
     bridges.push({ a, b, f: bridge });
@@ -1070,6 +1068,21 @@ async function level() {
   const gems = TWO || MORE ? [] : await Promise.all([[5850, 2, 400], [6400, 1, 350], [6900, 3, 450]].map(([x, n, h]) => bells(x, 384, n, h)));
   const lamps = TWO || MORE ? [] : await Promise.all([[14700, 1385, 3], [15070, 1400, 1], [15400, 1390, 2]].map(([x, y, n]) => lamp(x, y, n)));
   const prizes = await Promise.all(TWO ? WORDS.map(([, , id]) => s.tex(`./assets/img/${id}.webp`)) : []);
+  // of the old bridges only the posts are left on the banks
+  if (LEVEL === 1) for (const [j, [a, b]] of [[3900, 4800], [12700, 13800]].entries()) {
+    const M = points as unknown as Record<string, { size: number[]; tie: number[]; base: number }>;
+    const ties = await Promise.all([a - 46, b + 46].map(async (x, i) => {
+      const id = `post-${[1, 3][(i + j) % 2]}`;
+      const m = M[id];
+      const k = (150 + i * 8) / m.base;
+      const y = base(x) - 4;
+      const side = i ? -1 : 1;
+      const q = new Sprite(s, await s.tex(F(id)), x, y, m.size[0] * k, m.size[1] * k, 206.6, 1 - m.base / m.size[1]);
+      q.place(side, 1);
+      return { x: x + (m.tie[0] - m.size[0] / 2) * k * side, y: y + (m.base - m.tie[1]) * k };
+    }));
+    heads.set(a, [ties[0], ties[1]]);
+  }
   // stones in the wide brook that the bridge will lie on
   const hills = [{ x: 13080, y: 640 }, { x: 13470, y: 470 }];
   if (LEVEL === 1) await Promise.all(hills.map(async (q, i) => {

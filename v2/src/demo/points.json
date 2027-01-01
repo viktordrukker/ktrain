@@ -1124,6 +1124,146 @@
   ],
   "note": "cups: middle of each flower, from the first to the last; base: the line of the ground; states on the same canvas: asleep, half open, open and glowing"
  },
+ "plank-1": {
+  "size": [
+   601,
+   180
+  ],
+  "foot": [
+   300,
+   26
+  ],
+  "ropes": [
+   [
+    46,
+    77
+   ],
+   [
+    554,
+    77
+   ]
+  ],
+  "note": "foot: where soles stand; ropes: good places for the ropes that carry the board"
+ },
+ "plank-3": {
+  "size": [
+   589,
+   180
+  ],
+  "foot": [
+   295,
+   26
+  ],
+  "ropes": [
+   [
+    47,
+    75
+   ],
+   [
+    543,
+    75
+   ]
+  ],
+  "note": "foot: where soles stand; ropes: good places for the ropes that carry the board"
+ },
+ "plank-4": {
+  "size": [
+   594,
+   180
+  ],
+  "foot": [
+   297,
+   27
+  ],
+  "ropes": [
+   [
+    46,
+    77
+   ],
+   [
+    548,
+    77
+   ]
+  ],
+  "note": "foot: where soles stand; ropes: good places for the ropes that carry the board"
+ },
+ "plank-5": {
+  "size": [
+   579,
+   180
+  ],
+  "foot": [
+   290,
+   27
+  ],
+  "ropes": [
+   [
+    46,
+    76
+   ],
+   [
+    535,
+    76
+   ]
+  ],
+  "note": "foot: where soles stand; ropes: good places for the ropes that carry the board"
+ },
+ "plank-6": {
+  "size": [
+   605,
+   180
+  ],
+  "foot": [
+   302,
+   27
+  ],
+  "ropes": [
+   [
+    46,
+    78
+   ],
+   [
+    558,
+    78
+   ]
+  ],
+  "note": "foot: where soles stand; ropes: good places for the ropes that carry the board"
+ },
+ "post-1": {
+  "size": [
+   286,
+   826
+  ],
+  "tie": [
+   141,
+   184
+  ],
+  "base": 797,
+  "grows": "bottom",
+  "note": "tie: where the rope of the railing is tied; base: the line of the ground"
+ },
+ "post-3": {
+  "size": [
+   227,
+   801
+  ],
+  "tie": [
+   117,
+   225
+  ],
+  "base": 765,
+  "grows": "bottom",
+  "note": "tie: where the rope of the railing is tied; base: the line of the ground"
+ },
+ "rope-1": {
+  "size": [
+   1024,
+   57
+  ],
+  "loops": true,
+  "middle": 28,
+  "note": "no seam from the right end to the left end: repeat it along the length, do not stretch it"
+ },
  "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
  "crane": {
   "size": [
@@ -3351,40 +3491,91 @@
    ],
    "ground": 241,
    "water": 8
+  },
+  "nut-1": {
+   "size": [
+    210,
+    300
+   ],
+   "ground": 292
+  },
+  "nut-4": {
+   "size": [
+    296,
+    289
+   ],
+   "ground": 280
   }
  },
  "rain": {
   "mushroom-roof": {
    "size": [
     860,
-    722
+    721
    ],
    "ground": 712,
    "under": [
-    429,
-    377
+    430,
+    374
    ]
   },
   "drop-1": {
    "size": [
-    102,
+    95,
     150
    ],
    "ground": 141
   },
   "drop-2": {
    "size": [
-    101,
+    93,
     150
    ],
    "ground": 144
   },
   "drop-3": {
    "size": [
-    91,
-    132
+    84,
+    131
    ],
    "ground": 122
+  },
+  "leaf-slide": {
+   "size": [
+    896,
+    548
+   ],
+   "ground": 537,
+   "slide": [
+    [
+     60,
+     80
+    ],
+    [
+     227,
+     98
+    ],
+    [
+     355,
+     151
+    ],
+    [
+     475,
+     226
+    ],
+    [
+     625,
+     324
+    ],
+    [
+     760,
+     384
+    ],
+    [
+     870,
+     410
+    ]
+   ]
   }
  },
  "beside": {

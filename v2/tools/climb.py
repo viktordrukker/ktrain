@@ -65,7 +65,7 @@ for d, new in (("back", "away"), ("over", "over")):
         x = round(((510 if name == "over-4" else p["body"][0]) + dx) / W, 4)
         out[n] = {"knot": [-3, -3], "body": [x, 0.5], "foot": [x, round(p.get("edge", p["foot"][1]) / h, 4)], "k": round(1100 / h, 4)}
 # turning round, braking and starting: clean changes of paintings, as in a film; the end of the scarf is behind her back while she turns
-for d in ("run", "turn"):
+for d in ("run", "turn", "beam"):
     for name, p in json.load(open(f"{B}/{d}/points.json")).items():
         if d == "run" and name not in ("start", "stop"): continue
         a = np.array(Image.open(f"{B}/{d}/{name}.webp").convert("RGBA")); a[a[..., 3] == 0] = 0

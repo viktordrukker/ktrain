@@ -232,6 +232,35 @@ export class Stage {
     this.gl.compile(this.scene, this.cam);
     shown.forEach((o) => (o.visible = false));
   }
+  /** A painted rope laid along points; the answer lets it grow from its beginning to its end. */
+  async rope(way: { x: number; y: number }[], thick: number, order: number) {
+    const map = await this.tex("./assets/forest/rope-1.webp", "repeat");
+    const im = map.image as HTMLImageElement;
+    const turn = (thick * im.width) / im.height;
+    const at: number[] = [];
+    const uv: number[] = [];
+    const ix: number[] = [];
+    let gone = 0;
+    way.forEach((p, i) => {
+      const [a, b] = [way[Math.max(0, i - 1)], way[Math.min(way.length - 1, i + 1)]];
+      const l = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+      const [nx, ny] = [(-(b.y - a.y) / l) * thick * 0.5, ((b.x - a.x) / l) * thick * 0.5];
+      if (i) gone += Math.hypot(p.x - way[i - 1].x, p.y - way[i - 1].y);
+      at.push(p.x + nx, p.y + ny, 0, p.x - nx, p.y - ny, 0);
+      uv.push(gone / turn, 1, gone / turn, 0);
+      if (i) ix.push(i * 2 - 2, i * 2 - 1, i * 2, i * 2, i * 2 - 1, i * 2 + 1);
+    });
+    const g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(at, 3));
+    g.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
+    g.setIndex(ix);
+    g.setDrawRange(0, 0);
+    const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, side: THREE.DoubleSide }));
+    m.renderOrder = order;
+    m.frustumCulled = false;
+    this.scene.add(m);
+    return (k: number) => g.setDrawRange(0, Math.ceil((way.length - 1) * k) * 6);
+  }
   light(x: number, y: number, size: number, order: number, color = 0xffc95a) {
     const s = new Sprite(this, GLOW, x, y, size, size, order, 0.5, true);
     s.mesh.material.color.set(color);
@@ -354,12 +383,11 @@ export class Stage {
 const HOP = ["stand", "blink", "look", "crouch", "push", "rise", "top", "fall", "land", "both", "up", "joy"] as const;
 type Pose = (typeof HOP)[number];
 const hop = (p: Pose) => `./assets/hop/sky/${String(HOP.indexOf(p) + 1).padStart(2, "0")}.webp`;
-const run = (d: string, i: number) => `./assets/run/sky/${d}-0${i}.webp`;
 const TALL = 285;
 const G = 1500;
 
 /** slow careful steps, for a log over the water */
-const UP = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => run("up", i));
+const UP = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `./assets/climb/sky/beam-${i}.webp`);
 /** the run: she lands, sinks, pushes off from her toes and flies, twice; the flight is in the paintings. One painting is 30 units of the way, so the foot stays where it stands */
 const GO = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `./assets/climb/sky/go-${i}.webp`);
 const STRIDE = 242;
@@ -378,8 +406,6 @@ const HOLDS = 94;
 const REACHES = 283;
 /** from the soles to the hands over her head, in heights of her */
 const ARM = 1.14;
-/** the body rises a little in the middle of a step */
-const rise = (phase: number) => 9 * Math.max(0, 1 - Math.abs((phase % 4) - 3.5));
 export class Aya {
   x = 0;
   y = 0;
@@ -471,7 +497,7 @@ export class Aya {
     this.side = x > from ? 1 : -1;
     this.ride = null;
     this.busy = true;
-    const stride = beam ? TALL * 1.2 : STRIDE;
+    const stride = beam ? 118 : STRIDE;
     // she starts with the push
     const first = beam ? 0 : 2;
     let went = 0;
@@ -501,10 +527,10 @@ export class Aya {
         const i = Math.floor(phase);
         this.fig.round(beam ? UP : GO, phase);
         if (i !== last) {
-          if (i % 4 === (beam ? 1 : 0)) sfx.step();
+          if (i % 4 === 0) sfx.step();
           last = i;
         }
-        this.y = y + (beam ? rise(phase) : 0);
+        this.y = y;
         this.lean = (beam ? beam.sway * Math.sin(went / 21) : 0);
         this.squash = 1;
         if (went < way) return;
