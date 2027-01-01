@@ -1,0 +1,1 @@
+{"dir": ["public/assets/forest/snail"], "grid": [36, 30], "joints": [], "pairs": ["crawl-1>crawl-2", "crawl-2>crawl-3", "crawl-3>crawl-1"]}

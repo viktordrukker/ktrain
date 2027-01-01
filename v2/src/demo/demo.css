@@ -16,9 +16,17 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; t
 @keyframes no { 25% { transform: translateX(-1vmin); } 75% { transform: translateX(1vmin); } }
 .home { position: fixed; left: 2vmin; top: 2vmin; width: 8vmin; height: 8vmin; border: 0; border-radius: 2.4vmin; background: #fffaf0cc; display: grid; place-items: center; }
 .home svg { width: 60%; }
-/* a story is told from above, it covers nobody */
-.say { position: fixed; left: 50%; top: 4vmin; transform: translate(-50%, -20%) scale(0.95); max-width: 64vw; padding: 1.6vmin 3vmin; border-radius: 3.4vmin; background: #fffaf0f2; color: #4b3b62; font-size: 3.3vmin; line-height: 1.25; text-align: center; box-shadow: 0 0.6vmin 2vmin #0003; opacity: 0; transition: opacity 0.25s, transform 0.3s cubic-bezier(0.2, 1.5, 0.5, 1); pointer-events: none; }
-.say.on { opacity: 1; transform: translate(-50%, 0); }
+/* the sister in the upper corner, her words beside her: they cover nobody */
+/* down to the shoulders, and there the picture melts into the wood */
+.sister { position: fixed; right: 0; top: 0; width: 24vmin; height: 17.5vmin; overflow: hidden; -webkit-mask-image: linear-gradient(#000 70%, #0000 99%); mask-image: linear-gradient(#000 70%, #0000 99%); padding: 0; border: 0; background: none; z-index: 5; transform-origin: 100% 0; transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.5, 1), opacity 0.6s; animation: breath 4.2s ease-in-out infinite; }
+.sister img { position: absolute; right: 0; top: 0; width: 100%; max-width: none; height: auto; opacity: 0; transition: opacity 0.16s; pointer-events: none; }
+.sister img.on { opacity: 1; }
+.sister.talks { transform: scale(1.22); }
+.sister.away { opacity: 0; pointer-events: none; }
+@keyframes breath { 50% { translate: 0 0.4vmin; } }
+.say { position: fixed; right: 29vmin; top: 6vmin; transform: translateX(3vmin) scale(0.95); max-width: min(52vw, 80vmin); padding: 1.8vmin 3.2vmin; border-radius: 3.4vmin; background: #fffaf0f2; color: #4b3b62; font-size: 3.5vmin; line-height: 1.25; text-align: center; box-shadow: 0 0.6vmin 2vmin #0003; opacity: 0; transform-origin: 100% 50%; transition: opacity 0.25s, transform 0.3s cubic-bezier(0.2, 1.5, 0.5, 1); pointer-events: none; }
+.say.on { opacity: 1; transform: none; }
+.say::after { content: ""; position: absolute; right: -2vmin; top: 50%; margin-top: -1.4vmin; border: 1.4vmin solid #0000; border-left-color: #fffaf0f2; border-right: 0; border-left-width: 2.2vmin; }
 .pad { position: fixed; bottom: 4vmin; width: 15vmin; height: 15vmin; border: 0; border-radius: 50%; background: #fffaf0bb; display: grid; place-items: center; transition: opacity 0.3s, transform 0.1s; }
 .pad svg { width: 54%; }
 .pad.l { left: 4vmin; }

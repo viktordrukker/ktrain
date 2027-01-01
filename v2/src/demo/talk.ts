@@ -59,6 +59,50 @@ export const fact = () => {
   return order.pop()!;
 };
 
+/**
+ * The elder sister is always with the girl: in the corner over the wood, knitting a scarf like Aya's. She looks at the picture, shows with her hand
+ * when something is to be done, is glad when it is done, and a tap on her is a question.
+ */
+type Mood = "1-calm" | "2-hint" | "3-smile" | "4-blink";
+const GLAD = new Set(["thanks", "trace2", "chord2", "spin2", "paint2", "overit", "saved", "safe", "home", "hands2"]);
+const sis = document.createElement("button");
+sis.className = "sister";
+sis.setAttribute("aria-label", "Сестра подскажет");
+const faces = new Map((["1-calm", "2-hint", "3-smile", "4-blink"] as Mood[]).map((m) => {
+  const i = new Image();
+  i.src = `./assets/mama/${m}.webp`;
+  i.alt = "";
+  i.draggable = false;
+  sis.append(i);
+  return [m, i] as const;
+}));
+let mood: Mood = "1-calm";
+let until = 0;
+const face = (m: Mood) => faces.forEach((i, k) => i.classList.toggle("on", k === m));
+export const sister = {
+  show(ask: () => void) {
+    face(mood);
+    document.body.append(sis);
+    sis.addEventListener("click", (e) => (e.stopPropagation(), ask()));
+    // she does not take the finger away from the game
+    sis.addEventListener("pointerdown", (e) => e.stopPropagation());
+    const blink = () => {
+      if (mood === "1-calm") face("4-blink"), window.setTimeout(() => face(mood), 130);
+      window.setTimeout(blink, 2400 + Math.random() * 3200);
+    };
+    window.setTimeout(blink, 2000);
+  },
+  mood(m: Mood, sec: number) {
+    mood = m;
+    face(m);
+    const mine = (until = performance.now() + sec * 1000);
+    window.setTimeout(() => mine === until && ((mood = "1-calm"), face(mood)), sec * 1000);
+  },
+  glad: (sec = 2.4) => sister.mood("3-smile", sec),
+  /** she is there herself: the picture in the corner goes */
+  away: () => sis.classList.add("away"),
+};
+
 let now: AudioBufferSourceNode | null = null;
 const box = document.createElement("div");
 box.className = "say";
@@ -82,5 +126,7 @@ export async function speak(id: string) {
   if (!box.isConnected) document.body.append(box);
   box.textContent = LINES[id];
   box.classList.add("on");
-  timer = window.setTimeout(() => box.classList.remove("on"), long * 1000);
+  sis.classList.add("talks");
+  sister.mood(GLAD.has(id) ? "3-smile" : /^f\d/.test(id) ? "1-calm" : "2-hint", long);
+  timer = window.setTimeout(() => (box.classList.remove("on"), sis.classList.remove("talks")), long * 1000);
 }

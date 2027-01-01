@@ -1,7 +1,9 @@
+import points from "./points.json";
 /**
  * Scenes "in breadth": every one asks the hand (or the head) for a movement the others do not. Nobody hurries her, nothing can be lost:
  * what is done stays done, what went wrong is simply tried again. Things are the painted ones of the game.
  */
+import { sister } from "./talk";
 import * as THREE from "three";
 import { Aya, Sprite, Stage, clamp, lerp } from "./engine";
 import { Pal, actor } from "./life";
@@ -17,6 +19,8 @@ export const WALKS: Record<number, SceneKind[]> = {
   5: ["over", "erase", "paint", "maze", "knock"],
 };
 export interface Geo { kind: SceneKind; x0: number; H: number; H1: number; near: number; far: number; end: number; bed: "ground" | "water" | "drop"; plan?: Plan }
+/** left edge of the painted glade: its door stands 740 from where the scene begins */
+export const glade = (x0: number) => x0 + 740 - 984;
 export function geo(kind: SceneKind, x0: number, H: number): Geo {
   if (isQuest(kind)) return questGeo(kind, x0, H);
   const flat = (w: number): Geo => ({ kind, x0, H, H1: H, near: x0 + w, far: x0 + w, end: x0 + w, bed: "ground" });
@@ -850,32 +854,34 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
 
     // ---------------------------------------------------------------- pen or mouse: fill a wing with colour
     case "paint": {
-      const im = (await s.tex("./assets/img/1f98b.webp")).image as HTMLImageElement;
+      // painted white, with a mask that knows its four wings
       const N = 448;
-      const cv = Object.assign(document.createElement("canvas"), { width: N, height: N });
-      const c = cv.getContext("2d", { willReadFrequently: true })!;
-      c.drawImage(im, 0, 0, N, N);
-      const src = c.getImageData(0, 0, N, N);
-      const px = new Uint8ClampedArray(src.data);
-      for (let i = 0; i < px.length; i += 4) {
-        // the pattern stays, the colour waits
-        const l = 0.3 * px[i] + 0.59 * px[i + 1] + 0.11 * px[i + 2];
-        px[i] = px[i + 1] = px[i + 2] = l < 70 ? l : Math.min(255, 130 + l * 0.62);
-      }
-      const now = new ImageData(new Uint8ClampedArray(px), N, N);
-      c.putImageData(now, 0, 0);
+      const read = async (id: string) => {
+        const k = Object.assign(document.createElement("canvas"), { width: N, height: N });
+        const q = k.getContext("2d", { willReadFrequently: true })!;
+        q.imageSmoothingEnabled = !id.startsWith("mask");
+        q.drawImage((await s.tex(`./assets/forest/butterfly-big/${id}.webp`)).image as HTMLImageElement, 0, 0, N, N);
+        return [k, q, q.getImageData(0, 0, N, N)] as const;
+      };
+      const wings = (d: ImageData) => Int8Array.from({ length: N * N }, (_, i) => {
+        const [r, g2, bl, al] = [d.data[i * 4] > 127, d.data[i * 4 + 1] > 127, d.data[i * 4 + 2] > 127, d.data[i * 4 + 3] > 127];
+        return !al ? -1 : r && g2 ? 3 : r ? 0 : g2 ? 1 : bl ? 2 : -1;
+      });
+      const [cv, c, now] = await read("blank-open");
+      const which = wings((await read("mask-open"))[2]);
+      const px = new Uint8ClampedArray(now.data);
+      const others = await Promise.all(["half", "shut"].map(async (m) => ({ pic: await read(`blank-${m}`), which: wings((await read(`mask-${m}`))[2]) })));
       const map = new THREE.CanvasTexture(cv);
       map.colorSpace = THREE.SRGBColorSpace;
       const C = { x: x0 + 640, y: H + 420 };
-      const S = 620;
+      const S = 690;
       const fly = new Sprite(s, map, C.x, C.y, S, S, 300, 0.5);
       // four flowers for four wings, and every choice is right
-      const pots = await Promise.all([["1f337", 190, "#f0566a"], ["1f33b", 330, "#ffc531"], ["1fabb", 960, "#8f7be0"], ["1f33c", 1110, "#6ec3f2"]].map(async ([id, d, col]) => ({ sp: await pic(id as string, x0 + (d as number), H - 6, 230, 302, 0.03), col: new THREE.Color(col as string).convertLinearToSRGB() })));
+      const pots = await Promise.all([["1f337", 175, "#f0566a"], ["1f33b", 305, "#ffc531"], ["1fabb", 975, "#8f7be0"], ["1f33c", 1115, "#6ec3f2"]].map(async ([id, d, col]) => ({ sp: await pic(id as string, x0 + (d as number), H - 6, 230, 302, 0.03), col: new THREE.Color(col as string).convertLinearToSRGB() })));
       const cells = new Set<number>();
-      for (let y = 8; y < N; y += 16) for (let x = 8; x < N; x += 16) if (src.data[(y * N + x) * 4 + 3] > 200 && px[(y * N + x) * 4] > 120) cells.add((y >> 4) * 28 + (x >> 4));
+      for (let y = 8; y < N; y += 16) for (let x = 8; x < N; x += 16) if (which[y * N + x] >= 0) cells.add((y >> 4) * 28 + (x >> 4));
       const all = cells.size;
-      // a wing is a quarter of the picture
-      const wing = (px: number, py: number) => (px < N / 2 ? 0 : 1) + (py < N * 0.497 ? 0 : 2);
+      const wing = (x: number, y: number) => (x < 0 || y < 0 || x >= N || y >= N ? -1 : which[(y | 0) * N + (x | 0)]);
       const ofWing = (c: number) => wing((c % 28) * 16 + 8, ((c / 28) | 0) * 16 + 8);
       const sizes = [0, 1, 2, 3].map((n) => [...cells].filter((c) => ofWing(c) === n).length);
       return { stage: [x0 + 640, H - 200], edge: x0 + 90, play: async () => {
@@ -888,17 +894,19 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         w.ask({ kind: "scrub", at: { x: C.x - 160, y: C.y + 130 }, r: S * 0.2 }, "paint");
         const done = [false, false, false, false];
         const used = new Set<number>();
+        const tint: THREE.Color[] = [];
         const dab = (p: Point, only: number, r = 38) => {
+          if (only < 0) return;
           const [cx, cy] = [((p.x - C.x) / S + 0.5) * N, (0.5 - (p.y - C.y) / S) * N];
           const [ax, ay, bx, by] = [Math.max(0, cx - r) | 0, Math.max(0, cy - r) | 0, Math.min(N - 1, cx + r) | 0, Math.min(N - 1, cy + r) | 0];
           if (bx <= ax || by <= ay) return;
           for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) {
             const d = Math.hypot(x - cx, y - cy) / r;
             const i = (y * N + x) * 4;
-            if (d > 1 || px[i] < 75 || wing(x, y) !== only) continue;
+            if (d > 1 || wing(x, y) !== only) continue;
             const a = Math.min(1, (1 - d) * 2.4);
-            const l = px[i] / 235;
-            for (const [j, v] of [col.r, col.g, col.b].entries()) now.data[i + j] = lerp(now.data[i + j], Math.min(255, v * 255 * l + (l > 1 ? 24 : 0)), a);
+            const l = px[i] / 240;
+            for (const [j, v] of [col.r, col.g, col.b].entries()) now.data[i + j] = lerp(now.data[i + j], Math.min(255, v * 255 * l), a);
             if (d < 0.9) cells.delete((y >> 4) * 28 + (x >> 4));
           }
           c.putImageData(now, 0, 0, ax, ay, bx - ax + 1, by - ay + 1);
@@ -906,19 +914,24 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         };
         await new Promise<void>((ok) => {
           let last: Point | null = null;
-          let mine = 0;
+          let mine = -1;
+          let picked = false;
           const at = (p: Point) => wing(((p.x - C.x) / S + 0.5) * N, (0.5 - (p.y - C.y) / S) * N);
           const take = (i: number) => ((pot = i), (col = pots[i].col), s.burst(pots[i].sp.x, H + 190, 10, 180));
           // the whole wing takes the colour when most of it is done: it is not about patience
           const check = () => {
             const left = [...cells].filter((c) => ofWing(c) === mine);
+            if (mine < 0) return;
+            tint[mine] = col;
             if (done[mine] || left.length > sizes[mine] * 0.3) return;
             done[mine] = true;
             used.add(pot);
             for (const q of left) dab({ x: C.x + (((q % 28) * 16 + 8) / N - 0.5) * S, y: C.y - (((q / 28) | 0) * 16 + 8 - N / 2) / N * S }, mine, 30);
             sfx.note(done.filter(Boolean).length);
             s.burst(C.x + (mine % 2 ? 150 : -150), C.y + (mine < 2 ? 130 : -130), 18, 260);
-            last = null;
+            // the same stroke may go on into the next wing
+            mine = -1;
+            picked = false;
             if (done.every(Boolean)) return ok();
             const next = pots.findIndex((_, i) => !used.has(i));
             if (next >= 0) take(next);
@@ -926,17 +939,23 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
             w.ask({ kind: "scrub", at: { x: C.x + (w0 % 2 ? 160 : -160), y: C.y + (w0 < 2 ? 130 : -120) }, r: S * 0.2 }, "paint");
           };
           io.down = (p) => {
-            const i = pots.findIndex((q) => Math.abs(p.x - q.sp.x) < 75 && p.y < H + 250 && p.y > H - 40);
-            if (i >= 0) return take(i), sfx.pop(), true;
+            const i = at(p) >= 0 ? -1 : pots.findIndex((q) => Math.abs(p.x - q.sp.x) < 75 && p.y < H + 250 && p.y > H - 40);
+            if (i >= 0) return take(i), (picked = true), sfx.pop(), true;
             if (far(p, C) > S * 0.85) return false;
             last = p;
+            // a finished wing keeps its colour, unless she has taken another one on purpose
             mine = at(p);
+            if (mine >= 0 && done[mine] && !picked) mine = -1;
             dab(p, mine);
             check();
             return true;
           };
           io.move = (p, e) => {
             if (!last || (e.pointerType === "mouse" && !e.buttons)) return;
+            if (mine < 0) {
+              const on = at(p);
+              if (on >= 0 && !done[on]) mine = on;
+            }
             const n = Math.ceil(far(p, last) / 24);
             for (let i = 1; i <= n; i++) dab({ x: lerp(last.x, p.x, i / n), y: lerp(last.y, p.y, i / n) }, mine);
             if (Math.random() < 0.12) sfx.draw(1 - cells.size / all);
@@ -950,15 +969,30 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         sfx.done();
         s.burst(C.x, C.y, 40, 480);
         w.say("paint2");
+        // the other two positions of its wings get the same colours
+        const maps = [map, ...others.map(({ pic: [k, q, d], which: m }) => {
+          for (let i = 0; i < N * N; i++) if (m[i] >= 0) {
+            const l = d.data[i * 4] / 240;
+            const v = tint[m[i]];
+            d.data[i * 4] = v.r * 255 * l, d.data[i * 4 + 1] = v.g * 255 * l, d.data[i * 4 + 2] = v.b * 255 * l;
+          }
+          q.putImageData(d, 0, 0);
+          const x = new THREE.CanvasTexture(k);
+          x.colorSpace = THREE.SRGBColorSpace;
+          return x;
+        })];
+        const beat = (t: number) => void (fly.mesh.material.map = maps[[0, 1, 2, 1][Math.floor(t * 13) % 4]]);
         // alive: it beats its wings, shrinks to its own size and goes with her
         void s.tween(2.4, (k) => {
           Object.assign(fly, { x: lerp(C.x, aya.x + 190, soft(k)), y: lerp(C.y, aya.y + 400, soft(k)) + Math.sin(k * 9) * 60 });
           const z = lerp(1, 0.22, soft(k));
-          fly.place(z * (0.35 + 0.65 * Math.abs(Math.sin(k * 26))), z, 0.2 * Math.sin(k * 8));
+          beat(k * 2.4);
+          fly.place(z, z, 0.2 * Math.sin(k * 8));
         }).then(() => s.on((t, dt) => {
           fly.x = lerp(fly.x, aya.x + 190 * aya.side + Math.sin(t * 1.1) * 60, 1 - Math.exp(-dt * 2));
           fly.y = lerp(fly.y, aya.y + 400 + Math.sin(t * 1.9) * 40, 1 - Math.exp(-dt * 2));
-          fly.place(0.22 * (0.3 + 0.7 * Math.abs(Math.sin(t * 9))), 0.22, 0.15 * Math.sin(t * 2));
+          beat(t);
+          fly.place(0.22, 0.22, 0.15 * Math.sin(t * 2));
         }));
         w.party(0, 2);
       } };
@@ -1025,45 +1059,72 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
 
     // ---------------------------------------------------------------- mouse: knock twice; home
     case "knock": {
-      const X = x0 + 720;
-      const house = await pic("1f3e1", X, H - 10, 760, 200.5, 0.135);
-      // the door of the painted house
-      const door = { x: X - 5, y: H + 145 };
-      const call = s.light(door.x, door.y, 420, 201);
-      call.alpha = 0;
-      const shine = s.light(X, H + 300, 1300, 199);
-      shine.alpha = 0;
-      const mt = await s.tex("./assets/mama/3-smile.webp");
-      const mama = new Sprite(s, mt, X + 420, H - 70, 290, 357, 195, 0);
-      mama.alpha = 0;
-      const tea = await Promise.all([pic("1fad6", x0 + 260, H, 150, 297), pic("1f370", x0 + 420, H, 130, 297)]);
-      tea.forEach((q) => (q.alpha = 0));
-      return { stage: [x0 + 560, H - 225], edge: x0 + 110, play: async () => {
+            const M = (points as unknown as { home: Record<string, { size: number[]; top: number; door: number[]; step: number[] }> }).home["home-1"];
+      // one picture: the forest turf under her feet, the glade going back from it, the house in its depth;
+      // it continues the strip of the ground, so its soles' line is the one of the strip
+      const line = M.top + 84;
+      const X = glade(x0) + M.size[0] / 2;
+      const spot = (px: number, py: number): Point => ({ x: glade(x0) + px, y: H + line - py });
+      const [shut, open] = await Promise.all(["home-1", "home-1-open"].map(async (id, i) => {
+        const q = new Sprite(s, await s.tex(`./assets/forest/home/${id}.webp`), X, H, M.size[0], M.size[1], 200 + i * 0.1, 1 - line / M.size[1]);
+        q.place();
+        return q;
+      }));
+      open.alpha = 0;
+      const door = spot((M.door[0] + M.door[2]) / 2, (M.door[1] + M.door[3]) / 2);
+      const call = s.light(door.x, door.y, 420, 202);
+      const shine = s.light(door.x, door.y, 1100, 202.1);
+      call.alpha = shine.alpha = 0;
+      const S = (points as unknown as { sister: { tall: number; stride: number[] } }).sister;
+      const steps = Array.from({ length: 8 }, (_, i) => `walk-${i + 1}`);
+      const TALL = 400;
+      const sis = await actor(s, "sister", ["stand", ...steps], door.x, H, (TALL * 880) / S.tall / 1.5, 203);
+      sis.alpha = 0;
+      return { stage: [Math.min(x0 + 640, glade(x0) + M.size[0] - s.vw / 2), H - 200], edge: x0 + 110, play: async () => {
         w.ask({ kind: "click", at: door }, "knock");
         const beat = s.on((t) => ((call.alpha = 0.55 + 0.3 * Math.sin(t * 3.2)), call.place(1 + 0.06 * Math.sin(t * 3.2), 1.3 + 0.06 * Math.sin(t * 3.2))));
         await new Promise<void>((ok) => {
           io.down = (p) => {
-            if (Math.abs(p.x - door.x) > 190 || p.y > H + 420) return false;
-            sfx.plank();
+            if (Math.abs(p.x - door.x) > 190 || Math.abs(p.y - door.y) > 260) return false;
             s.burst(p.x, p.y, 8, 160);
             ok();
             return true;
           };
         });
         beat();
-        void s.tween(0.5, (k) => (call.alpha = 0.6 * (1 - k)));
         quiet();
-        await s.wait(0.5);
+        w.free(false);
+        sfx.plank();
+        void s.tween(0.5, (e) => (call.alpha = 0.6 * (1 - e)));
+        // the door opens, and the light of the house falls on the path
+        await s.tween(0.7, (e) => ((open.alpha = soft(e)), (shine.alpha = 0.5 * e), (s.dusk = 0.16 * e)));
         sfx.chime();
-        void s.tween(1.4, (k) => ((shine.alpha = 0.55 * k), (s.dusk = 0.22 * k)));
-        await s.tween(1.1, (k) => ((mama.alpha = Math.min(1, k * 2)), (mama.y = H - 300 + soft(k) * 262), mama.place()));
+        // out of the door, down the path, nearer and nearer: she grows as she comes
+        const from = spot(M.step[0], M.step[1] - 8);
+        const to = { x: aya.x + 330, y: H - 4 };
+        const way = Math.hypot(to.x - from.x, to.y - from.y);
+        const small = (M.door[3] - M.door[1]) * 0.9 / TALL;
+        sister.away();
+        let phase = 0;
+        let was = 0;
+        await s.tween(way / 92, (e) => {
+          const z = lerp(small, 1, Math.min(1, e * 1.5));
+          Object.assign(sis, { x: lerp(from.x, to.x, e), y: lerp(from.y, to.y, Math.min(1, e * 1.5)) });
+          // her feet stay where she has put them
+          phase += ((e - was) * way) / ((S.stride[0] / S.tall) * TALL * z / 8);
+          was = e;
+          sis.alpha = Math.min(1, e * 14);
+          if (e > 0.55) sis.mesh.renderOrder = 295;
+          sis.round(steps, phase);
+          sis.place(-z, z);
+        });
+        sis.show("stand", 0.25);
         w.say("home");
         sfx.lullaby();
-        tea.forEach((q, i) => void s.wait(0.6 + i * 0.5).then(() => s.tween(0.5, (k) => ((q.alpha = k), q.place(0.5 + 0.5 * k, 0.5 + 0.5 * k)))));
-        s.on((t) => mama.place(1, 1 + 0.008 * Math.sin(t * 2), 0.012 * Math.sin(t * 1.1)));
-        await s.wait(1);
+        s.on((t) => sis.place(-1, 1 + 0.006 * Math.sin(t * 2), 0.006 * Math.sin(t * 1.1)));
+        await s.wait(0.8);
         w.party(0, 1, 2, 3);
-        await s.wait(4);
+        await s.wait(5);
       } };
     }
   }

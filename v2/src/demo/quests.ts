@@ -44,6 +44,8 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
   const tree = async (x: number, order = 199) => {
     const t = await F("tree-1");
     new Sprite(s, t, x, H - 34, 1090, 1220, order, 0);
+    // the picture ends above the boughs, the trunk does not: when we look up, it goes on
+    new Sprite(s, t, x, H - 34 + 2438, 1090, 1220, order - 0.1, 0).place(1, -1);
     return (px: number, py: number): Point => ({ x: x - 545 + px, y: H - 34 + 960 - py });
   };
   /** letters that lie on something already painted */
@@ -118,9 +120,9 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
     await stand("stone-1", A, H - 10, 328, 204);
     await stand("stone-2", B, H - 10, 328, 204);
     // the trunk lies on both stones
-    const m = M["log-4"];
+    const m = M["log-bridge"];
     const k = 820 / m.size[0];
-    const beam = new Sprite(s, await F("log-4"), (A + B) / 2 + 25, top - 6, 820, m.size[1] * k, 207, 1 - m.base / m.size[1]);
+    const beam = new Sprite(s, await F("log-bridge"), (A + B) / 2 + 25, top - 6, 820, m.size[1] * k, 207, 1 - m.base / m.size[1]);
     beam.place();
     const ridge = top - 6 + (m.base - m.foot[1]) * k;
     // brambles and wild roses: they close the path, and nobody has to touch them
@@ -172,13 +174,14 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
       }
       quiet();
       // the crane that has been leading her comes, and it has grown with the wind
-      const from = { x: boughs[2].x + 30, y: boughs[2].y + 292 };
+      const from = { x: boughs[2].x + 8, y: boughs[2].y + 326 };
       const C = { x: from.x - 700, y: from.y + 260 };
       w.bird.pin = { ...C, size: 1, beat: true };
       fly = 0.01;
       w.say("bird");
       sfx.chime();
       await s.tween(2, (e) => Object.assign(w.bird.pin!, { x: lerp(C.x, from.x, soft(e)), y: lerp(C.y, from.y + 4, soft(e)), size: 1 + 3.2 * soft(e) }));
+      await aya.reach();
       let e = 0;
       let fast = 0;
       let down = false;
@@ -203,7 +206,7 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
           fly = Math.max(0.01, Math.min(1, e * 2.6));
           // down in a long glide, close over the river, and up again to the mushroom
           const dip = H + 395;
-          const y = (e < 0.55 ? lerp(from.y, dip, soft(e / 0.55)) : lerp(dip, end.y, soft((e - 0.55) / 0.45))) + Math.sin(t * 2.6) * 12 * (out ? 1 : 0);
+          const y = (e < 0.55 ? lerp(from.y, dip, soft(e / 0.55)) : lerp(dip, end.y, soft((e - 0.55) / 0.45))) + Math.sin(t * 2.6) * 12 * Math.min(1, e * 9);
           Object.assign(w.bird.pin!, { x, y: y + 4 });
           // she hangs by her hands and swings back when the bird pulls
           if (e > 0.4 && e < 0.72 && Math.random() < dt * 14) s.burst(x - 30, H - 52, 2, 90, 16);

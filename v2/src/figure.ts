@@ -7,6 +7,7 @@ import type * as T from "three";
 import { content } from "./content";
 import { Loose, windAt } from "./wind";
 import { Motion, PULL, Poser } from "./motion";
+import climbs from "./climb.json";
 
 export type Three = typeof T;
 
@@ -21,7 +22,14 @@ export async function smooth(THREE: Three, src: string): Promise<T.Texture> {
 }
 
 /** Painted poses of a jump: each has its own place for the knot, the middle of the body and the ground under the soles. */
-const pose = (src: string) => {
+type Spot = { knot: number[]; body: number[]; foot: number[]; hands?: number[] };
+const pose = (src: string): (Spot & { who: string; tall: number }) | null => {
+  // hanging and climbing: a higher picture, and in it the place where the hands hold
+  const c = /\/climb\/(\w+)\/([\w-]+)\.webp$/.exec(src);
+  if (c) {
+    const q = (climbs as Record<string, Spot & { k: number }>)[c[2]];
+    return q ? { who: c[1], tall: content.art.hopPoints[c[1]].tall * q.k, ...q } : null;
+  }
   const m = /\/(?:hop|run)\/(\w+)\/((?:up-|down-)?\d\d)(?:-half)?\.webp$/.exec(src);
   const p = m && content.art.hopPoints[m[1]];
   return p ? { who: m[1], tall: p.tall, ...p.frames[m[2]] } : null;
@@ -38,7 +46,7 @@ export class Figure {
   lid = 0;
   private src: string;
   /** how the picture lies round the figure: height of the figure in it, its middle, the ground under it (shares of the picture) */
-  fit = { tall: 1, x: 0.5, ground: 0 };
+  fit: { tall: number; x: number; ground: number; hands: [number, number] | null } = { tall: 1, x: 0.5, ground: 0, hands: null };
   private next = 1.6 + Math.random() * 2;
   /** poses go over into each other, when there are maps for it */
   private poser: Poser | null = null;
@@ -114,6 +122,7 @@ export class Figure {
     const load = async (x: string) => void pics.set(x, await smooth(THREE, bare ? x.replace(".webp", "-bare.webp") : x));
     const map = async (x: string) => {
       const m = own(x);
+      if (/\/climb\//.test(x)) return;
       if (!jumps && (!m || !content.art.wind.includes(`${m[1]}-${m[2]}`))) return;
       const t = await new THREE.TextureLoader().loadAsync(jumps ? x.replace(".webp", "-wind.webp") : `./assets/wind/${m![1]}-${m![2]}.webp`);
       t.generateMipmaps = false;
@@ -133,7 +142,7 @@ export class Figure {
     const p = pose(src);
     if (p) {
       u.knot.value.set(p.knot[0], 1 - p.knot[1]);
-      this.fit = { tall: p.tall, x: p.body[0], ground: 1 - p.foot[1] };
+      this.fit = { tall: p.tall, x: p.body[0], ground: 1 - p.foot[1], hands: p.hands ? [p.hands[0], 1 - p.hands[1]] : null };
     }
   }
   has = (src: string) => this.pics.has(src);
@@ -160,7 +169,7 @@ export class Figure {
       // the place of the body in the picture goes along
       u.knot.value.lerpVectors(knot, u.knot.value.clone(), k);
       const l = (p: number, q: number) => p + (q - p) * k;
-      this.fit = { tall: l(fit.tall, this.fit.tall), x: l(fit.x, this.fit.x), ground: l(fit.ground, this.fit.ground) };
+      this.fit = { tall: l(fit.tall, this.fit.tall), x: l(fit.x, this.fit.x), ground: l(fit.ground, this.fit.ground), hands: fit.hands && this.fit.hands ? [l(fit.hands[0], this.fit.hands[0]), l(fit.hands[1], this.fit.hands[1])] : this.fit.hands ?? fit.hands };
     });
   }
   /** a round of poses; phase counts them, its fraction is the way from one to the next */

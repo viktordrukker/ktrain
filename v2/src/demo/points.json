@@ -14,6 +14,13 @@
   ],
   "base": 304
  },
+ "kitten": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640
+ },
  "ground-top": {
   "size": [
    2048,
@@ -689,6 +696,186 @@
   "base": 867,
   "note": "rungs: middles of the clean places on the steps, from the lowest to the highest; feet stand 91 points above such a middle; top: upper edge of the highest step; base: the line of the ground"
  },
+ "islet-1": {
+  "size": [
+   981,
+   376
+  ],
+  "foot": [
+   509,
+   66
+  ],
+  "letter": [
+   519,
+   226
+  ],
+  "letterRadius": 74,
+  "letterTilt": 0,
+  "base": 320,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the water"
+ },
+ "basket-1": {
+  "size": [
+   832,
+   550
+  ],
+  "sit": [
+   423,
+   295
+  ],
+  "rim": [
+   423,
+   223
+  ],
+  "letter": [
+   420,
+   345
+  ],
+  "letterRadius": 108,
+  "letterTilt": 0,
+  "base": 525,
+  "other": "basket-1-front",
+  "note": "other: the front wall, lies exactly on basket-1; put the girl between the two; sit: where she sits, hidden by the front wall; rim: upper edge of the front wall"
+ },
+ "log-bridge": {
+  "size": [
+   1102,
+   234
+  ],
+  "foot": [
+   553,
+   31
+  ],
+  "left": [
+   39,
+   33
+  ],
+  "right": [
+   1047,
+   33
+  ],
+  "base": 219,
+  "note": "foot, left, right: middle and ends of the line on which soles stand; base: lower edge of the bark, it hangs free over the water"
+ },
+ "water-top": {
+  "size": [
+   2048,
+   220
+  ],
+  "loops": true,
+  "surface": 17,
+  "below": "water-deep",
+  "note": "surface: the line of the water; its lower edge continues in water-deep: put water-deep directly below, x counted from the same place"
+ },
+ "water-deep": {
+  "size": [
+   1024,
+   1024
+  ],
+  "loops": "both",
+  "note": "no seam in any direction; not transparent, the game may draw both with some transparency"
+ },
+ "bank-left": {
+  "size": [
+   998,
+   592
+  ],
+  "foot": 84,
+  "lastStep": 384,
+  "water": 350,
+  "slope": [
+   [
+    384,
+    84
+   ],
+   [
+    600,
+    200
+   ],
+   [
+    730,
+    276
+   ],
+   [
+    860,
+    350
+   ]
+  ],
+  "note": "its left edge continues the right edge of ground-top; foot: the line on which soles stand on the land; lastStep: x where the slope begins; slope: points of the way down; water: a good line for the surface, put water-top in front of the bank"
+ },
+ "bank-right": {
+  "size": [
+   996,
+   592
+  ],
+  "foot": 84,
+  "lastStep": 611,
+  "water": 350,
+  "slope": [
+   [
+    611,
+    84
+   ],
+   [
+    395,
+    200
+   ],
+   [
+    265,
+    276
+   ],
+   [
+    135,
+    350
+   ]
+  ],
+  "note": "its right edge continues the left edge of ground-top; foot: the line on which soles stand on the land; lastStep: x where the slope begins; slope: points of the way down; water: a good line for the surface, put water-top in front of the bank"
+ },
+ "log-5": {
+  "size": [
+   1073,
+   370
+  ],
+  "foot": [
+   542,
+   43
+  ],
+  "letter": [
+   542,
+   144
+  ],
+  "letterRadius": 58,
+  "letterTilt": 0,
+  "base": 355,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the ground or of the water"
+ },
+ "stone-4": {
+  "size": [
+   619,
+   757
+  ],
+  "foot": [
+   301,
+   53
+  ],
+  "letter": [
+   294,
+   241
+  ],
+  "letterRadius": 98,
+  "letterTilt": 0,
+  "base": 709,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the ground or of the water"
+ },
+ "reeds-1": {
+  "size": [
+   496,
+   900
+  ],
+  "base": 874,
+  "grows": "bottom",
+  "note": "base: the line of the water"
+ },
  "chick": {
   "size": [
    518,
@@ -1206,6 +1393,315 @@
     "butterfly-d-3"
    ],
    "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  },
+  "feather-1": {
+   "size": [
+    420,
+    274
+   ]
+  },
+  "dandelion-1": {
+   "size": [
+    608,
+    612
+   ],
+   "foot": [
+    313,
+    576
+   ],
+   "head": [
+    313,
+    221
+   ]
+  },
+  "dandelion-2": {
+   "size": [
+    608,
+    612
+   ],
+   "foot": [
+    313,
+    576
+   ],
+   "head": [
+    371,
+    230
+   ]
+  },
+  "dandelion-3": {
+   "size": [
+    240,
+    320
+   ]
+  },
+  "nest-1": {
+   "size": [
+    560,
+    525
+   ],
+   "foot": [
+    286,
+    513
+   ],
+   "inside": [
+    286,
+    315
+   ],
+   "insideHalf": 140
+  },
+  "nest-2": {
+   "size": [
+    560,
+    525
+   ],
+   "foot": [
+    286,
+    513
+   ],
+   "inside": [
+    286,
+    315
+   ],
+   "insideHalf": 140
+  },
+  "nestling-1": {
+   "size": [
+    312,
+    300
+   ],
+   "foot": [
+    156,
+    288
+   ],
+   "looks": "right"
+  },
+  "nestling-2": {
+   "size": [
+    291,
+    300
+   ],
+   "foot": [
+    145,
+    288
+   ],
+   "looks": "right"
+  },
+  "nestling-3": {
+   "size": [
+    252,
+    300
+   ],
+   "foot": [
+    126,
+    288
+   ],
+   "looks": "left"
+  },
+  "butterfly-big": {
+   "size": [
+    1000,
+    1000
+   ],
+   "body": [
+    500,
+    515
+   ],
+   "head": [
+    500,
+    425
+   ],
+   "colours": "left fore #ff0000, right fore #00ff00, left hind #0000ff, right hind #ffff00",
+   "wings": {
+    "open": [
+     [
+      256,
+      318
+     ],
+     [
+      742,
+      318
+     ],
+     [
+      300,
+      722
+     ],
+     [
+      702,
+      724
+     ]
+    ],
+    "half": [
+     [
+      349,
+      357
+     ],
+     [
+      650,
+      357
+     ],
+     [
+      363,
+      734
+     ],
+     [
+      638,
+      715
+     ]
+    ],
+    "shut": [
+     [
+      421,
+      352
+     ],
+     [
+      579,
+      346
+     ],
+     [
+      426,
+      698
+     ],
+     [
+      574,
+      701
+     ]
+    ]
+   }
+  },
+  "leaf-1": {
+   "size": [
+    246,
+    300
+   ]
+  },
+  "leaf-2": {
+   "size": [
+    247,
+    300
+   ]
+  },
+  "leaf-3": {
+   "size": [
+    287,
+    300
+   ]
+  },
+  "leaf-4": {
+   "size": [
+    300,
+    258
+   ]
+  },
+  "leaf-5": {
+   "size": [
+    269,
+    300
+   ]
+  },
+  "leaf-6": {
+   "size": [
+    238,
+    300
+   ]
+  },
+  "firefly-1": {
+   "size": [
+    360,
+    336
+   ]
+  },
+  "fork-1": {
+   "size": [
+    655,
+    1024
+   ],
+   "nest": [
+    308,
+    521
+   ],
+   "nestScale": 0.55,
+   "nestHalf": 126,
+   "base": [
+    308,
+    1024
+   ],
+   "cut": "top and bottom edges: the tree goes on"
+  },
+  "kite-tail": {
+   "size": [
+    95,
+    560
+   ],
+   "tie": [
+    45,
+    5
+   ],
+   "end": [
+    38,
+    554
+   ]
+  },
+  "scarf-1": {
+   "size": [
+    620,
+    243
+   ],
+   "middle": [
+    310,
+    122
+   ]
+  },
+  "scarf-2": {
+   "size": [
+    620,
+    243
+   ],
+   "middle": [
+    310,
+    122
+   ]
+  },
+  "scarf-4": {
+   "size": [
+    167,
+    480
+   ],
+   "hold": [
+    83,
+    26
+   ]
+  },
+  "scarf-3": {
+   "size": [
+    560,
+    606
+   ],
+   "foot": [
+    280,
+    592
+   ],
+   "hold": [
+    280,
+    138
+   ]
+  },
+  "cloud-1": {
+   "size": [
+    760,
+    274
+   ]
+  },
+  "cloud-2": {
+   "size": [
+    760,
+    384
+   ]
+  },
+  "cloud-3": {
+   "size": [
+    420,
+    288
+   ]
   }
  },
  "bunny": {
@@ -1351,5 +1847,110 @@
    "leap",
    "sit"
   ]
+ },
+ "home": {
+  "home-1": {
+   "size": [
+    2048,
+    1300
+   ],
+   "top": 880,
+   "door": [
+    916,
+    492,
+    1052,
+    770
+   ],
+   "step": [
+    986,
+    786
+   ],
+   "path": [
+    [
+     986,
+     800
+    ],
+    [
+     1000,
+     880
+    ],
+    [
+     1015,
+     950
+    ]
+   ],
+   "ground": 958,
+   "base": 930
+  },
+  "home-1-open": {
+   "size": [
+    2048,
+    1300
+   ],
+   "top": 880,
+   "door": [
+    916,
+    492,
+    1052,
+    770
+   ],
+   "step": [
+    986,
+    786
+   ],
+   "path": [
+    [
+     986,
+     800
+    ],
+    [
+     1000,
+     880
+    ],
+    [
+     1015,
+     950
+    ]
+   ],
+   "ground": 958,
+   "base": 930
+  },
+  "note": "the whole finale place: house, glade and forest turf in one picture. Put it instead of one ground-top piece: its left edge continues the right edge of ground-top, its row `top` is the top row of ground-top. ground: line where Aya walks; path: middle of the path from the step to this line"
+ },
+ "sister": {
+  "size": [
+   506,
+   880
+  ],
+  "foot": [
+   261,
+   831
+  ],
+  "ground": 831,
+  "tall": 820,
+  "head": [
+   252,
+   87
+  ],
+  "pie": [
+   340,
+   321
+  ],
+  "stride": [
+   136,
+   46
+  ],
+  "frames": [
+   "stand",
+   "walk-1",
+   "walk-2",
+   "walk-3",
+   "walk-4",
+   "walk-5",
+   "walk-6",
+   "walk-7",
+   "walk-8"
+  ],
+  "note": "walk-1..8 is one even cycle of two steps; stride: how far to the right and towards us she goes in one cycle"
  }
 }

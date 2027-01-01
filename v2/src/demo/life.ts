@@ -39,7 +39,7 @@ export class Pal {
   }
   static async load(s: Stage, aya: Aya, id: string, flat: string, x: number, h: number, ground: (x: number) => number, looks: 1 | -1 = 1) {
     const p = new Pal(s, aya, x, h, ground);
-    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "leap", "fly", "fly-1", "fly-2", "fly-3", "fly-4", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "hop-4", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
+    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "stand", "leap", "fly", "fly-1", "fly-2", "fly-3", "fly-4", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "hop-4", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
     await Promise.all(set.map(async (f) => p.frames.set(f, await s.tex(F(`${id}/${f}`)))));
     const map = p.frames.get("sit") ?? (await s.tex(`./assets/img/${flat}.webp`));
     const im = map.image as HTMLImageElement;
@@ -101,8 +101,29 @@ export class Pal {
     this.vs = 5;
     sfx.step();
   }
+  /** is there anything to stand on */
+  solid: (x: number) => boolean = () => true;
+  private lost = 0;
+  /**
+   * Where it can really go: up to the edge of an open place it cannot leap over, and there it waits.
+   * When she is far on the other side it has found its own way round, and catches up from behind the edge of the picture.
+   */
+  private firm(want: number, dt: number) {
+    const d = Math.sign(want - this.x);
+    let last = this.x;
+    for (let x = this.x; d && (want - x) * d > 0; x += d * 30) {
+      if (this.solid(x)) last = x;
+      else if (Math.abs(x - last) > 330) {
+        const off = this.aya.x - this.s.vw / 2 / this.s.zoom - 320;
+        this.lost = this.aya.free && d > 0 && this.solid(off) && off > x ? this.lost + dt : 0;
+        if (this.lost > 1.2 && Math.abs(this.x - this.s.cx) > this.s.vw / 2 + 160) Object.assign(this, { x: off, y: this.ground(off), vx: 0, lost: 0 });
+        return last - d * 60;
+      }
+    }
+    return want;
+  }
   private step(t: number, dt: number) {
-    const want = this.goal ?? (this.lag === null ? this.x : Math.min(Pal.edge, this.aya.x - this.aya.side * this.lag));
+    const want = this.firm(this.goal ?? (this.lag === null ? this.x : Math.min(Pal.edge, this.aya.x - this.aya.side * this.lag)), dt);
     const d = want - this.x;
     const far = Math.abs(d);
     const run = far > 26 ? clamp(far * 3.2, 120, 620) * Math.sign(d) : 0;
@@ -159,6 +180,7 @@ export class Pal {
     else if (this.air) this.show(...(this.vy > 220 ? ["leap", "hop-2"] : this.vy > -210 ? ["fly", "hop-2"] : ["land", "hop-3"]));
     else if (leaper && (this.rest < 0.24 || Math.abs(run) > 0)) this.show(this.rest < 0.04 ? "land" : this.rest < 0.13 ? "hop-4" : "crouch");
     else if (going && this.round("run", this.runs, this.gait * 6)) void 0;
+    else if (this.frames.has("stand") && this.idle < 0.3) this.show("stand"); // it stands still first, then sits down
     else this.show((this.idle * 0.37) % 1 < 0.04 ? "blink" : "sit", "sit");
     this.poser?.step(dt);
     Object.assign(this.sp, { x: this.x, y: this.y });
@@ -198,7 +220,13 @@ export async function actor(s: Stage, id: string, names: string[], x: number, y:
   const pics = new Map(await Promise.all(names.map(async (n) => [n, await s.tex(F(`${id}/${n}`))] as const)));
   const tall = h * 1.5;
   const sp = new Sprite(s, pics.get(names[0])!, x, y, (tall * m.size[0]) / m.size[1], tall, order, 1 - m.ground / m.size[1]);
-  return Object.assign(sp, { show: (n: string) => void (pics.has(n) && (sp.mesh.material.map = pics.get(n)!)) });
+  const turn = soften(sp.mesh.material);
+  const poser = new Poser(await Motion.load(THREE, id), names[0], (a, b, k, way) => turn(pics.get(a)!, pics.get(b)!, k, way));
+  s.on((_, dt) => void poser.step(dt));
+  return Object.assign(sp, {
+    show: (n: string, sec?: number) => void (pics.has(n) && poser.show(n, sec)),
+    round: (all: string[], phase: number) => poser.round(all, phase),
+  });
 }
 
 /** The paper crane flies ahead with an invitation, waits where something is to be done, and comes back to look at her. */
@@ -211,6 +239,9 @@ export async function crane(s: Stage, aya: Aya) {
   const strong = await Promise.all([1, 2, 3, 4].map((i) => s.tex(F(`crane/crane-big-${i}`))));
   const big = new Sprite(s, strong[0], 0, 0, (470 * P.size[0]) / P.size[1], 470, 299, 1 - P.hold[1] / P.size[1]);
   big.alpha = 0;
+  const turnBig = soften(big.mesh.material);
+  const ways = await Motion.load(THREE, "crane");
+  const beatOf = new Poser(ways, "crane-big-1", (a, b, k, way) => turnBig(strong[+a.slice(-1) - 1], strong[+b.slice(-1) - 1], k, way));
   const me = { ahead: 430, high: 520, x: c.x, y: c.y, pin: null as null | { x: number; y: number; size: number; beat: boolean } };
   s.on((t, dt) => {
     if (me.pin) {
@@ -219,7 +250,7 @@ export async function crane(s: Stage, aya: Aya) {
       const grown = clamp((q.size - 1.6) / 1.2, 0, 1);
       big.alpha = grown;
       c.alpha = 1 - grown;
-      big.mesh.material.map = strong[Math.floor(t * 7) % 4];
+      beatOf.round([1, 2, 3, 4].map((i) => `crane-big-${i}`), t * 6);
       const z = q.size / 4.2;
       Object.assign(big, { x: q.x + (0.5 - P.hold[0] / P.size[0]) * big.w * z, y: q.y });
       big.place(z, z, 0);

@@ -1,0 +1,1 @@
+{"dir": ["public/assets/forest/hedgehog"], "grid": [36, 30], "joints": [], "pairs": ["run-1>run-2", "run-2>run-3", "run-3>run-4", "run-4>run-1", "sit>run-1", "sit>happy"]}

@@ -9,8 +9,8 @@ import { Aya, Sprite, Stage, clamp, drawn, has, lerp, letter } from "./engine";
 import points from "./points.json";
 import { Pal, butterflies, crane, flowers, leaves } from "./life";
 import { ARROW, build, many, plan, star, type Kind, type Plan, type Step } from "./routes";
-import { WALKS, geo, scene, type Ask, type Geo, type World } from "./scenes";
-import { fact, speak } from "./talk";
+import { WALKS, geo, glade, scene, type Ask, type Geo, type World } from "./scenes";
+import { fact, sister, speak } from "./talk";
 import { setMusic, setTheme, sfx, unlockAudio } from "../audio";
 import { windAt } from "../wind";
 
@@ -234,6 +234,9 @@ const floor = (x: number) => {
   return i < 1 ? 0 : lerp(LAND[i - 1][2], LAND[i][2], clamp((x - LAND[i - 1][1]) / (LAND[i][0] - LAND[i - 1][1]), 0, 1));
 };
 
+/** The glade with the house is one piece of the ground itself: the strip ends where its picture begins. */
+const GLADE = has("home/home-1") ? GEOS.filter((g) => g.kind === "knock").map((g) => ({ a: glade(g.x0), b: glade(g.x0) + 2048 }))[0] : undefined;
+
 async function level() {
   const s = new Stage();
   (window as never as { __d: () => unknown }).__d = () => {
@@ -307,8 +310,8 @@ async function level() {
   // the stream: one sheet behind the stones, a thin one in front of them
   const ponds = MORE ? GEOS.filter((p) => p.bed === "water").map((p) => [p.near, p.far, Math.min(p.H, p.H1) - 82]) : TWO ? PLANS.filter((p) => p.bed === "water").map((p) => [p.x0, p.far, Math.min(p.H, p.H1) - 82]) : [[10700, 11540, 318], [12700, 13800, 318]];
   for (const [a, b, h] of ponds) {
-    s.water(a - 190, b + 190, h, 700, 193, 1);
-    s.water(a + 4, b - 4, h - 26, 660, 215, 0.62);
+    await s.water(a - 190, b + 190, h, 700, 193, 1);
+    await s.water(a + 4, b - 4, h - 26, 660, 215, 0.62);
   }
   // a cliff, some lengths of the strip, a cliff: all three continue each other, stretched a little to fit
   // the inside of a high bank: washes, pale roots and stones, darker with depth; its side is torn like the edge of the turf
@@ -353,20 +356,23 @@ async function level() {
       }
       g.restore();
     });
-  for (const [z, [a, b, h]] of LAND.entries()) {
+  for (const [z, [a, z1, h]] of LAND.entries()) {
+    const last = GLADE && z === LAND.length - 1;
+    const b = last ? GLADE.a + 1 : z1;
     const order = z % 2 ? 196 : 200;
     // the earth goes on below the picture
-    const wide = b - a - 60;
-    new Sprite(s, inside(Math.min(2048, Math.round(wide * 0.7)), 630), (a + b) / 2, h - 1210, wide, 900, order - 1, 0);
+    const wide = (last ? GLADE.b : b) - a - 60;
+    new Sprite(s, inside(Math.min(2048, Math.round(wide * 0.7)), 630), a + 30 + wide / 2, h - 1210, wide, 900, order - 1, 0);
     if (!has("ground-top")) {
       new Sprite(s, soil(), (a + b) / 2, h, b - a, 420, order, 0.9);
       continue;
     }
-    const [L, R, M] = [630, 621, 2048];
+    const [L, R, M] = [630, last ? 0 : 621, 2048];
     const n = Math.max(0, Math.round((b - a - L - R) / M));
     const k = (b - a) / (L + R + n * M);
     let x = a;
     for (const [id, w] of [["ground-left", L], ...Array.from({ length: n }, () => ["ground-top", M]), ["ground-right", R]] as [string, number][]) {
+      if (!w) continue;
       new Sprite(s, await s.tex(F(id)), x + (w * k) / 2, h, w * k + 1, 420, order, 0.8);
       x += w * k;
     }
@@ -375,6 +381,7 @@ async function level() {
     const id = `bush-${(i % 5) + 1}`;
     const x = -500 + i * 505 + ((i * 131) % 170);
     if (!has(id) || !LAND.some(([a, b]) => x > a + 140 && x < b - 140)) continue;
+    if (GLADE && x > GLADE.a - 120) continue;
     const t = await s.tex(F(id));
     const im = t.image as HTMLImageElement;
     const h = 150 + ((i * 37) % 90);
@@ -484,6 +491,7 @@ async function level() {
     const g = path(x);
     return Math.max(g > -2000 ? g : floor(x) - 60, ...held.filter((h) => h.lit && Math.abs(h.at().x - x) < 125).map((h) => h.at().y));
   };
+  const solid = (x: number) => path(x) > -2000 || held.some((h) => h.lit && Math.abs(h.at().x - x) < 125);
   // somebody is already on the way: seen ahead, then gone behind the trees, until they meet
   const chick = await Pal.load(s, aya, "chick", "1f425", TWO || MORE ? -700 : 1120, 100, under, -1);
   const duck = await Pal.load(s, aya, "duck", "1f986", TWO || MORE ? -600 : 5120, 125, under, 1);
@@ -491,7 +499,11 @@ async function level() {
 
   // the cat waits beyond the edge of the picture until it is called by its name
   const cat = await Pal.load(s, aya, "kitten", "1f431", TWO || MORE ? -500 : 10560, 165, under, -1);
+  for (const p of [chick, duck, hare, cat]) p.solid = solid;
   const say = (id: string) => void speak(id);
+  // the sister tells the next step; when nothing is to be done, something about the wood
+  const advise = () => say(tell && (tell !== "go" || asked++ % 3 === 2) ? tell : fact());
+  sister.show(advise);
   touched = (p) => {
     if (cat.hit(p)) {
       if (aya.free && Math.abs(cat.x - aya.x) < 330 && (pets++ % 2 === 0)) {
@@ -506,9 +518,7 @@ async function level() {
     }
     for (const [pal, kind] of [[chick, "chick"], [duck, "duck"], [hare, "hare"]] as const) if (pal.hit(p)) return pal.touch(kind), true;
     if (!aya.hit(p)) return false;
-    // asked for help she tells the next step, otherwise something about the wood
-    const help = tell && (tell !== "go" || asked++ % 3 === 2);
-    say(help ? tell : fact());
+    advise();
     if (!need || need.kind === "walk") void aya.act();
     return true;
   };
@@ -1020,6 +1030,7 @@ async function level() {
   if (at && LEVEL === 1) limit = Math.max(limit, at + 300);
   if (LEVEL > 1) pals.forEach(([p, , lag]) => (p.lag = lag));
   const party = (...who: number[]) => {
+    sister.glad();
     sfx.chime();
     who.forEach((i, n) => void s.wait(n * 0.16).then(() => pals[i][0].party(pals[i][1], 2)));
   };
@@ -1050,7 +1061,7 @@ async function level() {
     void s.wait(1.5).then(() => (pal.lag = lag));
   };
   const leave = async (to: string) => {
-    s.zoomAim = 1.12;
+    if (!GLADE) s.zoomAim = 1.12;
     await s.wait(2.6);
     fade.classList.add("on");
     await new Promise((r) => setTimeout(r, 1300));
@@ -1076,6 +1087,8 @@ async function level() {
       await c.play();
       asks();
       behind = Math.max(behind, g.kind === "drag" || g.far === g.near ? g.x0 - 100 : g.end - 100);
+      // at home the picture stays as it is: the whole house, and all of them in front of it
+      if (GLADE && !scenes[i + 1]) break;
       on(scenes[i + 1]?.edge ?? g.end + 500, "go");
       led = true;
     }

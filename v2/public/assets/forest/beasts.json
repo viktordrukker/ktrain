@@ -143,5 +143,110 @@
    "leap",
    "sit"
   ]
+ },
+ "home": {
+  "home-1": {
+   "size": [
+    2048,
+    1300
+   ],
+   "top": 880,
+   "door": [
+    916,
+    492,
+    1052,
+    770
+   ],
+   "step": [
+    986,
+    786
+   ],
+   "path": [
+    [
+     986,
+     800
+    ],
+    [
+     1000,
+     880
+    ],
+    [
+     1015,
+     950
+    ]
+   ],
+   "ground": 958,
+   "base": 930
+  },
+  "home-1-open": {
+   "size": [
+    2048,
+    1300
+   ],
+   "top": 880,
+   "door": [
+    916,
+    492,
+    1052,
+    770
+   ],
+   "step": [
+    986,
+    786
+   ],
+   "path": [
+    [
+     986,
+     800
+    ],
+    [
+     1000,
+     880
+    ],
+    [
+     1015,
+     950
+    ]
+   ],
+   "ground": 958,
+   "base": 930
+  },
+  "note": "the whole finale place: house, glade and forest turf in one picture. Put it instead of one ground-top piece: its left edge continues the right edge of ground-top, its row `top` is the top row of ground-top. ground: line where Aya walks; path: middle of the path from the step to this line"
+ },
+ "sister": {
+  "size": [
+   506,
+   880
+  ],
+  "foot": [
+   261,
+   831
+  ],
+  "ground": 831,
+  "tall": 820,
+  "head": [
+   252,
+   87
+  ],
+  "pie": [
+   340,
+   321
+  ],
+  "stride": [
+   136,
+   46
+  ],
+  "frames": [
+   "stand",
+   "walk-1",
+   "walk-2",
+   "walk-3",
+   "walk-4",
+   "walk-5",
+   "walk-6",
+   "walk-7",
+   "walk-8"
+  ],
+  "note": "walk-1..8 is one even cycle of two steps; stride: how far to the right and towards us she goes in one cycle"
  }
 }

@@ -1,0 +1,1 @@
+{"dir": ["public/assets/forest/crane"], "grid": [36, 32], "joints": [], "pairs": ["crane-big-1>crane-big-2", "crane-big-2>crane-big-3", "crane-big-3>crane-big-4", "crane-big-4>crane-big-1"]}

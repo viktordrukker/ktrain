@@ -187,22 +187,31 @@ export class Stage {
     this.layers.push({ mesh: m, f: 0.35, span: 0, fixed: false, show });
   }
   /** A stream: bands of light run along it, its edge is never still. */
-  water(a: number, b: number, top: number, deep: number, order: number, alpha: number) {
-    const m = this.sheet(order, `uniform float time, W, H, alpha; varying vec2 v;
+  /** Painted water: two lengths of the same painting go over each other against the stream, so the strokes flow and the glints come and go. */
+  async water(a: number, b: number, top: number, deep: number, order: number, alpha: number) {
+    const [skin, body] = await Promise.all(["water-top", "water-deep"].map((n) => this.tex(`./assets/forest/${n}.webp`, "repeat")));
+    body.wrapT = THREE.RepeatWrapping;
+    body.needsUpdate = true;
+    const m = this.sheet(order, `uniform sampler2D skin, body; uniform float time, W, H, X, alpha; varying vec2 v;
+      // the surface lies in row 17 of the upper picture, 203 rows lower the other one goes on
+      vec3 paint(float x, float d) {
+        vec3 s = texture2D(skin, vec2(x / 2048.0, 1.0 - (17.0 + min(d, 202.0)) / 220.0)).rgb;
+        vec3 u = texture2D(body, vec2(x / 1024.0, 1.0 - (d - 203.0) / 1024.0)).rgb;
+        return mix(s, u, smoothstep(160.0, 200.0, d));
+      }
       void main() {
         vec2 p = vec2(v.x * W, (1.0 - v.y) * H);
-        float edge = 7.0 + 5.0 * sin(p.x * 0.021 + time * 1.7) + 3.0 * sin(p.x * 0.053 - time * 2.3);
-        float d = p.y - edge;
-        float far = clamp(d / 190.0, 0.0, 1.0);
-        vec3 c = mix(vec3(0.66, 0.86, 0.85), vec3(0.27, 0.53, 0.60), sqrt(far));
-        float s = sin(p.x * 0.018 + sin(p.y * 0.06) * 2.0 - time * 1.9) * sin(p.y * 0.16 + sin(p.x * 0.01 + time * 0.6) * 2.2);
-        c += vec3(0.20, 0.20, 0.17) * smoothstep(0.55, 0.8, s);
-        c -= vec3(0.06, 0.05, 0.03) * smoothstep(0.5, 0.75, -s);
-        c = mix(c, vec3(0.97, 1.0, 0.98), 1.0 - smoothstep(3.0, 9.0, d));
-        c = mix(vec3(0.24, 0.36, 0.42), c, smoothstep(0.0, 3.0, d));
+        float x = p.x + X;
+        float d = p.y - 9.0 - 4.5 * sin(x * 0.014 + time * 1.3) - 2.5 * sin(x * 0.037 - time * 1.9);
+        float w = sin(d * 0.05 - time * 1.1 + x * 0.006) * 7.0;
+        float q = max(0.0, d + sin(x * 0.011 + time * 0.9) * 3.0 * smoothstep(8.0, 60.0, d));
+        float k = 0.5 + 0.5 * sin(x * 0.006 + d * 0.021 + time * 0.8);
+        vec3 c = mix(paint(x + time * 16.0 + w, q), paint(x + 730.0 - time * 9.0 - w, q), k);
+        c *= mix(vec3(1.0), vec3(0.62, 0.74, 0.80), smoothstep(30.0, 420.0, d));
         float side = smoothstep(0.0, 50.0, p.x) * smoothstep(0.0, 50.0, W - p.x);
         gl_FragColor = vec4(c, alpha * smoothstep(-1.5, 1.0, d) * side);
-      }`, { time: { value: 0 }, W: { value: b - a }, H: { value: deep }, alpha: { value: alpha } });
+        #include <colorspace_fragment>
+      }`, { skin: { value: skin }, body: { value: body }, time: { value: 0 }, W: { value: b - a }, H: { value: deep }, X: { value: a + 60000 }, alpha: { value: alpha } });
     m.position.set(a, top - deep, 0);
     m.scale.set(b - a, deep, 1);
     this.on((t) => void (m.material.uniforms.time.value = t));
@@ -350,6 +359,10 @@ const TALL = 285;
 const G = 1500;
 
 const [UP, DOWN] = ["up", "down"].map((d) => [1, 2, 3, 4, 5, 6, 7, 8].map((i) => run(d, i)));
+const HOLD = ["grab-1", "hang-1", "hang-2"].map((n) => `./assets/climb/sky/${n}.webp`);
+const [REACH, SWING, HANG] = HOLD;
+/** from the soles to the hands over her head, in heights of her */
+const ARM = 1.14;
 /** the body rises a little in the middle of a step */
 const rise = (phase: number) => 9 * Math.max(0, 1 - Math.abs((phase % 4) - 3.5));
 export class Aya {
@@ -360,6 +373,8 @@ export class Aya {
   private lean = 0;
   private busy = false;
   private was = { x: 0, y: 0 };
+  /** the place her hands hold: then the whole body hangs from it, and not one pixel of the grip slides */
+  private grip: { x: number; y: number } | null = null;
   private shade: Sprite;
   /** height of the ground under a place */
   ground: (x: number) => number = () => 0;
@@ -373,7 +388,7 @@ export class Aya {
     s.on((t, dt) => this.step(t, dt));
   }
   static async load(s: Stage) {
-    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...DOWN]);
+    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...DOWN, ...HOLD]);
     await fig.flow(THREE, "aya");
     return new Aya(s, fig);
   }
@@ -394,6 +409,14 @@ export class Aya {
     m.position.set(this.x + this.side * (0.5 - this.fig.fit.x) * wide, this.y - this.fig.fit.ground * full, 0);
     m.scale.set(wide * this.side, full, 1);
     m.rotation.z = this.lean;
+    const hands = this.fig.fit.hands;
+    if (this.grip && hands) {
+      const [hx, hy] = [(hands[0] - 0.5) * wide * this.side, hands[1] * full];
+      const [c, n] = [Math.cos(this.lean), Math.sin(this.lean)];
+      m.position.set(this.grip.x - (hx * c - hy * n), this.grip.y - (hx * n + hy * c), 0);
+      const fy = (hands[1] - this.fig.fit.ground) * full;
+      [this.x, this.y] = [this.grip.x + fy * n, this.grip.y - fy * c];
+    }
     const g = this.ride ? this.y : this.ground(this.x);
     const high = clamp((this.y - g) / 320, 0, 1);
     Object.assign(this.shade, { x: this.x, y: g + 4, w: 190 * (1 - high * 0.5) });
@@ -544,9 +567,17 @@ export class Aya {
     this.busy = true;
     const a = { x: this.x, y: this.y };
     this.side = to().x >= a.x ? 1 : -1;
-    // the crouch is short: the answer to the key is seen at once
-    this.fig.show(hop("crouch"));
-    await this.s.tween(0.1, (k) => (this.squash = 1 - 0.14 * ease(k)));
+    if (this.grip) {
+      // from hanging: she opens her hands, there is nothing to push off from
+      Object.assign(a, { x: this.x, y: this.y });
+      this.grip = null;
+      this.fig.show(hop("joy"), 0.16);
+    } else {
+      // the crouch is short: the answer to the key is seen at once
+      this.fig.show(hop("crouch"));
+      await this.s.tween(0.1, (k) => (this.squash = 1 - 0.14 * ease(k)));
+    }
+    const drop = this.squash > 1;
     this.ride = null;
     const top = Math.max(a.y, to().y) + high;
     const fly = Math.sqrt((2 * (top - a.y)) / G) + Math.sqrt((2 * (top - to().y)) / G);
@@ -559,7 +590,7 @@ export class Aya {
       const end = a.y + v0 * fly - (G / 2) * fly * fly;
       this.x = lerp(a.x, b.x, k);
       this.y = a.y + v0 * t - (G / 2) * t * t + (b.y - end) * k;
-      this.fig.show(hop(k < 0.13 ? "push" : k < 0.38 ? "rise" : k < 0.62 ? "top" : "fall"));
+      if (!drop || k > 0.3) this.fig.show(hop(k < 0.13 && !drop ? "push" : k < 0.38 && !drop ? "rise" : k < 0.62 && !drop ? "top" : "fall"));
       this.squash = 1 + 0.12 * Math.sin(Math.PI * Math.min(1, k * 1.5));
       this.lean = -this.side * 0.07 * Math.sin(Math.PI * k);
     });
@@ -594,18 +625,31 @@ export class Aya {
     this.fig.show(hop("crouch"));
     await this.s.tween(0.1, (k) => (this.squash = 1 - 0.14 * ease(k)));
     sfx.leap();
-    const low = () => to().y - TALL * 0.97;
-    await this.move(0.32, to().x - this.side * 16, low(), "joy", (k) => ((this.squash = 1 + 0.08 * Math.sin(Math.PI * k)), (this.lean = -this.side * 0.12 * Math.sin(Math.PI * k))));
+    // the hands go to the bough, the body follows them
+    const bough = () => ({ x: to().x - this.side * 10, y: to().y - 12 });
+    const from = { x: this.x, y: this.y };
+    this.fig.show(hop("joy"), 0.1);
+    await this.s.tween(0.3, (k) => {
+      const e = ease(k);
+      const b = bough();
+      if (k > 0.35) this.fig.show(REACH, 0.12);
+      this.x = lerp(from.x, b.x, e);
+      this.y = lerp(from.y, b.y - TALL * ARM, e);
+      this.squash = 1 + 0.06 * Math.sin(Math.PI * k);
+    });
+    this.squash = 1;
     sfx.plank();
-    // the body hangs under the hands and swings: its feet go round them
-    const hands = { x: this.x, y: to().y };
-    await this.s.tween(0.5, (k) => {
-      this.lean = this.side * 0.3 * Math.sin(k * Math.PI * 2) * (1 - k * 0.5);
-      this.x = hands.x + Math.sin(this.lean) * TALL * 0.97;
-      this.y = hands.y - Math.cos(this.lean) * TALL * 0.97;
+    this.s.burst(bough().x, bough().y, 4, 90, 18);
+    // she hangs, and the weight of the body swings under the hands
+    this.fig.show(SWING, 0.1);
+    await this.s.tween(0.75, (k) => {
+      this.grip = bough();
+      if (k > 0.45) this.fig.show(HANG, 0.25);
+      this.lean = this.side * 0.24 * Math.sin(k * Math.PI * 2) * (1 - k * 0.7);
     });
     this.lean = 0;
-    await this.move(0.3, to().x, to().y - TALL * 0.42, "joy", (k) => (this.squash = 1 - 0.1 * k));
+    this.grip = null;
+    await this.move(0.32, to().x, to().y - TALL * 0.42, "joy", (k) => (this.squash = 1 - 0.1 * k));
     await this.move(0.18, to().x, to().y, "both");
     sfx.land(0.4);
     await this.s.tween(0.14, (k) => (this.squash = 0.93 + 0.07 * k));
@@ -632,12 +676,21 @@ export class Aya {
   /** She hangs by her hands from a place that moves. */
   hang(x: number, y: number, lean: number) {
     this.busy = true;
-    this.fig.show(hop("joy"));
+    // legs forward when she is carried fast, straight down when the bird glides
+    this.fig.show(Math.abs(lean) > 0.07 ? SWING : HANG, 0.35);
     this.lean = lean;
-    this.squash = 1.03;
-    this.x = x + Math.sin(lean) * TALL * 0.97;
-    this.y = y - Math.cos(lean) * TALL * 0.97;
+    this.squash = 1.01;
+    this.grip = { x, y };
     this.ride = () => ({ x: this.x, y: this.y });
+  }
+  /** Something to hold on to has come over her head: she stands and lifts her hands to it. */
+  async reach() {
+    this.halt();
+    this.busy = true;
+    this.fig.show(hop("joy"), 0.2);
+    await this.s.wait(0.22);
+    this.fig.show(HANG, 0.28);
+    await this.s.wait(0.3);
   }
   /** She pulls with all her weight, leaning back; 0: she stands again. */
   pull(k: number, t: number) {
