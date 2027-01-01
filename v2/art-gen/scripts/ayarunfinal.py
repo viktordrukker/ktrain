@@ -4,16 +4,16 @@ import json, os, sys
 import cv2, numpy as np
 from PIL import Image
 sys.argv = [sys.argv[0], sys.argv[1], sys.argv[2] + "/ref", *sys.argv[3:]]
-import ayaclimb as C, ayafinal as F, ayarun as R
+import ayaclimb as C, ayafinal as F, ayarun as R, ayaposes as PO
 from hopjoin import lift
 W, H, GROUND = 900, 1100, 1040; X0, Y0 = 25, GROUND - R.FLOOR
-def frame(k): P = R.RUN[(int(k[4:]) - 1) % 4] if k.startswith("run") else R.MORE[k]; hip = np.array([425., R.FLOOR - (P[5] or R.low(P[0]))]); t = np.deg2rad(P[4]); return P, hip, hip + np.array([np.sin(t), -np.cos(t)]) * 262
+def frame(k): P = R.beam(int(k[5:]) - 1) if k.startswith("beam") else PO.POSES[k] if k in PO.POSES else R.RUN[(int(k[4:]) - 1) % 4] if k.startswith("run") else R.MORE[k]; hip = np.array([425., R.FLOOR - (P[5] or R.low(P[0]))]); t = np.deg2rad(P[4]); return P, hip, hip + np.array([np.sin(t), -np.cos(t)]) * 262
 def head_of(J, P, neck): h = Image.fromarray(lift(np.array(Image.open(f"{J}/aya-head.png").convert("RGBA")), P[6], P[7])).rotate(-P[4] * .35, Image.BICUBIC, center=(418, 304)); w = Image.new("RGBA", (832, 1024)); w.paste(h, (int(neck[0] - 418), int(neck[1] - 304))); return np.array(w)
 if __name__ == "__main__":
     RAW, J, BASE, OUT = sys.argv[1:5]; os.makedirs(OUT, exist_ok=True); f0 = f"{OUT}/points.json"; D = json.load(open(f0)) if os.path.exists(f0) else {}
     for a in sys.argv[5:]:
         k, r = a.split("="); P, hip, neck = frame(k); f = F.load(r); h = head_of(J, P, neck); yy, xx = np.mgrid[0:1024, 0:832]; q = cv2.medianBlur(f.round().astype(np.uint8), 5).astype(np.int16); och = cv2.morphologyEx(((q[..., 0] - q[..., 2] > 60) & (q[..., 1] - q[..., 2] > 34)).astype(np.uint8), cv2.MORPH_OPEN, np.ones((9, 9), np.uint8)); och = cv2.dilate(och, np.ones((7, 7), np.uint8)) > 0
-        low = (k in ("run-6", "run-7", "stop")) & (yy > hip[1] + 100) & (q[..., 0] - q[..., 2] > 48) & (q[..., 1] - q[..., 2] > 26) & (q[..., 0] - q[..., 1] < 56) & (q[..., 0] > 95); low = cv2.morphologyEx(low.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) > 0; g = cv2.GaussianBlur(cv2.dilate(low.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(np.float32), (0, 0), 1)[..., None] * (f.max(2, keepdims=True) > 70); f = f * (1 - g) + F.GREEN * (f.mean(2, keepdims=True) / 128) * g; och &= ~low      # a yellow band at the ankle becomes green
+        low = (k in ("run-6", "run-7", "stop") or k.startswith("beam")) & (yy > hip[1] + 100) & (q[..., 0] - q[..., 2] > 48) & (q[..., 1] - q[..., 2] > 26) & (q[..., 0] - q[..., 1] < 56) & (q[..., 0] > 95); low = cv2.morphologyEx(low.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)) > 0; g = cv2.GaussianBlur(cv2.dilate(low.astype(np.uint8), np.ones((7, 7), np.uint8)).astype(np.float32), (0, 0), 1)[..., None] * (f.max(2, keepdims=True) > 70); f = f * (1 - g) + F.GREEN * (f.mean(2, keepdims=True) / 128) * g; och &= ~low      # a yellow band at the ankle becomes green
         zone = (yy < neck[1] + 34) & (xx > neck[0] - 190) & (xx < neck[0] + 96) & ~och; w = np.median(f[:30].reshape(-1, 3), 0); 
         coat = cv2.morphologyEx(och.astype(np.uint8), cv2.MORPH_CLOSE, np.ones((61, 61), np.uint8)) > 0; gap = zone & coat & (yy > neck[1] - 20) & (xx > neck[0] - 62) & (xx < neck[0] + 78); f = cv2.inpaint(f.round().astype(np.uint8), (cv2.dilate(gap.astype(np.uint8), np.ones((5, 5), np.uint8)) & (yy < neck[1] + 42)).astype(np.uint8), 7, cv2.INPAINT_TELEA).astype(np.float32); zone &= ~gap      # jacket under the edge of the scarf
         f[zone] = w; q = C.cut(f.round().astype(np.uint8), 0, int(neck[1] + 560)); q[..., 3] = np.where(zone, 0, q[..., 3])
