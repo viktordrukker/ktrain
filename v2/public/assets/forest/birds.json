@@ -400,6 +400,24 @@
    ]
   }
  },
+ "bunny": {
+  "size": [
+   662,
+   560
+  ],
+  "foot": [
+   338,
+   500
+  ],
+  "ground": 500,
+  "frames": [
+   "turn-1",
+   "turn-2",
+   "turn-3",
+   "turn-4"
+  ]
+ },
+ "turn": "turn-1 head to the viewer, turn-2 from the front, turn-3 stepping to the left, turn-4 settling, looks to the left; then sit mirrored round foot x",
  "chick": {
   "size": [
    518,
@@ -986,7 +1004,11 @@
    "fly-6",
    "down-1",
    "down-2",
-   "down-3"
+   "down-3",
+   "turn-1",
+   "turn-2",
+   "turn-3",
+   "turn-4"
   ],
   "water": 500
  },
@@ -1102,25 +1124,113 @@
    "fly-6",
    "down-1",
    "down-2",
-   "down-3"
-  ]
- },
- "bunny": {
-  "size": [
-   662,
-   560
-  ],
-  "foot": [
-   338,
-   500
-  ],
-  "ground": 500,
-  "frames": [
+   "down-3",
    "turn-1",
    "turn-2",
    "turn-3",
    "turn-4"
   ]
  },
- "turn": "turn-1 head to the viewer, turn-2 from the front, turn-3 stepping to the left, turn-4 settling, looks to the left; then sit mirrored round foot x"
+ "sister-more": {
+  "free": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-1": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-2": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-3": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-4": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-5": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-6": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-7": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "free-8": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "note": "the same scale and ground as sister/stand, put-1 and sit. free-1..8 goes frame for frame as walk-1..8, the same stride; free: she stands with empty hands"
+ }
 }

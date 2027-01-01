@@ -55,6 +55,8 @@ Object.assign(LINES, {
   erase: "Красные буквы лишние. Сотри их!", erase2: "А какая буква нужна?",
   paint: "Раскрась крылья! Каждому крылу свой цветок.", paint2: "Ожила! Полетели с нами.",
   maze: "Проведи огонёк по дорожке. Не спеши.", knock: "Мы дома! Открой светящуюся дверь.", home: "Вот и вы! Пирог готов, садитесь пить чай!", wStumps: "Ой, цветы! Пойдём по пенькам, чтобы не помять?", wLilies: "Тут вода. Листья Айю удержат!", wLadder: "Высоко! Поднимемся по лесенке?",
+  al0: "Смотри, я нарисовала всю нашу сказку!", al: "Дотронься до рисунка, и он станет цветным.",
+  al1: "Вот вы прыгаете по грибам!", al2: "А здесь зажигаете огоньки.", al3: "Журавлик несёт Айю над рекой!", al4: "Айя лезет за котёнком на дерево.", al5: "Ёжик получил яблоко и грушу.", al6: "И вот вы дома. Мы пьём чай!", al9: "Эту сказку мы нарисовали вместе.",
   wTree: "Вот это дерево! Полезли по веткам?", wLogs: "Тут вода. Перейдём по брёвнышкам?", wVines: "Тут качели! Перелетим?", wTurtles: "Черепашки нас перевезут!", wRock: "Какая скала! Заберёмся?", wBlooms: "Цветы пружинят! Попрыгаем наверх?" });
 const FACTS = Object.keys(LINES).filter((k) => /^f\d/.test(k));
 let order: string[] = [];
@@ -67,12 +69,12 @@ export const fact = () => {
  * The elder sister is always with the girl: in the corner over the wood, drawing the tale into her album. She looks at the picture, speaks
  * when something is to be done, is glad when it is done, and a tap on her is a question.
  */
-type Mood = "calm" | "smile" | "blink" | "cheer" | "talk-1" | "talk-2" | "talk-3" | "draw-1" | "draw-2" | "draw-3";
-const GLAD = new Set(["thanks", "trace2", "chord2", "spin2", "paint2", "overit", "saved", "safe", "home", "hands2"]);
+type Mood = "calm" | "smile" | "blink" | "cheer" | "hint" | "wave-1" | "wave-2" | "talk-1" | "talk-2" | "talk-3" | "draw-1" | "draw-2" | "draw-3";
+const GLAD = new Set(["thanks", "trace2", "chord2", "spin2", "paint2", "overit", "saved", "safe", "home", "hands2", "al0", "al9"]);
 const sis = document.createElement("button");
 sis.className = "sister";
 sis.setAttribute("aria-label", "Сестра подскажет");
-const faces = new Map((["calm", "smile", "blink", "cheer", "talk-1", "talk-2", "talk-3", "draw-1", "draw-2", "draw-3"] as Mood[]).map((m) => {
+const faces = new Map((["calm", "smile", "blink", "cheer", "hint", "wave-1", "wave-2", "talk-1", "talk-2", "talk-3", "draw-1", "draw-2", "draw-3"] as Mood[]).map((m) => {
   const i = new Image();
   i.src = `./assets/forest/sister/face-${m}.webp`;
   i.alt = "";
@@ -95,7 +97,10 @@ export const sister = {
       if (mood === "calm" && !talking) face("blink"), window.setTimeout(() => talking || face(mood), 130);
       window.setTimeout(blink, 2400 + Math.random() * 3200);
     };
-    window.setTimeout(blink, 2000);
+    window.setTimeout(blink, 3400);
+    // hello: she waves as the tale begins
+    [0, 1, 2, 3, 4, 5].forEach((i) => window.setTimeout(() => mood === "calm" && !talking && face(i % 2 ? "wave-2" : "wave-1"), 500 + i * 230));
+    window.setTimeout(() => talking || face(mood), 2000);
     // her lips move while she speaks; when it is quiet the pencil goes along the page
     let n = 0;
     window.setInterval(() => {
@@ -142,5 +147,5 @@ export async function speak(id: string) {
   sis.classList.add("talks");
   sister.mood(GLAD.has(id) ? "smile" : "calm", long);
   talking = true;
-  timer = window.setTimeout(() => (box.classList.remove("on"), sis.classList.remove("talks"), (talking = false), face(mood)), long * 1000);
+  timer = window.setTimeout(() => (box.classList.remove("on"), sis.classList.remove("talks"), (talking = false), GLAD.has(id) || /^f\d/.test(id) ? face(mood) : sister.mood("hint", 1.8)), long * 1000);
 }

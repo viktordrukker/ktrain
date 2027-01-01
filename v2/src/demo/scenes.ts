@@ -68,6 +68,8 @@ export interface World {
   /** the picture goes dark for a moment, as between two shots of a film */
   cut(f: () => void): Promise<void>;
 }
+/** the butterfly as she has coloured it, wings open and half open: it is kept for the album */
+let hers: THREE.Texture[] = [];
 const far = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const soft = (k: number) => k * k * (3 - 2 * k);
 
@@ -987,6 +989,7 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
           x.colorSpace = THREE.SRGBColorSpace;
           return x;
         })];
+        hers = [maps[0], maps[1]];
         const beat = (t: number) => void (fly.mesh.material.map = maps[[0, 1, 2, 1][Math.floor(t * 13) % 4]]);
         // alive: it beats its wings, shrinks to its own size and goes with her
         void s.tween(2.4, (k) => {
@@ -1122,6 +1125,30 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
       const tall = (TALL * 880) / S.tall / 1.5;
       const px = TALL / S.tall;
       const giving = await actor(s, "sister", ["put-1", "put-2"], 0, H, tall, 295, wider["put-1"]);
+      // the album in which the sister has drawn the whole tale
+      const A = (points as unknown as { album: { size: number[]; pages: Record<string, { at: number[]; size: number[] }>; butterflies: { at: number[]; size: number; turn: number; pose: string }[] } }).album;
+      const book = async (T0: number, L0: number) => {
+        const k = Math.min((s.vw * 0.94) / A.size[0], (s.vh * 0.93) / A.size[1]);
+        const at = ([px, py]: number[]): Point => ({ x: T0 + (px - A.size[0] / 2) * k, y: L0 + (A.size[1] / 2 - py) * k });
+        const put = (t: THREE.Texture, c: number[], wd: number, ht: number, order: number) => {
+          const p = at(c);
+          const q = new Sprite(s, t, p.x, p.y, wd * k, ht * k, order, 0.5);
+          q.alpha = 0;
+          return q;
+        };
+        const img = (n: string) => s.tex(`./assets/forest/album/${n}.webp`);
+        const open0 = put(await img("open"), [A.size[0] / 2, A.size[1] / 2], A.size[0], A.size[1], 505);
+        const tales = await Promise.all(Object.entries(A.pages).map(async ([id, p]) => {
+          const mid = [p.at[0] + p.size[0] / 2, p.at[1] + p.size[1] / 2];
+          const [lead, full] = await Promise.all([img(`${id}-pencil`), img(id)]);
+          return { id, mid: at(mid), w: p.size[0] * k, h: p.size[1] * k, lead: put(lead, mid, p.size[0], p.size[1], 506), full: put(full, mid, p.size[0], p.size[1], 507), done: false };
+        }));
+        const wings = await Promise.all(["open", "half"].map((n) => s.tex(`./assets/forest/butterfly-big/blank-${n}.webp`)));
+        const flies = A.butterflies.map((b) => ({ b, sp: put(wings[b.pose === "open" ? 0 : 1], b.at, b.size, b.size, 508) }));
+        return { open0, tales, flies };
+      };
+      // loaded beforehand, so that nothing stutters when it is opened
+      const album = await book(T, H - 200 + s.vh / 2);
       const sitting = await actor(s, "sister", ["sit"], 0, H, tall, 211.5, wider.sit);
       const hug = await actor(s, "sister", ["hug-1", "hug-2"], 0, H, tall, 300, wider["hug-1"]);
       giving.alpha = sitting.alpha = hug.alpha = 0;
@@ -1224,7 +1251,62 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         });
         s.on((t) => sitting.place(-1, 1 + 0.005 * Math.sin(t * 1.9)));
         w.party(0, 1, 2, 3);
-        await s.wait(6);
+        await s.wait(5.5);
+        // the last page: the whole tale was drawn by the two of them together
+        await w.cut(() => void (album.open0.alpha = 1));
+        w.say("al0");
+        for (const q of album.tales) {
+          await s.tween(0.45, (e) => (q.lead.alpha = e));
+          sfx.draw(0.5);
+        }
+        // she touches a story, it takes its colours, and the sister remembers it in one sentence
+        let idle = 0;
+        const next = () => album.tales.find((q) => !q.done);
+        const ask = () => (next() ? w.ask({ kind: "click", at: next()!.mid }, "al") : w.ask(null));
+        const paint = (q: (typeof album.tales)[number]) => {
+          q.done = true;
+          idle = 0;
+          sfx.note(album.tales.filter((z) => z.done).length);
+          s.burst(q.mid.x, q.mid.y, 20, 300);
+          w.say(q.id.replace("pic-", "al"));
+          void s.tween(1.3, (e) => (q.full.alpha = soft(e)));
+          ask();
+        };
+        ask();
+        await new Promise<void>((ok) => {
+          io.down = (p) => {
+            const q = album.tales.find((z) => !z.done && Math.abs(p.x - z.mid.x) < z.w / 2 && Math.abs(p.y - z.mid.y) < z.h / 2);
+            if (q) paint(q);
+            return true;
+          };
+          io.key = (c) => void ((c === "Space" || c === "Enter") && next() && paint(next()!));
+          s.on((t, dt) => {
+            idle += dt;
+            const n = next();
+            // the one that waits breathes; if nobody touches it, the sister colours it herself
+            album.tales.forEach((q) => q.lead.place(q === n ? 1 + 0.012 * Math.sin(t * 3.2) : 1, q === n ? 1 + 0.012 * Math.sin(t * 3.2) : 1));
+            if (n && idle > 14) paint(n);
+            if (n || idle < 3.4) return;
+            ok();
+            return true;
+          });
+        });
+        quiet();
+        // her own butterflies come and sit down on the pages
+        for (const [i, { b, sp }] of album.flies.entries()) {
+          if (hers.length) sp.mesh.material.map = hers[b.pose === "open" ? 0 : 1];
+          const end = { x: sp.x, y: sp.y };
+          void s.wait(i * 0.5).then(() => s.tween(1.5, (e) => {
+            const k = soft(e);
+            sp.alpha = 0.84 * Math.min(1, e * 4);
+            Object.assign(sp, { x: end.x + (1 - k) * (260 - i * 200), y: end.y + (1 - k) * 420 + Math.sin(e * 15) * 24 * (1 - k) });
+            sp.place(1 + 0.3 * (1 - k), 1 + 0.3 * (1 - k), (-b.turn * Math.PI) / 180 + Math.sin(e * 11) * 0.14 * (1 - k));
+          })).then(() => s.burst(end.x, end.y, 8, 150));
+        }
+        await s.wait(2.8);
+        w.say("al9");
+        sfx.done();
+        await s.wait(5);
       } };
     }
   }

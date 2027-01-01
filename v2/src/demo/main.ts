@@ -548,7 +548,10 @@ async function level() {
   const way = async (p: Plan, word: string[]): Promise<Way> => {
     const list = await build(s, p, word, held);
     // the last leap has its own mark on the far bank; on a keyboard it is the long key
-    const end = new Sprite(s, star(true), p.land.x, p.land.y + 92, 104, 104, 292);
+    // where the way goes down the far bank is under the picture: then the mark hangs beside the last place, always within reach of a finger
+    const last = p.stops[p.stops.length - 1];
+    const below = p.land.y < last.y - 260;
+    const end = new Sprite(s, star(true), below ? Math.min(p.land.x, last.x + 250) : p.land.x, below ? last.y - 40 : p.land.y + 92, 104, 104, 292);
     const shine = s.light(end.x, end.y, 380, 291);
     end.alpha = shine.alpha = 0;
     return { p, word, list, end, shine };
