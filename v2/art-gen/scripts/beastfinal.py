@@ -36,7 +36,7 @@ def known(RAW, K, a, n, c):
     wall = np.abs(B - np.array((200, 168, 240))).max(2) < 14; m[cv2.dilate(wall.astype(np.uint8), np.ones((5, 5))) > 0] = 0; k = cv2.GaussianBlur(cv2.erode(m, np.ones((5, 5))), (0, 0), 2)[..., None] / 255.; o = f"{RAW}/{a}-{n}-known.png"; Image.fromarray((A * (1 - k) + B * k).astype(np.uint8)).save(o); return o
 # canvas, ground line, points of the calm picture (foot, head, for the hedgehog back), where a smaller picture lies on the canvas; all in painted pixels
 SET = dict(
- bunny=dict(size=(832, 704), ground=628, foot=(425, 628), head=(496, 285), raw={"sit": "bunny-base-1", "blink": "bunny-blink", **{n: f"bunny-{n}c" for n in ("wash-2", "scratch-1", "scratch-2", "joy-1", "joy-2")}}, shift={"sit": (96, 0), "blink": (96, 0)}, air="leap fly joy-2 joy-3 joy-4"),
+ bunny=dict(size=(832, 704), ground=628, foot=(425, 628), head=(496, 285), raw={"sit": "bunny-base-1", "blink": "bunny-blink", **{n: f"bunny-{n}c" for n in ("wash-2", "scratch-1", "scratch-2", "joy-1", "joy-2")}}, shift={"sit": (96, 0), "blink": (96, 0)}, air="leap fly joy-3 joy-4"),
  hedgehog=dict(size=(768, 576), ground=482, foot=(385, 482), head=(540, 330), back=(300, 214), raw={"sit": "hedgehog-calm", "blink": "hedgehog-blink", "curl": "hedgehog-curl-c"}, air="joy-3"),
  squirrel=dict(size=(768, 704), ground=630, foot=(400, 630), head=(490, 300), raw={"sit": "squirrel-calm", "joy-2": "squirrel-joy-2c"}, air="fly joy-3 climb-1 climb-2 climb-3 climb-4"),
  snail=dict(size=(768, 576), ground=470, foot=(330, 470), head=(570, 345), raw={}, air=""),

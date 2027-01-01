@@ -13,7 +13,8 @@ def spots(a, S): m = np.zeros(a.shape[:2], np.uint8); [cv2.circle(m, (round(x), 
 LEG = [(285, 441), (312, 418), (330, 540), (360, 600), (442, 612), (450, 712), (414, 704), (404, 676), (368, 643), (331, 624), (307, 575), (289, 515), (279, 450)]
 for n in (1, 2): put(wall(get(f"bunny-scratch-{n}"), at((380, 330), 2.34, LEG)), f"bunny-scratch-{n}c")
 a, b = get("bunny-joy-1"), get("bunny-joy-1b"); k = mask(a, at((400, 200), 2.5, [(392, 352), (440, 335), (508, 345), (530, 395), (512, 462), (400, 458)]), 2); put((a * (1 - k) + b * k).round().astype(np.uint8), "bunny-joy-1c")
-put(wall(get("bunny-joy-2"), at((170, 500), 2, [(168, 134), (232, 133), (186, 256), (120, 260), (116, 220), (158, 146)])), "bunny-joy-2c")
+a = wall(get("bunny-joy-2"), at((170, 500), 2, [(168, 134), (232, 133), (186, 256), (120, 260), (116, 220), (158, 146)]))
+h, w = a.shape[:2]; put(cv2.warpAffine(a, np.float32([[.95, 0, 425 * .05], [0, .95, 671 * .05]]), (w, h), flags=cv2.INTER_AREA, borderMode=cv2.BORDER_REPLICATE), "bunny-joy-2c")   # so tall that the ears would leave the frame
 a = spots(get("bunny-wash-2b"), [(380 + 247 / 2.31, 180 + 305 / 2.31, 8), (380 + 254 / 2.31, 180 + 388 / 2.31, 7), (380 + 308 / 2.31, 180 + 406 / 2.31, 5)]); put(wall(a, at((380, 180), 2.31, [(443, 230), (475, 228), (475, 270), (446, 268)])), "bunny-wash-2c")
 put(wall(get("hedgehog-curl-b"), at((380, 300), 2.73, [(468, 300), (492, 300), (492, 334), (464, 334)])), "hedgehog-curl-c")
 Q = [(262, 100), (284, 165), (312, 222), (350, 272), (396, 308), (441, 332)]; a = wall(get("squirrel-joy-2b"), at((40, 330), 2.31, Q + [(441, 400), (380, 470), (0, 560), (0, 100)]), 1.2); E = at((40, 330), 2.31, Q); rng = np.random.default_rng(3)

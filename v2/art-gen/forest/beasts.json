@@ -16,7 +16,6 @@
   "air": [
    "leap",
    "fly",
-   "joy-2",
    "joy-3",
    "joy-4"
   ],
@@ -914,5 +913,14 @@
    ],
    "ground": 122
   }
+ },
+ "beside": {
+  "bunny": 0.42,
+  "squirrel": 0.34,
+  "hedgehog": 0.27,
+  "frog": 0.24,
+  "snail": 0.17,
+  "butterfly": 0.15,
+  "note": "how much to shrink a frame when the girl is 285 px tall, sheet animals-sizes.webp"
  }
 }
