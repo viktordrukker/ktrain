@@ -22,7 +22,7 @@ def thing(id, text, w, h, seeds=(1, 2), ref="moss", **k): return job(id, text + 
 SAME = " Everything else stays exactly as it is: the same place, size, outline, details and pencil lines, and the flat plain lilac background, without any glow on the background."
 def edit(id, src, text, w, h, seeds=(1,)): return [dict(id=f"{id}-{s}", prompt="Edit this painting. " + text + SAME, w=w, h=h, seed=s, ref=[f"{R}/{src}.png"]) for s in seeds]
 PICK = json.load(open(f"{W}/things-pick.json")) if os.path.exists(f"{W}/things-pick.json") else {}   # chosen paintings that get a second state
-ORDER = ("lamps lamps-lit bells bells-2 planks3 posts t4-rope hide hide-front hide-open log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a4-lilies a5-turtles a5-turtles-awake holds cliff seats blooms blooms-bud a2-logs a3-stones "
+ORDER = ("lamps lamps-hang lamps-lit bells bells-2 planks3 posts t4-rope hide hide-front hide-open log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a4-lilies a5-turtles a5-turtles-awake holds cliff seats blooms blooms-bud a2-logs a3-stones "
          "splash a0-7-burrow a0-7-burrow-back play  t7-earth t8-rail t8-a flowers").split()   # crystals and boughs are painted in the branch v2-art, butterflies, fireflies and leaves in v2-art-birds
 def put(name, jobs):
     if name in ORDER: json.dump(jobs, open(os.path.join(W, "things-jobs", f"{ORDER.index(name):02d}-{name}.json"), "w"), indent=1, ensure_ascii=False); print(name, len(jobs))
@@ -232,6 +232,17 @@ put("lamps", v(job("lamps-1", SKETCH + "One big round paper lantern hanging on o
   job("lamps-3", SKETCH + "Three paper lanterns hanging on thin brown ropes at different heights: at the left a plump barrel with a faint pattern of small leaves, in the middle and lowest a round ball with a faint pattern of little blossoms, at the right one like a pear with faint horizontal stripes." + LAMPS + SIDE + CUT, 1024, 1024, (1, 2), "moss lamps-3")))
 
 ROSE, LEAF, STEM = (226, 150, 166), (110, 146, 76), (122, 150, 80)
+# the ropes came out as bent sticks: the lanterns stay, above them now a twig with straight hanging ropes
+def rehang(src, name, top, twig, ends):
+    p = f"{R}/{src}.png"
+    if not os.path.exists(p): return
+    g = Image.open(p).convert("RGB"); w = np.array(g); wall = tuple(int(c) for c in np.median(w[:, :30].reshape(-1, 3), 0)); d = ImageDraw.Draw(g); low_ = min(y for _, y, _ in ends)
+    d.rectangle((0, 0, g.width, low_ + 4), fill=wall); [d.rectangle((x - b, 0, x + b, y + 6), fill=wall) for x, y, b in ends]
+    for x, y, _ in ends: d.line([(x, twig), (x, y + 14)], fill=ROPE, width=10); d.ellipse((x - 15, twig - 17, x + 15, twig + 17), fill=ROPE)
+    x0, x1 = min(e[0] for e in ends) - 62, max(e[0] for e in ends) + 62; d.line([(x0, twig + 8), ((x0 + x1) / 2, twig - 6), (x1, twig + 5)], fill=(118, 90, 62), width=24, joint="curve"); d.ellipse((x1 - 4, twig - 34, x1 + 40, twig - 8), fill=LEAF); d.ellipse((x0 - 30, twig - 30, x0 + 12, twig - 6), fill=LEAF)
+    d.line([(top[0] - 90, twig), top, (top[0] + 90, twig)], fill=ROPE, width=10, joint="curve"); d.ellipse((top[0] - 20, top[1] - 20, top[0] + 20, top[1] + 20), fill=ROPE); g.save(f"{G}/{name}.png")
+rehang("lamps-2-2", "lamps-2-hang", (408, 50), 170, ((236, 250, 60), (580, 470, 228))); rehang("lamps-3-2", "lamps-3-hang", (512, 46), 160, ((200, 330, 60), (520, 530, 90), (820, 250, 60)))
+put("lamps-hang", [dict(id=f"lamps-{n}-hang-{k}", w=w, h=1024, seed=k, ref=[f"{G}/lamps-{n}-hang.png"], prompt="Edit this painting. The upper part is only a rough sketch: paint it as carefully as the lanterns. One natural thin brown forest twig with a few small green leaves lies level; from it each lantern hangs on one soft twisted brown hemp cord, straight down, tied round the twig with a small knot; above the twig two soft cords go up and meet in one small knot." + SAME) for n, w in ((2, 832), (3, 1024)) for k in (1, 2)])
 def bell(d, x, y, k=1., tilt=0):
     """open bell, hanging; (x, y): where the stem holds it"""
     c, s_ = np.cos(np.radians(tilt)), np.sin(np.radians(tilt)); P = lambda a: [(x + (X * c - Y * s_) * k, y + (X * s_ + Y * c) * k) for X, Y in a]
