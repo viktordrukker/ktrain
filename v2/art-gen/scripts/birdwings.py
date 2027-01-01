@@ -7,6 +7,7 @@ LOOK = {"duck": ((206, 191, 176), (190, 173, 158), (210, 195, 179), (196, 180, 1
         "dove": ((254, 250, 243), (247, 241, 232), (254, 249, 241), (254, 249, 240), 13, .118), "chick": ((254, 240, 160), (253, 234, 146), (254, 242, 170), (254, 238, 156), 7, .25)}
 D = lambda a: np.array([np.cos(np.deg2rad(a)), -np.sin(np.deg2rad(a))])
 class Wash:
+    grain = .035   # clouds in the colour
     pen = tuple(INK)
     warm = (.7, 1, 1.25)   # a shadow is warmer than the colour itself
     def __init__(s, seed): s.im = np.zeros((Q * S, Q * S, 4), np.float32); r = np.random.RandomState(seed); n = cv2.GaussianBlur(r.rand(Q // 3, Q // 3).astype(np.float32), (0, 0), 2.2); s.noise = cv2.resize((n - n.mean()) / n.std(), (Q * S, Q * S)); s.r = r
@@ -15,7 +16,7 @@ class Wash:
         q = np.array(pts, float) * S; x0, y0 = np.maximum(np.floor(q.min(0)).astype(int) - 24, 0); x1, y1 = np.minimum(np.ceil(q.max(0)).astype(int) + 24, Q * S)
         if x1 - x0 < 4 or y1 - y0 < 4: return
         z = lambda p: np.round((np.array(p, float) * S - (x0, y0)) * 16).astype(np.int32); m = np.zeros((y1 - y0, x1 - x0), np.uint8); cv2.fillPoly(m, [z(pts)], 255, cv2.LINE_AA, 4); m = m.astype(np.float32) / 255; h = cv2.GaussianBlur(m, (0, 0), soft * S); gx, gy = cv2.Sobel(h, cv2.CV_32F, 1, 0, ksize=5), cv2.Sobel(h, cv2.CV_32F, 0, 1, ksize=5); li = gx * .6 + gy * .8; li = np.clip(li / (np.abs(li).max() + 1e-6), -1, 1)
-        nz = s.noise[y0:y1, x0:x1]; k = 1 + .06 * np.clip(li, 0, 1) + dark * np.clip(li, -1, 0) + .035 * nz
+        nz = s.noise[y0:y1, x0:x1]; k = 1 + .06 * np.clip(li, 0, 1) + dark * np.clip(li, -1, 0) + s.grain * nz
         if fade: yy, xx = np.mgrid[y0:y1, x0:x1] / S; k = k * (1 - fade[3] * np.clip(((xx - fade[0][0]) * fade[1][0] + (yy - fade[0][1]) * fade[1][1]) / fade[2], 0, 1))
         f = np.minimum(np.array(col, np.float32) * (1 + (k[..., None] - 1) * np.array(s.warm, np.float32)), 254); ed = np.zeros_like(m, np.uint8); line and cv2.polylines(ed, [z(pts)], True, 255, max(1, int(line * S)), cv2.LINE_AA, 4)
         for c, w, v in creases: cv2.polylines(ed, [z(c)], False, int(v), max(1, int(w * S)), cv2.LINE_AA, 4)

@@ -15,7 +15,7 @@ CYC = {
 JOY = ("joy", [("joy-1", 120, 0, 0), ("joy-2", 90, 0, .1), ("joy-3", 110, 0, .2), ("joy-2", 90, 0, .1), ("joy-4", 130, 0, 0)] * 2); CYC["goose"] = [(n, [("honk" if f == "quack" else f, m, w, u) for f, m, w, u in c]) for n, c in CYC["duck"] if n != "land"]
 for b in ("chick", "duck", "goose"): CYC[b] = CYC[b] + [JOY]
 def points(out):
-    P = {}
+    P = {k: v for k, v in json.load(open(f"{out}/birds.json")).items() if k not in BOX} if os.path.exists(f"{out}/birds.json") else {}   # the crane and other things keep their points
     for b in BOX:
         x0, y0, x1, y1 = BOX[b]; s = H / (y1 - y0); f = lambda p: [round(((p[0] - N / 2) * B[b]["zoom"] + N / 2) * K * s - x0 * s), round(((p[1] - GROUND) * B[b]["zoom"] + GROUND) * K * s - y0 * s)]; m = V(N / 2 - 20, GROUND - B[b]["stand"][1]); hx = m[0] + B[b]["hip"][0]; hd = m + np.array(B[b]["at"])
         if not os.path.isdir(f"{out}/{b}"): continue

@@ -426,5 +426,30 @@
    "land"
   ]
  },
- "note": "points of a picture: foot = where the soles stand (middle of both feet), ground = the line of the ground, the same in all frames; head = middle of the head at rest, heads = in every frame; water = the line of the water in swim-1 and swim-2, the feet paddle below it. Looks to the right"
+ "note": "points of a picture: foot = where the soles stand (middle of both feet), ground = the line of the ground, the same in all frames; head = middle of the head at rest, heads = in every frame; water = the line of the water in swim-1 and swim-2, the feet paddle below it. Looks to the right",
+ "crane": {
+  "size": [
+   628,
+   560
+  ],
+  "hold": [
+   300,
+   498
+  ],
+  "holdHalf": 48,
+  "body": [
+   292,
+   308
+  ],
+  "head": [
+   518,
+   140
+  ],
+  "frames": [
+   "crane-big-1",
+   "crane-big-2",
+   "crane-big-3",
+   "crane-big-4"
+  ]
+ }
 }
