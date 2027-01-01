@@ -52,6 +52,18 @@ def cut(n, band=31, fruit=False, **k):
     lil = np.clip((c[..., 2] - c[..., 1] - 6) / 14, 0, 1) * np.clip((c[..., 2] - c[..., 0] + 12) / 14, 0, 1) * near; c[..., 2] += lil * (np.minimum(c[..., 2], (c[..., 0] + c[..., 1]) / 2 + 2) - c[..., 2]); 
     if fruit: c = c * (1 - m[..., None]) + c0 * m[..., None]; p[..., 3] = np.maximum(p[..., 3], m * 255)
     p[..., :3] = c.clip(0, 255).round().astype(np.uint8); return p
+def flood(n, near=9., pocket=5.5, least=120):
+    """for petals that have almost the colour of the wall: the wall is poured away from the border, the pencil outline holds it back"""
+    f = load(n); L = cv2.cvtColor((f / 255.).astype(np.float32), cv2.COLOR_RGB2LAB); g = np.ones(f.shape[:2], np.uint8)
+    for w in (41, 21):      # the wall, also where light falls on it: smoothed over what is surely wall
+        B = L.reshape(-1, 3)[:0] if w == 41 else B; c = np.median(np.vstack([L[:12].reshape(-1, 3), L[-12:].reshape(-1, 3), L[:, :12].reshape(-1, 3), L[:, -12:].reshape(-1, 3)]), 0) if w == 41 else B; m = (np.linalg.norm(L - c, axis=2) < (16 if w == 41 else 9)).astype(np.float32); B = low(L * m[..., None], w) / (low(m, w)[..., None] + 1e-3)
+    d = np.linalg.norm(cv2.GaussianBlur(L, (0, 0), .8) - B, axis=2); w_ = (d < near).astype(np.uint8); w_[:2] = w_[-2:] = 1; w_[:, :2] = w_[:, -2:] = 1; k, lab, st, _ = cv2.connectedComponentsWithStats(w_, connectivity=4); wall = lab == lab[0, 0]
+    k, lab, st, _ = cv2.connectedComponentsWithStats(((d < pocket) & ~wall).astype(np.uint8), connectivity=4)
+    for j in range(1, k):
+        if st[j, 4] >= least and d[lab == j].mean() < pocket * .55: wall |= (cv2.dilate((lab == j).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0) & (d < near)
+    solid = cv2.morphologyEx((~wall).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (3, 3))); a = np.clip((low(solid, .9) - .35) / .5, 0, 1); core = (cv2.erode(solid, np.ones((3, 3), np.uint8)) > 0); edge = (a > 0) & ~core
+    c = cv2.inpaint(f, (~core & (cv2.dilate(solid, np.ones((7, 7), np.uint8)) > 0)).astype(np.uint8), 2, cv2.INPAINT_TELEA); q = f.copy(); dark = f.mean(2) < c.mean(2) - 4; mix = np.where(dark, .45, .85)[..., None]; q[edge] = (c * mix + f * (1 - mix))[edge].round().astype(np.uint8)
+    return np.dstack([q, (a * 255).round().astype(np.uint8)])
 NOTE = "foot: where soles stand; letter: middle of the clean pale place"
 
 if STEP == "stones":
@@ -155,3 +167,12 @@ def lit(p, raw):
 if STEP == "lamps":
     for n, raw, tie, lights, r in (("lamps-1", "lamps-1-1", (352, 58), [(352, 588)], [185]), ("lamps-2", "lamps-2-hang-2", (403, 50), [(236, 476), (580, 618)], [100, 110]), ("lamps-3", "lamps-3-hang-1", (510, 46), [(200, 504), (520, 700), (822, 440)], [110, 140, 120])):
         p = one(cut(raw)); ps = [p] + ([lit(p, f"{n}-lit-1")] if os.path.exists(f"{RAW}/{n}-lit-1.png") else []); write([n, n + "-lit"][:len(ps)], ps, tie=tie, lights=lights, grows="top", note="tie: the knot by which it hangs; lights: middle of each lantern, from the left to the right; other: the lanterns are lit, same size and place")
+if STEP == "bells":   # stem and leaves are the same picture in all states, only the flowers change
+    for n, base_, shut_, half_, bells in (("bells-1", "bells-1-4", "bells-1-shut-5", "bells-1-half-6", [(470, 220, 1.2)]), ("bells-2", "bells-2-3", "bells-2-shut-5", "bells-2-half-6", [(205, 210, 1.05), (625, 430, 1.05)]), ("bells-3", "bells-3-4", "bells-3-shut-5", "bells-3-half-5", [(600, 100, .92), (210, 340, .98), (830, 540, .98)])):
+        o = one(flood(base_)); H, W = o.shape[:2]; box = np.zeros((H, W), np.float32)
+        for x, y, k in bells: box[int(y + 2):int(y + 296 * k), max(0, int(x - 172 * k)):int(x + 172 * k)] = 1
+        box = low(box, 3)[..., None]; lab = lambda p: cv2.cvtColor((p[..., :3] / 255.).astype(np.float32), cv2.COLOR_RGB2LAB); pink = lambda p, L: (p[..., 3] > 250) & (L[..., 1] > 12) & (box[..., 0] > .5); Lo = lab(o); mo = Lo[pink(o, Lo)].mean(0); ps = []
+        for raw in (shut_, half_):
+            p = one(flood(raw)); L = lab(p); m = low(np.clip((L[..., 1] - 3) / 8, 0, 1), .7)[..., None]; L += m * (mo - L[pink(p, L)].mean(0)) * np.array((.6, .9, .9), np.float32); p[..., :3] = (cv2.cvtColor(L, cv2.COLOR_LAB2RGB) * 255).clip(0, 255).round().astype(np.uint8)
+            a, b = o[..., 3:] * (1 - box), p[..., 3:] * box; A = a + b; ps.append(one(np.dstack([(o[..., :3] * a + p[..., :3] * b) / np.maximum(A, 1e-3), A]).clip(0, 255).round().astype(np.uint8)))
+        write([n, n + "-half", n + "-lit"], ps + [lit(o, f"{n}-lit-1")], cups=[(x, y + 135 * k) for x, y, k in bells], base=965, grows="bottom", note="cups: middle of each flower, from the first to the last; base: the line of the ground; states on the same canvas: asleep, half open, open and glowing")

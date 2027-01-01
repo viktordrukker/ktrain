@@ -615,5 +615,74 @@
   "grows": "top",
   "other": "lamps-3-lit",
   "note": "tie: the knot by which it hangs; lights: middle of each lantern, from the left to the right; other: the lanterns are lit, same size and place"
+ },
+ "bells-1": {
+  "size": [
+   592,
+   883
+  ],
+  "cups": [
+   [
+    401,
+    277
+   ]
+  ],
+  "base": 860,
+  "grows": "bottom",
+  "other": [
+   "bells-1-half",
+   "bells-1-lit"
+  ],
+  "note": "cups: middle of each flower, from the first to the last; base: the line of the ground; states on the same canvas: asleep, half open, open and glowing"
+ },
+ "bells-2": {
+  "size": [
+   754,
+   894
+  ],
+  "cups": [
+   [
+    168,
+    257
+   ],
+   [
+    588,
+    477
+   ]
+  ],
+  "base": 870,
+  "grows": "bottom",
+  "other": [
+   "bells-2-half",
+   "bells-2-lit"
+  ],
+  "note": "cups: middle of each flower, from the first to the last; base: the line of the ground; states on the same canvas: asleep, half open, open and glowing"
+ },
+ "bells-3": {
+  "size": [
+   880,
+   900
+  ],
+  "cups": [
+   [
+    517,
+    185
+   ],
+   [
+    151,
+    417
+   ],
+   [
+    732,
+    605
+   ]
+  ],
+  "base": 879,
+  "grows": "bottom",
+  "other": [
+   "bells-3-half",
+   "bells-3-lit"
+  ],
+  "note": "cups: middle of each flower, from the first to the last; base: the line of the ground; states on the same canvas: asleep, half open, open and glowing"
  }
 }
