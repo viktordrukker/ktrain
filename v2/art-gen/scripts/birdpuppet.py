@@ -1,12 +1,13 @@
-"""The mannequin of birdpose.py dressed in the painted bird: head, body and folded wing are cut from the model picture and only moved and turned, open wings and legs are still rough shapes.
-puppet(W, bird, **pose) -> (picture on the wall, head layer, cut out): the head layer is laid back over the painted frame so that the face is the same in every frame."""
+"""A bird in any pose from two pictures of it (resting, and the same without the wing). Body and head are moved and turned, the neck between them bends with the paint on it, legs (birdlegs.py) and open wings (birdwings.py) are drawn joint by joint and feather by feather.
+puppet(W, bird, **pose) -> (picture on the wall, head layer, cut out)"""
 import functools
 import cv2, numpy as np
 from PIL import Image, ImageDraw
 import birdpose as bp
-from birdpose import B, D, V, N, GROUND, WALL, Pen, wing, leg, mix
+from birdpose import B, D, V, N, GROUND, WALL, Pen
 from birdcut import cut
-from birdlegs import leg as realleg
+from birdlegs import leg as realleg, tube
+from birdwings import Wash, feather, wing as realwing
 Q = 768; K = Q / N
 HEAD = {"chick": [(290, 150), (640, 150), (640, 400), (545, 408), (490, 424), (439, 422), (380, 400), (316, 354), (290, 300)], "duck": [(400, 180), (700, 180), (700, 365), (545, 372), (534, 402), (490, 400), (428, 375), (405, 330)],
         "goose": [(420, 140), (690, 140), (690, 300), (610, 300), (560, 322), (490, 330), (435, 310)], "dove": [(420, 190), (660, 190), (660, 340), (600, 345), (575, 358), (500, 362), (432, 335)]}
@@ -23,6 +24,8 @@ def parts(W, b):
     rows = np.mgrid[:Q, :Q][0]; low = {"chick": 620, "duck": 612, "goose": 622, "dove": 600}[b]; legs = np.clip((low - rows) / 6, 0, 1)[..., None]   # below: legs, drawn anew
     low_ = np.clip(({"chick": 560, "duck": 545, "goose": 560, "dove": 545}[b] - rows) / 24, 0, 1)[..., None].astype(np.float32)   # below it the belly without legs
     med = cv2.medianBlur(bare.clip(0, 255).astype(np.uint8), 31).astype(np.float32); inner = cv2.GaussianBlur(cv2.erode((bare[..., 3] > 250).astype(np.uint8), np.ones((31, 31), np.uint8)).astype(np.float32), (0, 0), 4)[..., None]
+    g = bare[..., :3].mean(2); dark = ((med[..., :3].mean(2) - g > 9) & (inner[..., 0] > .3)).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(cv2.dilate(dark, np.ones((3, 3), np.uint8))); ok = st[:, 4] > 150; ok[0] = False   # only the long line where the folded wing was; single hairs stay
+    inner = inner * cv2.GaussianBlur(cv2.dilate(ok[l].astype(np.uint8), np.ones((9, 9), np.uint8)).astype(np.float32), (0, 0), 3)[..., None]
     plain = bare * (1 - inner) + med * inner; head = full * h; x, y, r = EYE[b]; yy, xx = np.mgrid[:Q, :Q]; d = np.hypot(xx - x, yy - y); fill = cv2.inpaint(head[..., :3].clip(0, 255).astype(np.uint8), (d < r + 5).astype(np.uint8), 9, cv2.INPAINT_TELEA).astype(np.float32); fill = cv2.GaussianBlur(fill, (0, 0), 4) + np.random.RandomState(1).randn(Q, Q, 1).astype(np.float32) * 2; skin = np.dstack([fill, head[..., 3]]); e = np.clip((r + 5 - d) / 5, 0, 1)[..., None]
     keep = 1 - cv2.GaussianBlur(cv2.dilate((h[..., 0] > .5).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1)[..., None]
     tx = {"chick": 200, "duck": 212, "goose": 205, "dove": 175}[b]; t = np.clip((tx - xx) / 14, 0, 1)[..., None].astype(np.float32); plain = plain * (1 - t) + (full * low_ + bare * (1 - low_)) * t   # the feathers of the tail stay
@@ -34,37 +37,49 @@ def over(im, p, M):
 def turn(a, frm, to, flip=False, s=(1, 1)):
     """turn by a degrees (+ up) round the point frm, which then lies at to"""
     c, t = np.cos(np.deg2rad(a)), np.sin(np.deg2rad(a)); R = np.array([[c, t], [-t, c]]) @ np.diag([-s[0] if flip else s[0], s[1]]); return np.c_[R, np.array(to) - R @ np.array(frm)]
+NECK = {"chick": (128, (251, 230, 140)), "duck": (84, (184, 108, 74)), "goose": (66, (224, 219, 212)), "dove": (80, (247, 242, 233))}
+REACH = {"chick": 95, "duck": 85, "goose": 120, "dove": 95}   # how far below the head the bird still bends with it
+@functools.lru_cache(None)
+def weight(b):
+    """1 on the head, 0 on the body, smooth on the neck between them"""
+    d = cv2.distanceTransform((area(HEAD[b], .1) < .5).astype(np.uint8), cv2.DIST_L2, 5); t = np.clip(1 - (d - 6) / REACH[b], 0, 1); return cv2.GaussianBlur(t * t * (3 - 2 * t), (0, 0), 5)
+def bend(pic, b, M, H):
+    """the whole painted bird, its neck bent: every point moves partly with the body (M), partly with the head (H). Small triangles, the head last; a clear triangle never wipes out a painted one"""
+    w, G, al = weight(b), 8, pic[..., 3]; n = Q // G; g = np.stack(np.meshgrid(np.arange(n + 1), np.arange(n + 1)), -1).astype(float) * G; v = w[np.minimum(g[..., 1], Q - 1).astype(int), np.minimum(g[..., 0], Q - 1).astype(int)][..., None]
+    d = (g @ M[:, :2].T + M[:, 2]) * (1 - v) + (g @ H[:, :2].T + H[:, 2]) * v; seen = cv2.dilate(al, np.ones((5, 5), np.uint8)); m = np.full((Q, Q, 2), -9, np.float32); got = np.zeros((Q, Q), np.float32); cells = [(v[y, x, 0], y, x) for y in range(n) for x in range(n) if seen[y * G:y * G + G, x * G:x * G + G].max() > 2]
+    for _, y, x in sorted(cells):
+        for c in (((y, x), (y, x + 1), (y + 1, x)), ((y + 1, x + 1), (y + 1, x), (y, x + 1))):
+            a, e, f = (d[q] for q in c); x0, y0 = np.maximum(np.ceil(np.minimum(np.minimum(a, e), f) - .01), 0).astype(int); x1, y1 = np.minimum(np.floor(np.maximum(np.maximum(a, e), f) + .01), Q - 1).astype(int) + 1; det = (e[0] - a[0]) * (f[1] - a[1]) - (e[1] - a[1]) * (f[0] - a[0])
+            if x1 <= x0 or y1 <= y0 or abs(det) < 1e-3: continue
+            yy, xx = np.mgrid[y0:y1, x0:x1]; s = ((xx - a[0]) * (f[1] - a[1]) - (yy - a[1]) * (f[0] - a[0])) / det; t = ((e[0] - a[0]) * (yy - a[1]) - (e[1] - a[1]) * (xx - a[0])) / det; A, E_, F = (g[q] for q in c); sr = A + s[..., None] * (E_ - A) + t[..., None] * (F - A); o = al[sr[..., 1].round().astype(int).clip(0, Q - 1), sr[..., 0].round().astype(int).clip(0, Q - 1)]
+            k = (s > -.002) & (t > -.002) & (s + t < 1.002) & (o + 40 >= got[y0:y1, x0:x1]); m[y0:y1, x0:x1][k] = sr[k]; got[y0:y1, x0:x1][k] = o[k]
+    return cv2.remap(pic, m[..., 0], m[..., 1], cv2.INTER_LANCZOS4).clip(0, 255)
 def rigid(name, wn, at): return name == "goose" and wn is None and np.hypot(*at) <= 12   # the long neck turns with the body, without a seam
 def puppet(W, name, pitch=0, up=0, x=-20, at=(0, 0), tilt=0, open_=0, eye="open", turn_=False, wn=None, wf=None, near=(0, 0, "flat"), far=(0, 0, "flat"), fat=(1, 1), fan=0, tail=0, **k):
     turn_ = k.get("turn", turn_); b = B[name]; P = parts(W, name); z = b["zoom"]; rx, ry = b["body"]; m0 = V(N / 2 - 20, GROUND - b["stand"][1]); m = V(N / 2 + x, GROUND - b["stand"][1] - up); hd0, hd = m0 + b["at"], m + b["at"] + np.array(at); L = lambda u, v: m + D(pitch) * u - D(pitch + 90) * v
-    big = np.hypot(*at) > 12 or abs(pitch) > 9
     if rigid(name, wn, at): at = L(b["at"][0], b["at"][1]) - m - b["at"]; hd = m + b["at"] + at; tilt = pitch
     put = lambda p: ((np.array(p) - (N / 2, GROUND)) * z + (N / 2, GROUND)) * K; off = np.array(OFF[name])
     def layer(f):   # rough shapes as a layer
         s = Pen(z); f(s); a = np.asarray(s.im.resize((Q, Q), Image.LANCZOS)).astype(np.float32); al = np.clip((np.abs(a - WALL).max(2) - 4) / 14, 0, 1)[..., None]; return np.dstack([a * al, al * 255])
     im = np.zeros((Q, Q, 4), np.float32); I = np.eye(2, 3); sh = L(rx * .32, -ry * .35) if name != "chick" else L(-rx * .12, ry * .02); hp = L(*b["hip"]); hx = m[0] + b["hip"][0]; tip = {"toe": (38, 32), "hang": (40, 30)}
     spot = lambda q, dx: V(hx + dx + q[0], GROUND - 8 - max(q[1], tip.get(q[2], (0, 0))[0 if b["web"] else 1]))
-    def back(s):
-        if wf: wing(s, b, sh + V(16, -4) if name != "chick" else L(rx * .55, 0), True, *wf)
-        if fan:
-            for i in range(5): s.feather(L(-rx * .72, -ry * .1), 180 + pitch - 8 - tail * .5 + (i - 2) * fan, rx * (.9 if name != "dove" else 1.2), 32, b["tail"])
-        c = {"chick": (250, 226, 128), "duck": (176, 104, 72), "goose": (226, 220, 212), "dove": (244, 238, 228)}[name]; w = {"chick": (108, 100), "duck": (74, 60), "goose": (96, 64), "dove": (84, 66)}[name]; j = L(rx * .42, -ry * .3)
-        if turn_: q = L(rx * .5, -ry * .72); s.limb(j, q, w[0], w[1], c); s.limb(q, hd + D(0) * b["head"][0] * .5, w[1] * .9, w[1] * .9, c)
-        else: s.limb(j, hd + D(-105) * b["head"][1] * .6, *(w if big else (w[0] * .8, w[1] * .8)), c, 2 if big else 0)
-    body = P[("folded" if wn is None else "plain") + ("" if big else "0")]
-    if name == "goose" and big: yy, xx = np.mgrid[:Q, :Q]; body = body * (1 - np.clip(np.maximum(np.minimum((xx - 430) / 12, (376 - yy) / 12), np.minimum((xx - 395) / 4, (356 - yy) / 4)), 0, 1))[..., None].astype(np.float32)   # the long neck is drawn anew
-    im, _ = over(im, layer(back), I)
+    pen = lambda p, far, w: realwing(name, put(p), far, *w[:6], L=b["wing"] * z * K, curl=w[6] if len(w) > 6 else 0)
+    if wf: im, _ = over(im, pen(sh + V(16, -4) if name != "chick" else L(rx * .55, 0), True, wf), I)
+    if fan:
+        t = Wash(3)
+        for i in (0, 4, 1, 3, 2): feather(t, put(L(-rx * .62, -ry * .08)), 180 + pitch - 8 - tail * .5 + (i - 2) * fan, rx * (1.05 if name != "dove" else 1.35) * z * K, 34 * z * K, np.array(b["tail"], np.float32), shade=.1)
+        im, _ = over(im, t.done(), I)
     for f, h, d, q in ((True, V(20, -14), 24, far), (False, V(0, -10), -6, near)): im, _ = over(im, realleg(name, put(hp + h), put(spot(q, d)), q[2], f, z * K), I)
-    M = turn(pitch, put(m0) - off, put(m), s=fat); im, _ = over(im, body, M)
-    j = L(rx * .58, -ry * .42)   # the neck again, now over the body and without a line
-    if big: w, c = {"chick": (100, (251, 229, 136)), "duck": (62, (184, 110, 76)), "goose": (60, (222, 217, 210)), "dove": (62, (246, 240, 231))}[name]; im, _ = over(im, layer(lambda s: s.limb(j, hd + D(-105) * b["head"][1] * .6 if not turn_ else L(rx * .5, -ry * .7), w, w * .9, c, 0)), I)
-    key = ("mute" if open_ else "") + ("_" if open_ and eye != "open" else "") + ("blind" if eye != "open" else ""); H = turn(-tilt if turn_ else tilt, put(hd0) - off, put(hd), turn_); im, hl = over(im, P[key or "head"], H)
+    M = turn(pitch, put(m0) - off, put(m), s=fat)
+    key = ("mute" if open_ else "") + ("_" if open_ and eye != "open" else "") + ("blind" if eye != "open" else ""); H = turn(-tilt if turn_ else tilt, put(hd0) - off, put(hd), turn_)
+    body = "folded" if wn is None else "plain"; I3 = np.eye(2, 3)
+    q = bend(over(P[body + "0"], P[key or "head"], I3)[0], name, M, H); im = im * (1 - q[..., 3:] / 255) + q; im, hl = over(im, P[key or "head"], H)
     if eye != "open":
         ex, ey, r = EYE[name]; t = np.deg2rad(np.linspace(200, 340, 15) if eye == "shut" else np.linspace(160, 20, 15)); arc = np.c_[ex + np.cos(t) * r * .95, ey - np.sin(t) * r * .7 + (-r * .15 if eye == "shut" else r * .35)]; q = arc @ H[:, :2].T + H[:, 2]; o = np.zeros((Q * 2, Q * 2), np.uint8); cv2.polylines(o, [np.round(q * 2 * 16).astype(np.int32)], False, 255, 9, cv2.LINE_AA, 4); a = cv2.resize(o, (Q, Q), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255; im = im * (1 - a) + np.dstack([a * c for c in bp.INK] + [a * 255])
     if open_:
         poly = np.array(BILL[name], float); root = poly[0] * .5 + poly[-1] * .5 if name != "duck" else V(590, 332); up_, lo = (Image.new("RGBA", (Q, Q)), None); pic = flat(f"{W}/raw/{name}-sit-41.png") * area(BILL[name])[..., None]
         G = lambda a, sy=1: np.vstack([H, (0, 0, 1)])[:2] @ np.vstack([turn(a, root, root, s=(1, sy)), (0, 0, 1)]); low = pic.copy(); low[..., :3] *= .82; im, _ = over(im, low, G(-open_ * .8, .55)); im, _ = over(im, pic, G(open_ * .25))
-    if wn: im, _ = over(im, layer(lambda s: wing(s, b, sh, False, *wn)), I)
+    if wn: im, _ = over(im, pen(sh, False, wn), I)
     q = im.copy(); q[..., :3] /= np.maximum(im[..., 3:] / 255, .004); q = q.round().clip(0, 255).astype(np.uint8)
     return Image.fromarray((im[..., :3] + np.array(WALL) * (1 - im[..., 3:] / 255)).round().clip(0, 255).astype(np.uint8)), hl, q
 if __name__ == "__main__":

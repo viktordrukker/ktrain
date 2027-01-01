@@ -27,7 +27,7 @@ class Pen:
     def feather(s, p, a, l, w, c): s.oval(p + D(a) * l / 2, l / 2, w / 2, a, c, 2)
 def mix(c, d, k): return tuple(int(x * (1 - k) + y * k) for x, y in zip(c, d))
 
-def wing(s, b, sh, far, a1, l1, a2, l2, fan, back, chord=.62):
+def wing(s, b, sh, far, a1, l1, a2, l2, fan, back, curl=0, chord=.62):
     """arm from the shoulder along a1 to the wrist, then long feathers fanned from a2 by fan degrees, short ones along the arm towards back; lengths are shares of the wing length"""
     k = .24 if far else 0; cw, cf = mix(b["wc"], (120, 104, 110), k), mix(b["wf"], (120, 104, 110), k); L = b["wing"]; w = L * .2; wr = sh + D(a1) * L * l1
     m = 5

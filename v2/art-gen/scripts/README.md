@@ -33,3 +33,13 @@ python paths.py join ../worlds raw ../worlds-path        # finished pictures and
 ```
 
 Real centres of the stops are in `MOVED`, seeds in `SEED`, boxes where the old picture stays in `KEEP`.
+
+Birds of the forest. The model paints only the resting picture of each bird (`birds.py sit`, `birds.py fix`, `birdsit.py`) and the same bird without its wing; these eight masters are in `../jobs/birds`. Every frame is made from them without the model, about two minutes for all 69:
+
+```
+mkdir -p work/raw && cp ../jobs/birds/*.png work/raw/
+for b in chick duck goose dove; do python birdfinal.py work ../forest $b & done; wait    # one frame: birdfinal.py work ../forest duck fly-1
+python birdshow.py ../forest ../sheets          # birds.json and the moving sheets
+```
+
+Poses are numbers in `birdframes.py`: tilt of the body, place of the head, feet, and the angles of the wings. Look at the moving sheet after every change.
