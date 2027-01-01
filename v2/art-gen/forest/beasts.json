@@ -1,0 +1,34 @@
+{
+ "bunny": {
+  "size": [
+   662,
+   560
+  ],
+  "foot": [
+   338,
+   500
+  ],
+  "ground": 500,
+  "head": [
+   395,
+   227
+  ],
+  "air": [
+   "leap",
+   "fly"
+  ],
+  "frames": [
+   "blink",
+   "crouch",
+   "fly",
+   "hop-1",
+   "hop-2",
+   "hop-3",
+   "hop-4",
+   "land",
+   "leap",
+   "sit"
+  ]
+ },
+ "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground"
+}

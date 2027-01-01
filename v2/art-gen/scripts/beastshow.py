@@ -7,7 +7,7 @@ PT = json.load(open(f"{F}/beasts.json"))
 for a, s in zip(A[::2], A[1::2]):
     q = []
     for t in s.split(","): n, ms, st, up = (t.split(":") + ["0", "0"])[:4]; im = Image.open(f"{F}/{a}/{n}.webp").convert("RGBA"); q.append((im.resize((round(im.width * H / im.height), H), 3), int(ms), float(st or 0), float(up or 0)))
-    rows.append((q, PT[a]["ground"]))
+    rows.append((q, PT[a]["ground"] / PT[a]["size"][1]))
 T = 20; fr = []; W = max(q[0][0].width for q, _ in rows) + 60; n = max(sum(x[1] for x in q) for q, _ in rows) // T; n = max(n * 3, 60)
 keys = []
 def at(q, ms):

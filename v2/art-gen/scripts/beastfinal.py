@@ -16,3 +16,30 @@ def save(p, path):
         Image.fromarray(p).save(path, quality=q, method=6, alpha_quality=95)
         if os.path.getsize(path) < 60000: break
     return p.shape[1], p.shape[0], os.path.getsize(path) // 1024
+def tone(p):
+    """share of colour in every pixel and the mean colour of the coat in Lab"""
+    f = p[..., :3].astype(np.float32) / 255; sat = (f.max(2) - f.min(2)) / np.maximum(f.max(2), .01); w = np.clip((sat - .08) / .12, 0, 1) * np.clip((f.max(2) - .3) / .2, 0, 1) * (p[..., 3] / 255.); lab = cv2.cvtColor(f, cv2.COLOR_RGB2LAB)
+    return lab, w[..., None], (lab * w[..., None]).sum((0, 1)) / w.sum()
+def same_coat(p, want):
+    """the painter mixes the fur a little warmer or cooler each time: back to the tone of the calm picture"""
+    lab, w, m = tone(p); q = cv2.cvtColor((lab + (want - m).clip(-9, 9) * w).astype(np.float32), cv2.COLOR_LAB2RGB); return np.dstack([(q.clip(0, 1) * 255).round().astype(np.uint8), p[..., 3]])
+# canvas, ground line, points of the calm picture (foot, head, for the hedgehog back), where a smaller picture lies on the canvas; all in painted pixels
+SET = dict(
+ bunny=dict(size=(832, 704), ground=628, foot=(425, 628), head=(496, 285), raw={"sit": "bunny-base-1", "blink": "bunny-blink"}, shift={"sit": (96, 0), "blink": (96, 0)}, air="leap fly joy-2 joy-3 joy-4"),
+ hedgehog=dict(size=(768, 576), ground=482, foot=(385, 482), head=(540, 330), back=(300, 214), raw={"sit": "hedgehog-calm"}, air="joy-3"),
+ squirrel=dict(size=(768, 704), ground=630, foot=(400, 630), head=(490, 300), raw={"sit": "squirrel-calm"}, air="fly joy-3 climb-1 climb-2 climb-3 climb-4"),
+ snail=dict(size=(768, 576), ground=470, foot=(330, 470), head=(570, 345), raw={}, air=""),
+ frog=dict(size=(704, 576), ground=496, foot=(330, 496), head=(440, 220), raw={"sit": "frog-calm"}, air="fly joy-3"))
+if __name__ == "__main__":
+    RAW, F, a = sys.argv[1:4]; c = SET[a]; W, H = c["size"]; z = HIGH / H; os.makedirs(f"{F}/{a}", exist_ok=True); J = f"{F}/beasts.json"; P = json.load(open(J)) if os.path.exists(J) else {}
+    first = next(iter(c["raw"].values()), a + "-" + sys.argv[4].split(",")[0]); want = tone(load(f"{RAW}/{first}.png", c["size"], 0))[2]
+    for n in sys.argv[4].split(","):
+        src = f"{RAW}/{c['raw'].get(n, a + '-' + n)}.png"
+        if not os.path.exists(src): print("missing", n); continue
+        p = load(src, c["size"], c["ground"], c.get("shift", {}).get(n)); p = same_coat(p, want); d = c["ground"] - low(p); print(n, "moved", 0 if n in c["air"].split() else d, end=" ")
+        if n not in c["air"].split() and d: p = np.roll(p, d, 0); p[:d] = 0 if d > 0 else p[:d]; p[d:] = 0 if d < 0 else p[d:]
+        ys, xs = np.where(p[..., 3] > 20); edge = min(xs.min(), ys.min(), W - 1 - xs.max(), H - 1 - ys.max()); print("free edge", edge, *save(p, f"{F}/{a}/{n}.webp"), "KB")
+    have = sorted(f[:-5] for f in os.listdir(f"{F}/{a}") if f.endswith(".webp")); Q = lambda q: [round(q[0] * z), round(q[1] * z)]
+    P[a] = dict(size=[round(W * z), HIGH], foot=Q(c["foot"]), ground=round(c["ground"] * z), head=Q(c["head"]), **({"back": Q(c["back"])} if "back" in c else {}), air=[n for n in c["air"].split() if n in have], frames=have)
+    P["note"] = "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground"
+    json.dump(P, open(J, "w"), indent=1)
