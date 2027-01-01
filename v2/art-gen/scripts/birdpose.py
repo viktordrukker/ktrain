@@ -4,10 +4,10 @@ import numpy as np
 from PIL import Image, ImageDraw
 N, GROUND, WALL = 832, 775, (200, 168, 240); INK = (52, 38, 34)
 B = {  # body half length and half height, head, neck width, hip, leg length, colours
- "duck": dict(zoom=1.42, body=(128, 90), head=(70, 66), neck=62, hip=(-14, 66), leg=62, wing=150, stand=(0, 142), at=(110, -130), c=(222, 206, 184), c2=(244, 238, 226), breast=(140, 84, 62), hc=(62, 128, 92), ring=(244, 242, 236), bill=(232, 176, 66), foot=(232, 140, 58), wc=(150, 128, 108), wf=(176, 158, 138), patch=(78, 110, 172), tail=(206, 194, 176), web=True),
+ "duck": dict(zoom=1.42, body=(128, 90), head=(70, 66), neck=62, hip=(-14, 66), leg=62, wing=195, stand=(0, 142), at=(110, -130), c=(222, 206, 184), c2=(244, 238, 226), breast=(140, 84, 62), hc=(62, 128, 92), ring=(244, 242, 236), bill=(232, 176, 66), foot=(232, 140, 58), wc=(150, 128, 108), wf=(176, 158, 138), patch=(78, 110, 172), tail=(206, 194, 176), web=True),
  "chick": dict(zoom=1.75, body=(98, 92), head=(84, 80), neck=120, hip=(-8, 72), leg=46, wing=96, stand=(0, 128), at=(52, -104), c=(250, 222, 122), c2=(253, 236, 164), breast=None, hc=(251, 226, 132), ring=None, bill=(232, 158, 92), foot=(226, 150, 88), wc=(244, 206, 96), wf=(248, 216, 116), patch=None, tail=(244, 206, 96), web=False),
- "goose": dict(zoom=1.3, body=(146, 100), head=(62, 56), neck=66, hip=(-12, 76), leg=66, wing=170, stand=(0, 156), at=(122, -176), c=(206, 202, 196), c2=(244, 241, 234), breast=None, hc=(214, 210, 204), ring=None, bill=(238, 146, 66), foot=(236, 142, 72), wc=(176, 172, 168), wf=(200, 196, 190), patch=None, tail=(238, 234, 226), web=True),
- "dove": dict(zoom=1.32, body=(128, 74), head=(56, 52), neck=70, hip=(-6, 56), leg=48, wing=172, stand=(0, 116), at=(100, -84), c=(246, 241, 232), c2=(250, 246, 238), breast=None, hc=(248, 243, 234), ring=None, bill=(178, 148, 142), foot=(206, 118, 112), wc=(232, 224, 214), wf=(242, 236, 226), patch=None, tail=(238, 231, 221), web=False),
+ "goose": dict(zoom=1.3, body=(146, 100), head=(62, 56), neck=66, hip=(-12, 76), leg=66, wing=212, stand=(0, 156), at=(122, -176), c=(206, 202, 196), c2=(244, 241, 234), breast=None, hc=(214, 210, 204), ring=None, bill=(238, 146, 66), foot=(236, 142, 72), wc=(176, 172, 168), wf=(200, 196, 190), patch=None, tail=(238, 234, 226), web=True),
+ "dove": dict(zoom=1.32, body=(128, 74), head=(56, 52), neck=70, hip=(-6, 56), leg=48, wing=212, stand=(0, 116), at=(100, -84), c=(246, 241, 232), c2=(250, 246, 238), breast=None, hc=(248, 243, 234), ring=None, bill=(178, 148, 142), foot=(206, 118, 112), wc=(232, 224, 214), wf=(242, 236, 226), patch=None, tail=(238, 231, 221), web=False),
 }
 D = lambda a: np.array([np.cos(np.deg2rad(a)), -np.sin(np.deg2rad(a))])
 V = lambda *p: np.array(p, float)

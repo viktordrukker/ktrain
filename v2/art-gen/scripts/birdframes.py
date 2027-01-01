@@ -45,7 +45,7 @@ FR = {
    "land": (dict(pitch=20, at=(-16, -4), up=8, near=S(34, 10, "fwd"), far=S(26, 12, "fwd"), wn=SIDE, wf=SIDE2), "landing: body leaning back, both feet stretched forward with spread toes, the tiny wings wide open"),
    "peck": (dict(pitch=-30, at=(44, 104), tilt=-52, up=-4, tail=-6), "pecking: the whole body tipped forward, the head low, the beak touching the ground, the tail up, both feet standing"),
    "peep": (dict(pitch=8, at=(-6, -14), tilt=18, open_=28), "peeping: the head lifted, the tiny beak open a little, the breast forward"), **joy(12, (-10, -6), 30)},
- "goose": {**BL, **waddle({}, (22, 10), (-4, -2), 38), **flaps(32, (-46, -26), 16, tail=14), **fly(10, (52, 84), 58, tail=-8),
+ "goose": {**BL, **waddle({}, (9, 5), (-3, -2), 38), **flaps(32, (-46, -26), 16, tail=14), **fly(10, (52, 84), 58, tail=-8),
    "honk": (dict(at=(26, -12), tilt=10, open_=24), "calling: the neck stretched forward and up, the bill open a little, friendly, not angry"),
    **swim(20), "preen": (dict(at=(-166, 74), turn=True, tilt=-34, eye="shut", pitch=5), "preening: the long neck is bent all the way back, the head rests on its back, the bill tucked into the wing feathers, the eye closed"), **joy(18, (-22, -14), 44)},
  "dove": {"sit": BL["sit"], "sing": (dict(pitch=10, at=(-10, -18), tilt=14, open_=18, fat=(1.03, 1.1)), "singing: the head lifted, the breast puffed up round, the tiny beak open a little"),
