@@ -328,6 +328,21 @@
     25
    ],
    "base": 203
+  },
+  "gate-1": {
+   "size": [
+    800,
+    509
+   ],
+   "ground": 500,
+   "board": [
+    400,
+    278
+   ],
+   "boardSize": [
+    275,
+    200
+   ]
   }
  },
  "sister": {
@@ -650,5 +665,229 @@
   ],
   "soften": 0.32,
   "note": "open.webp is the empty album; every picture appears first as pic-N-pencil, then pic-N is faded in over it; butterflies: middle, size, turn in degrees; her own colours mixed with paper (252,244,226) by soften, pose is the one of butterfly-big"
+ },
+ "ui": {
+  "play": {
+   "size": [
+    388,
+    400
+   ],
+   "ground": 391
+  },
+  "home": {
+   "size": [
+    389,
+    400
+   ],
+   "ground": 391
+  },
+  "left": {
+   "size": [
+    400,
+    262
+   ],
+   "ground": 254
+  },
+  "right": {
+   "size": [
+    400,
+    261
+   ],
+   "ground": 254
+  },
+  "key": {
+   "size": [
+    360,
+    356
+   ],
+   "ground": 348,
+   "letter": [
+    180,
+    145
+   ],
+   "letterRadius": 95,
+   "press": 32
+  },
+  "key-wait": {
+   "size": [
+    360,
+    356
+   ],
+   "ground": 348,
+   "letter": [
+    180,
+    145
+   ],
+   "letterRadius": 95,
+   "press": 32
+  },
+  "key-press": {
+   "size": [
+    360,
+    356
+   ],
+   "ground": 348,
+   "letter": [
+    180,
+    177
+   ],
+   "letterRadius": 95,
+   "press": 32
+  },
+  "key-long": {
+   "size": [
+    840,
+    281
+   ],
+   "ground": 272,
+   "letter": [
+    420,
+    107
+   ],
+   "letterRadius": 65,
+   "press": 30
+  },
+  "key-long-wait": {
+   "size": [
+    840,
+    281
+   ],
+   "ground": 272,
+   "letter": [
+    420,
+    107
+   ],
+   "letterRadius": 65,
+   "press": 30
+  },
+  "key-long-press": {
+   "size": [
+    840,
+    281
+   ],
+   "ground": 272,
+   "letter": [
+    420,
+    137
+   ],
+   "letterRadius": 65,
+   "press": 30
+  },
+  "key-erase": {
+   "size": [
+    460,
+    346
+   ],
+   "ground": 337,
+   "letter": [
+    287,
+    140
+   ],
+   "letterRadius": 90,
+   "press": 30
+  },
+  "key-erase-wait": {
+   "size": [
+    460,
+    346
+   ],
+   "ground": 337,
+   "letter": [
+    287,
+    140
+   ],
+   "letterRadius": 90,
+   "press": 30
+  },
+  "key-erase-press": {
+   "size": [
+    460,
+    346
+   ],
+   "ground": 337,
+   "letter": [
+    287,
+    170
+   ],
+   "letterRadius": 90,
+   "press": 30
+  }
+ },
+ "nuts": {
+  "nut-2": {
+   "size": [
+    203,
+    300
+   ],
+   "ground": 292
+  },
+  "nut-3": {
+   "size": [
+    273,
+    300
+   ],
+   "ground": 291
+  },
+  "hollow-1": {
+   "size": [
+    660,
+    900
+   ],
+   "ground": 891,
+   "hollow": [
+    334,
+    360
+   ],
+   "hollowSize": [
+    210,
+    255
+   ],
+   "ledge": [
+    334,
+    489
+   ]
+  },
+  "brook": {
+   "size": [
+    1000,
+    242
+   ],
+   "ground": 241,
+   "water": 8
+  }
+ },
+ "rain": {
+  "mushroom-roof": {
+   "size": [
+    860,
+    722
+   ],
+   "ground": 712,
+   "under": [
+    429,
+    377
+   ]
+  },
+  "drop-1": {
+   "size": [
+    102,
+    150
+   ],
+   "ground": 141
+  },
+  "drop-2": {
+   "size": [
+    101,
+    150
+   ],
+   "ground": 144
+  },
+  "drop-3": {
+   "size": [
+    91,
+    132
+   ],
+   "ground": 122
+  }
  }
 }

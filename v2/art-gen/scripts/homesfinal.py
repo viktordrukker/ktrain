@@ -20,6 +20,10 @@ def cut(path):
 def press(p, h, d=34):
     """the cap goes down over its own side: everything above the side is moved, the side gets lower, the foot with its moss stays"""
     y = h - 112; o = p.copy(); o[:y + d] = 0; cap = p[:y]; o[d:y + d] = cap; side = cv2.resize(p[y:y + 56].astype(np.float32), (p.shape[1], 56 - d), interpolation=cv2.INTER_AREA); o[y + d:y + 56] = side.round().astype(np.uint8); return o
+def ring(p, cut=6, n=12):
+    """the right edge goes on into the left one: tone evened over 120 px, then a short cross-fade"""
+    p = p[:, cut:-cut].astype(np.float32); p[:, :, 3] = np.minimum(p[:, :, 3], 255); r = np.arange(len(p)) > len(p) * .3; p[r, :, 3] = 255; A, B = p[r][:, :n, :3].mean((0, 1)), p[r][:, -n:, :3].mean((0, 1)); k = np.clip(1 - np.arange(p.shape[1]) / 120, 0, 1)[None, :, None] / 2
+    p[..., :3] += (B - A) * k + (A - B) * k[:, ::-1]; u = np.linspace(0, 1, n)[None, :, None]; p[:, :n] = p[:, :n] * u + p[:, -n:] * (1 - u); return p[:, :-n].clip(0, 255).round().astype(np.uint8)
 if __name__ == "__main__":
     R, F, s = sys.argv[1:4]; T = SET[s]; J = f"{F}/beasts.json"; P = json.load(open(J)); P.setdefault(s, {}); os.makedirs(f"{F}/{s}", exist_ok=True); only = sys.argv[4].split(",") if len(sys.argv) > 4 else T
     for n in only:
@@ -31,6 +35,7 @@ if __name__ == "__main__":
         if n.endswith("-press"): p = press(p, p.shape[0])
         ys, xs = np.where(q[..., 3] > 20); x0, y0, x1, y1 = max(xs.min() - 8, 0), max(ys.min() - 8, 0), min(xs.max() + 9, q.shape[1]), min(ys.max() + 9, q.shape[0]); ground = np.where((q[..., 3] > 128).sum(1) > 3)[0].max()
         p = p[y0:y1, x0:x1]; z = min(big / max(p.shape[:2]), 1); W, H = round(p.shape[1] * z), round(p.shape[0] * z); p = resize(p, W, H)
+        if n == "brook": p = ring(p); W = p.shape[1]
         for Q in (90, 84, 78, 70, 60):
             Image.fromarray(p).save(f"{F}/{s}/{n}.webp", quality=Q, method=6, alpha_quality=95)
             if os.path.getsize(f"{F}/{s}/{n}.webp") < 60000: break
