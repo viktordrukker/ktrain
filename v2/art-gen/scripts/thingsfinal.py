@@ -1,0 +1,31 @@
+"""Painted things -> files for the game and things.json. python thingsfinal.py <raw dir> <forest dir> <step>
+All numbers in the steps are read off the raw paintings; they are moved to the finished frame here."""
+import io, json, os, sys
+import cv2, numpy as np
+from PIL import Image
+from forestcut import matte, trim, resize, wall_of
+RAW, OUT, STEP = sys.argv[1:4]; PJ = os.path.join(OUT, "things.json"); pts = json.load(open(PJ)) if os.path.exists(PJ) else {}; LIMIT = 118 * 1024
+load = lambda n: np.array(Image.open(f"{RAW}/{n}.png").convert("RGB"))
+def low(a, s): return cv2.GaussianBlur(a.astype(np.float32), (0, 0), s)
+def save(n, p):
+    for q in range(92, 50, -4):
+        b = io.BytesIO(); Image.fromarray(p).save(b, "WEBP", quality=q, method=6, alpha_quality=100, exact=True)
+        if b.tell() <= LIMIT: break
+    open(f"{OUT}/{n}.webp", "wb").write(b.getvalue()); print(n, p.shape[1], p.shape[0], b.tell() // 1024, "KB", "q", q)
+def frame(ps, pad=8):
+    """one frame for all states of a thing"""
+    u = np.maximum.reduce([p[..., 3] for p in ps]) > 8; ys, xs = np.where(u); h, w = u.shape; y0, y1, x0, x1 = max(0, ys.min() - pad), min(h, ys.max() + pad + 1), max(0, xs.min() - pad), min(w, xs.max() + pad + 1)
+    return [p[y0:y1, x0:x1] for p in ps], (x0, y0)
+def write(names, ps, high=900, note=None, **at):
+    """at: foot, letter, top, ... as raw (x, y); letterRadius, base as raw lengths"""
+    ps, (x0, y0) = frame(ps); h, w = ps[0].shape[:2]; z = min(1, high / h); W, H = round(w * z), round(h * z); ps = [resize(p, W, H) if z < 1 else p for p in ps]; [save(n, p) for n, p in zip(names, ps)]
+    d = dict(size=[W, H])
+    for k, v in at.items():
+        if k == "letterRadius": v = round(v * z)
+        elif k == "base": v = round((v - y0) * z)
+        elif isinstance(v, tuple): v = [round((v[0] - x0) * z), round((v[1] - y0) * z)]
+        d[k] = v
+    if len(names) > 1: d["other"] = names[1] if len(names) == 2 else list(names[1:])
+    if note: d["note"] = note
+    pts[names[0]] = d; json.dump(pts, open(PJ, "w"), indent=1, ensure_ascii=False); return ps
+NOTE = "foot: where soles stand; letter: middle of the clean pale place"
