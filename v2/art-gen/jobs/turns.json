@@ -196,5 +196,27 @@
    "ref/kitten-stand-done.png"
   ],
   "prompt": "Edit this drawing. The kitten stands on all four paws exactly facing us, seen from the front, his tail up behind him, one front paw a little lifted. The same kitten in the same drawing style, the same size, the same round friendly face with grey-green eyes, a tiny pink nose and a small closed smiling mouth, cream-white fluffy fur with apricot patches, apricot head with a cream stripe, fluffy ringed tail with a white tip, exactly four legs with soft round paws. Thin delicate dark-brown pencil lines, soft watercolour and gouache shading. The background is one completely flat, even, plain lilac colour #C8A8F0, no floor, no shadow. No text."
+ },
+ {
+  "id": "ayat-nobag-1",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "out:ayat-turn-3-1"
+  ],
+  "prompt": "Edit this drawing. Her brown bag has swung round behind her back: no bag is visible at her hip, there we see only her jacket, trousers and her arm with the whole hand. The brown strap still crosses her jacket. Everything else stays exactly as it is: face, hair, clip, scarf, jacket, trousers, boots, pose, size, place, light-grey background, no shadow, no text."
+ },
+ {
+  "id": "ayat-nobag-2",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "out:ayat-turn-3-1"
+  ],
+  "prompt": "Edit this drawing. Her brown bag has swung round behind her back: no bag is visible at her hip, there we see only her jacket, trousers and her arm with the whole hand. The brown strap still crosses her jacket. Everything else stays exactly as it is: face, hair, clip, scarf, jacket, trousers, boots, pose, size, place, light-grey background, no shadow, no text."
  }
 ]
