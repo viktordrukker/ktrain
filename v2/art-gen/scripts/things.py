@@ -247,15 +247,20 @@ def bell(d, x, y, k=1., tilt=0):
     """open bell, hanging; (x, y): where the stem holds it"""
     c, s_ = np.cos(np.radians(tilt)), np.sin(np.radians(tilt)); P = lambda a: [(x + (X * c - Y * s_) * k, y + (X * s_ + Y * c) * k) for X, Y in a]
     d.polygon(P([(-40, 14), (40, 14), (82, 60), (98, 150), (150, 232), (96, 222), (52, 262), (0, 226), (-52, 262), (-96, 222), (-150, 232), (-98, 150), (-82, 60)]), fill=ROSE); d.polygon(P([(-46, 30), (0, -12), (46, 30), (20, 62), (0, 40), (-20, 62)]), fill=LEAF)
-def leaf(d, x, y, dx, dy, w=46): n = np.array((-dy, dx)) / np.hypot(dx, dy) * w; d.polygon([(x, y), (x + dx * .45 + n[0], y + dy * .45 + n[1]), (x + dx, y + dy), (x + dx * .45 - n[0], y + dy * .45 - n[1])], fill=LEAF)
-def stem(d, *p): d.line(p, fill=STEM, width=24, joint="curve"); [d.ellipse((a - 12, b - 12, a + 12, b + 12), fill=STEM) for a, b in p]
+def curve(p, n=14):
+    """a soft line through the points"""
+    p = np.array(p, float); q = np.vstack([2 * p[0] - p[1], p, 2 * p[-1] - p[-2]]); t = np.linspace(0, 1, n)[:, None]; return [tuple(c) for a, b, c_, e in zip(q, q[1:], q[2:], q[3:]) for c in .5 * (2 * b + (c_ - a) * t + (2 * a - 5 * b + 4 * c_ - e) * t ** 2 + (3 * b - a - 3 * c_ + e) * t ** 3)]
+def leaf(d, x, y, dx, dy, w=46):
+    """long soft leaf that bends down a little at its tip"""
+    t = np.linspace(0, 1, 30)[:, None]; v = np.array((dx, dy)); n = np.array((-dy, dx)) / np.hypot(dx, dy); mid = np.array((x, y)) + v * t + np.array((0, abs(dx) * .35)) * (t ** 2 - t) * 1.0; b = np.sin(np.pi * t ** .8) ** .9 * w * .95; d.polygon([tuple(c) for c in np.vstack([mid + n * b, (mid - n * b)[::-1]])], fill=LEAF)
+def stem(d, *p): d.line(curve(p), fill=STEM, width=22, joint="curve")
 draw("bells-1", (704, 1024), lambda d: (stem(d, (300, 975), (285, 700), (280, 400), (310, 210), (380, 130), (450, 150), (470, 210)), bell(d, 470, 220, 1.2), leaf(d, 292, 860, -210, -250, 56), leaf(d, 292, 900, 260, -190, 56)))
 draw("bells-2", (832, 1024), lambda d: (stem(d, (410, 975), (420, 700), (410, 420), (350, 190), (270, 120), (215, 150), (205, 200)), stem(d, (415, 560), (480, 400), (560, 340), (615, 370), (625, 420)), bell(d, 205, 210, 1.05), bell(d, 625, 430, 1.05), leaf(d, 412, 900, -300, -110, 50), leaf(d, 414, 930, 260, -150, 50), leaf(d, 418, 700, -190, -130, 38)))
 draw("bells-3", (1024, 1024), lambda d: (stem(d, (512, 975), (512, 700), (512, 380), (520, 90), (560, 50), (600, 90)), stem(d, (512, 480), (400, 300), (290, 250), (215, 290), (210, 330)), stem(d, (512, 620), (640, 500), (750, 450), (825, 490), (830, 530)), bell(d, 600, 100, .92), bell(d, 210, 340, .98), bell(d, 830, 540, .98), leaf(d, 510, 940, -330, -90, 44), leaf(d, 514, 940, 250, -60, 44), leaf(d, 512, 800, -210, -160, 36)))
 BELL = " Every bell hangs down, is big, wide open at its lower rim with five softly rolled tips, smooth petals, a small green cup of sepals on top. Friendly and rounded."
-put("bells", v(job("bells-1", SKETCH + "One big forest bellflower: a bent green stem with exactly one huge hanging bell of clear rose pink, two broad leaves at the foot." + BELL + SIDE + CUT, 704, 1024, (1, 2), "moss bells-1"),
-  job("bells-2", SKETCH + "One forest bellflower with one forked green stem and exactly two big hanging bells of clear rose pink, one high at the left and one lower at the right, long leaves." + BELL + SIDE + CUT, 832, 1024, (1, 2), "moss bells-2"),
-  job("bells-3", SKETCH + "One forest bellflower with one green stem and two side stems and exactly three big hanging bells of clear rose pink, one at the top, one at the left, one lower at the right, narrow leaves." + BELL + SIDE + CUT, 1024, 1024, (1, 2), "moss bells-3")))
+put("bells", v(job("bells-1", SKETCH + "One big forest bellflower: a bent green stem with exactly one huge hanging bell of clear rose pink, two broad leaves at the foot." + BELL + SIDE + CUT, 704, 1024, (3, 4), "moss bells-1"),
+  job("bells-2", SKETCH + "One forest bellflower with one forked green stem and exactly two big hanging bells of clear rose pink, one high at the left and one lower at the right, long leaves." + BELL + SIDE + CUT, 832, 1024, (3, 4), "moss bells-2"),
+  job("bells-3", SKETCH + "One forest bellflower with one green stem and two side stems and exactly three big hanging bells of clear rose pink, one at the top, one at the left, one lower at the right, narrow leaves." + BELL + SIDE + CUT, 1024, 1024, (3, 4), "moss bells-3")))
 
 draw("plank", (960, 416), lambda d: (d.rounded_rectangle((66, 90, 894, 330), 30, fill=(160, 126, 88)), d.rounded_rectangle((66, 90, 894, 160), 26, fill=(196, 168, 124))))
 put("planks3", [j for n, t in ((1, "grey-brown wood with calm fine grain and a little moss at its left end"), (2, "honey brown wood with two soft waves of grain around one small knot near the right end"), (3, "reddish brown wood, its right end worn round and lower"), (4, "pale silvery driftwood with long wavy grain and a slightly wavy lower edge"), (5, "a split half log: smooth light wood on top, dark brown bark along the whole front"), (6, "olive brown wood with soft moss along the whole front edge and one tiny clover leaf"))
@@ -283,10 +288,10 @@ put("ladders", v(*[job(f"ladder-{n}", SKETCH + f"One flat squat rustic ladder of
   for n, w, h, x in ((4, 704, 1152, "A little moss on the left pole, clover and short grasses at the foot."), (5, 704, 1344, "One small ivy with few leaves winds up the left pole, two tiny yellow flowers and a fern at the foot."))]))
 BARK = (122, 94, 66)
 def tree(d):
-    d.polygon([(330, 1310), (380, 1180), (392, 700), (400, 200), (500, 200), (512, 700), (530, 1180), (590, 1310)], fill=BARK)
-    for x0, y, x1 in ((480, 1040, 830), (420, 850, 70), (480, 660, 820), (420, 480, 90), (470, 310, 770)):
-        d.line([(x0, y + 46), ((x0 + x1) / 2, y + 30), (x1, y + 26)], fill=BARK, width=52, joint="curve"); s_ = 1 if x1 > x0 else -1; d.ellipse((x1 - 70, y - 34, x1 + 50 , y + 22), fill=LEAF); d.rectangle((min(x0, x1) + 46, y, max(x0, x1) - 60, y + 12), fill=(140, 164, 84))
-    for x, y, r in ((450, 130, 110), (330, 160, 80), (570, 160, 84), (450, 70, 62)): d.ellipse((x - r * 1.2, y - r, x + r * 1.2, y + r), fill=(128, 160, 86))
+    L = curve([(300, 1310), (372, 1210), (388, 1000), (378, 700), (396, 400), (404, 180)]); R_ = curve([(498, 180), (506, 400), (526, 700), (520, 1000), (540, 1210), (620, 1310)]); d.polygon(L + R_, fill=BARK)
+    for x0, y, x1 in ((470, 1040, 830), (430, 850, 70), (470, 660, 820), (430, 480, 90), (460, 310, 770)):
+        d.line(curve([(x0, y + 70), (x0 * .7 + x1 * .3, y + 34), (x0 * .35 + x1 * .65, y + 26), (x1, y + 22)]), fill=BARK, width=50, joint="curve"); d.ellipse((x1 - 62, y - 40, x1 + 50, y + 26), fill=LEAF); d.line(curve([(x0 * .72 + x1 * .28, y + 8), ((x0 + x1) / 2, y + 2), (x0 * .2 + x1 * .8, y)]), fill=(140, 164, 84), width=14)
+    for x, y, r in ((450, 130, 110), (330, 160, 80), (570, 160, 84), (450, 70, 56)): d.ellipse((x - r * 1.2, y - r, x + r * 1.2, y + r), fill=(128, 160, 86))
 draw("climb-tree", (896, 1344), tree)
 put("climb-tree", job("climb-tree", SKETCH + "One single friendly old climbing tree: a thick straight trunk with soft brown bark and a broad rooted foot, a small round leafy crown at the very top, and exactly five thick, strong, level side branches like steps, by turns at the right and at the left; the upper side of each branch is flat with a soft carpet of moss, good to stand on, a small tuft of leaves at its end. No hollow, no holes in the bark, no dark places." + SIDE + CUT, 896, 1344, (1, 2), "moss climb-tree"))
 GREY = (168, 164, 156)
