@@ -1,0 +1,8 @@
+"""Second pass over the calm pictures: younger and softer. python beastsoft.py <work dir> > jobs.json"""
+import json, os, sys
+K = os.path.abspath(sys.argv[1])
+KEEP = " Keep the same drawing technique: thin delicate dark-brown ink lines, soft transparent watercolour. Exact side view, facing right. The background is one completely flat, even, plain lilac colour #C8A8F0 everywhere, without light, without texture and without any shadow on the floor. Nothing else in the picture."
+T = dict(
+ hedgehog="Repaint this hedgehog as a very young baby hedgehog: a rounder, shorter and plumper body like a bun, a rounder head with a bigger round dark eye with a soft light in it, a shorter muzzle with a small round nose, the same tiny closed smile. The coat of spines is much softer: short, dense, fluffy rounded tufts with blunt soft ends lying smoothly backwards, a calm even rounded outline of the back. Short brown legs with round soft paws without claws, all four paws on the ground.",
+ squirrel="Repaint this squirrel as a very young baby squirrel: a bigger rounder head, a bigger round dark eye with a soft light in it, a shorter rounder muzzle, the same tiny closed smile, a smaller softer body with thin short arms, both small front paws held together on the chest, round soft paws without claws. The big bushy tail stands up behind the back, all of it in the same warm rust-orange, clearly outlined, with a soft fluffy edge and a rounded tip.")
+print(json.dumps([dict(id=f"{k}-soft-{s}", w=w, h=h, seed=s, ref=[f"{K}/raw/{k}-base-1.png"], prompt=T[k] + KEEP) for s in (1, 2) for k, w, h in (("hedgehog", 704, 576), ("squirrel", 704, 704))], indent=1))
