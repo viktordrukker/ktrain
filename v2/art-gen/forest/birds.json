@@ -451,5 +451,71 @@
    "crane-big-3",
    "crane-big-4"
   ]
+ },
+ "air": {
+  "butterfly-a": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-a-1",
+    "butterfly-a-2",
+    "butterfly-a-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  },
+  "butterfly-b": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-b-1",
+    "butterfly-b-2",
+    "butterfly-b-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  },
+  "butterfly-c": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-c-1",
+    "butterfly-c-2",
+    "butterfly-c-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  },
+  "butterfly-d": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-d-1",
+    "butterfly-d-2",
+    "butterfly-d-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  }
  }
 }
