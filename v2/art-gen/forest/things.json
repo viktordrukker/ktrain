@@ -297,5 +297,43 @@
   "base": 525,
   "other": "basket-1-front",
   "note": "other: the front wall, lies exactly on basket-1; put the girl between the two; sit: where she sits, hidden by the front wall; rim: upper edge of the front wall"
+ },
+ "log-bridge": {
+  "size": [
+   1102,
+   234
+  ],
+  "foot": [
+   553,
+   31
+  ],
+  "left": [
+   39,
+   33
+  ],
+  "right": [
+   1047,
+   33
+  ],
+  "base": 219,
+  "note": "foot, left, right: middle and ends of the line on which soles stand; base: lower edge of the bark, it hangs free over the water"
+ },
+ "water-top": {
+  "size": [
+   2048,
+   220
+  ],
+  "loops": true,
+  "surface": 17,
+  "below": "water-deep",
+  "note": "surface: the line of the water; its lower edge continues in water-deep: put water-deep directly below, x counted from the same place"
+ },
+ "water-deep": {
+  "size": [
+   1024,
+   1024
+  ],
+  "loops": "both",
+  "note": "no seam in any direction; not transparent, the game may draw both with some transparency"
  }
 }
