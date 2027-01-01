@@ -1324,5 +1324,18 @@
    218,
    0
   ]
+ },
+ "album": {
+  "pic-2": {
+   "at": [
+    112,
+    592
+   ],
+   "size": [
+    420,
+    540
+   ]
+  },
+  "note": "the second story without crystals: bellflowers and paper lanterns; takes the place of album/pic-2 and album/pic-2-pencil of beasts.json, same size and place"
  }
 }
