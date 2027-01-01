@@ -5,8 +5,11 @@ from PIL import Image
 R = sys.argv[1]; CREAM = np.array((249, 241, 229), np.float32); lo = lambda x, s: cv2.GaussianBlur(x, (0, 0), s)
 LEGS = {3: [(160, 440, 420, 620), (610, 470, 780, 620)], 4: [(210, 440, 400, 640)], 5: [(200, 480, 400, 650)], 6: [(210, 480, 430, 680)]}
 SPOTS = {2: [(500, 440, 590, 555)], 3: [(500, 490, 600, 590), (215, 440, 262, 540)], 4: [(310, 395, 420, 540), (485, 430, 610, 535)], 5: [(292, 455, 372, 570)]}
-for i in (2, 3, 4, 5, 6):
-    f = np.array(Image.open(f"{R}/kitten-run-{i}-1.png").convert("RGB")).astype(np.float32); H, W = f.shape[:2]
+SPOTS |= {"crouch": [(462, 372, 590, 600), (296, 478, 408, 592)]}
+WIPE = {"leap": [(261, 430), (259, 441), (259, 457), (260, 473), (262, 484), (261, 493), (250, 501), (230, 512), (200, 527), (120, 540), (120, 455), (170, 453), (200, 447), (235, 434), (254, 429)], "land": [(579, 564), (590, 580), (600, 597), (609, 613), (620, 622), (629, 626), (629, 638), (566, 640), (566, 572), (573, 562)]}   # a second tail, a fifth paw: back to wall, up to the outline of what was behind it
+BAND = {"fly": ((1.0, -.18, 424), 15)}      # one long patch becomes two again
+for i in [int(a) if a.isdigit() else a for a in sys.argv[2:]] or (2, 3, 4, 5, 6):
+    f = np.array(Image.open(f"{R}/kitten-run-{i}-1.png" if isinstance(i, int) else f"{R}/kitten-{i}-1.png").convert("RGB")).astype(np.float32); H, W = f.shape[:2]
     if i in LEGS:
         g = np.array(Image.open(f"{R}/run-{i}-fix.png").convert("RGB")).astype(np.float32); gm = g.mean(2); fm = f.mean(2); z = np.zeros((H, W), np.float32)
         for x0, y0, x1, y1 in LEGS[i]: z[y0:y1, x0:x1] = 1
@@ -15,4 +18,8 @@ for i in (2, 3, 4, 5, 6):
     for x0, y0, x1, y1 in SPOTS.get(i, []):
         x0, y0, x1, y1 = x0 - 14, y0 - 14, x1 + 14, y1 + 14; q = f[y0:y1, x0:x1]; wall = np.abs(q - np.median(f[:40], axis=(0, 1))).max(2) < 30; s = lo(q[..., 0] - q[..., 2], 1.2); m = np.clip((s - 22) / 16, 0, 1) * ~wall; h, w = m.shape; yy, xx = np.mgrid[:h, :w]; e = np.minimum(np.minimum(yy, h - 1 - yy), np.minimum(xx, w - 1 - xx)); m = (lo(cv2.dilate(m.astype(np.float32), np.ones((7, 7))), 1.5) * np.clip(e / 22., 0, 1))[..., None]
         lum = q.mean(2, keepdims=True); k = lo(1 - m[..., 0], 14) + 1e-3; near = np.dstack([lo(q[..., c] * (1 - m[..., 0]) * (lum[..., 0] > 190) + 245 * 0, 14) for c in range(3)]) / (lo((1 - m[..., 0]) * (lum[..., 0] > 190), 14) + 1e-3)[..., None]; near = np.clip(near, CREAM * .93, CREAM * 1.02); hair = np.clip(lum / lo(lum[..., 0], 4)[..., None], 0, 1.02); f[y0:y1, x0:x1] = q * (1 - m) + near * hair * m
-    Image.fromarray(f.clip(0, 255).round().astype(np.uint8)).save(f"{R}/run-{i}-coat.png")
+    if i in WIPE:
+        z = np.zeros((H, W), np.uint8); cv2.fillPoly(z, [np.int32(WIPE[i])], 255); z = lo(z / 255., .7)[..., None]; f = f * (1 - z) + np.median(f[:40], axis=(0, 1)) * z
+    if i in BAND:
+        (a, b, c), r = BAND[i]; yy, xx = np.mgrid[:H, :W]; t = a * xx + b * (yy - 320) - c + 4 * np.sin(yy / 5.); z = np.clip((r - np.abs(t)) / 4, 0, 1) * np.clip((f[..., 0] - f[..., 2] - 30) / 25, 0, 1) * (yy > 250) * (yy < 400); z = lo(z, 1)[..., None]; lum = f.mean(2, keepdims=True); f = f * (1 - z) + CREAM * np.clip(lum / lo(lum[..., 0], 5)[..., None], .6, 1.02) * z
+    Image.fromarray(f.clip(0, 255).round().astype(np.uint8)).save(f"{R}/run-{i}-coat.png" if isinstance(i, int) else f"{R}/{i}-coat.png")

@@ -76,5 +76,57 @@
    457,
    411
   ]
+ },
+ "crouch": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   488,
+   478
+  ]
+ },
+ "leap": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   447,
+   368
+  ]
+ },
+ "fly": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 520,
+  "inAir": true,
+  "body": [
+   457,
+   365
+  ]
+ },
+ "land": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   467,
+   425
+  ]
  }
 }
