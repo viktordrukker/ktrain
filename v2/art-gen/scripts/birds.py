@@ -36,15 +36,15 @@ FIX = {"duck": "", "chick": "Its down is a warm sunny butter yellow, clearly yel
 def fix(W):
     """the chosen resting poses once more: no claws, no shadow on the wall"""
     json.dump([dict(id=f"{b}-sit-31", w=Q, h=Q, seed=31, ref=[f"{W}/raw/{b}-sit-11.png"], prompt="Keep this picture of a young bird exactly as it is: the same pose, size, place, feathers, ink lines and watercolour. Change only this: the toes are soft and rounded, without any claws or nails; the shadow under the feet is gone, the lilac background is one flat even colour everywhere, also around the feet. " + FIX[b]) for b in LOOK], open(f"{W}/birds-fix.json", "w"), indent=1)
-PICK = {"duck": 31, "chick": 31, "goose": 31, "dove": 31}   # the seed of the chosen resting pose
+PICK = {"duck": 41, "chick": 41, "goose": 41, "dove": 41}   # the seed of the chosen resting pose
 def frames(W, birds="chick,duck,goose,dove", only="", seed=21):
     """python birds.py frames <work dir> chick,duck run-1,run-2 21    image 1 the mannequin of the pose, image 2 the resting bird"""
     G = os.path.join(W, "birds-in"); J = []
     for b in birds.split(","):
         for k, (pose, words) in FR[b].items():
-            if k == "sit" or only and k not in only.split(","): continue
+            if only and k not in only.split(","): continue
             draw(b, **pose).resize((Q, Q), Image.LANCZOS).save(f"{G}/{b}-{k}.png"); eye = "the eye closed" if pose.get("eye", "open") != "open" else "the same big round dark eye with one white glint"; bill = "the bill open only a little, no teeth" if pose.get("open_") else "the bill closed"
-            J.append(dict(id=f"{b}-{k}-{seed}", w=Q, h=Q, seed=int(seed), ref=[f"{G}/{b}-{k}.png", f"{W}/raw/{b}-sit-{PICK[b]}.png"], prompt=LINE + POSE + f"Image 2 shows how this same bird really looks: {LOOK[b]}. Keep its colours, markings, face, line and watercolour exactly as in image 2, but the pose of image 1. "
-                + f"Here the bird is {words}; {eye}, {bill}. Exactly two wings and two feet, soft rounded toes without claws. Real soft feathers and fluff instead of the flat shapes of the sketch. Side view facing right. Gentle calm friendly face." + CUT))
+            J.append(dict(id=f"{b}-{k}-{seed}", w=Q, h=Q, seed=int(seed), ref=[f"{G}/{b}-{k}.png", f"{G}/{b}-ref.png"], prompt=LINE + POSE + f"Image 2 shows how this same bird really looks: {LOOK[b]}. Keep its colours, markings, face, line and watercolour exactly as in image 2, but the pose of image 1. "
+                + f"Here the bird is {words or "resting, standing calmly on both feet, both wings folded"}; {eye}, {bill}. Exactly two wings and two feet, soft rounded toes without claws. Real soft feathers and fluff instead of the flat shapes of the sketch. Side view facing right. Gentle calm friendly face." + CUT))
     json.dump(J, open(f"{W}/birds-frames.json", "w"), indent=1); print(len(J))
 if __name__ == "__main__": {"sit": sit, "fix": fix, "frames": frames}[sys.argv[1]](*sys.argv[2:])

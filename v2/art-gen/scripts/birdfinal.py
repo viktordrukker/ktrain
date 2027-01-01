@@ -2,18 +2,19 @@
 import glob, json, os, sys
 import cv2, numpy as np
 from PIL import Image
-from forestcut import matte, resize
+from forestcut import resize
+from birdcut import cut as free
 from birdpose import GROUND, N
-from birds import Q, PICK, WALL
+from birds import Q, WALL
 from birdframes import FR
 H = 560; G = GROUND / N * Q
 def bottom(a): return np.where((a > 128).sum(1) > 2)[0].max()
 def cut(W, b, k, seed):
-    p = matte(np.asarray(Image.open(f"{W}/raw/{b}-{k}-{seed}.png").convert("RGB")), t=15, hole=60); m = np.asarray(Image.open(f"{W}/birds-in/{b}-{k}.png").convert("RGB")).astype(int)
+    p = free(np.asarray(Image.open(f"{W}/raw/{b}-{k}-{seed}.png").convert("RGB"))); m = np.asarray(Image.open(f"{W}/birds-in/{b}-{k}.png").convert("RGB")).astype(int)
     d = int(round(bottom((np.abs(m - WALL).max(2) > 40) * 255.) - bottom(p[..., 3]))); M = np.float32([[1, 0, 0], [0, 1, d]]); q = p.astype(np.float32); q[..., :3] *= q[..., 3:] / 255
     q = cv2.warpAffine(q, M, (Q, Q)); q[..., :3] /= np.maximum(q[..., 3:] / 255, .004); return q.clip(0, 255).astype(np.uint8), d
 def main(W, out, b, *seeds):
-    S = {k: 21 for k in FR[b]} | {"sit": PICK[b]} | {a.split("=")[0]: int(a.split("=")[1]) for a in seeds}; C = {}
+    S = {k: 21 for k in FR[b]} | {a.split("=")[0]: int(a.split("=")[1]) for a in seeds}; C = {}
     for k in FR[b]:
         if os.path.exists(f"{W}/raw/{b}-{k}-{S[k]}.png"): C[k], d = cut(W, b, k, S[k]); abs(d) > 6 and print(b, k, "moved", d)
     import birdbox; x0, y0, x1, y1 = birdbox.BOX[b]; s = H / (y1 - y0); size = (round((x1 - x0) * s), H); D = f"{out}/{b}"; os.makedirs(D, exist_ok=True)
