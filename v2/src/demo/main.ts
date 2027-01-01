@@ -194,10 +194,11 @@ async function level() {
   const inCave = () => clamp(Math.min((s.cx - CAVE[0]) / 420, (CAVE[1] - s.cx) / 420), 0, 1);
   const out = () => 1 - inCave();
   // until the trees are painted in layers the old wood stays
-  if (has("sky") && has("far")) await s.layer(F("sky"), 0, 0.03, { show: out });
+  if (has("sky") && has("mid")) await s.layer(F("sky"), 0, 0.04, { show: out });
   else await s.layer(W, 0, 0, { mist: 0.12, show: out }); // stands still: a mirrored seam looked like a face
   if (has("far")) await s.layer(F("far"), 10, 0.16, { show: out, mist: 0.28 });
-  if (has("mid")) await s.layer(F("mid"), 20, 0.36, { show: out, mist: 0.14, sway: 1 });
+  else if (has("mid")) await s.layer(F("mid"), 10, 0.17, { show: out, mist: 0.6, shift: 0.37, tint: [1.1, 1.06, 0.9] });
+  if (has("mid")) await s.layer(F("mid"), 20, 0.36, { show: out, mist: 0.04, sway: 1, tint: [1.12, 1.08, 0.88] });
   s.rays(30, out);
   if (has("near")) await s.layer(F("near"), 40, 0.62, { show: out, sway: 1 });
   if (has("cave-back")) await s.layer(F("cave-back"), 50, 0.4, { show: inCave });

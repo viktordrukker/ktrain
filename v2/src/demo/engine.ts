@@ -84,7 +84,7 @@ export class Stage {
   dusk = 0;
   lights: { x: number; y: number; r: number }[] = [];
   private every: ((t: number, dt: number) => boolean | void)[] = [];
-  private layers: { mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; f: number; span: number; fixed: boolean; show: () => number }[] = [];
+  private layers: { mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; f: number; span: number; shift?: number; fixed: boolean; show: () => number }[] = [];
   private night: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   private sparks: Spark[] = [];
   private cloud: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
@@ -153,19 +153,19 @@ export class Stage {
     return m;
   }
   /** A painted layer. f: how much of the camera's way it goes along (0 far away, 1 with the ground). crop: lower part of the picture that is used. */
-  async layer(src: string, order: number, f: number, o: { wrap?: "repeat" | "mirror"; mist?: number; tint?: [number, number, number]; sway?: number; show?: () => number } = {}) {
+  async layer(src: string, order: number, f: number, o: { wrap?: "repeat" | "mirror"; mist?: number; tint?: [number, number, number]; sway?: number; show?: () => number; shift?: number; size?: number } = {}) {
     const map = await this.tex(src, o.wrap ?? "repeat");
     const im = map.image as HTMLImageElement;
-    const mesh = this.sheet(order, `uniform sampler2D map; uniform float off, wide, time, blow, mist, sway, alpha; uniform vec3 tint; varying vec2 v;
+    const mesh = this.sheet(order, `uniform sampler2D map; uniform float off, wide, time, blow, mist, sway, alpha, tall; uniform vec3 tint; varying vec2 v;
       void main() {
         float b = sway * v.y * v.y * (blow * 0.0035 + sin(time * 0.7 + v.x * 9.0) * 0.0008);
-        vec4 c = texture2D(map, vec2(off + v.x * wide + b, v.y * 0.985));
+        vec4 c = texture2D(map, vec2(off + v.x * wide + b, v.y * 0.985 * tall));
         // the air between the layers: cool and light, thicker near the ground
         c.rgb = mix(c.rgb * tint, vec3(0.72, 0.86, 0.80), mist * (0.35 + 0.65 * (1.0 - v.y)));
-        gl_FragColor = vec4(c.rgb, c.a * alpha);
+        gl_FragColor = vec4(c.rgb, c.a * alpha * step(v.y * tall, 1.0));
         #include <colorspace_fragment>
-      }`, { map: { value: map }, off: { value: 0 }, wide: { value: 1 }, time: { value: 0 }, blow: { value: 0 }, mist: { value: o.mist ?? 0 }, sway: { value: o.sway ?? 0 }, alpha: { value: 1 }, tint: { value: new THREE.Vector3(...(o.tint ?? [1, 1, 1])) } });
-    this.layers.push({ mesh, f, span: im.width / im.height, fixed: f === 0, show: o.show ?? (() => 1) });
+      }`, { map: { value: map }, tall: { value: 1 / (o.size ?? 1) }, off: { value: 0 }, wide: { value: 1 }, time: { value: 0 }, blow: { value: 0 }, mist: { value: o.mist ?? 0 }, sway: { value: o.sway ?? 0 }, alpha: { value: 1 }, tint: { value: new THREE.Vector3(...(o.tint ?? [1, 1, 1])) } });
+    this.layers.push({ mesh, f, span: (im.width / im.height) * (o.size ?? 1), shift: o.shift ?? 0, fixed: f === 0, show: o.show ?? (() => 1) });
   }
   /** Long soft beams through the crowns. */
   rays(order: number, show: () => number) {
@@ -251,7 +251,7 @@ export class Stage {
       u.time.value = this.t;
       if (l.span) {
         u.wide.value = w / h / l.span;
-        u.off.value = (x0 * l.f) / (h * l.span);
+        u.off.value = (x0 * l.f) / (h * l.span) + (l.shift ?? 0);
         u.blow.value = windAt(this.t, 0.5);
       } else u.off.value = (x0 * l.f) / h;
     }

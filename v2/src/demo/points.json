@@ -124,5 +124,13 @@
   "loops": true,
   "mist": "#ecf1ee",
   "note": "not transparent; mist: the colour into which all layers sink"
+ },
+ "mid": {
+  "size": [
+   3200,
+   1600
+  ],
+  "loops": true,
+  "mist": "#ecf1ee"
  }
 }
