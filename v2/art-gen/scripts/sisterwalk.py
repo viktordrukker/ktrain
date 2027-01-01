@@ -1,5 +1,5 @@
-"""Mother walks towards us and to the right with the pie: eight even frames made from one painted picture, so face, clothes and pie never change.
-python mumwalk.py <raw/f-mum-stand-7.png> <out dir> : stand.png, walk-1..8.png (RGBA, one canvas). Legs: hip, knee, ankle with fixed bone lengths; the foot that stands moves back evenly, the other one swings forward; hem and hair follow."""
+"""The big sister walks towards us and to the right with the pie: eight even frames made from one painted picture, so face, clothes and pie never change.
+python sisterwalk.py <raw/f-mum-stand-7.png> <out dir> : stand.png, walk-1..8.png (RGBA, one canvas). Legs: hip, knee, ankle with fixed bone lengths; the foot that stands moves back evenly, the other one swings forward; hem and hair follow."""
 import os, sys
 import numpy as np, cv2
 from PIL import Image
