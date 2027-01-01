@@ -86,7 +86,26 @@ def nest(W, out, P):
     full = over(full, N * front); s = 560 / w; f = lambda x, y: [round(x * s), round(y * s)]
     for k, p in ((1, N), (2, full)): write(Image.fromarray(un(cv2.resize(p, (560, round((h + pad) * s)), interpolation=cv2.INTER_AREA).clip(0, 255))), f"{out}/air/nest-{k}.webp"); P[f"nest-{k}"] = dict(size=[560, round((h + pad) * s)], foot=f(cx, h + pad - 14), inside=f(cx, cy + 60), insideHalf=round(170 * s))
     for i, q in enumerate(C): size, t = save(q, f"{out}/air/nestling-{i + 1}.webp", H=300); P[f"nestling-{i + 1}"] = dict(size=list(size), foot=[size[0] // 2, size[1] - 12], looks="left" if i == 2 else "right")
-GROUPS = dict(nest=nest, butterflies=butterflies, leaves=leaves, feather=feather, dandelion=dandelion, firefly=firefly)
+INKED, CREAM = (78, 58, 46), (253, 250, 238)
+def big(W, out, P):
+    """the butterfly to colour: four wings apart from each other and from the body; a mask of pure colours fits every picture to the pixel"""
+    p = inked(load(W, "big-3"), False); u = 1024 / 900; yy, xx = np.mgrid[:1024, :1024].astype(np.float32); X, Y = xx / u - 450, yy / u; pts = lambda a: np.round(np.array(a, float) * u * 16).astype(np.int32)
+    core = np.zeros((1024, 1024), np.uint8); cv2.fillPoly(core, [pts([(400, 425), (392, 455), (404, 490), (416, 520), (420, 570), (432, 615), (452, 640), (472, 615), (484, 570), (488, 520), (497, 490), (510, 455), (502, 425)])], 255, cv2.LINE_AA, 4); cv2.circle(core, (int(450 * u), int(383 * u)), int(48 * u), 255, -1, cv2.LINE_AA)
+    zone = cv2.dilate(core, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (33, 33))) > 0; lum = p[..., :3].min(2).astype(np.float32); fur = np.maximum(core / 255., np.clip((196 - lum) / 70, 0, 1) * zone * ((Y > 418) | (np.hypot(X, Y - 383) < np.where((Y < 372) & (np.abs(X) > 30), 48, 53)) | (np.abs(X) < 22)) * (np.abs(X) < np.interp(Y, (330, 420, 445, 480, 520, 580, 645), (60, 60, 72, 66, 48, 36, 12)))); horn = (Y < 338) & (np.abs(X) < 30 + (338 - Y) * .42) & (Y > 200); fur = np.maximum(fur, horn).astype(np.float32); Q = pm(p); body = np.dstack([np.clip(Q[..., :3] - np.array(CREAM) * (Q[..., 3:] / 255) * (1 - fur[..., None]), 0, 255 * fur[..., None]), Q[..., 3] * fur]).astype(np.float32); body[horn] = Q[horn]   # hairs without the white of the wing behind them
+    under = cv2.dilate((fur * ~horn > .15).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0; line = np.interp(np.abs(X), (0, 50, 60, 100, 150), (462, 460, 456, 447, 443)); S = 1000; c0 = np.array((450 * u, 455 * u)); c = np.array((500., 515.)); k0 = 1000 / 900 * 1.13 / u; wings = []
+    for n, sx, hind in ((2, -1, 1), (3, 1, 1), (0, -1, 0), (1, 1, 0)):
+        m = ((X * sx > 0) & ((Y > line) == bool(hind)) & ~horn & ~((np.abs(X) < 34) & (Y > 570)) & ~((np.abs(X) < 46) & (Y < 395))).astype(np.float32); w = Q * m[..., None]; root = under & (X * sx > 0) & ((Y > line) & (Y < 560) if hind else (Y <= line) & (Y > 395)) & (np.abs(X) < 74); w[root] = (*CREAM, 255); edge = np.zeros((1024, 1024), np.uint8); cv2.polylines(edge, [pts([(450 + sx * x, np.interp(x, (0, 50, 60, 100, 150), (462, 460, 456, 447, 443)) + (2 if hind else -2)) for x in range(50, 146, 5)])], False, 255, 6, cv2.LINE_AA, 4); e = edge[..., None] / 255. * (w[..., 3:] > 40); w = w * (1 - e) + np.array((*INKED, 255)) * e; wings.append((n, sx, hind, w.astype(np.float32)))
+    COL = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)]; os.makedirs(f"{out}/butterfly-big", exist_ok=True); J = dict(size=[S, S], body=[500, 515], head=[500, round(515 + (383 - 455) * u * k0)], colours="left fore #ff0000, right fore #00ff00, left hind #0000ff, right hind #ffff00", wings={})
+    for name, kx in (("open", 1), ("half", .60), ("shut", .22)):
+        im = np.zeros((S, S, 4), np.float32); mask = np.zeros((S, S, 3), np.uint8); J["wings"][name] = [None] * 4
+        for n, sx, hind, w in wings:
+            a = np.deg2rad((5 if hind else -3) * -sx * -1); R = np.array([[np.cos(a), -np.sin(a)], [np.sin(a), np.cos(a)]]); hinge = np.array((sx * 30 * u, 0)); M = np.diag((kx, 1)) @ R * k0; t = c + hinge * k0 + np.array((sx * 4 * kx, 9 if hind else -7)) - M @ (c0 + hinge); q = cv2.warpAffine(cv2.GaussianBlur(w, (0, 0), sigmaX=max(.01, .42 * (1 / kx - 1) + .01), sigmaY=.01), np.float32(np.c_[M, t]), (S, S), flags=cv2.INTER_AREA if kx < 1 else cv2.INTER_CUBIC).clip(0, 255); im = over(im, q); mask[q[..., 3] > 127] = COL[n]
+        q = cv2.warpAffine(body, np.float32(np.c_[np.eye(2) * k0, c - c0 * k0]), (S, S), flags=cv2.INTER_CUBIC).clip(0, 255); im = over(im, q); mask[q[..., 3] > 127] = 0
+        for n in range(4):
+            z = (mask == COL[n]).all(2).astype(np.uint8); d = cv2.distanceTransform(z, cv2.DIST_L2, 5); ys, xs = np.where(z); y, x = np.unravel_index(d.argmax(), d.shape); J["wings"][name][n] = [int(x), int(y)]
+        write(Image.fromarray(un(im)), f"{out}/butterfly-big/blank-{name}.webp"); Image.fromarray(mask).save(f"{out}/butterfly-big/mask-{name}.webp", lossless=True, method=6)
+    P["butterfly-big"] = J
+GROUPS = dict(big=big, nest=nest, butterflies=butterflies, leaves=leaves, feather=feather, dandelion=dandelion, firefly=firefly)
 def main(W, out, *g):
     J = json.load(open(f"{out}/birds.json")); P = J.setdefault("air", {})
     for k in g or GROUPS: GROUPS[k](W, out, P)
