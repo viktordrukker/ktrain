@@ -602,28 +602,28 @@
  },
  "bramble-1": {
   "size": [
-   752,
-   419
+   764,
+   426
   ],
-  "base": 406,
+  "base": 413,
   "grows": "bottom",
   "note": "base: the line of the ground; soft and not solid, to jump over"
  },
  "bramble-2": {
   "size": [
-   716,
-   538
+   732,
+   550
   ],
-  "base": 516,
+  "base": 528,
   "grows": "bottom",
   "note": "base: the line of the ground; soft and not solid, to jump over"
  },
  "bramble-4": {
   "size": [
-   626,
-   449
+   623,
+   446
   ],
-  "base": 441,
+  "base": 438,
   "grows": "bottom",
   "note": "base: the line of the ground; soft and not solid, to jump over"
  },
@@ -661,10 +661,10 @@
  },
  "bramble-3": {
   "size": [
-   1153,
-   457
+   1159,
+   459
   ],
-  "base": 430,
+  "base": 432,
   "grows": "bottom",
   "note": "base: the line of the ground; soft and not solid, to jump over"
  },
@@ -946,241 +946,79 @@
   "grows": "bottom",
   "note": "cup: the middle of the cup, things are put there; base: the line of the ground"
  },
- "chick": {
+ "vine-1": {
   "size": [
-   518,
-   560
+   359,
+   900
   ],
-  "foot": [
-   249,
-   539
+  "grip": [
+   179,
+   847
   ],
-  "ground": 539,
-  "head": [
-   297,
-   226
-  ],
-  "headRadius": 113,
-  "heads": {
-   "sit": [
-    297,
-    226
+  "tops": [
+   [
+    64,
+    4
    ],
-   "blink": [
-    297,
-    226
-   ],
-   "run-1": [
-    322,
-    242
-   ],
-   "run-2": [
-    316,
-    225
-   ],
-   "run-3": [
-    322,
-    242
-   ],
-   "run-4": [
-    316,
-    225
-   ],
-   "flap-1": [
-    281,
-    210
-   ],
-   "flap-2": [
-    281,
-    210
-   ],
-   "flap-3": [
-    281,
-    202
-   ],
-   "leap": [
-    278,
-    169
-   ],
-   "land": [
-    276,
-    210
-   ],
-   "peck": [
-    357,
-    372
-   ],
-   "peep": [
-    289,
-    207
-   ],
-   "joy-1": [
-    297,
-    253
-   ],
-   "joy-2": [
-    284,
-    178
-   ],
-   "joy-3": [
-    284,
-    167
-   ],
-   "joy-4": [
-    292,
-    228
+   [
+    295,
+    4
    ]
-  },
-  "frames": [
-   "sit",
-   "blink",
-   "run-1",
-   "run-2",
-   "run-3",
-   "run-4",
-   "flap-1",
-   "flap-2",
-   "flap-3",
-   "leap",
-   "land",
-   "peck",
-   "peep",
-   "joy-1",
-   "joy-2",
-   "joy-3",
-   "joy-4"
-  ]
+  ],
+  "grows": "top",
+  "note": "a swing of one liana; grip: the lowest part, to hold on to or to sit on; tops: where it hangs"
+ },
+ "vine-2": {
+  "size": [
+   234,
+   900
+  ],
+  "grip": [
+   125,
+   721
+  ],
+  "tops": [
+   [
+    113,
+    3
+   ]
+  ],
+  "grows": "top",
+  "note": "grip: middle of the knob of moss, to hold on to; tops: where it hangs"
+ },
+ "chick": {
+  "tea": {
+   "size": [
+    528,
+    560
+   ],
+   "foot": [
+    250,
+    536
+   ],
+   "paw": [
+    470,
+    400
+   ],
+   "note": "canvas and scale of its calm frames; foot goes to `seat` of a stool, paw to the edge of the table"
+  }
  },
  "duck": {
-  "size": [
-   585,
-   560
-  ],
-  "foot": [
-   276,
-   541
-  ],
-  "ground": 541,
-  "head": [
-   378,
-   264
-  ],
-  "headRadius": 71,
-  "heads": {
-   "sit": [
-    378,
-    264
+  "tea": {
+   "size": [
+    592,
+    560
    ],
-   "blink": [
-    378,
-    264
+   "foot": [
+    300,
+    538
    ],
-   "run-1": [
-    386,
-    268
+   "paw": [
+    405,
+    440
    ],
-   "run-2": [
-    378,
-    256
-   ],
-   "run-3": [
-    386,
-    268
-   ],
-   "run-4": [
-    378,
-    256
-   ],
-   "flap-1": [
-    343,
-    213
-   ],
-   "flap-2": [
-    343,
-    213
-   ],
-   "flap-3": [
-    343,
-    206
-   ],
-   "fly-1": [
-    400,
-    276
-   ],
-   "fly-2": [
-    400,
-    270
-   ],
-   "fly-3": [
-    400,
-    262
-   ],
-   "fly-4": [
-    400,
-    270
-   ],
-   "land": [
-    356,
-    223
-   ],
-   "swim-1": [
-    378,
-    282
-   ],
-   "swim-2": [
-    386,
-    284
-   ],
-   "quack": [
-    392,
-    245
-   ],
-   "preen": [
-    360,
-    325
-   ],
-   "joy-1": [
-    378,
-    284
-   ],
-   "joy-2": [
-    360,
-    202
-   ],
-   "joy-3": [
-    360,
-    194
-   ],
-   "joy-4": [
-    371,
-    261
-   ]
-  },
-  "frames": [
-   "sit",
-   "blink",
-   "run-1",
-   "run-2",
-   "run-3",
-   "run-4",
-   "flap-1",
-   "flap-2",
-   "flap-3",
-   "fly-1",
-   "fly-2",
-   "fly-3",
-   "fly-4",
-   "land",
-   "swim-1",
-   "swim-2",
-   "quack",
-   "preen",
-   "joy-1",
-   "joy-2",
-   "joy-3",
-   "joy-4"
-  ],
-  "water": 500
+   "note": "canvas and scale of its calm frames; foot goes to `seat` of a stool, paw to the edge of the table"
+  }
  },
  "goose": {
   "size": [
@@ -1803,7 +1641,22 @@
    "land",
    "leap",
    "sit"
-  ]
+  ],
+  "tea": {
+   "size": [
+    662,
+    560
+   ],
+   "foot": [
+    286,
+    509
+   ],
+   "paw": [
+    517,
+    350
+   ],
+   "note": "canvas and scale of its calm frames; foot goes to `seat` of a stool, paw to the edge of the table"
+  }
  },
  "butterfly": {
   "size": [
@@ -1985,7 +1838,109 @@
    "ground": 958,
    "base": 930
   },
-  "note": "the whole finale place: house, glade and forest turf in one picture. Put it instead of one ground-top piece: its left edge continues the right edge of ground-top, its row `top` is the top row of ground-top. ground: line where Aya walks; path: middle of the path from the step to this line"
+  "note": "the whole finale place: house, glade and forest turf in one picture. Put it instead of one ground-top piece: its left edge continues the right edge of ground-top, its row `top` is the top row of ground-top. ground: line where Aya walks; path: middle of the path from the step to this line",
+  "glade-more": {
+   "size": [
+    1848,
+    1300
+   ],
+   "top": 880,
+   "ground": 958,
+   "note": "stands right after home-1: the place for the table and the friends"
+  },
+  "tea-table": {
+   "size": [
+    1057,
+    393
+   ],
+   "base": 385,
+   "top": [
+    8,
+    236,
+    1050,
+    236
+   ],
+   "back": 46,
+   "pie": [
+    552,
+    178
+   ],
+   "note": "top: front edge of the board; back: its far edge; base: feet of the table"
+  },
+  "tea-table-pie": {
+   "size": [
+    1057,
+    393
+   ],
+   "base": 385,
+   "top": [
+    8,
+    236,
+    1050,
+    236
+   ],
+   "back": 46,
+   "pie": [
+    552,
+    178
+   ],
+   "note": "top: front edge of the board; back: its far edge; base: feet of the table"
+  },
+  "stool-1": {
+   "size": [
+    373,
+    219
+   ],
+   "seat": [
+    188,
+    35
+   ],
+   "base": 207
+  },
+  "stool-2": {
+   "size": [
+    295,
+    174
+   ],
+   "seat": [
+    147,
+    -6
+   ],
+   "base": 168
+  },
+  "stool-3": {
+   "size": [
+    320,
+    205
+   ],
+   "seat": [
+    160,
+    26
+   ],
+   "base": 198
+  },
+  "stool-4": {
+   "size": [
+    318,
+    241
+   ],
+   "seat": [
+    159,
+    16
+   ],
+   "base": 234
+  },
+  "stool-5": {
+   "size": [
+    281,
+    209
+   ],
+   "seat": [
+    140,
+    25
+   ],
+   "base": 203
+  }
  },
  "sister": {
   "size": [
@@ -2021,6 +1976,95 @@
    "walk-7",
    "walk-8"
   ],
-  "note": "walk-1..8 is one even cycle of two steps; stride: how far to the right and towards us she goes in one cycle"
+  "note": "walk-1..8 is one even cycle of two steps; stride: how far to the right and towards us she goes in one cycle",
+  "more": {
+   "put-1": {
+    "size": [
+     640,
+     880
+    ],
+    "foot": [
+     250,
+     831
+    ],
+    "ground": 831
+   },
+   "put-2": {
+    "size": [
+     640,
+     880
+    ],
+    "foot": [
+     250,
+     831
+    ],
+    "ground": 831
+   },
+   "sit": {
+    "size": [
+     680,
+     880
+    ],
+    "foot": [
+     340,
+     831
+    ],
+    "ground": 831
+   },
+   "note": "the same scale and ground line as stand and walk, only wider pictures; hug: the sister and Aya together, one after another 1 (they look at each other), 2 (eyes closed); sit has its own stool"
+  }
+ },
+ "cat": {
+  "tea": {
+   "size": [
+    896,
+    704
+   ],
+   "foot": [
+    330,
+    645
+   ],
+   "paw": [
+    640,
+    420
+   ],
+   "note": "canvas and scale of its calm frames; foot goes to `seat` of a stool, paw to the edge of the table"
+  }
+ },
+ "squirrel": {
+  "size": [
+   611,
+   560
+  ],
+  "foot": [
+   318,
+   501
+  ],
+  "ground": 501,
+  "head": [
+   390,
+   239
+  ],
+  "air": [
+   "fly",
+   "climb-1",
+   "climb-2",
+   "climb-3",
+   "climb-4"
+  ],
+  "frames": [
+   "blink",
+   "climb-1",
+   "climb-2",
+   "climb-3",
+   "climb-4",
+   "fly",
+   "leap",
+   "run-1",
+   "run-2",
+   "run-3",
+   "run-4",
+   "sit"
+  ]
  }
 }

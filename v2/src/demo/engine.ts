@@ -543,7 +543,6 @@ export class Aya {
     const plays: Record<string, [Pose, number, (k: number) => void]> = {
       look: ["look", 1.1, (k) => (this.lean = 0.05 * Math.sin(k * 6.3))],
       bow: ["crouch", 0.9, (k) => (this.squash = 1 - 0.07 * Math.sin(Math.PI * k))],
-      twirl: ["stand", 0.9, (k) => (this.side = Math.cos(k * Math.PI * 4) >= 0 ? side : -side)],
       dance: ["up", 1.5, (k) => ((this.lean = 0.09 * Math.sin(k * 19)), (this.squash = 1 + 0.05 * Math.sin(k * 38)))],
       tiptoe: ["stand", 0.9, (k) => (this.squash = 1 + 0.1 * Math.sin(Math.PI * k))],
       balance: ["land", 1.2, (k) => (this.lean = 0.06 * Math.sin(k * 15))],

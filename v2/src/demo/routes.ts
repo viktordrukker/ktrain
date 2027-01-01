@@ -299,6 +299,10 @@ export const star = (lit: boolean) => drawn(128, 128, (g) => shape(g, lit ? "#ff
 export interface Step { x: number; y: number; /** the whole thing is somewhere else now */ move(x: number, y?: number): void; feel: Ground; lit: boolean; near: Sprite; glow: Sprite; sign: Sprite; big: number; rot: number; /** pressed down by a held key, 0…1 */ squeeze: number; /** how deep it has gone under */ sink: number; at(): Point; hit(p: Point): boolean; light(): void }
 interface Spec { map: THREE.Texture; lit?: THREE.Texture; w: number; h: number; foot: number; sx?: number; sy: number; big?: number; order?: number; sway?: number; up?: number; bob?: number; sink?: number; hang?: number; flip?: boolean; /** it does not give under her */ hard?: boolean; look?: keyof typeof LOOK; flat?: number }
 
+/** The painted ladder has three steps; its places are where they are painted. */
+const RUNG = [[259, 690], [303, 435], [340, 180]];
+const RUNGS = (p: Plan) => (p.mix?.[0] === "ladder-2" ? (p.stops[2].y - p.stops[0].y) / (RUNG[0][1] - RUNG[2][1]) : 0);
+export const rungs = (x: number, H: number, k: number): Point[] => RUNG.map(([px, py]) => ({ x: x + (px - 313) * k, y: H - 8 + (867 - py + 91) * k }));
 export async function build(s: Stage, p: Plan, word: string[], held: { at(): Point; lit: boolean }[]): Promise<Step[]> {
   const F = (id: string) => s.tex(`./assets/forest/${id}.webp`);
   const M = marks as unknown as Record<string, { size: number[]; foot: number[]; letter: number[]; base: number }>;
@@ -324,7 +328,7 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
   const specs: Spec[] = [];
   for (const [i, q] of p.stops.entries()) {
     const up = q.y - p.H;
-    if (p.mix) specs.push(await thing(p.mix[i % p.mix.length], up, i, i >= p.mix.length));
+    if (p.mix && p.kind !== "ladder") specs.push(await thing(p.mix[i % p.mix.length], up, i, i >= p.mix.length));
     else if (p.kind === "mushrooms") {
       const c = await painted(`mushroom-${(i % 3) + 1}`, `mushroom-${(i % 3) + 1}-lit`, up, 0.5);
       specs.push({ ...c, w: c.w * (i ? 1 : 1.3), sway: 0.02, look: i % 3 === 1 ? "dark" : "pale", flat: 0.82, big: [106, 150, 150][i % 3], order: 212 - (i % 6) });
@@ -336,7 +340,8 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
       // the tallest place has the tall one; the broad ones stand lower, and the second time they are turned round
       const tall = q.y - top;
       specs.push(await thing(i ? `stone-${3 - (i % 2)}` : "stone-1", tall, i, i > 2));
-    } else if (p.kind === "ladder") specs.push({ map: board(300), w: 224, h: 90, foot: 0.9, sy: -30, look: "wood", big: 84, order: 226, sink: 0.25 });
+    } else if (p.kind === "ladder" && RUNGS(p)) specs.push({ map: drawn(4, 4, () => {}), w: 150, h: 60, foot: 0.5, sy: -91 * RUNGS(p), look: "wood", big: 84, order: 226, sink: 0, hard: true });
+    else if (p.kind === "ladder") specs.push({ map: board(300), w: 224, h: 90, foot: 0.9, sy: -30, look: "wood", big: 84, order: 226, sink: 0.25 });
     else if (p.kind === "rock") specs.push({ map: hold(i), w: 200, h: 112, foot: 0.84, sy: -50, look: "moss", big: 104, order: 226, sink: 0.06 });
     else if (p.kind === "branches") {
       const right = q.x > p.x0 + 330;
@@ -347,7 +352,11 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
   }
 
   // what the places belong to
-  if (p.kind === "ladder") {
+  if (p.kind === "ladder" && RUNGS(p)) {
+    const m = M["ladder-2"];
+    const k = RUNGS(p);
+    new Sprite(s, await F("ladder-2"), p.stops[0].x - (RUNG[0][0] - m.size[0] / 2) * k, p.H - 8, m.size[0] * k, m.size[1] * k, 224, 1 - m.base / m.size[1]);
+  } else if (p.kind === "ladder") {
     const n = p.stops.length;
     const h = p.H1 - p.H + 110;
     for (const d of [-1, 1]) new Sprite(s, drawn(40, 800, (g) => shape(g, grad(g, 0, 800, "#d9ad72", "#8f6238"), () => g.roundRect(6, 6, 28, 790, 12))), p.stops[0].x + d * 78, p.H - 14, 26, h, 225, 0).place(1, 1, (-7 * (n - 1)) / Math.max(1, (n - 1) * 128));

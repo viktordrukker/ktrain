@@ -727,7 +727,7 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         },
         async () => {
           await aya.jump(list[5].at, 120);
-          await aya.act("twirl");
+          await aya.act("dance");
         },
       ];
       return { stage: null, edge: x0 - 20, play: async () => {

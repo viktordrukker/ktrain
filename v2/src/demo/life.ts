@@ -27,7 +27,6 @@ export class Pal {
   private idle = 0;
   private frames = new Map<string, import("three").Texture>();
   private glad = 0;
-  private spin = 0;
   /** nobody runs past the place where the way is not open yet */
   static edge = Infinity;
   sp!: Sprite;
@@ -157,14 +156,13 @@ export class Pal {
           this.jump(Math.sqrt(2 * 1700 * (up + 46 + Math.min(40, far * 0.12))));
           const sec = (2 * this.vy) / 1700;
           this.vx = Math.sign(run) * Math.min(far / sec, Math.abs(run) * 1.55);
-        } else if (ready && this.glad > 0) (this.jump(720), (this.spin = 1), this.s.burst(this.x, this.y + this.h, 5, 200, 26, -60));
+        } else if (ready && this.glad > 0) (this.jump(720), this.s.burst(this.x, this.y + this.h, 5, 200, 26, -60));
       } else if (Math.abs(this.vx) > 60 && next > g + 50) this.jump(Math.sqrt(2 * 1700 * (next - g + 70)));
       else if (Math.abs(this.vx) > 60 && next < g - 50) this.jump(300);
       else if (!this.frames.has("run-1") && !this.frames.has("walk-1") && Math.abs(this.vx) > 60) this.jump(170 + Math.abs(this.vx) * 0.12);
       else if (this.glad > 0) {
-        // the hare leaps high and turns in the air, the chick bounces quickly, the duck beats its wings, the cat springs to both sides
+        // the hare leaps high, the chick bounces quickly, the duck beats its wings, the cat springs to both sides
         this.jump({ hare: 720, chick: 400, duck: 360, cat: 540 }[this.kind]);
-        this.spin = this.kind === "hare" || this.kind === "cat" ? 1 : 0;
         this.s.burst(this.x, this.y + this.h, 5, 200, 26, -60);
       }
     }
@@ -186,31 +184,22 @@ export class Pal {
     Object.assign(this.sp, { x: this.x, y: this.y });
     const breath = going || this.air ? 0 : Math.sin(t * 2.6 + this.h) * 0.012;
     let sy = this.squash + breath;
-    let wide = 1;
     let roll = 0;
-    let turn = 1;
-    if (this.glad > 0 || this.spin > 0) {
-      if (this.air && this.spin > 0) turn = Math.cos(clamp((this.vy + 560) / 1120, 0, 1) * Math.PI * 2);
-      else if (!this.air) this.spin = 0;
-      if (this.air && !this.frames.has("joy-1")) {
-        if (this.kind === "chick" || this.kind === "duck") wide = 1 + 0.17 * Math.abs(Math.sin(t * 19));
-        roll = 0.16 * Math.sin(t * 9 + this.h);
-      }
-      if (Math.abs(turn) < 0.12) turn = 0.12 * (Math.sign(turn) || 1);
-    }
+    // no painting is ever turned over or pressed flat for a turn: only the whole body leans in the leap
+    if (this.glad > 0 && this.air && !this.frames.has("joy-1")) roll = 0.1 * Math.sin(t * 9 + this.h);
     if (this.doing) {
       const a = this.doing;
       a.t += dt;
       const k = a.t / a.sec;
       if (a.name === "scratch") (roll = -0.12 + 0.035 * Math.sin(a.t * 44)), (sy *= 0.97);
       else if (a.name === "wash") (roll = 0.05 * Math.sin(a.t * 9)), (sy *= 0.96 + 0.02 * Math.sin(a.t * 18));
-      else if (a.name === "flap") (wide = 1 + 0.2 * Math.abs(Math.sin(a.t * 17))), (sy *= 1.06);
+      else if (a.name === "flap") (sy *= 1.02);
       else if (a.name === "pet") (sy *= 1 + 0.07 * Math.sin(a.t * 3.4)), (roll = 0.03 * Math.sin(a.t * 3.4));
       else sy *= 1 + 0.07 * Math.sin(k * Math.PI * 4) * (1 - k); // a voice shakes the whole small body
       if (!this.round(a.name, 3, a.t * 9)) this.show(a.name, "sit");
       if (k >= 1) this.doing = null;
     }
-    this.sp.place((2 - sy) * wide * turn * this.side * this.looks, sy, roll * this.side + clamp(this.air ? this.vy * 0.00022 * this.side : 0, -0.3, 0.3));
+    this.sp.place((2 - sy) * this.side * this.looks, sy, roll * this.side + clamp(this.air ? this.vy * 0.00022 * this.side : 0, -0.3, 0.3));
   }
 }
 

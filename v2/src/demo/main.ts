@@ -8,7 +8,7 @@ import "./demo.css";
 import { Aya, Sprite, Stage, clamp, drawn, has, lerp, letter } from "./engine";
 import points from "./points.json";
 import { Pal, butterflies, crane, flowers, leaves } from "./life";
-import { ARROW, build, many, plan, star, type Kind, type Plan, type Step } from "./routes";
+import { ARROW, build, many, plan, star, type Kind, type Plan, type Step, rungs } from "./routes";
 import { WALKS, geo, glade, scene, type Ask, type Geo, type World } from "./scenes";
 import { fact, sister, speak } from "./talk";
 import { setMusic, setTheme, sfx, unlockAudio } from "../audio";
@@ -786,6 +786,12 @@ async function level() {
     h[0] = H;
     h[N] = H1;
     for (let r = 0; r < 6; r++) h = h.map((y, i) => (i && i < N ? (h[i - 1] + y * 2 + h[i + 1]) / 4 : y));
+    // at both banks the planks lie flat, and nowhere is it steeper than she can walk
+    const dx = (to.x - from.x) / N;
+    const lim = (i: number) => dx * Math.min(0.9, 0.06 + 0.16 * Math.min(i, N - 1 - i));
+    for (let i = 0; i < N; i++) h[i + 1] = clamp(h[i + 1], h[i] - lim(i), h[i] + lim(i));
+    h[N] = H1;
+    for (let i = N - 1; i >= 0; i--) h[i] = clamp(h[i], h[i + 1] - lim(i), h[i + 1] + lim(i));
     const way = h;
     bridge = (x) => {
       const k = clamp((x - from.x) / (to.x - from.x), 0, 1) * N;
@@ -887,7 +893,7 @@ async function level() {
   const SPOT: Record<number, [number, number][]> = { 1: [[0, 0]], 2: [[0, 30], [0, -30]], 3: [[0, 36], [-27, -16], [27, -16]], 4: [[-27, 27], [27, 27], [-27, -27], [27, -27]], 5: [[-31, 34], [31, 34], [0, 0], [-31, -34], [31, -34]] };
   const shiny = star(true);
   const pale = star(false);
-  const wings = wing();
+  const wings = has("air/firefly-1") ? await s.tex("./assets/forest/air/firefly-1.webp") : wing();
   const lamp = async (x: number, y: number, n: number, kind: "crystal" | "lantern", h: number, id: number): Promise<Lamp> => {
     const hang = kind === "lantern";
     const m = (points as unknown as Record<string, { size: number[]; letter: number[]; base: number }>)[`crystal-${id}`];
@@ -926,17 +932,54 @@ async function level() {
       });
       return next >= order.length && quiet > 3;
     });
+    // they sleep in the grass beside her, one for every light that will be needed: seen from the beginning, breathing softly
+    const sleepers = Array.from({ length: list.reduce((m, c) => m + c.n, 0) }, (_, i) => {
+      const x = Math.min(...list.map((c) => c.x)) - 290 + i * 68 + ((i * 37) % 23);
+      const y = base(x) + 20 + ((i * 29) % 34);
+      const bug = new Sprite(s, wings, x, y, 54, 50, 302);
+      const halo = s.light(x, y, 120, 301);
+      const q = { bug, halo, x, y, up: false };
+      s.on((t) => {
+        if (q.up) return true;
+        halo.alpha = 0.3 + 0.2 * Math.sin(t * 1.3 + i * 1.7);
+        bug.place(1, 1, 0.25 + 0.03 * Math.sin(t * 1.3 + i * 1.7));
+      });
+      return q;
+    });
     const fly = async (c: Lamp, j: number) => {
-      const [x0, y0] = [aya.x + aya.side * 62, aya.y + 168];
-      const bug = new Sprite(s, wings, x0, y0, 62, 62, 330);
-      const halo = s.light(x0, y0, 210, 329);
+      const q = sleepers.find((z) => !z.up)!;
+      q.up = true;
+      const { bug, halo } = q;
+      bug.mesh.renderOrder = 330;
+      halo.mesh.renderOrder = 329;
+      // it wakes: the light grows, it shakes itself and rises out of the grass
+      await s.tween(0.45, (k) => {
+        halo.alpha = 0.3 + 0.6 * k;
+        Object.assign(bug, { x: q.x + Math.sin(k * 40) * 3, y: q.y + k * k * 46 });
+        Object.assign(halo, { x: bug.x, y: bug.y });
+        bug.place(1, 1, 0.25 * (1 - k) + 0.12 * Math.sin(k * 34));
+        halo.place();
+      });
+      // up to her lifted hand, once round it, and from there where she sends it
+      const palm = { x: aya.x + aya.side * 62, y: aya.y + 250 };
+      const [sx, sy] = [bug.x, bug.y];
+      await s.tween(0.75, (k) => {
+        const e = k * k * (3 - 2 * k);
+        const turn = (1 - e) * 1.2 + e * (Math.PI * 2);
+        const r = 54 * Math.sin(Math.PI * Math.min(1, e * 1.05));
+        Object.assign(bug, { x: lerp(sx, palm.x, e) + Math.cos(turn) * r, y: lerp(sy, palm.y, e) + Math.sin(turn) * r });
+        Object.assign(halo, { x: bug.x, y: bug.y });
+        bug.place(1, 1, 0.16 * Math.sin(k * 22));
+        halo.place();
+      });
+      const [x0, y0] = [bug.x, bug.y];
       const rest = { x: c.x + (j - (c.n - 1) / 2) * 44, y: c.rope ? c.y - 150 : c.y + 26 };
       const up = 190 + j * 46;
       await s.tween(1.05, (k) => {
         const e = k * k * (3 - 2 * k);
         Object.assign(bug, { x: lerp(x0, rest.x, e), y: lerp(y0, rest.y, e) + Math.sin(Math.PI * k) * up + Math.sin(k * 17 + j) * 12 });
         Object.assign(halo, { x: bug.x, y: bug.y });
-        bug.place((1 + 0.2 * Math.sin(k * 60)) * Math.sign(rest.x - x0 || 1), 1, 0.2 * Math.sin(k * 9));
+        bug.place(1, 1, 0.2 * Math.sin(k * 9));
         halo.place();
       });
       // it settles under the thing, and one more star is lit: a light for every star
@@ -953,7 +996,7 @@ async function level() {
       s.on((t) => {
         Object.assign(bug, { x: rest.x + Math.sin(t * 1.3 + j * 2) * 12, y: rest.y + Math.sin(t * 2.1 + j) * 9 });
         Object.assign(halo, { x: bug.x, y: bug.y });
-        bug.place(1 + 0.14 * Math.sin(t * 40 + j), 1);
+        bug.place(1, 1, 0.06 * Math.sin(t * 5 + j));
         halo.place();
       });
     };
@@ -1001,7 +1044,8 @@ async function level() {
   const three = plan("mushrooms", 3, 1625, 0);
   // the painter's three mushrooms, up to the ledge that is already there
   Object.assign(three, { stops: [{ x: 1790, y: 135 }, { x: 2045, y: 255 }, { x: 2335, y: 365 }], land: { x: 2760, y: 400 }, H1: 400 });
-  const cats: Plan = { ...three, x0: 8305, H: 400, H1: 800, stops: [{ x: 8470, y: 535 }, { x: 8725, y: 655 }, { x: 9015, y: 765 }], land: { x: 9440, y: 800 } };
+  // mushrooms only once: the second height is taken by a ladder that leans against the bank
+  const cats: Plan = { ...three, kind: "ladder", climb: true, mix: ["ladder-2"], x0: 8860, H: 400, H1: 800, stops: rungs(9120, 400, 0.5), land: { x: 9440, y: 800 } };
   const brook = plan("stones", 3, 10700, 800);
   Object.assign(brook, { far: 11540, H1: 400, land: { x: 11670, y: 400 }, stops: [{ x: 10850, y: 680 }, { x: 11100, y: 540 }, { x: 11350, y: 540 }] });
   const ways = TWO || MORE ? [] : [await way(three, ["1", "2", "3"]), await way(cats, ["К", "О", "Т"]), await way(brook, ["↓", "↓", "→"])];
@@ -1062,6 +1106,48 @@ async function level() {
   go.remove();
   pads.forEach((p) => p.classList.remove("away"));
 
+  // friends are not given: each sits in its own hiding place, moves the leaves and calls, and is found by the child
+  const DENS = [["bramble-4", 205], ["reeds-2", 190], ["bramble-2", 250]] as const;
+  const dens = LEVEL !== 1 ? [] : await Promise.all(DENS.map(async ([id, h], i) => {
+    const t = await s.tex(`./assets/forest/${id}.webp`);
+    const im = t.image as HTMLImageElement;
+    const p = pals[i][0];
+    return { sp: new Sprite(s, t, p.x + 20, base(p.x) - 12, (h * im.width) / im.height, h, 298, 0.03), stir: 0 };
+  }));
+  dens.forEach((d, i) => s.on((t, dt) => {
+    d.stir = Math.max(0, d.stir - dt);
+    d.sp.place(1, 1, 0.012 * Math.sin(t * 1.1 + i) + 0.05 * Math.min(1, d.stir * 2) * Math.sin(t * 21));
+  }));
+  const seek = async (i: number) => {
+    const [pal, kind] = pals[i];
+    const d = dens[i];
+    pal.side = -1;
+    const [far, line] = [limit, why];
+    limit = pal.x - 190;
+    why = `seek${i}`;
+    await walk(pal.x - 420);
+    say(`seek${i}`);
+    tell = `seek${i}`;
+    need = { kind: "click", at: { x: pal.x, y: pal.y + pal.h * 0.6 } };
+    let wait = 0;
+    const stop = s.on((_, dt) => {
+      if ((wait -= dt) > 0) return;
+      wait = 2.6;
+      d.stir = 0.8;
+      pal.touch(kind, "peep");
+    });
+    await new Promise<void>((ok) => (onDown = (p) => Math.abs(p.x - pal.x) < 190 && p.y > pal.y - 60 && p.y < pal.y + 330 && (ok(), true)));
+    stop();
+    onDown = null;
+    need = null;
+    tell = "";
+    [limit, why] = [far, line];
+    d.stir = 1.4;
+    pal.sp.mesh.renderOrder = 299;
+    s.burst(pal.x, pal.y + 90, 14, 220);
+    say(`found${i}`);
+    meet(i);
+  };
   const meet = (i: number) => {
     const [pal, kind, lag] = pals[i];
     pal.touch(kind);
@@ -1138,8 +1224,8 @@ async function level() {
 
   // 1. one, two, three: mushrooms grow like stairs, every number is a step up
   if (at < 1400) {
-    await walk(940);
-    meet(0);
+    await seek(0);
+    on(1640, "w1");
     await walk(1430);
     await typing(ways[0], 3850, "w2");
     party(0);
@@ -1154,8 +1240,8 @@ async function level() {
     bird.ahead = 430;
     on(7150, "w3");
     party(0);
-    await walk(4960);
-    meet(1);
+    await seek(1);
+    on(7150, "w3");
   }
   // 3. the shade under the thick crowns: with every crystal the light comes back
   if (at < 5700) {
@@ -1170,14 +1256,13 @@ async function level() {
     void back;
     sfx.done();
     party(0, 1);
-    on(8270, "w1");
-    await walk(7560);
-    meet(2);
+    on(8830, "wLadder");
+    await seek(2);
   }
   // 4. the word is the way
   if (at < 8200) {
-    on(8270, "w1");
-    await walk(8060);
+    on(8830, "wLadder");
+    await walk(8600);
     await typing(ways[1], 10650, "w4");
     // what was spelled comes running
     cat.goal = 9760;
