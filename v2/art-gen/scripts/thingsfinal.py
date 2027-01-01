@@ -31,6 +31,7 @@ def write(names, ps, high=900, note=None, **at):
         if k == "letterRadius": v = round(v * z)
         elif k == "base": v = round((v - y0) * z)
         elif isinstance(v, tuple): v = [round((v[0] - x0) * z), round((v[1] - y0) * z)]
+        elif isinstance(v, list): v = [[round((a - x0) * z), round((b - y0) * z)] for a, b in v]
         d[k] = v
     if len(names) > 1: d["other"] = names[1] if len(names) == 2 else list(names[1:])
     if note: d["note"] = note
@@ -65,5 +66,9 @@ if STEP == "logs":
         write([n], [turn(cut(raw), lean) if lean else cut(raw)], foot=foot, letter=letter, letterRadius=r, letterTilt=0, base=base, note=NOTE + "; base: the line that stands on the ground or in the water; the whole upper side can be walked on")
 
 if STEP == "brambles":
-    for n, raw, base in (("bramble-1", "bramble-1-1", 615), ("bramble-2", "bramble-2-1", 690), ("bramble-4", "bramble-4-1", 668)):
+    for n, raw, base in (("bramble-1", "bramble-1-1", 615), ("bramble-2", "bramble-2-1", 690), ("bramble-3", "bramble-3-2", 550), ("bramble-4", "bramble-4-1", 668)):
         p = cut(raw, green=True, hole=24, fruit=True); write([n], [p], base=base, grows="bottom", note="base: the line of the ground; soft and not solid, to jump over")
+
+if STEP == "ladder":
+    write(["ladder-1"], [cut("ladder-1-4", hole=24)], rungs=[(316, 948), (366, 704), (415, 460), (465, 217)], letterRadius=42, letterTilt=0, top=(465, 166), base=1142,
+          note="rungs: middles of the clean places on the steps, from the lowest to the highest; feet stand 41 points above such a middle; top: upper edge of the highest step; base: the line of the ground")

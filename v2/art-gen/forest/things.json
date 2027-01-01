@@ -187,5 +187,46 @@
   "base": 441,
   "grows": "bottom",
   "note": "base: the line of the ground; soft and not solid, to jump over"
+ },
+ "ladder-1": {
+  "size": [
+   529,
+   900
+  ],
+  "rungs": [
+   [
+    226,
+    714
+   ],
+   [
+    266,
+    518
+   ],
+   [
+    305,
+    323
+   ],
+   [
+    345,
+    129
+   ]
+  ],
+  "letterRadius": 34,
+  "letterTilt": 0,
+  "top": [
+   345,
+   88
+  ],
+  "base": 869,
+  "note": "rungs: middles of the clean places on the steps, from the lowest to the highest; feet stand 41 points above such a middle; top: upper edge of the highest step; base: the line of the ground"
+ },
+ "bramble-3": {
+  "size": [
+   1153,
+   457
+  ],
+  "base": 430,
+  "grows": "bottom",
+  "note": "base: the line of the ground; soft and not solid, to jump over"
  }
 }
