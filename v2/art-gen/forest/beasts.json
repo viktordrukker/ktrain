@@ -452,5 +452,41 @@
    ],
    "note": "canvas and scale of its calm frames; foot goes to `seat` of a stool, paw to the edge of the table"
   }
+ },
+ "squirrel": {
+  "size": [
+   611,
+   560
+  ],
+  "foot": [
+   318,
+   501
+  ],
+  "ground": 501,
+  "head": [
+   390,
+   239
+  ],
+  "air": [
+   "fly",
+   "climb-1",
+   "climb-2",
+   "climb-3",
+   "climb-4"
+  ],
+  "frames": [
+   "blink",
+   "climb-1",
+   "climb-2",
+   "climb-3",
+   "climb-4",
+   "fly",
+   "leap",
+   "run-1",
+   "run-2",
+   "run-3",
+   "run-4",
+   "sit"
+  ]
  }
 }
