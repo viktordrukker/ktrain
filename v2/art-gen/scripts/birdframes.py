@@ -54,9 +54,9 @@ DEEP, DEEP2 = (-112, .42, -98, .60, -38, -182, 14), (-78, .42, -68, .58, -38, -1
 LIFT, LIFT2 = (150, .36, 236, .56, 34, 250), (116, .36, 200, .54, 34, 216)
 BEAT = ((UP, UP2, 0), (MID, MID2, 8), (DOWN, DOWN2, 16), (DEEP, DEEP2, 20), (LIFT, LIFT2, 10), (BACK, BACK2, 3))
 def fly6(p, at, h, x=-52, kind="back", **k): return {f"fly-{i + 1}": (dict(pitch=p, at=(at[0], at[1] - u * .3), up=u + 14, near=S(x, h + 10, kind), far=S(x - 6, h + 18, kind), wag=(u - 8) * .6, wn=n, wf=f, **k), "flying") for i, (n, f, u) in enumerate(BEAT)}
-def take3(p, at, up, **k):
+def take3(p, at, up, push=14, **k):
     """runs leaning forward with open wings, pushes off, is in the air with its feet still hanging"""
-    return {"take-1": (dict(pitch=-8, at=(at[0] + 14, at[1] + 12), up=-4, near=S(46, 8, "fwd"), far=S(-50, 10, "toe"), wn=UP, wf=UP2, **k), "running up"), "take-2": (dict(pitch=p, at=at, up=14, near=S(-44, 8, "toe"), far=S(6, 40, "hang"), wn=DOWN, wf=DOWN2, **k), "pushing off"), "take-3": (dict(pitch=p + 8, at=(at[0] * .6, at[1] - 8), up=up, near=S(-40, up + 10, "hang"), far=S(-50, up + 20, "hang"), wn=UP, wf=UP2, **k), "off the ground")}
+    return {"take-1": (dict(pitch=-8, at=(at[0] + 14, at[1] + 12), up=-4, near=S(46, 8, "fwd"), far=S(-50, 10, "toe"), wn=UP, wf=UP2, **k), "running up"), "take-2": (dict(pitch=p, at=at, up=push, near=S(-44, 8 + push // 4, "toe"), far=S(6, 26 + push, "hang"), wn=DOWN, wf=DOWN2, **k), "pushing off"), "take-3": (dict(pitch=p + 8, at=(at[0] * .6, at[1] - 8), up=up, near=S(-40, up + 10, "hang"), far=S(-50, up + 20, "hang"), wn=UP, wf=UP2, **k), "off the ground")}
 def down3(p, at, up, **k):
     """leans back with open wings, feet forward; touches the ground; sinks on its feet, the wings closing"""
     return {"down-1": (dict(pitch=p, at=at, up=up, near=S(40, up + 8, "fwd"), far=S(32, up + 14, "fwd"), wn=SIDE, wf=SIDE2, wag=-10, **k), "feet forward"), "down-2": (dict(pitch=p * .7, at=(at[0] * .7, at[1] * .7), up=8, near=S(42, 9, "fwd"), far=S(34, 12, "fwd"), wn=UP, wf=UP2, **k), "touching the ground"), "down-3": (dict(pitch=-3, at=(8, 10), up=-16, near=S(16), far=S(8), wn=HALF, wf=HALF2, wag=14, fat=(1.04, .95)), "sinking on its feet")}
@@ -90,4 +90,5 @@ for b, old in (("duck", "run fly"), ("chick", "run"), ("goose", "fly"), ("dove",
 FR["duck"].update({**waddle6((12, 8)), **hop(40, (14, 12)), **take3(12, (10, 2), 34), **fly6(8, (22, 12), 52), **down3(28, (-20, -20), 34, fan=17, tail=34)})
 FR["chick"].update({**scurry6(), **hop(36, (10, 8)), **take3(8, (4, 0), 26), **fly6(14, (-4, -4), 34, x=-14, kind="hang"), **down3(22, (-14, -8), 26)})
 FR["goose"].update({**hop(40, (12, 12)), **take3(12, (20, 14), 34), **fly6(8, (36, 42), 58), **down3(28, (-22, -16), 34, fan=17, tail=30)})
-FR["dove"].update({**hop(44, (10, 8)), **take3(14, (4, 0), 40), **fly6(8, (8, 2), 62, x=-50, fan=13), **down3(30, (-20, -18), 40, fan=18, tail=24)})
+FR["dove"].update({**hop(44, (10, 8)), **take3(14, (4, 0), 46, 48), **fly6(8, (8, 2), 62, x=-50, fan=13), **down3(30, (-20, -18), 40, fan=18, tail=24)})
+for k in ("hop-3", "down-1"): FR["dove"][k][0]["wf"] = (6, .36, 22, .58, -46, -66, 20)   # the canvas of the dove is narrower: the far wing is turned a little away
