@@ -31,5 +31,5 @@ def write(names, ps, high=900, note=None, **at):
 NOTE = "foot: where soles stand; letter: middle of the clean pale place"
 
 if STEP == "stones":
-    for n, raw, foot, letter, r, base in (("stone-1", "stone-1-1", (367, 212), (375, 560), 120, 950), ("stone-3", "stone-3-1", (420, 272), (420, 540), 140, 850)):
+    for n, raw, foot, letter, r, base in (("stone-1", "stone-1-1", (367, 212), (375, 560), 120, 950), ("stone-2", "stone-2-3", (395, 280), (420, 555), 150, 925), ("stone-3", "stone-3-1", (420, 272), (420, 540), 140, 850)):
         write([n], [matte(load(raw))], foot=foot, letter=letter, letterRadius=r, letterTilt=0, base=base, note=NOTE + "; base: the line of the water")

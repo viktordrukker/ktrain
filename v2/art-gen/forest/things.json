@@ -34,5 +34,23 @@
   "letterTilt": 0,
   "base": 667,
   "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the water"
+ },
+ "stone-2": {
+  "size": [
+   680,
+   740
+  ],
+  "foot": [
+   357,
+   62
+  ],
+  "letter": [
+   382,
+   337
+  ],
+  "letterRadius": 150,
+  "letterTilt": 0,
+  "base": 707,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the water"
  }
 }
