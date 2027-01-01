@@ -22,7 +22,7 @@ def thing(id, text, w, h, seeds=(1, 2), ref="moss", **k): return job(id, text + 
 SAME = " Everything else stays exactly as it is: the same place, size, outline, details and pencil lines, and the flat plain lilac background, without any glow on the background."
 def edit(id, src, text, w, h, seeds=(1,)): return [dict(id=f"{id}-{s}", prompt="Edit this painting. " + text + SAME, w=w, h=h, seed=s, ref=[f"{R}/{src}.png"]) for s in seeds]
 PICK = json.load(open(f"{W}/things-pick.json")) if os.path.exists(f"{W}/things-pick.json") else {}   # chosen paintings that get a second state
-ORDER = ("lamps lamps-hang lamps-lit bells bells-2 planks3 posts t4-rope hide hide-front hide-open ladders climb-tree rock-wall a4-lilies blooms blooms-lit bank-deep log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a5-turtles a5-turtles-awake holds cliff seats a2-logs a3-stones "
+ORDER = ("lamps lamps-hang lamps-lit bells bells-2 bells-shut planks3 posts t4-rope hide hide-front hide-open ladders climb-tree rock-wall a4-lilies blooms blooms-lit bank-deep log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a5-turtles a5-turtles-awake holds cliff seats a2-logs a3-stones "
          "splash a0-7-burrow a0-7-burrow-back play   t8-rail t8-a flowers").split()   # crystals and boughs are painted in the branch v2-art, butterflies, fireflies and leaves in v2-art-birds
 def put(name, jobs):
     if name in ORDER: json.dump(jobs, open(os.path.join(W, "things-jobs", f"{ORDER.index(name):02d}-{name}.json"), "w"), indent=1, ensure_ascii=False); print(name, len(jobs))
@@ -309,7 +309,28 @@ put("t8-flower-lit", second("big-flower", "The blossom now glows softly from ins
 put("a0-7-burrow-back", [j for k, i in PICK.items() if k == "burrow-1" for j in edit("burrow-1-back", i, "Behind the opening between the roots one now sees the cosy inside of a small earth burrow: soft warm light honey brown earth walls with a few fine roots and two small round stones, lit by gentle daylight, no darkness at all. It fills the opening completely.", *SIZE(i), (1, 2))])
 put("blooms-lit", [j for k, i in PICK.items() if k.startswith("bloom") for j in edit(k + "-bud", i, "The flower is closed: all its petals are folded together upwards into one big plump round bud of the same colours, with a green base, on the same stem. The stem and the leaves do not change.", *SIZE(i), (1, 2))])
 put("lamps-lit", second("lamps", "All the paper lanterns are now lit: soft warm golden light shines through the paper of each lantern from inside, brightest in its middle, the painted pattern still faintly visible. The ropes, rings and tassels do not change. Still watercolour, no rays, no sparks."))
-put("bells-2", [j for k, i in PICK.items() if k.startswith("bells") for st, t in (("lit", "Every bell flower now glows softly from inside like a little lamp: warm golden yellow light fills the opening of each bell and shines through the petals, brightest at the lower rim. The petals keep their rose colour at the top. Still watercolour, no rays, no sparks."),
-  ("half", "Every bell flower is now only half open: its petals are still close together, a narrow slender bell with a small opening at its lower end, half as wide as before, at the same place on the same stem."), ("shut", "Every bell flower is now closed and asleep: each one is a plump drop-shaped closed bud of the same rose colour, hanging down at the same place on the same stem, all petals folded together to a soft tip, no opening."))
+put("bells-2", [j for k, i in PICK.items() if k.startswith("bells") for st, t in (("lit", "Every bell flower now glows softly from inside like a little lamp: warm golden yellow light fills the opening of each bell and shines through the petals, brightest at the lower rim. The petals keep their rose colour at the top. Still watercolour, no rays, no sparks."),)
   for j in edit(f"{k}-{st}", i, t + " Stem and leaves do not change.", *SIZE(i), (1, 2) if st != "lit" else (1,))])
 put("hide-open", [j for k, i in PICK.items() if k.startswith("hide") and k.endswith("front") for j in edit(k.replace("front", "open"), i, "The plants are now parted in the middle like a curtain: the left half leans to the left, the right half leans to the right, and between them is a wide open gap down to the ground, through which one sees only the plain lilac background.", *SIZE(i), (1, 2))])
+# closed and half open bells: words alone do not close a flower, so the new shape is drawn over the finished painting and painted again
+BELLS = {"bells-1": ([(470, 220, 1.2)], [((300, 975), (285, 700), (280, 400), (310, 210), (380, 130), (450, 150), (470, 210))]),
+  "bells-2": ([(205, 210, 1.05), (625, 430, 1.05)], [((410, 975), (420, 700), (410, 420), (350, 190), (270, 120), (215, 150), (205, 200)), ((415, 560), (480, 400), (560, 340), (615, 370), (625, 420))]),
+  "bells-3": ([(600, 100, .92), (210, 340, .98), (830, 540, .98)], [((512, 975), (512, 700), (512, 380), (520, 90), (560, 50), (600, 90)), ((512, 480), (400, 300), (290, 250), (215, 290), (210, 330)), ((512, 620), (640, 500), (750, 450), (825, 490), (830, 530))])}
+def shut(src, name, half):
+    p = f"{R}/{src}.png"
+    if not os.path.exists(p): return
+    bells, stems = BELLS[name]; g = Image.open(p).convert("RGB"); w = np.array(g); col = tuple(int(c) for c in np.median(w[-60:].reshape(-1, 3), 0)); S = Image.new("RGB", g.size, col); d = ImageDraw.Draw(S); [stem(d, *t) for t in stems]
+    M = Image.new("L", g.size, 0); m = ImageDraw.Draw(M); [m.rounded_rectangle((x - 168 * k, y - 4, x + 168 * k, y + 292 * k), 30, fill=255) for x, y, k in bells]; 
+    PINK = (230, 146, 164); DEEP = tuple(int(c * .82) for c in PINK)
+    for x, y, k in bells:
+        P = lambda a: [(x + X * k, y + Y * k) for X, Y in a]; sym = lambda a: P(curve(a) + [(-X, Y) for X, Y in curve(a)][::-1])
+        if half: d.polygon(sym([(20, 14), (64, 50), (80, 120), (84, 190), (92, 246)]), fill=PINK); d.polygon(P([(-92, 246), (-46, 222), (0, 258), (46, 222), (92, 246), (60, 180), (-60, 180)]), fill=PINK); [d.line(P(curve([(a * .5, 60), (a, 150), (a * 1.05, 224)])), fill=DEEP, width=5) for a in (-44, 44)]
+        else: d.polygon(sym([(16, 14), (56, 54), (68, 110), (46, 176), (4, 236)]), fill=PINK); [d.line(P(curve(a)), fill=DEEP, width=5) for a in ([(-10, 50), (-26, 120), (0, 228)], [(26, 50), (34, 120), (4, 228)])]
+        d.polygon(P([(-58, 46), (-30, 6), (0, -14), (30, 6), (58, 46), (30, 42), (16, 74), (0, 46), (-16, 74), (-30, 42)]), fill=(122, 156, 84))
+    g.paste(S.filter(ImageFilter.GaussianBlur(1.2)), (0, 0), M.filter(ImageFilter.GaussianBlur(3))); g.save(f"{G}/{name}-{'half' if half else 'shut'}.png")
+js = []
+for n_ in BELLS:
+    if n_ in PICK:
+        for st, t in (("shut", "closed, sleeping buds: plump, drop-shaped, all petals folded together into one soft tip at the lower end, no opening"), ("half", "half open bells: slender, narrow, the petals still close together, only the tips at the lower end part a little")):
+            shut(PICK[n_], n_, st == "half"); js += [dict(id=f"{n_}-{st}-{k}", w=SIZE(PICK[n_])[0], h=1024, seed=k, ref=[f"{G}/{n_}-{st}.png"], prompt=f"Edit this painting. The pink flowers are only a flat rough sketch: paint them as carefully as the leaves, with fine pencil lines, soft watercolour shading and light from the upper left, with exactly the same outline, size and place. They are {t}. The stems above them are painted green and round like the rest of the stem." + SAME) for k in (5, 6)]
+put("bells-shut", js)
