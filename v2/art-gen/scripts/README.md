@@ -43,3 +43,10 @@ python birdshow.py ../forest ../sheets          # birds.json and the moving shee
 ```
 
 Poses are numbers in `birdframes.py`: tilt of the body, place of the head, feet, and the angles of the wings. Look at the moving sheet after every change.
+
+Things of the air and of the routes (butterflies, leaves, nest, scarf, clouds). `air.py` writes the jobs for the model, the painted pictures are kept in `../jobs/air`, `airfinal.py` cuts them and writes the points; the big crane is drawn by `bigcrane.py` without the model:
+
+```
+mkdir -p work/raw && cp ../jobs/air/*.png work/raw/
+python airfinal.py work ../forest               # or some groups: airfinal.py work ../forest scarf clouds
+```

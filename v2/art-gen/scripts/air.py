@@ -33,6 +33,6 @@ def main(W):
     d.pieslice((172, 50, 358, 220), 180, 360, fill=R); d.polygon([(249, 130), (282, 130), (270, 800), (256, 800)], fill=WALL); o.save(f"{G}/hang.png")   # the sketch of the hanging scarf
     sc = f"{G}/scarf.png"
     for i, w, h, t in JOBS: n = {"firefly": 7, "leaves2": 7, "big": 3, "fork": 6, "scarf-hang": 6, "bush": 6}.get(i, 5); J.append(dict(id=f"air-{i}-{n}", w=w, h=h, seed=n, ref=[f"{G}/style.png"] + ([sc, f"{G}/hang.png"] if i == "scarf-hang" else [sc] if "scarf" in i else [f"{G}/fork.png"] if i == "fork" else []), prompt=LINE + t + STYLE + CUT))
-    for i, t in CLOUDS: J.append(dict(id=f"air-{i}-5", w=1024, h=576, seed=5, prompt=f"Hand-painted picture-book watercolour: {t}, creamy white with soft warm-grey and faint rose shadows below, light from the upper left, soft edges, a few thin soft pencil lines. Alone in the middle on a completely flat, even, plain medium-blue background of colour #4A78B8, no gradient, no other clouds, free space all around."))
+    for i, t in CLOUDS: J.append(dict(id=f"air-{i}-{6 if i == 'cloud-c' else 5}", w=1024, h=576, seed=6 if i == 'cloud-c' else 5, prompt=f"Hand-painted picture-book watercolour: {t}, creamy white with soft warm-grey and faint rose shadows below, light from the upper left, soft edges, a few thin soft pencil lines. Alone in the middle on a completely flat, even, plain medium-blue background of colour #4A78B8, no gradient, no other clouds, free space all around."))
     json.dump(J, open(f"{W}/air.json", "w"), indent=1)
 if __name__ == "__main__": main(sys.argv[1])
