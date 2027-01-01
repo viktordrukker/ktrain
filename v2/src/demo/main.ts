@@ -903,6 +903,8 @@ async function level() {
       }
     } };
     c.glow.alpha = 0;
+    // seen from afar before she comes: asleep
+    c.draw(1, 0, 0);
     return c;
   };
   /** One, two or three painted lanterns on one rope: they are the number themselves, every one is lit by a firefly of its own. */
@@ -1274,6 +1276,9 @@ async function level() {
     const back = s.on(() => {
       relitAim = gems.reduce((m, c) => m + c.share, 0) / gems.length;
     });
+    // she comes to stand between the flowers and hides none of them
+    goal = null;
+    void aya.runTo(6140, 330).then(() => (aya.side = 1));
     await kindle(gems, ["bell1", "bell2", "bell3"]);
     relitAim = 1;
     void back;
