@@ -59,3 +59,10 @@ python sisterposes.py ../jobs/sister ../jobs/sister ../forest                   
 python sistershow.py ../forest ../jobs/sister ../sheets                         # points and moving sheets
 python turn.py frames work ../forest duck chick bunny goose dove
 ```
+
+Section H, run in `scripts/`:
+```
+python hedgehogturn.py ../jobs/hedgehog ../forest ../sheets/hedgehog-turn.webp
+python craneturn.py ../forest ../sheets/crane-turn.webp
+python album2.py <assets of the branch v2: v2/public/assets> ../forest
+```

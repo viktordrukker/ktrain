@@ -1,0 +1,22 @@
+[
+ {
+  "id": "front",
+  "w": 768,
+  "h": 576,
+  "seed": 1,
+  "ref": [
+   "sit.webp on the lilac wall 768x576 at (10, 8)"
+  ],
+  "prompt": "Edit this drawing of a small friendly hedgehog. Now it is seen exactly from the front: the body and the face turned towards us, both eyes and both ears visible, the round brown spiny back like a soft wreath behind the face and above it, the cream belly low, it stands on all four short legs, one front foot lifted a little for a small step. The same young animal: the same size, the same brown spines with light tips, cream face and belly, small round ears, soft pink cheek, black round shiny eyes with a white glint, black button nose, short soft legs, the same thin dark-brown pencil lines and soft watercolour. Gentle, kind, a little shy. Spines soft and rounded, no teeth, no claws. One completely flat, even, plain lilac background of colour #C8A8F0, no ground, no shadow on the background, nothing else. The whole animal is inside the picture with free space around. No text."
+ },
+ {
+  "id": "left",
+  "w": 768,
+  "h": 576,
+  "seed": 1,
+  "ref": [
+   "sit.webp on the lilac wall 768x576 at (10, 8)"
+  ],
+  "prompt": "Edit this drawing of a small friendly hedgehog. Now it is turned to the left side of the picture and a little towards us, in three-quarter view: the face at the left, both eyes visible, the spiny back to the right behind it, it makes a small step to the left on its four short legs, one front foot lifted. The same young animal: the same size, the same brown spines with light tips, cream face and belly, small round ears, soft pink cheek, black round shiny eyes with a white glint, black button nose, short soft legs, the same thin dark-brown pencil lines and soft watercolour. Gentle, kind, a little shy. Spines soft and rounded, no teeth, no claws. One completely flat, even, plain lilac background of colour #C8A8F0, no ground, no shadow on the background, nothing else. The whole animal is inside the picture with free space around. No text."
+ }
+]
