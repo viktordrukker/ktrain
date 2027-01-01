@@ -13,6 +13,10 @@ def wall_of(f):
 def matte(f, t=13, hole=40, solid=None, keep=.02, reach=41, green=False):
     """f: RGB array -> RGBA. hole: smallest closed gap that counts as wall; keep: parts smaller than this share of the biggest are dropped"""
     B, s = wall_of(f); d = np.abs(s - B).max(2); cand = ((d < t) | (s[..., 2] - s[..., 1] > .8 * (B[..., 2] - B[..., 1])) & (d < 2.2 * t)).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(cand, connectivity=4); ok = st[:, 4] >= hole; ok[0] = False; bg = ok[l]
+    # a shadow on the wall is the wall in a darker tone
+    q = s / np.maximum(s[..., 2:], 1); w = B / B[..., 2:]; dark = (np.abs(q - w).max(2) < .07) & (s[..., 2] > .55 * B[..., 2]) & (cv2.erode(cv2.dilate((np.abs(q - w).max(2) < .07).astype(np.uint8), np.ones((3, 3))), np.ones((7, 7))) > 0)
+    n, l, st, _ = cv2.connectedComponentsWithStats((bg | dark).astype(np.uint8), connectivity=4); near = np.unique(l[bg]); bg = np.isin(l, near[near > 0])
+    n, l, st, _ = cv2.connectedComponentsWithStats((np.abs(q - w).max(2) < .05).astype(np.uint8) * (s[..., 2] > .5 * B[..., 2]), connectivity=4); ok = st[:, 4] >= 50; ok[0] = False; bg |= ok[l]
     if solid is not None: bg &= ~solid
     fg = (~bg).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(fg); big = st[1:, 4].max(); ok = st[:, 4] > keep * big; ok[0] = False; fg = ok[l]
     F0 = f.astype(np.float32); D = np.linalg.norm(F0 - B, axis=2); k = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (7, 7))

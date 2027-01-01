@@ -31,4 +31,30 @@ if STEP == "ground":
     print(size); a = strip[TOP:TOP + H, :, 3] > 200; line = int(np.median(a.argmax(0)))
     pts["ground-top"] = dict(size=[2048, H], edge=line, foot=FOOT, loops=True, earth="#%02x%02x%02x" % tuple(int(v) for v in EARTH), note="edge: where the grass begins; foot: the line on which soles stand, the same in all three pieces; below the picture the earth goes on in colour earth")
     for s in size: pts["ground-" + s] = dict(size=[size[s][0], H], foot=FOOT, lastStep=size[s][1], note=("its left edge continues the right edge of ground-top" if s == "right" else "its right edge continues the left edge of ground-top") + "; lastStep: x where the turf ends")
-json.dump(pts, open(PJ, "w"), indent=1, ensure_ascii=False)
+
+def align(a, b, warp=True):
+    """b moved onto a: first as a whole, then by small local shifts"""
+    def g(x): x = cv2.cvtColor(x, cv2.COLOR_RGB2GRAY).astype(np.float32); return np.clip(cv2.GaussianBlur(x, (0, 0), 6) - x, 0, 40)   # the pencil lines only: light may change
+    M = np.eye(2, 3, dtype=np.float32); h, w = a.shape[:2]
+    r, M = cv2.findTransformECC(g(a), g(b), M, cv2.MOTION_AFFINE, (3, 200, 1e-6), None, 5); b = cv2.warpAffine(b, M, (w, h), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE); return b, float(r)
+
+def pair(a, b, names, pad=10, redraw=None, **k):
+    """two states of one thing, cut to the same frame, so the game can fade from one to the other. redraw: box where the second state has its own outline"""
+    A, (B, r) = load(a), align(load(a), load(b)); pa, pb = matte(A, **k), matte(B, **k); pb = np.dstack([B, pa[..., 3]]) if names[1].endswith("-lit") else pb   # a lit thing keeps its outline, the painted halo is left to the game
+    diff = np.abs(pa[..., 3].astype(int) - pb[..., 3]) > 120
+    print(names, "fit", round(r, 3), "outline differs %.2f%%" % (100 * diff.sum() / (pa[..., 3] > 128).sum())); u = np.maximum(pa[..., 3], pb[..., 3]) > 8; ys, xs = np.where(u)
+    y0, y1, x0, x1 = max(0, ys.min() - pad), ys.max() + pad, max(0, xs.min() - pad), xs.max() + pad; pa, pb = pa[y0:y1, x0:x1], pb[y0:y1, x0:x1]; save(names[0], pa); save(names[1], pb); return pa, pb, (x0, y0)
+
+if STEP == "jump":   # foot and letter are read off the paintings (coordinates of the raw picture)
+    for name, a, b, foot, letter, r in (("mushroom-1", "mushroom-1-3", "mushroom-1-lit-1", (510, 172), (450, 247), 64), ("mushroom-2", "mushroom-2-3", "mushroom-2-lit-1", (520, 138), (510, 268), 100), ("mushroom-3", "mushroom-3-3", "mushroom-3-lit-1", (516, 148), (500, 244), 74),
+        ("turtle", "turtle-3", "turtle-awake-1", (560, 148), (520, 300), 104)):
+        two = name + ("-awake" if name == "turtle" else "-lit"); pa, pb, (x, y) = pair(a, b, (name, two)); al = pa[..., 3] > 128
+        pts[name] = dict(size=[pa.shape[1], pa.shape[0]], foot=[foot[0] - x, foot[1] - y], letter=[letter[0] - x, letter[1] - y], letterRadius=r, base=int(np.where(al.sum(1) > 20)[0].max()), other=two, note="foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground; other: second state, same frame")
+    # the stump: the first painting, with the bare place taken from the second one and toned like old wood
+    o, c = load("stump-3"), align(load("stump-3"), load("stump-bare-2"))[0]; w = (c.min(2) > 205).astype(np.uint8); w[:352] = 0; n, l, st, _ = cv2.connectedComponentsWithStats(w); w = (l == l[450, 490]).astype(np.uint8); w = cv2.morphologyEx(w, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+    rs = np.random.RandomState(5); yy, xx = np.mgrid[0:768, 0:1024]; grain = cv2.GaussianBlur(rs.randn(768, 1024).astype(np.float32), (0, 0), sigmaX=2.2, sigmaY=60); grain = grain / grain.std() * 2.2; soft = cv2.GaussianBlur(rs.randn(768, 1024).astype(np.float32), (0, 0), 26); soft = soft / soft.std() * 3
+    inside = cv2.distanceTransform(w, cv2.DIST_L2, 5); rim = np.exp(-inside / 9) * 34 + np.exp(-inside / 30) * 12 + np.clip(1 - (yy - 355) / 26., 0, 1) * 26; wood = np.array((244, 230, 202), np.float32) + (grain + soft - rim)[..., None] * np.array((.8, 1, 1.25)); m = low(w, 1)[..., None]; c = c * (1 - m) + wood * m
+    M2 = low(cv2.dilate(w, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (19, 19))) * (yy > 349), 2)[..., None]; f = (o * (1 - M2) + c * M2).clip(0, 255).astype(np.uint8)
+    q = matte(f); ys, xs = np.where(q[..., 3] > 8); x, y = max(0, xs.min() - 10), max(0, ys.min() - 10); p = trim(q, 10); save("stump", p); ys, xs = np.where(w > 0); print("bare place", xs.min() - x, ys.min() - y, xs.max() - x, ys.max() - y)
+    pts["stump"] = dict(size=[p.shape[1], p.shape[0]], foot=[512 - x, 262 - y], letter=[int(xs.mean()) - x, int(ys.mean()) - y], letterRadius=int((xs.max() - xs.min()) / 2) - 6, base=int(np.where((p[..., 3] > 128).sum(1) > 20)[0].max()))
+t = json.dumps(pts, indent=1, ensure_ascii=False, default=int); open(PJ, "w").write(t + "\n")
