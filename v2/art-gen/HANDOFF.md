@@ -103,5 +103,6 @@
 - `sister/stand`, `sister/walk-1..8` (`scripts/sisterfinal.py`), проверка движения: `sheets/finale-walk.webp`, общий вид: `sheets/finale-house.webp`. Мягкий рот сестры: `scripts/sistermouth.py`.
 - Решение владельца: красный шарф Айи связала мама, сестра рисует. Реплики «Это мама вязала шарф!» остаются.
 - Айя в любом новом рисунке — как в `aya-hop/01.webp`: белый воротничок, жёлтая куртка, красный шарф, тёмно-зелёные штаны, коричневая сумка через плечо, заколка. Рост к росту сестры 285 : 400.
-- Портрет: `sister/face-calm, smile, blink, worry, talk-1..3, draw-1..3, cheer` (`scripts/sisterportrait.py`; одна и та же голова, меняются рот, веки, брови, карандаш). `face-hint` и `face-wave` рисуются. Лист: `sheets/sister-faces.webp`.
+- Портрет: `sister/face-calm, smile, blink, worry, talk-1..3, draw-1..3, cheer` (`scripts/sisterportrait.py`; одна и та же голова, меняются рот, веки, брови, карандаш). `face-hint` показывает рукой, `face-wave-1..2` машет. Лист: `sheets/sister-faces.webp`.
 - Объятие: `sister/hug-1` (смотрят друг на друга), `hug-2` (глаза закрыты), `scripts/sisterhugjoin.py`. Вся сцена: `sheets/finale-tea.webp`; размеры и места из неё — функция `scene` в `scripts/finalefinal.py`.
+- Альбом в самом конце (решение владельца): `album/open` пустой, `pic-1..6-pencil` и `pic-1..6` — истории пути карандашом и в красках, места в `beasts.json` → `album`. Бабочка девочки садится на три места своими цветами, смягчёнными на `soften`. Скрипт `scripts/storyalbum.py` берёт рисунки самой игры, лист `sheets/finale-album.webp`.

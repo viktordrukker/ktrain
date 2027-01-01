@@ -40,25 +40,27 @@ def butterfly(size, turn, cols, pose="open"):
     for c, k in zip(cols or [], (m[..., 0] & ~m[..., 1], m[..., 1] & ~m[..., 0], m[..., 2], m[..., 0] & m[..., 1])): b[k, :3] = b[k, :1] / 240 * (np.array(c) * .68 + np.array((252, 244, 226)) * .32)
     return Image.fromarray(b.clip(0, 255).astype(np.uint8)).resize((size, size), 3).rotate(turn, 3, True)
 # middle, size and turn of the butterflies on the open album
-BUTTER = [dict(at=[1750, 232], size=230, turn=-12, pose="open"), dict(at=[1650, 764], size=150, turn=16, pose="half"), dict(at=[268, 232], size=136, turn=14, pose="half")]
+BUTTER = [dict(at=[1718, 182], size=230, turn=-12, pose="open"), dict(at=[1618, 696], size=150, turn=16, pose="half"), dict(at=[288, 182], size=136, turn=14, pose="half")]
 POTS = [(240, 80, 63), (255, 210, 60), (169, 139, 230), (98, 180, 240)]
 def one(n):
     global R; R = np.random.RandomState(int(n[-1]) + 3); return n, pictures(n)[n].done()
+W, H = 2048, 1220
+PL = {"pic-1": (112, 40), "pic-2": (112, 592), "pic-3": (552, 592), "pic-4": (1064, 40), "pic-5": (1504, 40), "pic-6": (1064, 592)}
+def book(f):
+    """the painted open album without the lilac table and its shadow, with an ink line round it and warmer paper"""
+    p = np.array(Image.open(f).convert("RGB")).astype(np.float32); lil = (p[..., 2] > p[..., 1] + 12).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(1 - cv2.dilate(lil, np.ones((3, 3), np.uint8))); m = (l == 1 + st[1:, 4].argmax()).astype(np.uint8); c, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); c = max(c, key=cv2.contourArea); x, y, w, h = cv2.boundingRect(c); z = min((W - 12) / w, (H - 12) / h); print("book", x, y, w, h, round(z, 3)); ox, oy = (W - w * z) / 2 - x * z, (H - h * z) / 2 - y * z; q = cv2.warpAffine(p, np.float32([[z, 0, ox], [0, z, oy]]), (W, H), flags=cv2.INTER_CUBIC)
+    k = c[:, 0].astype(np.float32) * z + (ox, oy); u = np.ones(15) / 15; k = np.stack([np.convolve(np.r_[k[-7:, i], k[:, i], k[:7, i]], u, "valid") for i in (0, 1)], 1); big = np.zeros((H * 2, W * 2), np.uint8); cv2.fillPoly(big, [np.int32(k * 2)], 255); al = cv2.resize(big, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32); big[:] = 0; wob = 2.2 + 1.1 * np.sin(np.arange(len(k)) / 37) * np.sin(np.arange(len(k)) / 91); [cv2.line(big, tuple(int(v) for v in k[i] * 2), tuple(int(v) for v in k[(i + 1) % len(k)] * 2), 255, max(2, int(wob[i] * 2))) for i in range(len(k))]; ink = cv2.resize(big, (W, H), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255
+    paper = (q.min(2) > 205)[..., None] * 1.; q = q * (1 - .0 * paper) * (1 + paper * (np.array((.998, .985, .955)) - 1)); q = q * (1 - ink) + np.array((70, 58, 46)) * ink; al = np.maximum(al, ink[..., 0] * 255); return Image.fromarray(np.dstack([q, al]).clip(0, 255).astype(np.uint8))
 if __name__ == "__main__":
-    from forestcut import matte
-    os.makedirs(OUT, exist_ok=True); 
     from multiprocessing import Pool
-    with Pool(3) as pool: Q = dict(pool.map(one, [f"pic-{i}" for i in range(1, 7)]))
-    W, H = 2048, 1331
-    if os.path.exists(BOOK):
-        b = np.array(Image.open(BOOK).convert("RGB")); b = matte(b); b = Image.fromarray(b).resize((W, H), 3)
-    else: b = Image.new("RGBA", (W, H), (250, 244, 228, 255))
-    PL = json.load(open(f"{OUT}/places.json")) if os.path.exists(f"{OUT}/places.json") else {"pic-1": (92, 90), "pic-2": (92, 660), "pic-3": (532, 660), "pic-4": (1096, 90), "pic-5": (1536, 90), "pic-6": (1096, 660)}
-    sheet = Image.new("RGB", (W, 2 * H), (206, 224, 220))
+    os.makedirs(OUT, exist_ok=True)
+    with Pool(3) as pool: Q = dict(pool.map(one, list(PL)))
+    b = book(BOOK); sheet = Image.new("RGB", (W + 80, 2 * (H + 40)), (206, 224, 220)); page = None
     for j in (0, 1):
-        sheet.paste(b, (0, j * H), b)
-        for n, (x, y) in PL.items(): q = Q[n][1 - j]; sheet.paste(q, (x, y + j * H), q)
-        for i, z in enumerate(BUTTER): q = butterfly(z["size"], z["turn"], [POTS[(v + i) % 4] for v in range(4)] if j else None, z["pose"]); sheet.paste(q, (z["at"][0] - q.width // 2, z["at"][1] - q.height // 2 + j * H), q)
-    b.save(f"{OUT}/open.webp", quality=88, method=4)
-    for n, (c, l) in Q.items(): c.save(f"{OUT}/{n}.webp", quality=88, method=4); l.save(f"{OUT}/{n}-pencil.webp", quality=80, method=4)
-    sheet.resize((1400, 1820), 3).save(SHEET, quality=86)
+        o = Image.new("RGBA", (W, H)); o.alpha_composite(b)
+        for n, at in PL.items(): o.alpha_composite(Q[n][1 - j], at)
+        for i, z in enumerate(BUTTER): q = butterfly(z["size"], z["turn"], [POTS[(v + i) % 4] for v in range(4)] if j else None, z["pose"]); o.alpha_composite(q, (z["at"][0] - q.width // 2, z["at"][1] - q.height // 2))
+        sheet.paste(o, (40, 20 + j * (H + 40)), o)
+    sv = lambda im, n, q: (im.save(f"{OUT}/{n}.webp", quality=q, method=5, alpha_quality=92), print(n, im.size, os.path.getsize(f"{OUT}/{n}.webp") // 1024, "KB"))
+    sv(b, "open", 84); [(sv(c, n, 84), sv(l, n + "-pencil", 70)) for n, (c, l) in Q.items()]; sheet.resize((1400, round(1400 * sheet.height / sheet.width)), 3).save(SHEET, quality=86)
+    J = f"{F}/beasts.json"; D = json.load(open(J)); D["album"] = dict(size=[W, H], pages={n: dict(at=list(at), size=list(Q[n][0].size)) for n, at in PL.items()}, butterflies=BUTTER, soften=.32, note="open.webp is the empty album; every picture appears first as pic-N-pencil, then pic-N is faded in over it; butterflies: middle, size, turn in degrees; her own colours mixed with paper (252,244,226) by soften, pose is the one of butterfly-big"); json.dump(D, open(J, "w"), indent=1)

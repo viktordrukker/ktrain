@@ -551,5 +551,104 @@
    "run-4",
    "sit"
   ]
+ },
+ "album": {
+  "size": [
+   2048,
+   1220
+  ],
+  "pages": {
+   "pic-1": {
+    "at": [
+     112,
+     40
+    ],
+    "size": [
+     860,
+     540
+    ]
+   },
+   "pic-2": {
+    "at": [
+     112,
+     592
+    ],
+    "size": [
+     420,
+     540
+    ]
+   },
+   "pic-3": {
+    "at": [
+     552,
+     592
+    ],
+    "size": [
+     420,
+     540
+    ]
+   },
+   "pic-4": {
+    "at": [
+     1064,
+     40
+    ],
+    "size": [
+     420,
+     540
+    ]
+   },
+   "pic-5": {
+    "at": [
+     1504,
+     40
+    ],
+    "size": [
+     420,
+     540
+    ]
+   },
+   "pic-6": {
+    "at": [
+     1064,
+     592
+    ],
+    "size": [
+     860,
+     540
+    ]
+   }
+  },
+  "butterflies": [
+   {
+    "at": [
+     1718,
+     182
+    ],
+    "size": 230,
+    "turn": -12,
+    "pose": "open"
+   },
+   {
+    "at": [
+     1618,
+     696
+    ],
+    "size": 150,
+    "turn": 16,
+    "pose": "half"
+   },
+   {
+    "at": [
+     288,
+     182
+    ],
+    "size": 136,
+    "turn": 14,
+    "pose": "half"
+   }
+  ],
+  "soften": 0.32,
+  "note": "open.webp is the empty album; every picture appears first as pic-N-pencil, then pic-N is faded in over it; butterflies: middle, size, turn in degrees; her own colours mixed with paper (252,244,226) by soften, pose is the one of butterfly-big"
  }
 }
