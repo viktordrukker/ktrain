@@ -22,13 +22,13 @@ def brows(f, up):
     for x, y, s in ((322, 232, 20), (382, 226, 22)): v += up * np.exp(-((xx - x) / s) ** 2 - ((yy - y) / 13) ** 2)
     return cv2.remap(f, xx, yy + v, cv2.INTER_CUBIC)
 def lids(f):
-    import importlib.util as u; sp = u.spec_from_file_location("mj", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mamajoin.py")); j = u.module_from_spec(sp); sp.loader.exec_module(j); return j.lids(f, j.EYES, (250, 216, 190), (283, 262, .26))
+    import importlib.util as u; sp = u.spec_from_file_location("mj", os.path.join(os.path.dirname(os.path.abspath(__file__)), "mamajoin.py")); j = u.module_from_spec(sp); sp.loader.exec_module(j); return j.lids(f, j.EYES, tuple(np.median(f[262:300, 345:358].reshape(-1, 3), 0) + (0, 2, 2)), (283, 262, .26))
 def pencil(p, al, k):
     """the pencil and the fingers above the edge of the album go along the page; all below the edge stays"""
     if not k: return p, al
-    x0, y0, x1, y1 = PEN; yy, xx = np.mgrid[0:H, 0:WD].astype(np.float32); e = EDGE[1] + (xx - EDGE[0]) * (EDGE[3] - EDGE[1]) / (EDGE[2] - EDGE[0]); w = np.clip((xx - x0) / 14, 0, 1) * np.clip((x1 - xx) / 14, 0, 1) * np.clip((yy - y0) / 14, 0, 1) * np.clip((e - yy) / 10, 0, 1); dx, dy = [(0, 0), (-9, 5), (7, -4)][k]
+    x0, y0, x1, y1 = PEN; yy, xx = np.mgrid[0:H, 0:WD].astype(np.float32); e = EDGE[1] + (xx - EDGE[0]) * (EDGE[3] - EDGE[1]) / (EDGE[2] - EDGE[0]); w = np.clip((xx - x0) / 12, 0, 1) * np.clip((x1 - xx) / 8, 0, 1) * np.clip((yy - y0) / 14, 0, 1) * np.clip((e - yy) / 10, 0, 1); dx, dy = [(0, 0), (-5, 3), (4, -3)][k]
     r = lambda i: cv2.remap(i, xx - dx * w, yy - dy * w, cv2.INTER_CUBIC); return r(p), r(al)
-PEN, EDGE = (255, 440, 425, 600), (108, 606, 408, 540)
+PEN, EDGE = (296, 440, 404, 600), (108, 606, 408, 540)
 if __name__ == "__main__":
     B = {n: body(f"s-{n}") for n in ("album", "cheer", "wave", "hint") if os.path.exists(f"{W}/raw/s-{n}.png")}; R = {}; b, al = B["album"]; mo = lambda f, n: mouth(f, *M[n])
     R["calm"] = (mo(b, "calm"), al); R["blink"] = (lids(R["calm"][0]), al); R["smile"] = (mo(b, "smile"), al); R["worry"] = (brows(mo(b, "calm"), 5), al)

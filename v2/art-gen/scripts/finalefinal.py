@@ -23,7 +23,7 @@ def canvas(p, w, h, x, y):
     """p with its own point (0, 0) at x, y on a new empty canvas"""
     c = np.zeros((h, w, 4), np.uint8); X0, Y0, X1, Y1 = max(x, 0), max(y, 0), min(x + p.shape[1], w), min(y + p.shape[0], h); c[Y0:Y1, X0:X1] = p[Y0 - y:Y1 - y, X0 - x:X1 - x]; return c
 # ---- the sister: the height of stand gives the scale, the feet stay on her ground line
-S = P["sister"]; H, GR, tall = S["size"][1], S["ground"], S["tall"]; I = {}; HUG = {"hug-1": "f-hug-g", "hug-2": "f-hug-f"}; raw = {n: cut(HUG.get(n, f"f-sister-{n}")) for n in ("put-1", "put-2", "hug-1", "hug-2", "sit") if n not in HUG or os.path.exists(f"{W}/raw/{HUG[n]}.png")}; t, b = rows(raw["put-1"]); z0 = tall / (b - t)
+S = P["sister"]; H, GR, tall = S["size"][1], S["ground"], S["tall"]; I = {}; HUG = {"hug-1": "f-hug-open", "hug-2": "f-hug-shut"}; raw = {n: cut(HUG.get(n, f"f-sister-{n}")) for n in ("put-1", "put-2", "hug-1", "hug-2", "sit") if n not in HUG or os.path.exists(f"{W}/raw/{HUG[n]}.png")}; t, b = rows(raw["put-1"]); z0 = tall / (b - t)
 for n, z, w in (("put-1", z0, 640), ("put-2", z0, 640), ("hug-1", z0, 620), ("hug-2", z0, 620), ("sit", z0 * 1.19, 680)):
     if n not in raw: continue
     p = raw[n]; q = resize(p, round(p.shape[1] * z), round(p.shape[0] * z)); a = q[..., 3] > 128; yb = rows(q)[1]; feet = np.where(a[yb - 30:yb].any(0))[0]

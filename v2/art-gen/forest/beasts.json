@@ -399,7 +399,67 @@
     ],
     "ground": 831
    },
-   "note": "the same scale and ground line as stand and walk, only wider pictures; hug: the sister and Aya together, one after another 1 (they look at each other), 2 (eyes closed); sit has its own stool"
+   "note": "the same scale and ground line as stand and walk, only wider pictures; hug: the sister and Aya together, one after another 1 (they look at each other), 2 (eyes closed); sit has its own stool",
+   "hug-1": {
+    "size": [
+     620,
+     880
+    ],
+    "foot": [
+     310,
+     831
+    ],
+    "ground": 831
+   },
+   "hug-2": {
+    "size": [
+     620,
+     880
+    ],
+    "foot": [
+     310,
+     831
+    ],
+    "ground": 831
+   }
+  },
+  "faces": {
+   "size": [
+    832,
+    1024
+   ],
+   "head": [
+    430,
+    250
+   ],
+   "eyes": [
+    [
+     302,
+     276
+    ],
+    [
+     404,
+     268
+    ]
+   ],
+   "mouth": [
+    356,
+    366
+   ],
+   "frames": [
+    "calm",
+    "blink",
+    "smile",
+    "worry",
+    "talk-1",
+    "draw-1",
+    "talk-2",
+    "draw-2",
+    "talk-3",
+    "draw-3",
+    "cheer"
+   ],
+   "note": "one head in the same place in every face; draw-1..3: the pencil goes along the page; talk 1 half open, 2 open, 3 round"
   }
  },
  "duck": {
