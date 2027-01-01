@@ -20,7 +20,7 @@
  "stone-3": {
   "size": [
    683,
-   694
+   693
   ],
   "foot": [
    341,
@@ -52,5 +52,59 @@
   "letterTilt": 0,
   "base": 707,
   "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the water"
+ },
+ "stump-2": {
+  "size": [
+   559,
+   900
+  ],
+  "foot": [
+   268,
+   48
+  ],
+  "letter": [
+   273,
+   370
+  ],
+  "letterRadius": 53,
+  "letterTilt": 0,
+  "base": 856,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground"
+ },
+ "stump-3": {
+  "size": [
+   1022,
+   543
+  ],
+  "foot": [
+   504,
+   56
+  ],
+  "letter": [
+   540,
+   225
+  ],
+  "letterRadius": 112,
+  "letterTilt": 0,
+  "base": 505,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground"
+ },
+ "stump-4": {
+  "size": [
+   949,
+   833
+  ],
+  "foot": [
+   479,
+   209
+  ],
+  "letter": [
+   463,
+   341
+  ],
+  "letterRadius": 76,
+  "letterTilt": 0,
+  "base": 713,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground"
  }
 }

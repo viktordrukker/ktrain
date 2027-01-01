@@ -28,8 +28,17 @@ def write(names, ps, high=900, note=None, **at):
     if len(names) > 1: d["other"] = names[1] if len(names) == 2 else list(names[1:])
     if note: d["note"] = note
     pts[names[0]] = d; json.dump(pts, open(PJ, "w"), indent=1, ensure_ascii=False); return ps
+def cut(n, band=31, **k):
+    """matte() plus: lilac light of the wall on the outline, in narrow gaps and in painted shadows becomes neutral. Not for bluish things"""
+    f = load(n); p = matte(f, **k); B, s = wall_of(f); near = cv2.dilate((p[..., 3] < 128).astype(np.uint8), np.ones((band, band), np.uint8)) > 0; c = p[..., :3].astype(np.float32)
+    gap = near & (np.abs(s - B).max(2) < 40) & (s[..., 2] > s[..., 1] + 24); p[..., 3][gap] = 0                        # a bit of wall between two roots
+    lil = np.clip((c[..., 2] - c[..., 1] - 6) / 14, 0, 1) * np.clip((c[..., 2] - c[..., 0] + 12) / 14, 0, 1) * near; c[..., 2] += lil * (np.minimum(c[..., 2], (c[..., 0] + c[..., 1]) / 2 + 2) - c[..., 2]); p[..., :3] = c.clip(0, 255).round().astype(np.uint8); return p
 NOTE = "foot: where soles stand; letter: middle of the clean pale place"
 
 if STEP == "stones":
     for n, raw, foot, letter, r, base in (("stone-1", "stone-1-1", (367, 212), (375, 560), 120, 950), ("stone-2", "stone-2-3", (395, 280), (420, 555), 150, 925), ("stone-3", "stone-3-1", (420, 272), (420, 540), 140, 850)):
-        write([n], [matte(load(raw))], foot=foot, letter=letter, letterRadius=r, letterTilt=0, base=base, note=NOTE + "; base: the line of the water")
+        write([n], [cut(raw)], foot=foot, letter=letter, letterRadius=r, letterTilt=0, base=base, note=NOTE + "; base: the line of the water")
+
+if STEP == "stumps":
+    for n, raw, foot, letter, r, base in (("stump-2", "stump-2-1", (388, 142), (393, 478), 55, 985), ("stump-3", "stump-3-2", (570, 206), (606, 375), 112, 655), ("stump-4", "stump-4-1", (490, 308), (474, 440), 76, 812)):
+        write([n], [cut(raw)], foot=foot, letter=letter, letterRadius=r, letterTilt=0, base=base, note=NOTE + "; base: the line that stands on the ground")
