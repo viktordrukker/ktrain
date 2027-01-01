@@ -1,0 +1,24 @@
+[
+ {
+  "id": "bells-1-3",
+  "prompt": "Hand-painted background art from a warm hand-drawn 2D anime feature film: very thin, delicate, slightly broken dark-brown pencil lines, rich soft watercolour and gouache shading with many close tones and painted light, muted natural forest greens and warm browns, gentle daylight from the upper left. Use only the drawing style, the line and the colours of image 1, not its composition and not its objects. Not a flat cartoon, no thick black outlines. Image 2 is a rough colour sketch: paint it as a finished painting with exactly the same place, size and outline of every part. One big forest bellflower: a bent green stem with exactly one huge hanging bell of clear rose pink, two broad leaves at the foot. Every bell hangs down, is big, wide open at its lower rim with five softly rolled tips, smooth petals, a small green cup of sepals on top. Friendly and rounded. It is big and fills most of the picture. Painted with the same care as image 1: many close tones, soft forest shade, warm reflected light, fine texture, thin broken pencil lines; subdued colours, no shine, no pure white. The object itself is clean and simple, not an icon, not clip art. It stands alone on one completely flat, even, plain lilac background of colour #C8A8F0, no floor, no water, no shadow on the background, no gradient, no border, nothing else in the picture. The whole object is inside the picture with free space on every side. Friendly and calm, no face. No text, no letters, no signs.",
+  "w": 704,
+  "h": 1024,
+  "seed": 3,
+  "ref": [
+   "things.py draws the sketch: moss.png",
+   "things.py draws the sketch: bells-1.png"
+  ]
+ },
+ {
+  "id": "bells-2-3",
+  "prompt": "Hand-painted background art from a warm hand-drawn 2D anime feature film: very thin, delicate, slightly broken dark-brown pencil lines, rich soft watercolour and gouache shading with many close tones and painted light, muted natural forest greens and warm browns, gentle daylight from the upper left. Use only the drawing style, the line and the colours of image 1, not its composition and not its objects. Not a flat cartoon, no thick black outlines. Image 2 is a rough colour sketch: paint it as a finished painting with exactly the same place, size and outline of every part. One forest bellflower with one forked green stem and exactly two big hanging bells of clear rose pink, one high at the left and one lower at the right, long leaves. Every bell hangs down, is big, wide open at its lower rim with five softly rolled tips, smooth petals, a small green cup of sepals on top. Friendly and rounded. It is big and fills most of the picture. Painted with the same care as image 1: many close tones, soft forest shade, warm reflected light, fine texture, thin broken pencil lines; subdued colours, no shine, no pure white. The object itself is clean and simple, not an icon, not clip art. It stands alone on one completely flat, even, plain lilac background of colour #C8A8F0, no floor, no water, no shadow on the background, no gradient, no border, nothing else in the picture. The whole object is inside the picture with free space on every side. Friendly and calm, no face. No text, no letters, no signs.",
+  "w": 832,
+  "h": 1024,
+  "seed": 3,
+  "ref": [
+   "things.py draws the sketch: moss.png",
+   "things.py draws the sketch: bells-2.png"
+  ]
+ }
+]
