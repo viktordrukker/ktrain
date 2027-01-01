@@ -161,8 +161,16 @@ export async function crane(s: Stage, aya: Aya) {
   const wings = await Promise.all([1, 2, 3, 4].map((i) => s.tex(`./assets/crane/0${i}.webp`)));
   const im = wings[0].image as HTMLImageElement;
   const c = new Sprite(s, wings[0], aya.x + 900, 640, (120 * im.width) / im.height, 120, 300);
-  const me = { ahead: 430, high: 520, x: c.x, y: c.y };
+  const me = { ahead: 430, high: 520, x: c.x, y: c.y, pin: null as null | { x: number; y: number; size: number; beat: boolean } };
   s.on((t, dt) => {
+    if (me.pin) {
+      // called for work: it is where it is needed, and as big as it is needed
+      const q = me.pin;
+      c.mesh.material.map = wings[Math.floor(t * 7) % 4];
+      Object.assign(c, { x: (me.x = q.x), y: (me.y = q.y) });
+      c.place(q.size, q.size, 0.04 * Math.sin(t * 2));
+      return;
+    }
     const wx = aya.x + me.ahead + Math.sin(t * 0.5) * 90;
     const wy = s.low + 250 + me.high + Math.sin(t * 0.9) * 46;
     const ox = me.x;
@@ -218,44 +226,29 @@ export function butterflies(s: Stage, aya: Aya, spots: number[], base: (x: numbe
 }
 
 /** Flowers open when she comes: the way behind her is not the same any more. */
-export async function flowers(s: Stage, aya: Aya, places: number[], base: (x: number) => number) {
-  const art = has("flower-3") ? await Promise.all([1, 2, 3].map((i) => s.tex(F(`flower-${i}`)))) : null;
-  const made = (hue: number, k: number) =>
-    drawn(160, 220, (g) => {
-      g.strokeStyle = "#5f8f4e";
-      g.lineWidth = 8;
-      g.lineCap = "round";
-      g.beginPath();
-      g.moveTo(80, 218);
-      g.quadraticCurveTo(70, 150, 80, 78);
-      g.stroke();
-      const n = 6;
-      for (let i = 0; i < n; i++) {
-        g.save();
-        g.translate(80, 74);
-        g.rotate(lerp((i - 2.5) * 0.13, (i / n) * Math.PI * 2, k));
-        g.fillStyle = `hsl(${hue} 76% ${74 + (i % 2) * 6}%)`;
-        g.beginPath();
-        g.ellipse(0, -30 * (0.7 + k * 0.3), 15 + k * 5, 30, 0, 0, 7);
-        g.fill();
-        g.restore();
-      }
-      if (k > 0.5) (g.fillStyle = "#ffd76b"), g.beginPath(), g.arc(80, 74, 17, 0, 7), g.fill();
-    });
-  const sets = art ? [art] : [338, 268, 40, 205].map((h) => [0, 0.5, 1].map((k) => made(h, k)));
-  for (const [i, x] of places.entries()) {
-    const set = sets[i % sets.length];
-    const im = set[0].image as { width: number; height: number };
-    const h = 92 + ((i * 41) % 62);
-    const f = new Sprite(s, set[0], x, base(x) - 6, (h * im.width) / im.height, h, i % 4 ? 194 : 322, 0);
+export async function flowers(s: Stage, aya: Aya, places: number[], base: (x: number) => number, taken: { x: number; id: string }[] = []) {
+  // never the same flower twice on one screen: a place for which nothing new is left stays grass
+  const KINDS: [string, number][] = [["1f33c", 150], ["1f337", 128], ["1fabb", 146], ["1f33f", 118], ["1f339", 190], ["1f33b", 205], ["1f33e", 150]];
+  const pics = new Map(await Promise.all(KINDS.map(async ([id]) => [id, await s.tex(`./assets/img/${id}.webp`)] as const)));
+  const used = taken.slice();
+  let turn = 0;
+  for (const [i, x] of places.slice().sort((a, b) => a - b).entries()) {
+    const kind = KINDS.map((_, n) => KINDS[(turn + n) % KINDS.length]).find(([id]) => !used.some((u) => u.id === id && Math.abs(u.x - x) < 1900));
+    if (!kind) continue;
+    turn = KINDS.indexOf(kind) + 1;
+    used.push({ x, id: kind[0] });
+    const pic = pics.get(kind[0])!;
+    const im = pic.image as { width: number; height: number };
+    const h = kind[1];
+    const f = new Sprite(s, pic, x, base(x) - 8, (h * im.width) / im.height, h, 194, 0.02);
     let k = 0;
     let rung = false;
     s.on((t, dt) => {
       if (aya.x > x - 110) k = Math.min(1, k + dt * 2.1);
       if (k && !rung) (rung = true), s.burst(x, base(x) + h * 0.8, 4, 110, 22), i % 2 || sfx.note(i % 7);
-      f.mesh.material.map = set[k < 0.3 ? 0 : k < 0.65 ? 1 : 2];
-      const pop = 1 + Math.sin(Math.min(1, k) * Math.PI) * 0.22;
-      f.place(pop, pop, windAt(t, clamp((x - s.cx) / s.vw + 0.5, 0, 1)) * -0.09 + Math.sin(t * 1.3 + i) * 0.02);
+      // it stands bowed and small until she comes by, then it stretches up
+      const grown = 0.72 + 0.28 * k + Math.sin(k * Math.PI) * 0.16;
+      f.place(grown, grown, windAt(t, clamp((x - s.cx) / s.vw + 0.5, 0, 1)) * -0.09 + Math.sin(t * 1.3 + i) * 0.02 + (1 - k) * 0.16);
     });
   }
 }

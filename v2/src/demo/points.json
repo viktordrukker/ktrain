@@ -1,4 +1,19 @@
 {
+ "log-1": {
+  "size": [
+   866,
+   324
+  ],
+  "foot": [
+   476,
+   32
+  ],
+  "letter": [
+   502,
+   162
+  ],
+  "base": 304
+ },
  "ground-top": {
   "size": [
    2048,
@@ -196,5 +211,262 @@
   ],
   "grows": "bottom",
   "note": "put the side it grows from a little outside the screen"
+ },
+ "cave": {
+  "size": [
+   1408,
+   905
+  ],
+  "foot": [
+   790,
+   810
+  ],
+  "gate": [
+   570,
+   308,
+   995,
+   738
+  ],
+  "base": 839,
+  "front": "cave-front",
+  "note": "foot: where she stands on the sill; gate: the dark inside (x0, y0, x1, y1); cave-front lies exactly on cave and has the opening cut out: put her between the two and she walks in behind the roots. Stand a bush at the outer ends of the roots"
+ },
+ "cave-back": {
+  "size": [
+   2400,
+   1600
+  ],
+  "loops": true,
+  "note": "not transparent"
+ },
+ "stone-1": {
+  "size": [
+   586,
+   837
+  ],
+  "foot": [
+   292,
+   54
+  ],
+  "letter": [
+   300,
+   402
+  ],
+  "letterRadius": 120,
+  "letterTilt": 0,
+  "base": 792,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the water"
+ },
+ "stone-3": {
+  "size": [
+   683,
+   693
+  ],
+  "foot": [
+   341,
+   89
+  ],
+  "letter": [
+   341,
+   357
+  ],
+  "letterRadius": 140,
+  "letterTilt": 0,
+  "base": 667,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the water"
+ },
+ "stone-2": {
+  "size": [
+   680,
+   740
+  ],
+  "foot": [
+   357,
+   62
+  ],
+  "letter": [
+   382,
+   337
+  ],
+  "letterRadius": 150,
+  "letterTilt": 0,
+  "base": 707,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the water"
+ },
+ "stump-2": {
+  "size": [
+   559,
+   900
+  ],
+  "foot": [
+   268,
+   48
+  ],
+  "letter": [
+   273,
+   370
+  ],
+  "letterRadius": 53,
+  "letterTilt": 0,
+  "base": 856,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground"
+ },
+ "stump-3": {
+  "size": [
+   1022,
+   543
+  ],
+  "foot": [
+   504,
+   56
+  ],
+  "letter": [
+   540,
+   225
+  ],
+  "letterRadius": 112,
+  "letterTilt": 0,
+  "base": 505,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground"
+ },
+ "stump-4": {
+  "size": [
+   949,
+   833
+  ],
+  "foot": [
+   479,
+   209
+  ],
+  "letter": [
+   463,
+   341
+  ],
+  "letterRadius": 76,
+  "letterTilt": 0,
+  "base": 713,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground"
+ },
+ "log-2": {
+  "size": [
+   1037,
+   356
+  ],
+  "foot": [
+   533,
+   42
+  ],
+  "letter": [
+   533,
+   160
+  ],
+  "letterRadius": 76,
+  "letterTilt": 0,
+  "base": 314,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground or in the water; the whole upper side can be walked on"
+ },
+ "log-3": {
+  "size": [
+   1011,
+   349
+  ],
+  "foot": [
+   531,
+   50
+  ],
+  "letter": [
+   530,
+   169
+  ],
+  "letterRadius": 78,
+  "letterTilt": 0,
+  "base": 304,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground or in the water; the whole upper side can be walked on"
+ },
+ "log-4": {
+  "size": [
+   1118,
+   401
+  ],
+  "foot": [
+   555,
+   188
+  ],
+  "letter": [
+   592,
+   277
+  ],
+  "letterRadius": 56,
+  "letterTilt": 0,
+  "base": 375,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground or in the water; the whole upper side can be walked on"
+ },
+ "bunny": {
+  "size": [
+   662,
+   560
+  ],
+  "foot": [
+   338,
+   500
+  ],
+  "ground": 500,
+  "head": [
+   395,
+   227
+  ],
+  "air": [
+   "leap",
+   "fly"
+  ],
+  "frames": [
+   "blink",
+   "crouch",
+   "fly",
+   "hop-1",
+   "hop-2",
+   "hop-3",
+   "hop-4",
+   "land",
+   "leap",
+   "sit"
+  ]
+ },
+ "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
+ "butterfly": {
+  "size": [
+   640,
+   500
+  ],
+  "foot": [
+   336,
+   416
+  ],
+  "ground": 416,
+  "head": [
+   462,
+   290
+  ],
+  "hinge": [
+   402,
+   302
+  ],
+  "air": [
+   "fly-1",
+   "fly-2",
+   "fly-3",
+   "blank-1",
+   "blank-2",
+   "blank-3"
+  ],
+  "frames": [
+   "fly-1",
+   "fly-2",
+   "fly-3",
+   "blank-1",
+   "blank-2",
+   "blank-3"
+  ],
+  "note": "foot and ground: lowest point of the body in fly-1, it never stands; hinge: root of the wings. fly-1 wings up, 2 level, 3 down; play 1 2 3 2"
  }
 }

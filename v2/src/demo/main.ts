@@ -7,8 +7,9 @@ import "@fontsource/andika/latin-700.css";
 import "./demo.css";
 import { Aya, Sprite, Stage, clamp, drawn, has, lerp, letter } from "./engine";
 import { Pal, butterflies, crane, flowers, leaves } from "./life";
-import { ARROW, boulder, build, many, plan, star, type Kind, type Plan, type Step } from "./routes";
-import { LINES, fact, speak } from "./talk";
+import { ARROW, build, many, plan, star, type Kind, type Plan, type Step } from "./routes";
+import { WALKS, geo, scene, type Ask, type Geo, type World } from "./scenes";
+import { fact, speak } from "./talk";
 import { setMusic, setTheme, sfx, unlockAudio } from "../audio";
 import { windAt } from "../wind";
 
@@ -19,7 +20,7 @@ const el = <K extends keyof HTMLElementTagNameMap>(t: K, c = "") => {
   return e;
 };
 /** Where a sign lives on the keyboard. */
-const CODE: Record<string, string> = { "←": "ArrowLeft", "↑": "ArrowUp", "↓": "ArrowDown", "→": "ArrowRight", "␣": "Space" };
+const CODE: Record<string, string> = { "←": "ArrowLeft", "↑": "ArrowUp", "↓": "ArrowDown", "→": "ArrowRight", "␣": "Space", "⌫": "Backspace" };
 for (let i = 0; i < 10; i++) CODE[i] = `Digit${i}`;
 "Q W E R T Y U I O P BracketLeft BracketRight A S D F G H J K L Semicolon Quote Z X C V B N M Comma Period".split(" ").forEach((c, i) => (CODE["ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ"[i]] = c.length > 1 ? c : `Key${c}`));
 const LINE: Record<string, string> = { К: "lK", О: "lO", Т: "lT", А: "lA", "␣": "sp", "↓": "aD", "→": "aR", "↑": "aU" };
@@ -39,6 +40,10 @@ let onKey: ((code: string) => void) | null = null;
 /** true: this touch belongs to the task, she does not walk for it */
 let onDown: ((p: Point, e: PointerEvent) => boolean | void) | null = null;
 let onMove: ((p: Point, e: PointerEvent) => void) | null = null;
+let onKeyUp: ((code: string) => void) | null = null;
+let onWheel: ((d: number) => void) | null = null;
+/** several fingers at once belong to the task */
+let fingers = false;
 let onUp: ((p: Point, e: PointerEvent) => void) | null = null;
 /** A real keyboard has been used: the caps on the glass are not needed then. */
 let keyboard = !matchMedia("(any-pointer: coarse)").matches && !navigator.maxTouchPoints;
@@ -54,6 +59,8 @@ addEventListener("keydown", (e) => {
   }
   onKey?.(e.code);
 });
+addEventListener("keyup", (e) => onKeyUp?.(e.code));
+addEventListener("wheel", (e) => (e.preventDefault(), onWheel?.(e.deltaY)), { passive: false });
 addEventListener("contextmenu", (e) => e.preventDefault());
 
 /** The row at the bottom: which keys come next, from left to right. On the glass they are the keys themselves. */
@@ -64,6 +71,7 @@ function strip(signs: string[], press: (s: string) => void) {
     b.className = `cap${s === "␣" ? " wide" : ""}${many(s) ? " stars" : ""}`;
     if (s in ARROW) b.innerHTML = `<svg viewBox="0 0 100 100" style="transform:rotate(${ARROW[s]}deg)"><path d="M12 50H82M54 20l30 30-30 30" fill="none" stroke="#6d3f86" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     else if (s === "␣") b.innerHTML = '<svg viewBox="0 0 200 60"><path d="M12 14v30h176V14" fill="none" stroke="#6d3f86" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    else if (s === "⌫") b.innerHTML = '<svg viewBox="0 0 100 100"><path d="M36 20H88V80H36L10 50zM50 38l24 24M74 38L50 62" fill="none" stroke="#c05b45" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     else b.textContent = s;
     if (many(s)) b.append(Object.assign(document.createElement("i"), { textContent: "★".repeat(many(s)) }));
     b.dataset.s = s;
@@ -224,7 +232,7 @@ const wing = () =>
 // ------------------------------------------------------------------ what is asked now: for the tests only
 /** what Aya would say now if she were asked */
 let tell = "";
-type Need = { kind: "walk" } | { kind: "key"; sign: string; code: string; at: () => Point } | { kind: "draw"; path: Point[] } | { kind: "click" | "lead"; at: Point };
+type Need = { kind: "walk" } | { kind: "key"; sign: string; code: string; at: () => Point } | { kind: "draw"; path: Point[] } | Ask;
 let need: Need | null = null;
 
 // ------------------------------------------------------------------ the level
@@ -233,7 +241,11 @@ const F = (id: string) => `./assets/forest/${id}.webp`;
 /** the shady place under the thick crowns: nothing is swapped there, only the light of the same wood changes */
 const SHADE = [5250, 7450];
 /** Solid ground; between the pieces the way is open. */
-const TWO = /[?&]level=2/.test(location.search);
+const LEVEL = Number(/[?&]level=(\d)/.exec(location.search)?.[1] ?? 1);
+/** walks made of scenes: the way home */
+const GEOS: Geo[] = [];
+const TWO = LEVEL === 2;
+const MORE = LEVEL in WALKS;
 /** The second walk: ten ways to get on, every one as long as a word. What was spelled comes out as a picture. */
 const WORDS: [Kind, string, string][] = [["stumps", "ЛЕС", "1f332"], ["lilies", "УТКА", "1f986"], ["ladder", "ЛУНА", "1f319"], ["branches", "СОВА", "1f989"], ["logs", "РЫБА", "1f41f"], ["vines", "ЗАЯЦ", "1f430"], ["turtles", "ПАПА", "1f468"], ["rock", "БЕЛКА", "1f43f"], ["flowers", "ЦВЕТОК", "1f33b"], ["stones", "МАМА", "1f469"]];
 const WHY: Record<Kind, string> = { stumps: "wStumps", lilies: "wLilies", ladder: "wLadder", branches: "wTree", logs: "wLogs", vines: "wVines", turtles: "wTurtles", rock: "wRock", flowers: "wBlooms", stones: "w4", mushrooms: "w1" };
@@ -249,12 +261,27 @@ if (TWO) {
     x = Math.max(p.land.x, p.far) + 760;
   }
   LAND.push([from, x + 2600, H]);
+} else if (MORE) {
+  let [x, H, from] = [900, 0, -1800];
+  for (const kind of WALKS[LEVEL]) {
+    const g = geo(kind, x, H);
+    GEOS.push(g);
+    // on level ground the land simply goes on
+    if (g.near !== g.far || g.H1 !== g.H) LAND.push([from, g.near, H]), ([from, H] = [g.far, g.H1]);
+    x = g.end + 800;
+  }
+  LAND.push([from, x + 2200, H]);
 } else LAND.push(...([[-1800, 3500, 0], [2560, 3900, 400], [4800, 10250, 400], [9240, 10700, 800], [11540, 12700, 400], [13800, 17300, 600]] as [number, number, number][]));
 /** Light of the hour along the way. */
 type Tone = [number, number, number];
 const HOURS: [number, Tone][] = [[-300, [1.05, 0.99, 0.9]], [2300, [1, 1, 1]], [4600, [0.97, 1, 0.97]], [5800, [0.64, 0.66, 0.94]], [6900, [0.64, 0.66, 0.94]], [8100, [1.06, 0.98, 0.86]], [10000, [1, 1, 1]], [12200, [1.02, 0.96, 0.9]], [13900, [1.02, 0.86, 0.82]], [15000, [0.84, 0.72, 0.9]]];
 const LIT: Tone = [1.04, 0.97, 0.86];
 const hour = (x: number, relit: number): Tone => {
+  if (MORE) {
+    // it gets later on the way home
+    const k = clamp(x / (LAND.at(-1)![1] - 2200), 0, 1);
+    return LEVEL === 5 ? [lerp(1.03, 1, k), lerp(0.97, 0.82, k), lerp(0.9, 0.84, k)] : LEVEL === 4 ? [1.02, lerp(1, 0.96, k), lerp(0.97, 0.88, k)] : [lerp(1.05, 1, k), 0.99, lerp(0.9, 0.99, k)];
+  }
   if (TWO) return [1, 0.975 + 0.025 * Math.sin(x / 2100), 0.95 + 0.06 * Math.sin(x / 2900 + 1)];
   const i = Math.max(1, HOURS.findIndex(([a]) => a > x));
   const [[a, p], [b, q]] = x >= 15000 ? HOURS.slice(-2) : [HOURS[i - 1], HOURS[i]];
@@ -278,7 +305,7 @@ async function level() {
   (window as never as { __d: () => unknown }).__d = () => {
     const px = (p: Point) => [((p.x - s.cx) * s.zoom / s.vw + 0.5) * innerWidth, (1 - ((p.y - s.low) * s.zoom) / s.vh) * innerHeight];
     const n = need;
-    return { skill, x: Math.round(s.cx), end: (window as never as { __end?: boolean }).__end, need: !n ? null : n.kind === "key" ? { ...n, at: px(n.at()) } : n.kind === "draw" ? { kind: n.kind, path: n.path.map(px) } : n.kind === "walk" ? n : { kind: n.kind, at: px(n.at) } };
+    return { skill, t: s.t, x: Math.round(s.cx), end: (window as never as { __end?: boolean }).__end, need: !n ? null : n.kind === "key" ? { ...n, at: px(n.at()) } : n.kind === "draw" ? { kind: n.kind, path: n.path.map(px) } : n.kind === "walk" ? n : "ats" in n ? { ...n, ats: n.ats.map(px) } : n.kind === "drag" ? { kind: n.kind, from: px(n.from), to: px(n.to) } : "at" in n ? { ...n, at: px(n.at as Point), r: "r" in n ? (n.r * innerHeight) / s.vh : 0 } : n };
   };
   const fade = el("div", "fade on");
   const home = el("button", "home");
@@ -293,7 +320,7 @@ async function level() {
     if (e.pointerType === "pen") pen = true;
     // once the pen is in her hand, the palm on the glass says nothing
     if (pen && e.pointerType === "touch" && e.width > 45) return;
-    if (ids.size) return;
+    if (ids.size && !fingers) return;
     ids.add(e.pointerId);
     canvas.setPointerCapture(e.pointerId);
     const p = s.toWorld(e);
@@ -334,7 +361,7 @@ async function level() {
     g.fillStyle = u;
     g.fillRect(0, 0, 512, 256);
   });
-  (TWO ? PLANS.filter((p) => p.bed === "drop").map((p) => [p.x0, p.far, p.H1]) : [[3900, 4800, 400]]).forEach(([a, b, h]) => {
+  (MORE ? GEOS.filter((p) => p.bed === "drop").map((p) => [p.x0, p.far, p.H1]) : TWO ? PLANS.filter((p) => p.bed === "drop").map((p) => [p.x0, p.far, p.H1]) : [[3900, 4800, 400]]).forEach(([a, b, h]) => {
     const m = new Sprite(s, mist, (a + b) / 2, h - 300, b - a + 420, 340, 194, 0);
     const f = new Sprite(s, mist, (a + b) / 2, h - 300, b - a + 160, 210, 195, 0);
     s.on((t) => {
@@ -344,7 +371,7 @@ async function level() {
     });
   });
   // the stream: one sheet behind the stones, a thin one in front of them
-  const ponds = TWO ? PLANS.filter((p) => p.bed === "water").map((p) => [p.x0, p.far, Math.min(p.H, p.H1) - 82]) : [[10700, 11540, 318], [12700, 13800, 318]];
+  const ponds = MORE ? GEOS.filter((p) => p.bed === "water").map((p) => [p.near, p.far, Math.min(p.H, p.H1) - 82]) : TWO ? PLANS.filter((p) => p.bed === "water").map((p) => [p.x0, p.far, Math.min(p.H, p.H1) - 82]) : [[10700, 11540, 318], [12700, 13800, 318]];
   for (const [a, b, h] of ponds) {
     s.water(a - 190, b + 190, h, 700, 193, 1);
     s.water(a + 4, b - 4, h - 26, 660, 215, 0.62);
@@ -455,16 +482,16 @@ async function level() {
     const d = goal - aya.x;
     return Math.abs(d) < 14 ? ((goal = null), 0) : clamp(d / 60, -1, 1);
   };
-  let [behind, limit] = [-900, TWO ? 640 : 1640];
+  let [behind, limit] = [-900, MORE ? 900 : TWO ? 640 : 1640];
   /** what she says at the edge */
   let why = TWO ? WHY[WORDS[0][0]] : "w1";
   let idle = 0;
   aya.roam(() => (led ? input() : 0), () => [behind, limit], () => void (say(why), aya.doubt()));
   s.on((_, dt) => {
-    idle = !led || input() ? 0 : idle + dt;
+    idle = need?.kind !== "walk" || input() ? 0 : idle + dt;
     pads[1].classList.toggle("glow", idle > 3.5 && need?.kind === "walk");
     // with a keyboard the same hint lies in the row at the bottom
-    const hint = keyboard && need?.kind === "walk" && idle > 1;
+    const hint = led && keyboard && need?.kind === "walk" && idle > 1;
     if (hint && !keys.querySelector(".go")) {
       strip(["→"], () => {});
       cap(0)!.classList.add("go", "glow");
@@ -515,8 +542,8 @@ async function level() {
   // ---------------------------------------------------------------- what goes on around her
   const bird = await crane(s, aya);
   leaves(s);
-  butterflies(s, aya, TWO ? PLANS.flatMap((p) => [p.land.x + 330]) : [620, 2950, 4980, 7900, 10150, 12100, 14250], base);
-  await flowers(s, aya, TWO ? [60, 210, 380, 540, ...PLANS.filter((p) => p.kind === "stumps").flatMap((p) => Array.from({ length: Math.floor((p.far - p.x0) / 62) }, (_, i) => p.x0 + 40 + i * 62)), ...PLANS.flatMap((p) => [140, 250, 420, 590].map((d) => p.land.x + d))] : [60, 330, 420, 800, 980, 1210, 2760, 3070, 3300, 3420, 3660, 4960, 5080, 7560, 7700, 7930, 8060, 9560, 9800, 10080, 10250, 10420, 10600, 11720, 11900, 12230, 12380, 12560, 13960, 14130, 14420, 14610, 14840, 15240, 15480, 15700], base);
+  butterflies(s, aya, MORE ? GEOS.map((p) => p.end + 380) : TWO ? PLANS.flatMap((p) => [p.land.x + 330]) : [620, 2950, 4980, 7900, 10150, 12100, 14250], base);
+  await flowers(s, aya, MORE ? [60, 240, 410, 590, 740, ...GEOS.flatMap((p) => [150, 330, 470, 640].map((d) => p.end + d))] : TWO ? [60, 210, 380, 540, ...PLANS.filter((p) => p.kind === "stumps").flatMap((p) => Array.from({ length: Math.floor((p.far - p.x0) / 62) }, (_, i) => p.x0 + 40 + i * 62)), ...PLANS.flatMap((p) => [140, 250, 420, 590].map((d) => p.land.x + d))] : [60, 330, 420, 800, 980, 1210, 2760, 3070, 3300, 3420, 3660, 4960, 5080, 7560, 7700, 7930, 8060, 9560, 9800, 10080, 10250, 10420, 10600, 11720, 11900, 12230, 12380, 12560, 13960, 14130, 14420, 14610, 14840, 15240, 15480, 15700], base, GEOS.filter((g) => g.kind === "paint").flatMap((g) => ["1f337", "1f33b", "1fabb"].map((id) => ({ x: g.x0 + 640, id }))));
   // mushrooms and bridges are ground for the little ones too
   const held: { at(): Point; lit: boolean }[] = [];
   const under = (x: number) => {
@@ -524,13 +551,13 @@ async function level() {
     return Math.max(g > -2000 ? g : floor(x) - 60, ...held.filter((h) => h.lit && Math.abs(h.at().x - x) < 125).map((h) => h.at().y));
   };
   // somebody is already on the way: seen ahead, then gone behind the trees, until they meet
-  const chick = await Pal.load(s, aya, "chick", "1f425", TWO ? -700 : 1120, 100, under, -1);
-  const duck = await Pal.load(s, aya, "duck", "1f986", TWO ? -600 : 5120, 125, under, 1);
-  const hare = await Pal.load(s, aya, "bunny", "1f430", TWO ? -800 : 7860, 175, under, -1);
+  const chick = await Pal.load(s, aya, "chick", "1f425", TWO || MORE ? -700 : 1120, 100, under, -1);
+  const duck = await Pal.load(s, aya, "duck", "1f986", TWO || MORE ? -600 : 5120, 125, under, 1);
+  const hare = await Pal.load(s, aya, "bunny", "1f430", TWO || MORE ? -800 : 7860, 175, under, -1);
 
   const mouth = () => ({ x: ((aya.x - s.cx) * s.zoom / s.vw + 0.5) * innerWidth, y: (1 - ((aya.y + 310 - s.low) * s.zoom) / s.vh) * innerHeight });
   // the cat waits beyond the edge of the picture until it is called by its name
-  const cat = await Pal.load(s, aya, "kitten", "1f431", TWO ? -500 : 10560, 165, under, -1);
+  const cat = await Pal.load(s, aya, "kitten", "1f431", TWO || MORE ? -500 : 10560, 165, under, -1);
   const say = (id: string) => void speak(id, mouth);
   touched = (p) => {
     if (cat.hit(p)) {
@@ -1020,14 +1047,18 @@ async function level() {
   const cats: Plan = { ...three, x0: 8305, H: 400, H1: 800, stops: [{ x: 8470, y: 535 }, { x: 8725, y: 655 }, { x: 9015, y: 765 }], land: { x: 9440, y: 800 } };
   const brook = plan("stones", 3, 10700, 800);
   Object.assign(brook, { far: 11540, H1: 400, land: { x: 11670, y: 400 }, stops: [{ x: 10850, y: 680 }, { x: 11100, y: 540 }, { x: 11350, y: 540 }] });
-  const ways = TWO ? [] : [await way(three, ["1", "2", "3"]), await way(cats, ["К", "О", "Т"]), await way(brook, ["↓", "↓", "→"])];
+  const ways = TWO || MORE ? [] : [await way(three, ["1", "2", "3"]), await way(cats, ["К", "О", "Т"]), await way(brook, ["↓", "↓", "→"])];
   const words = await Promise.all(PLANS.map((p, i) => way(p, [...WORDS[i][1]])));
-  const gems = TWO ? [] : [[5960, 2, 300, 196], [6430, 1, 268, 268], [6900, 3, 330, 318]].map(([x, n, h, hue]) => lamp(x, 384, n, "crystal", h, hue));
-  const lamps = TWO ? [] : [[14760, 1040, 3], [15090, 1170, 1], [15420, 1040, 2]].map(([x, y, n]) => lamp(x, y, n, "lantern", 250, 40));
+  const gems = TWO || MORE ? [] : [[5960, 2, 300, 196], [6430, 1, 268, 268], [6900, 3, 330, 318]].map(([x, n, h, hue]) => lamp(x, 384, n, "crystal", h, hue));
+  const lamps = TWO || MORE ? [] : [[14760, 1040, 3], [15090, 1170, 1], [15420, 1040, 2]].map(([x, y, n]) => lamp(x, y, n, "lantern", 250, 40));
   const prizes = await Promise.all(TWO ? WORDS.map(([, , id]) => s.tex(`./assets/img/${id}.webp`)) : []);
   // stones in the wide brook that the bridge will lie on
   const hills = [{ x: 13080, y: 640 }, { x: 13470, y: 470 }];
-  if (!TWO) hills.forEach((q, i) => new Sprite(s, boulder(Math.round((q.y - 250) * 1.35), i + 1, false), q.x, 236, 222, q.y - 48 - 236, 205, 0));
+  if (LEVEL === 1) await Promise.all(hills.map(async (q, i) => {
+    const t = await s.tex(`./assets/forest/stone-${i + 1}.webp`);
+    const h = (q.y - 48 - 300) * 1.16;
+    new Sprite(s, t, q.x, 300, (h * (t.image as HTMLImageElement).width) / (t.image as HTMLImageElement).height, h, 205, 0.05);
+  }));
 
   const go = el("button", "start");
   go.append(document.createElement("i"));
@@ -1040,8 +1071,22 @@ async function level() {
     s.low = s.lowAim = base(at) - 250;
     behind = at - 400;
   }
-  if (at && !TWO) limit = Math.max(limit, at + 300);
-  if (TWO) pals.forEach(([p, , lag]) => (p.lag = lag));
+  if (at && LEVEL === 1) limit = Math.max(limit, at + 300);
+  if (LEVEL > 1) pals.forEach(([p, , lag]) => (p.lag = lag));
+  const party = (...who: number[]) => {
+    sfx.chime();
+    who.forEach((i, n) => void s.wait(n * 0.16).then(() => pals[i][0].party(pals[i][1], 2)));
+  };
+  const io: World["io"] = { get key() { return onKey; }, set key(f) { onKey = f; }, get keyUp() { return onKeyUp; }, set keyUp(f) { onKeyUp = f; }, get down() { return onDown; }, set down(f) { onDown = f; }, get move() { return onMove; }, set move(f) { onMove = f; }, get up() { return onUp; }, set up(f) { onUp = f; }, get wheel() { return onWheel; }, set wheel(f) { onWheel = f; }, get fingers() { return fingers; }, set fingers(f) { fingers = f; } };
+  const world: World = {
+    s, aya, cat, chick, duck, hare, bird, input, code: CODE, held, say, strip, cap, io, party,
+    keysAway: (on) => void keys.classList.toggle("away", on),
+    keyboard: () => keyboard,
+    ask: (a, id = "") => ((need = a), (tell = id)),
+    free: (on) => ((led = on), (goal = null), on && (aya.ride = null)),
+    over: (a, b, f) => void bridges.push({ a, b, f }),
+  };
+  const scenes = await Promise.all(GEOS.map((g) => scene(world, g)));
   await s.prime(aya.pics);
   s.start();
   await s.wait(0.4);
@@ -1054,11 +1099,6 @@ async function level() {
   go.remove();
   pads.forEach((p) => p.classList.remove("away"));
 
-  /** They are glad for her, each in its own way; she may go on meanwhile. */
-  const party = (...who: number[]) => {
-    sfx.chime();
-    who.forEach((i, n) => void s.wait(n * 0.16).then(() => pals[i][0].party(pals[i][1], 2)));
-  };
   const meet = (i: number) => {
     const [pal, kind, lag] = pals[i];
     pal.touch(kind);
@@ -1074,6 +1114,32 @@ async function level() {
     if (!/[?&]test/.test(location.search)) location.href = to;
   };
 
+  if (MORE) {
+    for (const [i, c] of scenes.entries()) {
+      const g = GEOS[i];
+      if (g.end < at) continue;
+      limit = Math.max(limit, c.edge);
+      Pal.edge = limit + 20;
+      const start = Math.min(c.edge - 20, g.x0 - 60);
+      await walk(start);
+      need = null;
+      if (c.stage) stage(...c.stage);
+      else follow = false;
+      behind = Math.max(behind, g.x0 - 620);
+      void s.wait(0.5).then(() => tell && say(tell));
+      why = "go";
+      const asks = s.on(() => void (tell && (why = tell)));
+      await c.play();
+      asks();
+      behind = Math.max(behind, g.kind === "drag" || g.far === g.near ? g.x0 - 100 : g.end - 100);
+      on(scenes[i + 1]?.edge ?? g.end + 500, "go");
+      led = true;
+    }
+    led = false;
+    await s.wait(0.5);
+    party(0, 1, 2, 3);
+    return leave(LEVEL < 5 ? `./demo.html?level=${LEVEL + 1}` : "./demo.html");
+  }
   if (TWO) {
     for (const [i, w] of words.entries()) {
       if (w.p.land.x < at) continue;

@@ -196,5 +196,32 @@
   ],
   "grows": "bottom",
   "note": "put the side it grows from a little outside the screen"
+ },
+ "cave": {
+  "size": [
+   1408,
+   905
+  ],
+  "foot": [
+   790,
+   810
+  ],
+  "gate": [
+   570,
+   308,
+   995,
+   738
+  ],
+  "base": 839,
+  "front": "cave-front",
+  "note": "foot: where she stands on the sill; gate: the dark inside (x0, y0, x1, y1); cave-front lies exactly on cave and has the opening cut out: put her between the two and she walks in behind the roots. Stand a bush at the outer ends of the roots"
+ },
+ "cave-back": {
+  "size": [
+   2400,
+   1600
+  ],
+  "loops": true,
+  "note": "not transparent"
  }
 }

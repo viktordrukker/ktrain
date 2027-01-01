@@ -396,7 +396,7 @@ export class Aya {
     this.shade.place();
   }
   /** The picture follows the ground she has covered, so her soles do not slide. */
-  runTo(x: number, speed = 430) {
+  runTo(x: number, speed = 430, beam?: { y: () => number; sway: number; go?: () => boolean }) {
     this.halt();
     const from = this.x;
     const way = Math.abs(x - from);
@@ -411,11 +411,21 @@ export class Aya {
     return new Promise<void>((done) => {
       this.s.on((_, dt) => {
         const left = way - went;
+        if (beam?.go && !beam.go()) {
+          // led no more: she stops where she is and keeps her balance
+          if (last >= 0) this.fig.show(hop("stand"));
+          last = -1;
+          v = 0;
+          this.y = beam.y();
+          this.lean = beam.sway * 0.5 * Math.sin(this.s.t * 2.2);
+          return;
+        }
         v += (Math.min(speed, 110 + left * 2.4) - v) * Math.min(1, dt * 7);
         went = Math.min(way, went + v * dt);
         this.x = from + this.side * went;
-        const y = this.ground(this.x);
-        const slope = (this.ground(this.x + this.side * 18) - y) / 18;
+        // on a narrow thing she goes slowly and sways
+        const y = beam ? beam.y() : this.ground(this.x);
+        const slope = beam ? 0 : (this.ground(this.x + this.side * 18) - y) / 18;
         const i = Math.floor((went / stride) * 8) % 8;
         if (i !== last) {
           this.fig.show(run(slope < -0.12 ? "down" : "up", i + 1));
@@ -423,10 +433,11 @@ export class Aya {
           last = i;
         }
         this.y = y + (i === 3 || i === 7 ? 9 : 0);
-        this.lean = -this.side * 0.05 * (v / speed);
+        this.lean = -this.side * 0.05 * (v / speed) + (beam ? beam.sway * Math.sin(went / 21) : 0);
         this.squash = 1;
         if (went < way) return;
         this.y = y;
+        this.lean = 0;
         this.busy = false;
         this.fig.show(hop("stand"));
         done();
@@ -610,6 +621,29 @@ export class Aya {
     this.fig.show(hop("stand"));
     this.ride = to;
     this.busy = false;
+  }
+  /** She hangs by her hands from a place that moves. */
+  hang(x: number, y: number, lean: number) {
+    this.busy = true;
+    this.fig.show(hop("joy"));
+    this.lean = lean;
+    this.squash = 1.03;
+    this.x = x + Math.sin(lean) * TALL * 0.97;
+    this.y = y - Math.cos(lean) * TALL * 0.97;
+    this.ride = () => ({ x: this.x, y: this.y });
+  }
+  /** She pulls with all her weight, leaning back; 0: she stands again. */
+  pull(k: number, t: number) {
+    if (k) {
+      this.busy = true;
+      this.fig.show(hop("crouch"));
+      this.lean = 0.2 + 0.05 * Math.sin(t * 9);
+      this.squash = 1 + 0.03 * Math.sin(t * 12);
+    } else if (this.busy && !this.going && !this.acting) {
+      this.busy = false;
+      this.lean = 0;
+      this.fig.show(hop("stand"));
+    }
   }
   /** Not that one: she starts and stops. */
   doubt() {

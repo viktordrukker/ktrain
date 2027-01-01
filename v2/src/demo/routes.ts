@@ -11,7 +11,7 @@ export type Point = { x: number; y: number };
 export type Kind = "mushrooms" | "stones" | "stumps" | "turtles" | "lilies" | "logs" | "ladder" | "rock" | "branches" | "vines" | "flowers";
 type Bed = "ground" | "water" | "drop";
 /** Where the stops are, how the ground goes on after them. lower: how far the near ground reaches under the way; high: where the far ground begins. */
-export interface Plan { kind: Kind; x0: number; H: number; H1: number; stops: Point[]; near: number; far: number; land: Point; bed: Bed; climb?: boolean; high?: number }
+export interface Plan { kind: Kind; x0: number; H: number; H1: number; stops: Point[]; near: number; far: number; land: Point; bed: Bed; climb?: boolean; high?: number; /** what stands at each place: on one screen nothing is met twice */ mix?: string[] }
 
 export function plan(kind: Kind, n: number, x0: number, H: number): Plan {
   const row = (d: number, y: (i: number) => number, a = 165) => Array.from({ length: n }, (_, i) => ({ x: x0 + a + i * d, y: y(i) }));
@@ -24,7 +24,9 @@ export function plan(kind: Kind, n: number, x0: number, H: number): Plan {
     case "stumps": {
       // on dry ground among flowers: she hops over so as not to tread on them
       const q = over(300, 112, 0, 190);
-      return { ...q, near: q.far, bed: "ground" };
+      const mix = ["stump-2", "stone-2", "stump-3", "stone-3", "mushroom-2", "stone-1"];
+      const up = [170, 128, 110, 120, 160, 210];
+      return { ...q, near: q.far, bed: "ground", mix, stops: q.stops.map((z, i) => ({ x: z.x, y: H + up[i % 6] })) };
     }
     case "turtles": return over(290, -6, 0, 190);
     case "lilies": return over(235, -76);
@@ -216,28 +218,6 @@ const bloom = (hue: number, h: number, lit: boolean) => drawn(380, h, (g) => {
   }
   shape(g, grad(g, 40, 120, lit ? "#fff0a8" : "#ffe08c", "#e9a94a"), () => g.ellipse(190, 78, 92, 36, 0, 0, 7), "#8d5d2a", 4);
 });
-export const boulder = (h: number, seed: number, lit: boolean) => drawn(300, h, (g) => {
-  const body = () => {
-    g.moveTo(14, h + 8);
-    g.bezierCurveTo(2, h * 0.6, 26 + seed * 6, h * 0.34, 18, 60);
-    g.bezierCurveTo(24, 20, 90, 24, 150, 22);
-    g.bezierCurveTo(214, 20, 282, 18, 284, 64);
-    g.bezierCurveTo(270 + seed * 5, h * 0.4, 300, h * 0.66, 288, h + 8);
-  };
-  shape(g, grad(g, 0, h, lit ? "#ece2c4" : "#c9cabb", lit ? "#9a8d79" : "#717a76"), body, "#3f4542");
-  g.save();
-  g.beginPath();
-  body();
-  g.clip();
-  for (let i = 0; i < 14; i++) {
-    g.fillStyle = i % 3 ? "#4b575814" : "#ffffff22";
-    g.beginPath();
-    g.ellipse((i * 83 + seed * 40) % 300, 70 + ((i * 131) % Math.max(60, h - 80)), 34 + ((i * 17) % 50), 16 + ((i * 23) % 40), i, 0, 7);
-    g.fill();
-  }
-  g.restore();
-  tufts(g, 46, 20, 282, 26);
-});
 
 const HUES = [338, 205, 32, 268, 150, 12];
 export const ARROW: Record<string, number> = { "→": 0, "↓": 90, "←": 180, "↑": -90 };
@@ -255,7 +235,7 @@ const star5 = (g: G, x: number, y: number, r: number) => {
  * Each material has its own pigment, a thin line of the same ink as the picture, and light on the edge where the cut or the swelling is.
  */
 interface Look { a: string; b: string; ink: string; edge: string; cut?: boolean; moss?: boolean }
-const LOOK: Record<string, Look> = {
+export const LOOK: Record<string, Look> = {
   pale: { a: "#b4567a", b: "#7c3459", ink: "#4b2b3b", edge: "#fff8ec" },
   dark: { a: "#fff6dc", b: "#f0cfa0", ink: "#33424d", edge: "#ffffff" },
   wood: { a: "#6b3f22", b: "#8b5730", ink: "#452813", edge: "#ffeabf", cut: true },
@@ -316,8 +296,8 @@ export const sign = (s: string, look: Look, flat = 1) => drawn(512, 256, (g) => 
 export const star = (lit: boolean) => drawn(128, 128, (g) => shape(g, lit ? "#ffd44f" : "#f6f4ff", () => star5(g, 64, 68, 52), lit ? "#b8741c" : "#6a6c9c", 12));
 
 // ------------------------------------------------------------------ the places themselves
-export interface Step { x: number; y: number; feel: Ground; lit: boolean; near: Sprite; glow: Sprite; sign: Sprite; big: number; rot: number; at(): Point; hit(p: Point): boolean; light(): void }
-interface Spec { map: THREE.Texture; lit?: THREE.Texture; w: number; h: number; foot: number; sx?: number; sy: number; big?: number; order?: number; sway?: number; up?: number; bob?: number; sink?: number; hang?: number; flip?: boolean; look?: keyof typeof LOOK; flat?: number }
+export interface Step { x: number; y: number; /** the whole thing is somewhere else now */ move(x: number, y?: number): void; feel: Ground; lit: boolean; near: Sprite; glow: Sprite; sign: Sprite; big: number; rot: number; /** pressed down by a held key, 0…1 */ squeeze: number; /** how deep it has gone under */ sink: number; at(): Point; hit(p: Point): boolean; light(): void }
+interface Spec { map: THREE.Texture; lit?: THREE.Texture; w: number; h: number; foot: number; sx?: number; sy: number; big?: number; order?: number; sway?: number; up?: number; bob?: number; sink?: number; hang?: number; flip?: boolean; /** it does not give under her */ hard?: boolean; look?: keyof typeof LOOK; flat?: number }
 
 export async function build(s: Stage, p: Plan, word: string[], held: { at(): Point; lit: boolean }[]): Promise<Step[]> {
   const F = (id: string) => s.tex(`./assets/forest/${id}.webp`);
@@ -328,20 +308,34 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
     const k = tall / (m.base - m.foot[1] - 16);
     return { map: await F(id), lit: has(other) ? await F(other) : undefined, w: m.size[0] * k, h: m.size[1] * k, foot: 1 - (m.foot[1] + 16) / m.size[1], sx: (m.letter[0] - m.foot[0]) * k, sy: (m.foot[1] + 16 - m.letter[1]) * k, up: tall, sink: root };
   };
+  /** a painted thing of this height to stand on, with its own kind of sign */
+  const thing = async (id: string, tall: number, i: number, flip = false): Promise<Spec> => {
+    const kind = id.split("-")[0];
+    const c = await painted(id, kind === "turtle" ? "turtle-awake" : `${id}-lit`, tall, { mushroom: 0.5, turtle: 0.3, stone: 0.03 }[kind] ?? 0.1);
+    const order = 206 + (i % 5);
+    const sx = flip ? -(c.sx ?? 0) : c.sx;
+    if (kind === "mushroom") return { ...c, sway: 0.02, look: id === "mushroom-2" ? "dark" : "pale", flat: 0.82, big: clamp(tall * (id === "mushroom-1" ? 0.78 : 0.6), 92, 150), order };
+    if (kind === "turtle") return { ...c, look: "shell", flat: 0.9, big: 138, bob: p.bed === "water" ? 5 : 0, order };
+    if (kind === "stone") return { ...c, sx, flip, look: "moss", big: Math.min(150, c.w * 0.62), order, hard: true };
+    if (kind === "log") return { ...c, sx, flip, look: "bark", big: c.h * 1.02, order, hard: true };
+    return { ...c, look: "wood", big: tall * 0.96, order, hard: true };
+  };
   const top = Math.min(p.H, p.H1) - 82;
   const specs: Spec[] = [];
   for (const [i, q] of p.stops.entries()) {
     const up = q.y - p.H;
-    if (p.kind === "mushrooms") {
+    if (p.mix) specs.push(await thing(p.mix[i % p.mix.length], up, i, i >= p.mix.length));
+    else if (p.kind === "mushrooms") {
       const c = await painted(`mushroom-${(i % 3) + 1}`, `mushroom-${(i % 3) + 1}-lit`, up, 0.5);
       specs.push({ ...c, w: c.w * (i ? 1 : 1.3), sway: 0.02, look: i % 3 === 1 ? "dark" : "pale", flat: 0.82, big: [106, 150, 150][i % 3], order: 212 - (i % 6) });
     } else if (p.kind === "stumps") specs.push({ ...(await painted("stump", "-", 112, 0.1)), look: "wood", big: 108, order: 206 });
     else if (p.kind === "turtles") specs.push({ ...(await painted("turtle", "turtle-awake", 158, 0.3)), look: "shell", flat: 0.9, big: 138, bob: 5, order: 206 });
     else if (p.kind === "lilies") specs.push({ map: lily(i), w: 220, h: 100, foot: 0.62, sy: -6, look: "leaf", flat: 0.6, big: 132, bob: 5, sway: 0.03, sink: 2.2 });
-    else if (p.kind === "logs") specs.push({ map: log(), w: 236, h: 103, foot: 0.84, sx: -22, sy: -46, look: "bark", big: 104, bob: 8, sway: 0.05, sink: 1.5 });
+    else if (p.kind === "logs") specs.push({ ...(await thing("log-1", [84, 100, 74, 92][i % 4], i, i % 2 > 0)), up: undefined, bob: 8, sway: 0.05, sink: 1.5 });
     else if (p.kind === "stones") {
-      const tall = q.y - top + 60;
-      specs.push({ map: boulder(Math.round((tall * 300) / 196), i, false), lit: boulder(Math.round((tall * 300) / 196), i, true), w: 196, h: tall, foot: 1 - 30 / tall, sy: -92, look: "moss", big: 142, order: 206 + (i % 4), sink: 0.03 });
+      // the tallest place has the tall one; the broad ones stand lower, and the second time they are turned round
+      const tall = q.y - top;
+      specs.push(await thing(i ? `stone-${3 - (i % 2)}` : "stone-1", tall, i, i > 2));
     } else if (p.kind === "ladder") specs.push({ map: board(300), w: 224, h: 90, foot: 0.9, sy: -30, look: "wood", big: 84, order: 226, sink: 0.25 });
     else if (p.kind === "rock") specs.push({ map: hold(i), w: 200, h: 112, foot: 0.84, sy: -50, look: "moss", big: 104, order: 226, sink: 0.06 });
     else if (p.kind === "branches") {
@@ -380,7 +374,8 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
     glow.alpha = 0;
     const flip = c.flip ? -1 : 1;
     const st: Step = {
-      x: q.x, y: q.y, feel: new Ground("cloud"), lit: false, near: sp, glow, sign: mark, big, rot: 0,
+      move: (x) => void (st.x = q.x = x),
+      x: q.x, y: q.y, feel: new Ground("cloud"), lit: false, near: sp, glow, sign: mark, big, rot: 0, squeeze: 0, sink: 0,
       at: () => ({ x: sp.x, y: sp.y }),
       hit: (a) => (Math.abs(a.x - mark.x) < 110 && Math.abs(a.y - mark.y) < 105) || (Math.abs(a.x - sp.x) < Math.min(120, c.w / 2) && a.y < sp.y + 30 && a.y > sp.y - 130),
       light() {
@@ -391,7 +386,7 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
     };
     s.on((t, dt) => {
       st.feel.step(dt);
-      const k = clamp(st.feel.depth, -0.15, 0.24);
+      const k = clamp(st.feel.depth, -0.15, 0.24) + st.squeeze * 0.42;
       const a = (c.sway ?? 0) * Math.sin(t * 1.1 + i * 1.9);
       if (c.hang) {
         // a seat on two long ropes: the whole of it turns round the bough far above
@@ -402,10 +397,10 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
         for (const { d, r } of rope) (r.x = sp.x + d * Math.cos(turn)), (r.y = sp.y - 12), r.place(1, 1, turn);
       } else {
         sp.x = q.x - Math.sin(a) * (c.up ?? 0);
-        sp.y = q.y + (c.bob ?? 0) * Math.sin(t * 1.5 + i * 2.1) - k * (c.up ?? 34) * (c.sink ?? 1) * 0.9;
+        sp.y = q.y + (c.bob ?? 0) * Math.sin(t * 1.5 + i * 2.1) - k * (c.up ?? 34) * (c.sink ?? 1) * 0.9 - st.sink;
         st.rot = a;
       }
-      const soft = c.up && p.kind !== "stumps" ? k : 0;
+      const soft = c.up && !c.hard ? k : 0;
       sp.place((1 + soft * 0.35) * flip, 1 - soft * 0.5, st.rot);
       if (over) Object.assign(over, { x: sp.x, y: sp.y }), over.place(1 + soft * 0.35, 1 - soft * 0.5, st.rot);
       Object.assign(mark, { x: sp.x + (c.sx ?? 0), y: sp.y + c.sy * (1 - soft) });
