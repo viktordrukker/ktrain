@@ -5,6 +5,7 @@ import cv2, numpy as np
 from PIL import Image
 from forestcut import matte, trim, resize, wall_of
 RAW, OUT, STEP = sys.argv[1:4]; PJ = os.path.join(OUT, "things.json"); pts = json.load(open(PJ)) if os.path.exists(PJ) else {}; LIMIT = 118 * 1024
+def keep(): t = json.dumps(pts, indent=1, ensure_ascii=False); open(PJ, "w").write(t)
 load = lambda n: np.array(Image.open(f"{RAW}/{n}.png").convert("RGB"))
 def low(a, s): return cv2.GaussianBlur(a.astype(np.float32), (0, 0), s)
 def pack(p, q):
@@ -35,7 +36,7 @@ def write(names, ps, high=900, note=None, **at):
         d[k] = v
     if len(names) > 1: d["other"] = names[1] if len(names) == 2 else list(names[1:])
     if note: d["note"] = note
-    pts[names[0]] = d; json.dump(pts, open(PJ, "w"), indent=1, ensure_ascii=False); return ps
+    pts[names[0]] = d; keep(); return ps
 def berries(f):
     """places that are surely painted although they are blue, black, red or rose"""
     s = low(f, .8); R, G, B = (s[..., i] for i in range(3)); m = ((s.max(2) < 125) & (B > G + 4) | (R - G > 62) | (R > G + 9) & (B < G + 20) & (s.mean(2) > 185)).astype(np.uint8)
@@ -101,4 +102,20 @@ if STEP == "water":   # the strip of the surface goes over into the deep water, 
     a = np.clip(yy / 9., 0, 1); a = a * a * (3 - 2 * a) * 255; p = np.dstack([f2, a])[y0:y0 + H]; k = np.clip((np.arange(H) - 110) / 104., 0, 1); k = (k * k * (3 - 2 * k))[:, None, None]; d2 = np.hstack([deep, deep])[-H:]; p[..., :3] = p[..., :3] * (1 - k) + d2 * k
     save("water-top", p.clip(0, 255).round().astype(np.uint8)); save("water-deep", np.dstack([deep, np.full(deep.shape[:2], 255.)]).round().astype(np.uint8))
     pts["water-top"] = dict(size=[N, H], loops=True, surface=int(line.mean()) - y0 + 7, below="water-deep", note="surface: the line of the water; its lower edge continues in water-deep: put water-deep directly below, x counted from the same place")
-    pts["water-deep"] = dict(size=[1024, 1024], loops="both", note="no seam in any direction; not transparent, the game may draw both with some transparency"); json.dump(pts, open(PJ, "w"), indent=1, ensure_ascii=False)
+    pts["water-deep"] = dict(size=[1024, 1024], loops="both", note="no seam in any direction; not transparent, the game may draw both with some transparency"); keep()
+if STEP == "banks":   # the land end is the old strip itself, so the bank stands directly beside ground-top; water covers what is below the line
+    EARTH = np.array((56, 42, 37), np.float32); G = np.array(Image.open(f"{OUT}/ground-top.webp").convert("RGBA")); W, H, TOP = 1024, 640, 48
+    strip = np.zeros((H, 2048, 4), np.float32); strip[TOP:TOP + 420] = G; strip[TOP + 420:] = (*EARTH, 255)
+    for side, raw in (("left", "bank-left-3"), ("right", "bank-right-4")):
+        f = load(raw); gd = np.array(Image.open(f"{RAW}/../things-guides/bank-{side}.png").convert("RGB")); old = strip[:, :W] if side == "left" else strip[:, -W:]
+        if side == "right": f, gd, old = f[:, ::-1].copy(), gd[:, ::-1], old[:, ::-1]      # the land is now always at the left
+        g = lambda a: cv2.cvtColor(a[:, :420].copy(), cv2.COLOR_RGB2GRAY); r, M = cv2.findTransformECC(g(gd), g(f), np.eye(2, 3, dtype=np.float32), cv2.MOTION_AFFINE, (3, 200, 1e-6), None, 5); f = cv2.warpAffine(f, M, (W, H), flags=cv2.INTER_CUBIC | cv2.WARP_INVERSE_MAP, borderMode=cv2.BORDER_REPLICATE)
+        pg, pl = matte(f, green=True, hole=24), matte(f, reach=21); v = np.clip((np.arange(W) - 860) / 30., 0, 1)[None, :, None]; p = (pg * (1 - v) + pl * v).astype(np.float32); x = np.arange(W)[None]; y = np.arange(H)[:, None]
+        m = ((gd[..., 2] < gd[..., 1] + 8) & (p[..., 3] > 200) & (x < 560) & (y < 440)).astype(np.float32); d = low((gd.astype(np.float32) - f) * m[..., None], 26) / (low(m, 26)[..., None] + .03); p[..., :3] += d * np.clip((700 - x) / 200., 0, 1)[..., None]      # the tone of the strip
+        solid = (p[..., 3] > 128).astype(np.uint8); solid[-1] = 1; far = np.clip((cv2.distanceTransform(cv2.copyMakeBorder(solid, 0, 60, 60, 0, cv2.BORDER_REPLICATE), cv2.DIST_L2, 5)[:H, 60:] - 60) / 90, 0, 1)
+        t = np.clip((y - 338) / 118., 0, 1); t = (t * t * (3 - 2 * t) * far)[..., None]; p[..., :3] = p[..., :3] * (1 - t) + EARTH * t; deep = np.clip((y - 430) / 200., 0, 1)[..., None] * .55 * (1 - t); p[..., :3] = p[..., :3] * (1 - deep) + EARTH * deep
+        k = np.clip((x - 96) / 190., 0, 1)[..., None]; k = k * k * (3 - 2 * k); A = old[..., 3:] * (1 - k) + p[..., 3:] * k; rgb = (old[..., :3] * old[..., 3:] * (1 - k) + p[..., :3] * p[..., 3:] * k) / np.maximum(A, 1e-3); q = np.dstack([rgb, A]).clip(0, 255).round().astype(np.uint8)[TOP:]
+        x1 = int(min(W, np.where(q[..., 3].max(0) > 8)[0].max() + 8)); q = q[:, :x1]; q = quiet(q); end = lambda u: int(u) if side == "left" else x1 - 1 - int(u); q = q if side == "left" else q[:, ::-1]; print(side, "fit", round(r, 3)); save("bank-" + side, q)
+        pts["bank-" + side] = dict(size=[x1, H - TOP], foot=84, lastStep=end(384), water=350, slope=[[end(a), b] for a, b in ((384, 84), (600, 200), (730, 276), (860, 350))], note=("its left edge continues the right edge of ground-top" if side == "left" else "its right edge continues the left edge of ground-top") +
+            "; foot: the line on which soles stand on the land; lastStep: x where the slope begins; slope: points of the way down; water: a good line for the surface, put water-top in front of the bank")
+    keep()

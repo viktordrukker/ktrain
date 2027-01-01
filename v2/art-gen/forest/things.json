@@ -335,5 +335,61 @@
   ],
   "loops": "both",
   "note": "no seam in any direction; not transparent, the game may draw both with some transparency"
+ },
+ "bank-left": {
+  "size": [
+   998,
+   592
+  ],
+  "foot": 84,
+  "lastStep": 384,
+  "water": 350,
+  "slope": [
+   [
+    384,
+    84
+   ],
+   [
+    600,
+    200
+   ],
+   [
+    730,
+    276
+   ],
+   [
+    860,
+    350
+   ]
+  ],
+  "note": "its left edge continues the right edge of ground-top; foot: the line on which soles stand on the land; lastStep: x where the slope begins; slope: points of the way down; water: a good line for the surface, put water-top in front of the bank"
+ },
+ "bank-right": {
+  "size": [
+   996,
+   592
+  ],
+  "foot": 84,
+  "lastStep": 611,
+  "water": 350,
+  "slope": [
+   [
+    611,
+    84
+   ],
+   [
+    395,
+    200
+   ],
+   [
+    265,
+    276
+   ],
+   [
+    135,
+    350
+   ]
+  ],
+  "note": "its right edge continues the left edge of ground-top; foot: the line on which soles stand on the land; lastStep: x where the slope begins; slope: points of the way down; water: a good line for the surface, put water-top in front of the bank"
  }
 }
