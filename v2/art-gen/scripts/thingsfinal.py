@@ -124,4 +124,19 @@ if STEP == "log-5":
 if STEP == "stones-2":
     write(["stone-4"], [cut("stone-4-5")], foot=(381, 288), letter=(374, 476), letterRadius=98, letterTilt=0, base=944, note=NOTE + "; base: the line of the ground or of the water")
 if STEP == "reeds":
-    for n, raw, base in (("reeds-1", "reeds-1-1", 945),): write([n], [cut(raw, green=True, hole=24)], base=base, grows="bottom", note="base: the line of the water")
+    for n, raw, base in (("reeds-1", "reeds-1-1", .923), ("reeds-2", "reeds-2-1", .806), ("reeds-3", "reeds-3-1", .9)):
+        p = cut(raw, green=True, hole=24, fruit=n == "reeds-2"); H = p.shape[0]; k, lab, st, _ = cv2.connectedComponentsWithStats((p[..., 3] > 20).astype(np.uint8)); big = 1 + st[1:, 4].argmax(); p[..., 3][(lab != big) & (p[..., 3] > 0) & (st[lab, 4] < 400)] = 0; p[:H // 5, :p.shape[1] // 6, 3] = 0
+        write([n], [p], base=round(base * H), grows="bottom", note="base: the line of the water")
+def hue(p, raw, deg, gain=1., least=10, lift=0):
+    """rose petals painted over in one pure colour (deg: its place on the Lab circle); light and brush strokes stay, leaves keep their colour. Above row 480 there are only petals: no holes there"""
+    q = p.copy(); f = load(raw); u = cv2.morphologyEx((q[..., 3] > 128).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))); _, lab, st, _ = cv2.connectedComponentsWithStats(1 - u, connectivity=4); u = (u > 0) | (st[lab, 4] < 3000)
+    B, sm = wall_of(f); gaps = cv2.erode(u.astype(np.uint8), np.ones((7, 7), np.uint8)) > 0; gaps &= (np.arange(len(u))[:, None] < 440) & ((np.abs(sm - B).max(2) > 26) | (cv2.erode(u.astype(np.uint8), np.ones((17, 17), np.uint8)) > 0)); q[..., 3][gaps] = 255; p = q
+    inner = cv2.erode((p[..., 3] > 250).astype(np.uint8), np.ones((5, 5), np.uint8)) > 0; rgb = np.where(inner[..., None], load(raw), p[..., :3]); L = cv2.cvtColor((rgb / 255.).astype(np.float32), cv2.COLOR_RGB2LAB); a, b = L[..., 1].copy(), L[..., 2].copy()
+    m = (a > 3).astype(np.uint8); m[:480] = 1; m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8)) * ((a > -4) | (np.arange(len(a))[:, None] < 480)); k, lab, st, _ = cv2.connectedComponentsWithStats(m.astype(np.uint8)); m = low(np.isin(lab, 1 + np.where(st[1:, 4] > 4000)[0]), .7)
+    C = np.maximum(np.hypot(a, b), least * np.clip((L[..., 0] - 30) / 40, 0, 1)) * gain; C = np.where(C > 38, 38 + (C - 38) * .4, C); t = np.deg2rad(deg); L[..., 1] = a * (1 - m) + C * np.cos(t) * m; L[..., 2] = b * (1 - m) + C * np.sin(t) * m; L[..., 0] = np.clip(L[..., 0] + lift * m * (L[..., 0] > 45), 0, 100)
+    q[..., :3] = (cv2.cvtColor(L, cv2.COLOR_LAB2RGB) * 255).clip(0, 255).round().astype(np.uint8); return q
+if STEP == "petals":
+    for n, cup, base, turn_ in (("petals-pot-1", (367, 356), 898, None), ("petals-pot-2", (356, 324), 850, None), ("petals-pot-3", (354, 350), 896, (252, .9)), ("petals-pot-4", (346, 312), 896, (311, .95))):
+        p = cut(n + "-1", green=True, hole=24, fruit=True)
+        if turn_: p = hue(p, n + "-1", *turn_)
+        write([n], [p], cup=cup, base=base, grows="bottom", note="cup: the middle of the cup, things are put there; base: the line of the ground")
