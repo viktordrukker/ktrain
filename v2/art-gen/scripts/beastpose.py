@@ -30,7 +30,7 @@ def hedgehog(P):
     leg(500, 1, D); leg(308, 3, D); m.chain([(*at(x, y), r) for x, y, r in ((290, 398, 62), (400, 400, 62), (480, 385, 50))], CREAM)
     if P.get("apple"): apple(m, *at(300, 184))
     m.patch(part("hedgehog", BACK, P.get("shut")), (350, 400), at(350, 400), P["a"]); leg(462, 0, L); leg(266, 2, L); return m
-def curl(): m = Man(768, 576); coat(m, [(360, 376, 104), (384, 374, 106), (408, 380, 102)], (226, 196, 150), (150, 112, 80)); return m
+def curl(): m = Man(768, 576); coat(m, [(366, 372, 104), (384, 372, 106), (402, 372, 104)], (226, 196, 150), (150, 112, 80), ball=True); return m
 
 # ---- squirrel: B hip, middle, chest; H head (x, y, turn); T tail; hind knee, heel, toe; fore elbow, wrist, paw
 S_ = {
