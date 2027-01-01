@@ -223,5 +223,47 @@
   ],
   "loops": true,
   "note": "not transparent"
+ },
+ "climb-tree": {
+  "size": [
+   831,
+   1474
+  ],
+  "letter": [
+   423,
+   735
+  ],
+  "letterRadius": 78,
+  "letterTilt": 0,
+  "place": [
+   337,
+   394,
+   510,
+   1076
+  ],
+  "steps": [
+   [
+    589,
+    713
+   ],
+   [
+    237,
+    569
+   ],
+   [
+    575,
+    521
+   ],
+   [
+    237,
+    395
+   ]
+  ],
+  "top": [
+   429,
+   107
+  ],
+  "base": 1448,
+  "note": "steps: tops of the knobs, for hands and feet, from below; place: the whole bare place (x0, y0, x1, y1), room for two or three signs; top: where the crown begins"
  }
 }

@@ -116,6 +116,29 @@ if STEP == "front":   # dark soft shapes close to the camera
         q = q.round().clip(0, 255).astype(np.uint8); al = q[..., 3] > 3; xs = np.where(al.any(0))[0]; ys = np.where(al.any(1))[0]; q = q[0 if "top" in grows else ys[0]:q.shape[0] if grows == "bottom" else ys[-1] + 1, 0 if "left" in grows else xs[0]:xs[-1] + 1]
         save(f"front-{i}", q, 84); pts[f"front-{i}"] = dict(size=[q.shape[1], q.shape[0]], grows=grows, note="put the side it grows from a little outside the screen")
 
+def bare(f, seed, tone=(240, 222, 190), along="y"):
+    """the painter leaves the place for the sign white like paper: here it becomes old bare wood with a soft grain, darker towards the bark"""
+    h, w = f.shape[:2]; m = (f.min(2) > 200).astype(np.uint8); n, l = cv2.connectedComponents(m, connectivity=4); m = (l == l[seed[1], seed[0]]).astype(np.uint8); m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((11, 11), np.uint8)); rs = np.random.RandomState(7)
+    norm = lambda a, k: a / a.std() * k; sx, sy = (2.4, 70) if along == "y" else (70, 2.4); g = norm(cv2.GaussianBlur(rs.randn(h, w).astype(np.float32), (0, 0), sigmaX=sx, sigmaY=sy), 3.2) + norm(cv2.GaussianBlur(rs.randn(h, w).astype(np.float32), (0, 0), sigmaX=sx * 5, sigmaY=sy * 1.6), 3.4) + norm(low(rs.randn(h, w), 24), 3)
+    d = cv2.distanceTransform(m, cv2.DIST_L2, 5); yy, xx = np.mgrid[:h, :w]; ys, xs = np.where(m > 0); side = np.clip((xs.max() - xx) / max(1, np.ptp(xs)), 0, 1); dark = np.exp(-d / 7) * 46 + np.exp(-d / 26) * 20 + (side - .5) * 16
+    wood = np.array(tone, np.float32) + (g - dark)[..., None] * np.array((.75, 1, 1.25)); M = low(cv2.dilate(m, np.ones((5, 5), np.uint8)), 1.2)[..., None]; return (f * (1 - M) + wood * M).clip(0, 255).astype(np.uint8), (xs.min(), ys.min(), xs.max(), ys.max())
+def soft_edges(p, sides, seed=3, deep=14):
+    """what ran out of the picture ends in leafy lobes instead of a straight cut"""
+    h, w = p.shape[:2]; rs = np.random.RandomState(seed); n = low(rs.randn(h, w), 11); n = n / n.std() * 6; yy, xx = np.mgrid[:h, :w]; d = np.full((h, w), 1e3, np.float32)
+    for s in sides: d = np.minimum(d, {"l": xx, "r": w - 1 - xx, "t": yy, "b": h - 1 - yy}[s])
+    q = p.copy(); q[..., 3] = (p[..., 3] * np.clip((d - deep - n) / 2.5, 0, 1)).astype(np.uint8); return q
+
+if STEP == "tree":
+    f, (x0, y0, x1, y1) = bare(load("climb-tree-1"), (428, 700)); q = soft_edges(matte(f), "lr"); ys, xs = np.where(q[..., 3] > 8); x, y = max(0, xs.min() - 8), max(0, ys.min() - 8); p = trim(q); save("climb-tree", p); al = p[..., 3] > 128
+    P = lambda *v: [[a - x, b - y] for a, b in v]
+    pts["climb-tree"] = dict(size=[p.shape[1], p.shape[0]], letter=P(((x0 + x1) // 2, (y0 + y1) // 2))[0], letterRadius=int((x1 - x0) / 2) - 8, letterTilt=0, place=[int(x0 - x), int(y0 - y), int(x1 - x), int(y1 - y)], steps=P((590, 716), (238, 572), (576, 524), (238, 398)), top=P((430, 110))[0], base=int(np.where(al.sum(1) > 60)[0].max()), note="steps: tops of the knobs, for hands and feet, from below; place: the whole bare place (x0, y0, x1, y1), room for two or three signs; top: where the crown begins")
+
+if STEP == "crystal":   # the sign lies on the broad facet; tilt in degrees, clockwise
+    for i, letter, r, tilt in ((1, (438, 398), 38, 0), (2, (440, 404), 36, 0), (3, (424, 372), 40, 1), (4, (230, 372), 42, 0), (5, (412, 400), 62, 0)):
+        if i == 4: letter, tilt = (507, 380), 23
+        n = f"crystal-{i}"; pa, pb, (x, y) = pair(f"{n}-1", f"{n}-lit-1", (n, n + "-lit")); al = pa[..., 3] > 128
+        pts[n] = dict(size=[pa.shape[1], pa.shape[0]], letter=[letter[0] - x, letter[1] - y], letterRadius=r, letterTilt=tilt, base=int(np.where(al.sum(1) > 20)[0].max()), other=n + "-lit", note="letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame")
+
 if STEP == "cave":
     f = load("cave-1"); p = matte(f, hole=90, green=False).astype(np.float32); h, w = p.shape[:2]; rs = np.random.RandomState(4); n = low(rs.randn(h, w), 8); n = n / n.std(); x = np.arange(w)[None]; y = np.arange(h)[:, None]
     bend = 10 + np.abs(y - 800) ** 2 / 900. * (y > 700); p[..., 3] *= np.clip((np.minimum(x, w - 1 - x) - bend - 7 * n) / 3, 0, 1)      # the roots ran out of the picture: round, mossy ends instead of a straight cut

@@ -8,7 +8,7 @@ DRAW = ("Hand-painted art from a warm hand-drawn 2D anime feature film: very thi
         "bright friendly morning light. Round, soft, kind shapes, nothing spooky. Use only the drawing style, the line and the colours of image 1, not its content. Not a flat cartoon, not an icon, no thick black outlines. ")
 CUT = f" It stands alone on one completely flat, even, plain lilac background of colour {LILAC}: no floor, no shadow, no light beams, no gradient, no glow on the background, nothing else. The whole object is inside the picture with free space on every side. No text, no letters, no numbers, no faces."
 SIDE = " Seen exactly from the side at eye level, big in the picture."
-SIGN = " {0} is one large calm clean area, smooth, pale and empty, without pattern, cracks, moss or leaves."
+SIGN = " {0} is one large calm clean area of the same material, only lighter and smoother, softly painted in its own warm natural colour, never white and never like paper, without an outline around it, without pattern, cracks, moss or leaves."
 SAME = " Everything else stays exactly as it is: the same place, size, outline, details and pencil lines, and the same flat plain lilac background without any glow on it."
 def add(id, text, w, h, ref=("ref/style-moss.png",), cut=CUT, **k): J.extend(dict(id=f"{id}-{s}", prompt=DRAW + text + cut, w=w, h=h, seed=s, steps=4, ref=list(ref), **k) for s in SEEDS)
 def edit(id, src, text, w, h): J.extend(dict(id=f"{id}-{s}", prompt="Edit this painting. " + text + SAME, w=w, h=h, seed=s, steps=4, ref=[f"out:{src}-{s}"]) for s in SEEDS)
