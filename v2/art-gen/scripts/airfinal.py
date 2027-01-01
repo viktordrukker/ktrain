@@ -8,11 +8,12 @@ def load(W, n): return np.asarray(Image.open(f"{W}/raw/air-{n}.png").convert("RG
 def pm(p): p = p.astype(np.float32).copy(); p[..., :3] *= p[..., 3:] / 255; return p
 def un(p): q = p.copy(); q[..., :3] /= np.maximum(q[..., 3:] / 255, .004); return q.round().clip(0, 255).astype(np.uint8)
 def over(a, b): return a * (1 - b[..., 3:] / 255) + b
-def inked(f):
+def inked(f, hole=True):
     """a thing closed all round by a dark line: the wall is what can be reached from the corners; its rim takes the colour of the line"""
     g = cv2.GaussianBlur(f, (0, 0), .7); h, w = g.shape[:2]; m = np.zeros((h + 2, w + 2), np.uint8)
-    for p in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3), (w // 2, h // 2)): cv2.floodFill(g, m, p, 0, (3,) * 3, (3,) * 3, 4 | (255 << 8) | cv2.FLOODFILL_MASK_ONLY)
-    fg = 1 - (m[1:-1, 1:-1] > 0).astype(np.float32); fg = (cv2.GaussianBlur(fg, (0, 0), 1.1) > .62).astype(np.float32); a = cv2.GaussianBlur(fg, (0, 0), .8); inn = cv2.erode(fg, np.ones((3, 3))); k = (inn > 0).astype(np.float32); near = cv2.GaussianBlur(f.astype(np.float32) * k[..., None], (0, 0), 1.6) / np.maximum(cv2.GaussianBlur(k, (0, 0), 1.6)[..., None], 1e-3)
+    for p in ((2, 2), (w - 3, 2), (2, h - 3), (w - 3, h - 3)) + (((w // 2, h // 2),) if hole else ()): cv2.floodFill(g, m, p, 0, (3,) * 3, (3,) * 3, 4 | (255 << 8) | cv2.FLOODFILL_MASK_ONLY)
+    g = g.astype(int); v = ((g[..., 2] > g[..., 1] + 16) & (g[..., 2] > g[..., 0] + 4) & (g.min(2) > 120)).astype(np.uint8) if not hole else 0   # the wall between twigs
+    fg = 1 - ((m[1:-1, 1:-1] > 0) | (v > 0)).astype(np.float32); fg = (cv2.GaussianBlur(fg, (0, 0), 1.1) > .62).astype(np.float32); a = cv2.GaussianBlur(fg, (0, 0), .8); inn = cv2.erode(fg, np.ones((3, 3))); k = (inn > 0).astype(np.float32); near = cv2.GaussianBlur(f.astype(np.float32) * k[..., None], (0, 0), 1.6) / np.maximum(cv2.GaussianBlur(k, (0, 0), 1.6)[..., None], 1e-3)
     return np.dstack([np.where(k[..., None] > 0, f, near), a * 255]).clip(0, 255).round().astype(np.uint8)
 def parts(p, n=None, join=0, least=.02):
     """the separate things of a sheet, in reading order"""
@@ -76,7 +77,16 @@ def dandelion(W, out, P):
     for k in (1, 2): P[f"dandelion-{k}"] = dict(size=list(a.size), foot=f2(c[0], h), head=f2(c[0] + 64 * (k - 1), c[1] + 10 * (k - 1)))
     t = Wash(4); parachute(t, (380, 300), 190, 0, 2.2); size, _ = save(un(t.done()), f"{out}/air/dandelion-3.webp", H=320); P["dandelion-3"] = dict(size=list(size))
 def firefly(W, out, P): q, _ = parts(cut(load(W, "firefly-7")), join=5)[0]; size, _ = save(q, f"{out}/air/firefly-1.webp", W=360); P["firefly-1"] = dict(size=list(size))
-GROUPS = dict(butterflies=butterflies, leaves=leaves, feather=feather, dandelion=dandelion, firefly=firefly)
+def nest(W, out, P):
+    """1 empty, 2 with the three nestlings behind its front rim; the nestlings also alone"""
+    n = parts(inked(load(W, "nest-5"), False))[0]; n, (x0, y0) = n; h, w = n.shape[:2]; pad = 120; N = np.zeros((h + pad, w, 4), np.float32); N[pad:] = pm(n); yy, xx = np.mgrid[:h + pad, :w]; cx, cy = 517 - x0, 338 - y0 + pad; u = np.clip(1 - ((xx - cx) / 205) ** 2, 0, 1)
+    front = np.clip((yy - (cy + 142 * np.sqrt(u))) / 2, 0, 1) * (np.abs(xx - cx) < 205) + (np.abs(xx - cx) >= 205); front = front[..., None].astype(np.float32); C = [q for q, _ in parts(cut(load(W, "nestlings-5")), join=3)]; full = N.copy()
+    for i, x, y, k in ((2, 128, 40, .86), (0, -122, 60, .86), (1, -6, 124, .88)):
+        q = pm(C[i]); q = cv2.resize(q, None, fx=k, fy=k, interpolation=cv2.INTER_AREA); a, b = int(cx + x - q.shape[1] / 2), int(cy + y + 72 - q.shape[0]); z = np.zeros_like(full); z[b:b + q.shape[0], a:a + q.shape[1]] = q; sh = cv2.GaussianBlur(z[..., 3:], (0, 0), 7)[..., None] / 255 * .35; full[..., :3] *= 1 - sh; full = over(full, z)
+    full = over(full, N * front); s = 560 / w; f = lambda x, y: [round(x * s), round(y * s)]
+    for k, p in ((1, N), (2, full)): write(Image.fromarray(un(cv2.resize(p, (560, round((h + pad) * s)), interpolation=cv2.INTER_AREA).clip(0, 255))), f"{out}/air/nest-{k}.webp"); P[f"nest-{k}"] = dict(size=[560, round((h + pad) * s)], foot=f(cx, h + pad - 14), inside=f(cx, cy + 60), insideHalf=round(170 * s))
+    for i, q in enumerate(C): size, t = save(q, f"{out}/air/nestling-{i + 1}.webp", H=300); P[f"nestling-{i + 1}"] = dict(size=list(size), foot=[size[0] // 2, size[1] - 12], looks="left" if i == 2 else "right")
+GROUPS = dict(nest=nest, butterflies=butterflies, leaves=leaves, feather=feather, dandelion=dandelion, firefly=firefly)
 def main(W, out, *g):
     J = json.load(open(f"{out}/birds.json")); P = J.setdefault("air", {})
     for k in g or GROUPS: GROUPS[k](W, out, P)
