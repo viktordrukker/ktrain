@@ -148,3 +148,10 @@ if STEP == "petals":
 if STEP == "vines":   # both are cut off at the upper edge, the game hangs them from a branch or from above the screen
     write(["vine-1"], [one(cut("vine-1-3", green=True, hole=24))], grip=(320, 940), tops=[(192, 4), (448, 4)], grows="top", note="a swing of one liana; grip: the lowest part, to hold on to or to sit on; tops: where it hangs")
     write(["vine-2"], [one(cut("vine-2-4", green=True, hole=24))], grip=(238, 956), tops=[(222, 4)], grows="top", note="grip: middle of the knob of moss, to hold on to; tops: where it hangs")
+def lit(p, raw):
+    """second state of a cut thing: same outline, colours of the second painting; the glow on the wall stays outside"""
+    f = load(raw); q = p.copy(); k = cv2.erode((p[..., 3] > 250).astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; q[k, :3] = f[k]
+    c = cv2.inpaint(q[..., :3], ((~k) & (p[..., 3] > 0)).astype(np.uint8), 3, cv2.INPAINT_TELEA); e = (~k) & (p[..., 3] > 0); q[e, :3] = (c[e] * .6 + p[e, :3] * .4).round().astype(np.uint8); return q
+if STEP == "lamps":
+    for n, raw, tie, lights, r in (("lamps-1", "lamps-1-1", (352, 58), [(352, 588)], [185]), ("lamps-2", "lamps-2-hang-2", (403, 50), [(236, 476), (580, 618)], [100, 110]), ("lamps-3", "lamps-3-hang-1", (510, 46), [(200, 504), (520, 700), (822, 440)], [110, 140, 120])):
+        p = one(cut(raw)); ps = [p] + ([lit(p, f"{n}-lit-1")] if os.path.exists(f"{RAW}/{n}-lit-1.png") else []); write([n, n + "-lit"][:len(ps)], ps, tie=tie, lights=lights, grows="top", note="tie: the knot by which it hangs; lights: middle of each lantern, from the left to the right; other: the lanterns are lit, same size and place")
