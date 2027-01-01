@@ -7,18 +7,25 @@ from forestcut import matte, trim, resize, wall_of
 RAW, OUT, STEP = sys.argv[1:4]; PJ = os.path.join(OUT, "things.json"); pts = json.load(open(PJ)) if os.path.exists(PJ) else {}; LIMIT = 118 * 1024
 load = lambda n: np.array(Image.open(f"{RAW}/{n}.png").convert("RGB"))
 def low(a, s): return cv2.GaussianBlur(a.astype(np.float32), (0, 0), s)
+def pack(p, q):
+    b = io.BytesIO(); Image.fromarray(p).save(b, "WEBP", quality=q, method=4, alpha_quality=100, exact=True); return b.getvalue()
+def quiet(p):
+    """what is far outside the outline gets one colour, it only costs weight"""
+    p = p.copy(); far = cv2.dilate(p[..., 3], np.ones((9, 9), np.uint8)) == 0; p[far, :3] = p[p[..., 3] > 200, :3].mean(0); return p
 def save(n, p):
-    for q in range(92, 50, -4):
-        b = io.BytesIO(); Image.fromarray(p).save(b, "WEBP", quality=q, method=6, alpha_quality=100, exact=True)
-        if b.tell() <= LIMIT: break
-    open(f"{OUT}/{n}.webp", "wb").write(b.getvalue()); print(n, p.shape[1], p.shape[0], b.tell() // 1024, "KB", "q", q)
+    for q in (90, 84, 78, 72):
+        b = pack(p, q)
+        if len(b) <= LIMIT: break
+    open(f"{OUT}/{n}.webp", "wb").write(b); print(n, p.shape[1], p.shape[0], len(b) // 1024, "KB", "q", q, flush=True)
 def frame(ps, pad=8):
     """one frame for all states of a thing"""
     u = np.maximum.reduce([p[..., 3] for p in ps]) > 8; ys, xs = np.where(u); h, w = u.shape; y0, y1, x0, x1 = max(0, ys.min() - pad), min(h, ys.max() + pad + 1), max(0, xs.min() - pad), min(w, xs.max() + pad + 1)
     return [p[y0:y1, x0:x1] for p in ps], (x0, y0)
 def write(names, ps, high=900, note=None, **at):
     """at: foot, letter, top, ... as raw (x, y); letterRadius, base as raw lengths"""
-    ps, (x0, y0) = frame(ps); h, w = ps[0].shape[:2]; z = min(1, high / h); W, H = round(w * z), round(h * z); ps = [resize(p, W, H) if z < 1 else p for p in ps]; [save(n, p) for n, p in zip(names, ps)]
+    ps, (x0, y0) = frame(ps); ps = [quiet(p) for p in ps]; h, w = ps[0].shape[:2]; z = min(1, high / h)
+    t = max(len(pack(resize(p, round(w * z), round(h * z)) if z < 1 else p, 78)) for p in ps); z *= min(1, (LIMIT * .95 / t) ** .6)      # a lacy thing gets smaller rather than blurred
+    W, H = round(w * z), round(h * z); ps = [resize(p, W, H) if z < 1 else p for p in ps]; [save(n, p) for n, p in zip(names, ps)]
     d = dict(size=[W, H])
     for k, v in at.items():
         if k == "letterRadius": v = round(v * z)
@@ -28,11 +35,18 @@ def write(names, ps, high=900, note=None, **at):
     if len(names) > 1: d["other"] = names[1] if len(names) == 2 else list(names[1:])
     if note: d["note"] = note
     pts[names[0]] = d; json.dump(pts, open(PJ, "w"), indent=1, ensure_ascii=False); return ps
-def cut(n, band=31, **k):
+def berries(f):
+    """places that are surely painted although they are blue, black, red or rose"""
+    s = low(f, .8); R, G, B = (s[..., i] for i in range(3)); m = ((s.max(2) < 125) & (B > G + 4) | (R - G > 62) | (R > G + 9) & (B < G + 20) & (s.mean(2) > 185)).astype(np.uint8)
+    return low(cv2.morphologyEx(m, cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (5, 5))), .8)
+def cut(n, band=31, fruit=False, **k):
     """matte() plus: lilac light of the wall on the outline, in narrow gaps and in painted shadows becomes neutral. Not for bluish things"""
-    f = load(n); p = matte(f, **k); B, s = wall_of(f); near = cv2.dilate((p[..., 3] < 128).astype(np.uint8), np.ones((band, band), np.uint8)) > 0; c = p[..., :3].astype(np.float32)
+    f = load(n); p = matte(f, **k); B, s = wall_of(f); near = cv2.dilate((p[..., 3] < 128).astype(np.uint8), np.ones((band, band), np.uint8)) > 0; near |= fruit; c = p[..., :3].astype(np.float32)
     gap = near & (np.abs(s - B).max(2) < 40) & (s[..., 2] > s[..., 1] + 24); p[..., 3][gap] = 0                        # a bit of wall between two roots
-    lil = np.clip((c[..., 2] - c[..., 1] - 6) / 14, 0, 1) * np.clip((c[..., 2] - c[..., 0] + 12) / 14, 0, 1) * near; c[..., 2] += lil * (np.minimum(c[..., 2], (c[..., 0] + c[..., 1]) / 2 + 2) - c[..., 2]); p[..., :3] = c.clip(0, 255).round().astype(np.uint8); return p
+    c0 = f.astype(np.float32); m = berries(f) if fruit else None
+    lil = np.clip((c[..., 2] - c[..., 1] - 6) / 14, 0, 1) * np.clip((c[..., 2] - c[..., 0] + 12) / 14, 0, 1) * near; c[..., 2] += lil * (np.minimum(c[..., 2], (c[..., 0] + c[..., 1]) / 2 + 2) - c[..., 2]); 
+    if fruit: c = c * (1 - m[..., None]) + c0 * m[..., None]; p[..., 3] = np.maximum(p[..., 3], m * 255)
+    p[..., :3] = c.clip(0, 255).round().astype(np.uint8); return p
 NOTE = "foot: where soles stand; letter: middle of the clean pale place"
 
 if STEP == "stones":
@@ -49,3 +63,7 @@ def turn(p, deg):
 if STEP == "logs":
     for n, raw, foot, letter, r, base, lean in (("log-2", "log-2-2", (590, 208), (590, 326), 76, 480, 0), ("log-3", "log-3-1", (560, 268), (559, 387), 78, 522, 2.5), ("log-4", "log-4-2", (600, 240), (637, 329), 56, 427, 0)):
         write([n], [turn(cut(raw), lean) if lean else cut(raw)], foot=foot, letter=letter, letterRadius=r, letterTilt=0, base=base, note=NOTE + "; base: the line that stands on the ground or in the water; the whole upper side can be walked on")
+
+if STEP == "brambles":
+    for n, raw, base in (("bramble-1", "bramble-1-1", 615), ("bramble-2", "bramble-2-1", 690), ("bramble-4", "bramble-4-1", 668)):
+        p = cut(raw, green=True, hole=24, fruit=True); write([n], [p], base=base, grows="bottom", note="base: the line of the ground; soft and not solid, to jump over")

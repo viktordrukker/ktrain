@@ -160,5 +160,32 @@
   "letterTilt": 0,
   "base": 375,
   "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground or in the water; the whole upper side can be walked on"
+ },
+ "bramble-1": {
+  "size": [
+   752,
+   419
+  ],
+  "base": 406,
+  "grows": "bottom",
+  "note": "base: the line of the ground; soft and not solid, to jump over"
+ },
+ "bramble-2": {
+  "size": [
+   716,
+   538
+  ],
+  "base": 516,
+  "grows": "bottom",
+  "note": "base: the line of the ground; soft and not solid, to jump over"
+ },
+ "bramble-4": {
+  "size": [
+   626,
+   449
+  ],
+  "base": 441,
+  "grows": "bottom",
+  "note": "base: the line of the ground; soft and not solid, to jump over"
  }
 }

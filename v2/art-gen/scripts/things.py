@@ -1,7 +1,7 @@
 """Jobs for the things of the forest platformer (folder forest/, points in forest/things.json). Usage: python things.py <work dir> <forest dir>
 Same wall, same style words as forest.py; the finished forest pictures are the style reference. Paint with thingsgen.py, cut with thingsfinal.py."""
 import json, os, sys
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFilter
 W, F = sys.argv[1:3]; G = os.path.abspath(os.path.join(W, "things-guides")); R = os.path.abspath(os.path.join(W, "things-raw")); os.makedirs(G, exist_ok=True); os.makedirs(R, exist_ok=True); os.makedirs(os.path.join(W, "things-jobs"), exist_ok=True)
 WALL = (200, 168, 240); HEXW = "#C8A8F0"
 def sheet(name, size, *parts):
@@ -107,7 +107,14 @@ THORN = " Wider than high, a loose airy thicket of arching thin stems with many 
 BOUGH = (" It grows out of the picture at the left edge: there it is thickest and is cut off straight by the edge of the picture. It goes almost level to the right. Its upper side is an almost straight level line with a soft strip of short moss, good to stand on. In the middle of its front the bark has come off in one wide rounded place, and the bare wood there is one big smooth clean area of muted pale cream without cracks or lines. At its right end a few clusters of fresh oak-like leaves. Exact side view.")
 E2 = CUT.replace("The whole object is inside the picture with free space on every side. ", "")
 def cutoff(id, text, w, h, seeds=(1, 2)): return job(id, text + SIDE + E2, w, h, seeds)
-put("a0-1-ladder", thing("ladder-1", "One single rustic leaning ladder made of branches, seen from the front, its top leaning a little to the right. Two long slim round branches as side poles, and exactly four very broad flat wooden steps between them, one above the other with equal wide gaps, tied to the poles with brown rope. Every step is a wide thick board whose whole front is one smooth clean area of muted pale cream wood without lines. A little moss on the poles.", 768, 1216, (1, 2, 3)))
+# the ladder: a coloured sketch gives exactly four steps and the lean
+RUNGS = [(384 + round((608 - y) * .2), y) for y in (948, 704, 460, 216)]
+g = Image.new("RGB", (768, 1216), WALL); d = ImageDraw.Draw(g)
+for dx in (-172, 172): d.line([(384 + dx - 108, 1150), (384 + dx + 108, 70)], fill=(122, 92, 68), width=44)
+for x, y in RUNGS: d.rounded_rectangle((x - 216, y - 52, x + 216, y + 52), 16, fill=(232, 214, 180), outline=(122, 92, 68), width=5); d.rectangle((x - 205, y - 47, x + 205, y - 32), fill=(246, 234, 206)); [d.rectangle((x + e - 13, y - 58, x + e + 13, y + 58), fill=(150, 108, 70)) for e in (-168, 168)]
+g.filter(ImageFilter.GaussianBlur(1.5)).save(f"{G}/ladder.png")
+put("a0-1-ladder", [j for j in job("ladder-1", "Image 2 is a rough colour sketch: paint it as a finished rustic ladder, with exactly the same place, size and outline. One flat ladder of two long parallel round branches with bark as side poles, leaning to the right, without any back legs, and exactly four very broad flat level wooden steps; the front of every step is one big smooth clean area of muted pale cream wood without lines, "
+  "its thin top edge a little lighter. Brown rope is tied around each step and pole. A little moss, two small ivy leaves on the poles, a few short grasses at the foot." + SIDE + CUT, 768, 1216, (4, 5), "moss ladder")])
 put("a0-2-brambles", v(thing("bramble-1", "One single low wide wild blackberry thicket with black-blue and some red berries." + THORN, 1152, 704), thing("bramble-2", "One single wide wild rose-hip bush, higher in the middle like a round hill, with small orange-red oval hips and two open pale pink wild roses." + THORN, 1088, 768),
   thing("bramble-3", "One single wide raspberry-like thicket of three long stems arching from the left to the right like low waves, with muted red berries and tiny white flowers." + THORN, 1216, 640), thing("bramble-4", "One single dense wide thicket of young blackberry shoots with fresh yellow-green leaves, curled young tips like little spirals, and a few unripe pink berries, high at the left and low at the right." + THORN, 1088, 704)))
 put("a0-3-boughs", v(cutoff("bough-1", "One single thick old oak branch." + BOUGH, 1152, 640), cutoff("bough-2", "One single thick branch with smooth grey-brown bark, gently curved like a shallow bowl, with one small side twig hanging down and a small fern growing on it." + BOUGH, 1152, 704), cutoff("bough-3", "One single very thick, short branch of reddish brown bark, forked at its right end into two short leafy twigs, a little ivy hanging from it." + BOUGH, 960, 704)))
