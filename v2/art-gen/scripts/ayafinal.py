@@ -5,7 +5,7 @@ import json, os, sys
 import cv2, numpy as np
 from PIL import Image, ImageDraw
 import ayaclimb as C, ayaback as B, ayamoves as M, gpu1figures as G
-RAW, REF, BASE, OUT = sys.argv[1:5]; F = f"{OUT}/points.json"; W, H, X0, Y0 = C.W, C.H, C.X0, C.Y0; o = np.array((X0, Y0)); BACK = ("climb", "hang", "pullup-1", "pullup-2", "pullup-3")
+RAW, REF, BASE, OUT = sys.argv[1:5]; F = f"{OUT}/points.json"; W, H, X0, Y0 = C.W, C.H, C.X0, C.Y0; o = np.array((X0, Y0)); BACK = ("climb", "hang", "pullup-1", "pullup-2", "pullup-3", "raise")
 def still():
     a = np.max([np.array(p)[..., 3] for p in B.still(f"{REF}/aya-b-back.png")], 0); m = cv2.morphologyEx((a > 128).astype(np.uint8), cv2.MORPH_CLOSE, np.ones((7, 7), np.uint8)); m = cv2.erode(m, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))); return cv2.GaussianBlur(m.astype(np.float32), (0, 0), 2)[..., None]
 GREEN, OCHRE = C.WANT[1], C.WANT[3]
@@ -22,6 +22,7 @@ def plan(k):
     """hands and soles in the sketch"""
     kind, i = k.rsplit("-", 1) if k[-1].isdigit() else (k, "0")
     if k in B.P: h, f = B.P[k][0](B.P[k][1]); return [h[-1], h[1]], [np.array(f[s]) + (0, 72) for s in (-1, 1)]
+    if k in M.LOW: h, f, _ = M.LOW[k]; return [h[-1], h[1]], [np.array(f[s]) + (0, 72) for s in (-1, 1)]
     if kind == "beam": P = M.beam(int(i) - 1)
     elif k in M.BAR: P = M.BAR[k]; return list(M.hands(P)), None
     else: return None, None
