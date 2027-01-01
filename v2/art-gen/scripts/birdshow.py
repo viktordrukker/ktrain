@@ -13,7 +13,13 @@ CYC = {
  "duck": [("sit blink", [("sit", 900, 0, 0), ("blink", 120, 0, 0), ("sit", 480, 0, 0)]), ("run", [(f"run-{i}", m, w, 0) for i, m, w in ((1, 90, .07), (2, 140, .11), (3, 90, .07), (4, 140, .11))] * 3), ("flap", [("flap-1", 45, 0, 0), ("flap-2", 40, 0, .01), ("flap-3", 45, 0, .04), ("flap-2", 45, 0, .01)] * 5), ("fly", [(f"fly-{i}", 55, .2, u) for i, u in ((1, .2), (2, .22), (3, .25), (4, .23))] * 5), ("land", [("fly-1", 55, .1, .25), ("fly-3", 55, .1, .2), ("land", 120, .1, .06), ("land", 120, 0, 0), ("sit", 500, 0, 0)]), ("swim", [("swim-1", 350, .12, 0), ("swim-2", 350, .12, 0)] * 2), ("quack", [("quack", 200, 0, 0), ("sit", 100, 0, 0)] * 3 + [("sit", 400, 0, 0)]), ("preen", [("sit", 400, 0, 0), ("preen", 900, 0, 0), ("sit", 300, 0, 0)])],
  "dove": [("sit sing", [("sit", 500, 0, 0), ("sing", 300, 0, 0), ("sit", 200, 0, 0), ("sing", 350, 0, 0), ("sit", 300, 0, 0)]), ("fly", [(f"fly-{i + 1}", 55, .2, u) for i, u in enumerate((.2, .2, .22, .25, .25, .22))] * 4), ("land", [("fly-1", 55, .1, .2), ("fly-3", 55, .1, .15), ("land", 140, .05, .03), ("land", 140, 0, 0), ("sit", 500, 0, 0)])]}
 JOY = ("joy", [("joy-1", 120, 0, 0), ("joy-2", 90, 0, .1), ("joy-3", 110, 0, .2), ("joy-2", 90, 0, .1), ("joy-4", 130, 0, 0)] * 2); CYC["goose"] = [(n, [("honk" if f == "quack" else f, m, w, u) for f, m, w, u in c]) for n, c in CYC["duck"] if n != "land"]
-for b in ("chick", "duck", "goose"): CYC[b] = CYC[b] + [JOY]
+HOP = ("hop", [("sit", 200, 0, 0), ("hop-1", 130, 0, 0), ("hop-2", 80, .08, .08), ("hop-3", 170, .16, .3), ("hop-4", 110, .05, .02), ("hop-1", 90, 0, 0), ("sit", 250, 0, 0)])
+def air(w, h, n): return ("take fly down", [("sit", 150, 0, 0), ("take-1", 90, w * .6, 0), ("take-2", 80, w, .05), ("take-3", 80, w, h * .5)] + [(f"fly-{i}", 60, w, h + .03 * (i in (3, 4, 5))) for i in range(1, 7)] * n + [("down-1", 110, w * .7, h * .5), ("down-2", 90, w * .4, .05), ("down-3", 120, 0, 0), ("sit", 250, 0, 0)])
+TURN = ("turn", [("sit", 250, 0, 0), ("turn-1", 130, 0, 0), ("turn-2", 120, 0, 0), ("turn-3", 120, 0, 0), ("turn-4", 130, 0, 0), ("sit<", 400, 0, 0)])   # < the picture mirrored
+for b in CYC: CYC[b] = [c for c in CYC[b] if c[0] not in ("run", "fly", "land")]
+RUN = {"duck": [(f"run-{i}", 80, .07, 0) for i in range(1, 7)], "chick": [(f"run-{i}", 48, .05, 0) for i in range(1, 7)], "goose": [(f"run-{i}", m, w, 0) for i, m, w in ((1, 90, .07), (2, 140, .11), (3, 90, .07), (4, 140, .11))]}
+for b in RUN: CYC[b] = [("run", RUN[b] * 4)] + CYC[b] + [JOY]
+for b in CYC: CYC[b] = CYC[b] + [HOP, air(.1, .1, 1) if b == "chick" else air(.2, .25, 2), TURN]
 def points(out):
     P = {k: v for k, v in json.load(open(f"{out}/birds.json")).items() if k not in BOX} if os.path.exists(f"{out}/birds.json") else {}   # the crane and other things keep their points
     for b in BOX:
@@ -25,10 +31,10 @@ def points(out):
         if b in ("duck", "goose"): P[b]["water"] = f((0, GROUND - B[b]["leg"] + 22))[1]
     P["note"] = "points of a picture: foot = where the soles stand (middle of both feet), ground = the line of the ground, the same in all frames; head = middle of the head at rest, heads = in every frame; water = the line of the water in swim-1 and swim-2, the feet paddle below it. Looks to the right"; json.dump(P, open(f"{out}/birds.json", "w"), indent=1); return P
 def show(out, sheets, b, P):
-    size, c = P["size"], .42; w, h = int(size[0] * c), int(H * c * 1.25); im = {k: Image.open(f"{out}/{b}/{k}.webp").convert("RGBA").resize((w, int(H * c)), Image.LANCZOS) for k in P["frames"]}; C = [(n, s) for n, s in CYC[b] if all(x[0] in im for x in s)]; n = min(4, len(C))
+    size, c = P["size"], .42; w, h = int(size[0] * c), int(H * c * 1.25); im = {k: Image.open(f"{out}/{b}/{k}.webp").convert("RGBA").resize((w, int(H * c)), Image.LANCZOS) for k in P["frames"]}; im["sit<"] = im["sit"].transpose(0); C = [(n, s) for n, s in CYC[b] if all(x[0] in im for x in s)]; n = min(4, len(C))
     if not C: return
     rows = -(-len(C) // n)
-    step = 45; T = max(sum(x[1] for x in s) for _, s in C); T = min(T, 1800); fr = []
+    step = 45; T = max(sum(x[1] for x in s) for _, s in C); T = min(T, 2200); fr = []
     for t in range(0, T, step):
         o = Image.new("RGB", (n * w, rows * h), (226, 234, 224)); d = ImageDraw.Draw(o)
         for i, (name, s) in enumerate(C):

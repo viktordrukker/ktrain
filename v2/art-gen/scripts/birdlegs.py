@@ -22,7 +22,7 @@ def paint(shapes, creases, col, seed=0, line=2.6):
     return cv2.resize(im, (Q, Q), interpolation=cv2.INTER_AREA)
 def leg(name, hip, foot, kind, far, z):
     """hip, foot: places in the picture; z: size of the bird"""
-    web = name in ("duck", "goose"); col = np.array(COL[name], np.float32) * (np.array((.86, .82, .84)) if far else 1); w = (17 if web else 11.5) * z; hip, foot = np.array(hip, float), np.array(foot, float); d = foot - hip; l = np.hypot(*d); n = np.array([d[1], -d[0]]) / (l + 1e-6); n = n if n[0] < 0 else -n
+    web = name in ("duck", "goose"); col = np.array(COL[name], np.float32) * (np.array((.74, .68, .70)) if far else 1); w = (17 if web else 11.5) * z; hip, foot = np.array(hip, float), np.array(foot, float); d = foot - hip; l = np.hypot(*d); n = np.array([d[1], -d[0]]) / (l + 1e-6); n = n if n[0] < 0 else -n
     knee = (hip + foot) / 2 + n * l * {"flat": .05, "toe": .2, "hang": .2, "fwd": .1, "back": .04}[kind]; path = bend(hip, knee, foot); t = np.linspace(0, 1, len(path)); ws = w * (1.15 - .42 * np.sin(np.pi * np.clip(t, 0, .96)) ** .8 - .1 * t)
     a = np.deg2rad({"flat": 0, "toe": 52, "hang": 70, "fwd": -34, "back": 142}[kind]); u, v = np.array([np.cos(a), np.sin(a)]), np.array([-np.sin(a), np.cos(a)]); v = v if kind != "back" else -v; G = lambda p: [foot + u * x * z + v * y * z for x, y in p]; cr = {}
     if web and kind in ("flat", "fwd"): F = [(-13, 0), (-4, -8), (14, -8), (40, -10), (60, -9), (57, -2), (70, 3), (62, 8), (56, 17), (36, 13), (14, 9), (-4, 8)]; feet = [smooth(G(F), 8)]; cr = {0: [G([(8, -2), (34, -4), (57, -7)]), G([(8, 1), (36, 3), (64, 3)]), G([(6, 4), (30, 9), (52, 14)])]}

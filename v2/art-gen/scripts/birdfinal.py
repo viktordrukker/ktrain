@@ -17,8 +17,9 @@ def save(p, path, box):
     x0, y0, x1, y1 = box; s = H / (y1 - y0); ys, xs = np.where(p[..., 3] > 60)
     if xs.min() < x0 or xs.max() >= x1 or ys.min() < y0 or ys.max() >= y1: print("  ", path, "leaves the frame", xs.min(), ys.min(), xs.max(), ys.max())
     im = Image.fromarray(resize(p[max(y0, 0):y1, max(x0, 0):x1], round((x1 - x0) * s), H))
+    a = np.asarray(im).copy(); a[a[..., 3] == 0] = 0; im = Image.fromarray(a)   # an empty point is empty in every channel
     for q in range(92, 50, -4):
-        im.save(path, quality=q, method=6, alpha_quality=95)
+        im.save(path, quality=q, method=6, alpha_quality=95, exact=True)
         if os.path.getsize(path) < 60000: break
 def main(W, out, b, *names):
     os.makedirs(f"{out}/{b}", exist_ok=True)

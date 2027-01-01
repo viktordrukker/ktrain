@@ -54,8 +54,13 @@ def bend(pic, b, M, H):
             yy, xx = np.mgrid[y0:y1, x0:x1]; s = ((xx - a[0]) * (f[1] - a[1]) - (yy - a[1]) * (f[0] - a[0])) / det; t = ((e[0] - a[0]) * (yy - a[1]) - (e[1] - a[1]) * (xx - a[0])) / det; A, E_, F = (g[q] for q in c); sr = A + s[..., None] * (E_ - A) + t[..., None] * (F - A); o = al[sr[..., 1].round().astype(int).clip(0, Q - 1), sr[..., 0].round().astype(int).clip(0, Q - 1)]
             k = (s > -.002) & (t > -.002) & (s + t < 1.002) & (o + 40 >= got[y0:y1, x0:x1]); m[y0:y1, x0:x1][k] = sr[k]; got[y0:y1, x0:x1][k] = o[k]
     return cv2.remap(pic, m[..., 0], m[..., 1], cv2.INTER_LANCZOS4).clip(0, 255)
+ROOT = {"chick": (225, 455, 60), "duck": (190, 470, 110), "goose": (190, 510, 110), "dove": (190, 520, 90)}   # where the tail begins, and how softly
+def wagged(pic, b, a, l=1.):
+    """the tail turned by a degrees (+ up), l: its length (shorter when it points to the viewer)"""
+    if not a and l == 1: return pic
+    x, y, r = ROOT[b]; yy, xx = np.mgrid[:Q, :Q].astype(np.float32); w = np.clip((x + r * .4 - xx) / r, 0, 1); w = w * w * (3 - 2 * w); t = np.deg2rad(a) * w; dx, dy = xx - x, yy - y; k = 1 / (1 + (l - 1) * w); return cv2.remap(pic, (x + (dx * np.cos(t) - dy * np.sin(t)) * np.where(dx < 0, k, 1)).astype(np.float32), (y + dx * np.sin(t) + dy * np.cos(t)).astype(np.float32), cv2.INTER_LANCZOS4).clip(0, 255)
 def rigid(name, wn, at): return name == "goose" and wn is None and np.hypot(*at) <= 12   # the long neck turns with the body, without a seam
-def puppet(W, name, pitch=0, up=0, x=-20, at=(0, 0), tilt=0, open_=0, eye="open", turn_=False, wn=None, wf=None, near=(0, 0, "flat"), far=(0, 0, "flat"), fat=(1, 1), fan=0, tail=0, **k):
+def puppet(W, name, pitch=0, up=0, x=-20, at=(0, 0), tilt=0, open_=0, eye="open", turn_=False, wn=None, wf=None, near=(0, 0, "flat"), far=(0, 0, "flat"), fat=(1, 1), fan=0, tail=0, wag=0, short=1, **k):
     turn_ = k.get("turn", turn_); b = B[name]; P = parts(W, name); z = b["zoom"]; rx, ry = b["body"]; m0 = V(N / 2 - 20, GROUND - b["stand"][1]); m = V(N / 2 + x, GROUND - b["stand"][1] - up); hd0, hd = m0 + b["at"], m + b["at"] + np.array(at); L = lambda u, v: m + D(pitch) * u - D(pitch + 90) * v
     if rigid(name, wn, at): at = L(b["at"][0], b["at"][1]) - m - b["at"]; hd = m + b["at"] + at; tilt = pitch
     put = lambda p: ((np.array(p) - (N / 2, GROUND)) * z + (N / 2, GROUND)) * K; off = np.array(OFF[name])
@@ -73,7 +78,7 @@ def puppet(W, name, pitch=0, up=0, x=-20, at=(0, 0), tilt=0, open_=0, eye="open"
     M = turn(pitch, put(m0) - off, put(m), s=fat)
     key = ("mute" if open_ else "") + ("_" if open_ and eye != "open" else "") + ("blind" if eye != "open" else ""); H = turn(-tilt if turn_ else tilt, put(hd0) - off, put(hd), turn_)
     body = "folded" if wn is None else "plain"; I3 = np.eye(2, 3)
-    q = bend(over(P[body + "0"], P[key or "head"], I3)[0], name, M, H); im = im * (1 - q[..., 3:] / 255) + q; im, hl = over(im, P[key or "head"], H)
+    q = bend(over(wagged(P[body + "0"], name, wag, short), P[key or "head"], I3)[0], name, M, H); im = im * (1 - q[..., 3:] / 255) + q; im, hl = over(im, P[key or "head"], H)
     if eye != "open":
         ex, ey, r = EYE[name]; t = np.deg2rad(np.linspace(200, 340, 15) if eye == "shut" else np.linspace(160, 20, 15)); arc = np.c_[ex + np.cos(t) * r * .95, ey - np.sin(t) * r * .7 + (-r * .15 if eye == "shut" else r * .35)]; q = arc @ H[:, :2].T + H[:, 2]; o = np.zeros((Q * 2, Q * 2), np.uint8); cv2.polylines(o, [np.round(q * 2 * 16).astype(np.int32)], False, 255, 9, cv2.LINE_AA, 4); a = cv2.resize(o, (Q, Q), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255; im = im * (1 - a) + np.dstack([a * c for c in bp.INK] + [a * 255])
     if open_:

@@ -30,6 +30,36 @@ def joy(p, at, up, **k):
 BL = {"sit": (dict(), ""), "blink": (dict(eye="shut"), "the eye softly closed, one calm curved line")}
 SW = "swimming: the breast and belly as if resting on water, body level, "
 def swim(up): return {"swim-1": (dict(up=-up, tail=8, near=S(24, 0, "flat"), far=S(-40, 4, "hang")), SW + "the near foot paddles forward, the far foot paddles back"), "swim-2": (dict(up=-up, pitch=3, at=(8, 2), tail=12, near=S(-34, 2, "hang"), far=S(22, 4, "flat")), SW + "the near foot paddles back, the far foot paddles forward")}
+# two steps in six frames; near foot, far foot: three frames later the same with the other foot
+def steps(reach, lift, fwd="fwd", k=16):
+    c = [S(reach, 12, fwd), S(reach * .5, 0), S(-reach * .3, 0), S(-reach, 10, "toe"), S(-reach * .9, lift, "hang"), S(reach * .55, lift * .8, "fwd")]; return [(c[i], S(c[(i + 3) % 6][0] - k, *c[(i + 3) % 6][1:])) for i in range(6)]
+def waddle6(neck, **k):
+    """heavy rocking: the body sinks on the foot that slaps down and swings over it, the tail wags to the other side"""
+    o = {}
+    for i, (n, f) in enumerate(steps(60, 58)):
+        sd = 1 if i < 3 else -1; j = i % 3; o[f"run-{i + 1}"] = (dict(pitch=(-9, 1, 9)[j] + 2 * sd, up=(-6, 2, 20)[j], x=-20 + sd * (4, 9, 3)[j], at=(neck[0] * (1, .1, -.6)[j], neck[1] * (1, .3, -.5)[j]), tilt=sd * (2, 5, 2)[j], near=n, far=f, wag=sd * (10, 20, 6)[j], short=1 - .16 * (sd > 0) * (1, 1, .4)[j], fat=(1, 1) if j else (1.03, .97), **k), "waddling")
+    return o
+def scurry6():
+    """tiny quick steps; on every step the head pecks forward and waits there while the body comes after"""
+    o = {}
+    for i, (n, f) in enumerate(steps(38, 50, "flat", 20)):
+        j = i % 3; n, f = [(x, 0, k) if k == "flat" else (x, h, k) for x, h, k in (n, f)]; o[f"run-{i + 1}"] = (dict(pitch=(-10, -5, -2)[j], up=(-4, 4, 16)[j], at=((34, 14), (12, 2), (-12, -8))[j], tilt=(-8, 0, 7)[j], near=n, far=f, wag=(14, 0, -12)[j], fat=(1.03, .97) if j == 0 else (1, 1)), "scurrying")
+    return o
+def hop(lift, neck, **k):
+    """crouch, push with both feet, in the air with half open wings, landing"""
+    return {"hop-1": (dict(pitch=-4, up=-20, at=(neck[0] * .5, 10), fat=(1.05, .94), near=S(8), far=S(2), wag=12, **k), "crouching"), "hop-2": (dict(pitch=16, up=lift * .55, at=(-neck[0] * .4, -neck[1]), near=S(-22, 10, "toe"), far=S(-30, 13, "toe"), wag=-12, wn=HALF, wf=HALF2, **k), "pushing off with both feet"),
+            "hop-3": (dict(pitch=7, up=lift, at=(0, -4), near=S(-12, lift + 12, "hang"), far=S(-20, lift + 18, "hang"), wag=6, wn=SIDE, wf=SIDE2, **k), "in the air"), "hop-4": (dict(pitch=10, up=4, at=(neck[0] * .3, 8), near=S(26, 8, "fwd"), far=S(20, 10, "fwd"), wag=16, fat=(1.03, .97), wn=HALF, wf=HALF2, **k), "landing")}
+# a full beat: high, half way down, down and forward, deep, the wrist first with the hand folded, nearly up
+DEEP, DEEP2 = (-112, .42, -98, .60, -38, -182, 14), (-78, .42, -68, .58, -38, -146, 14)
+LIFT, LIFT2 = (150, .36, 236, .56, 34, 250), (116, .36, 200, .54, 34, 216)
+BEAT = ((UP, UP2, 0), (MID, MID2, 8), (DOWN, DOWN2, 16), (DEEP, DEEP2, 20), (LIFT, LIFT2, 10), (BACK, BACK2, 3))
+def fly6(p, at, h, x=-52, kind="back", **k): return {f"fly-{i + 1}": (dict(pitch=p, at=(at[0], at[1] - u * .3), up=u + 14, near=S(x, h + 10, kind), far=S(x - 6, h + 18, kind), wag=(u - 8) * .6, wn=n, wf=f, **k), "flying") for i, (n, f, u) in enumerate(BEAT)}
+def take3(p, at, up, **k):
+    """runs leaning forward with open wings, pushes off, is in the air with its feet still hanging"""
+    return {"take-1": (dict(pitch=-8, at=(at[0] + 14, at[1] + 12), up=-4, near=S(46, 8, "fwd"), far=S(-50, 10, "toe"), wn=UP, wf=UP2, **k), "running up"), "take-2": (dict(pitch=p, at=at, up=14, near=S(-44, 8, "toe"), far=S(6, 40, "hang"), wn=DOWN, wf=DOWN2, **k), "pushing off"), "take-3": (dict(pitch=p + 8, at=(at[0] * .6, at[1] - 8), up=up, near=S(-40, up + 10, "hang"), far=S(-50, up + 20, "hang"), wn=UP, wf=UP2, **k), "off the ground")}
+def down3(p, at, up, **k):
+    """leans back with open wings, feet forward; touches the ground; sinks on its feet, the wings closing"""
+    return {"down-1": (dict(pitch=p, at=at, up=up, near=S(40, up + 8, "fwd"), far=S(32, up + 14, "fwd"), wn=SIDE, wf=SIDE2, wag=-10, **k), "feet forward"), "down-2": (dict(pitch=p * .7, at=(at[0] * .7, at[1] * .7), up=8, near=S(42, 9, "fwd"), far=S(34, 12, "fwd"), wn=UP, wf=UP2, **k), "touching the ground"), "down-3": (dict(pitch=-3, at=(8, 10), up=-16, near=S(16), far=S(8), wn=HALF, wf=HALF2, wag=14, fat=(1.04, .95)), "sinking on its feet")}
 FR = {
  "duck": {**BL, **waddle({}, (8, 4), (0, -2), 46), **flaps(34, (-34, -34), 16, tail=18), **fly(10, (22, 12), 52, tail=-8),
    "land": (dict(pitch=30, at=(-22, -22), up=18, wn=SIDE, wf=SIDE2, near=S(34, 12, "fwd"), far=S(28, 16, "fwd"), fan=17, tail=34), "landing: body upright and leaning back, both wings wide open as brakes, both webbed feet stretched forward with toes up, tail spread like a fan"),
@@ -54,3 +84,10 @@ FR = {
      (10, (214, .4, 262, .66, 40, 262), (160, .4, 222, .6, 40, 232), "both wings half folded, close to the body, the wrists lifting, the feathers hanging down"), (4, BACK, BACK2, R)))},
    "land": (dict(pitch=32, at=(-24, -22), up=14, near=S(30, 10, "fwd"), far=S(22, 14, "fwd"), wn=UP, wf=UP2, fan=18, tail=24), "landing: body upright and leaning back, both feet stretched forward, tail spread like a fan, " + U)},
 }
+
+for b, old in (("duck", "run fly"), ("chick", "run"), ("goose", "fly"), ("dove", "fly")):
+    for k in [k for k in FR[b] if k.split("-")[0] in old.split()]: del FR[b][k]
+FR["duck"].update({**waddle6((12, 8)), **hop(40, (14, 12)), **take3(12, (10, 2), 34), **fly6(8, (22, 12), 52), **down3(28, (-20, -20), 34, fan=17, tail=34)})
+FR["chick"].update({**scurry6(), **hop(36, (10, 8)), **take3(8, (4, 0), 26), **fly6(14, (-4, -4), 34, x=-14, kind="hang"), **down3(22, (-14, -8), 26)})
+FR["goose"].update({**hop(40, (12, 12)), **take3(12, (20, 14), 34), **fly6(8, (36, 42), 58), **down3(28, (-22, -16), 34, fan=17, tail=30)})
+FR["dove"].update({**hop(44, (10, 8)), **take3(14, (4, 0), 40), **fly6(8, (8, 2), 62, x=-50, fan=13), **down3(30, (-20, -18), 40, fan=18, tail=24)})
