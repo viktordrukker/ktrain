@@ -1025,6 +1025,7 @@
    ]
   ],
   "grows": "top",
+  "other": "lamps-2-lit",
   "note": "tie: the knot by which it hangs; lights: middle of each lantern, from the left to the right; other: the lanterns are lit, same size and place"
  },
  "lamps-3": {
@@ -1051,6 +1052,7 @@
    ]
   ],
   "grows": "top",
+  "other": "lamps-3-lit",
   "note": "tie: the knot by which it hangs; lights: middle of each lantern, from the left to the right; other: the lanterns are lit, same size and place"
  },
  "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
@@ -2340,6 +2342,83 @@
    ],
    "foot": [
     261,
+    831
+   ],
+   "ground": 831
+  },
+  "turn-1": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "turn-2": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "turn-3": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "put-3": {
+   "size": [
+    640,
+    880
+   ],
+   "foot": [
+    250,
+    831
+   ],
+   "ground": 831
+  },
+  "put-4": {
+   "size": [
+    640,
+    880
+   ],
+   "foot": [
+    250,
+    831
+   ],
+   "ground": 831
+  },
+  "down-2": {
+   "size": [
+    680,
+    880
+   ],
+   "foot": [
+    340,
+    831
+   ],
+   "ground": 831
+  },
+  "stool": {
+   "size": [
+    680,
+    880
+   ],
+   "foot": [
+    340,
     831
    ],
    "ground": 831

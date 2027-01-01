@@ -1231,6 +1231,83 @@
    ],
    "ground": 831
   },
+  "turn-1": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "turn-2": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "turn-3": {
+   "size": [
+    506,
+    880
+   ],
+   "foot": [
+    261,
+    831
+   ],
+   "ground": 831
+  },
+  "put-3": {
+   "size": [
+    640,
+    880
+   ],
+   "foot": [
+    250,
+    831
+   ],
+   "ground": 831
+  },
+  "put-4": {
+   "size": [
+    640,
+    880
+   ],
+   "foot": [
+    250,
+    831
+   ],
+   "ground": 831
+  },
+  "down-2": {
+   "size": [
+    680,
+    880
+   ],
+   "foot": [
+    340,
+    831
+   ],
+   "ground": 831
+  },
+  "stool": {
+   "size": [
+    680,
+    880
+   ],
+   "foot": [
+    340,
+    831
+   ],
+   "ground": 831
+  },
   "note": "the same scale and ground as sister/stand, put-1 and sit. free-1..8 goes frame for frame as walk-1..8, the same stride; free: she stands with empty hands"
  }
 }

@@ -1124,7 +1124,7 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
       const wider = (points as unknown as { sister: { more: Record<string, { size: number[]; foot: number[]; ground: number }> } }).sister.more;
       const tall = (TALL * 880) / S.tall / 1.5;
       const px = TALL / S.tall;
-      const giving = await actor(s, "sister", ["put-1", "put-2"], 0, H, tall, 295, wider["put-1"]);
+      const giving = await actor(s, "sister", ["put-1", "put-2", "put-3", "put-4"], 0, H, tall, 295, wider["put-1"]);
       // the album in which the sister has drawn the whole tale
       const A = (points as unknown as { album: { size: number[]; pages: Record<string, { at: number[]; size: number[] }>; butterflies: { at: number[]; size: number; turn: number; pose: string }[] } }).album;
       const book = async (T0: number, L0: number) => {
@@ -1149,9 +1149,15 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
       };
       // loaded beforehand, so that nothing stutters when it is opened
       const album = await book(T, H - 200 + s.vh / 2);
-      const sitting = await actor(s, "sister", ["sit"], 0, H, tall, 211.5, wider.sit);
+      const strides = Array.from({ length: 8 }, (_, i) => `free-${i + 1}`);
+      const light = await actor(s, "sister", ["free", ...strides], 0, H, tall, 295);
+      const SEAT = { x: T + 505, y: H + 4 };
+      const sitting = await actor(s, "sister", ["down-2", "sit"], SEAT.x, SEAT.y, tall, 211.5, wider.sit);
+      // her own stool waits for her at the table
+      const stool = await actor(s, "sister", ["stool"], SEAT.x, SEAT.y, tall, 211.4, wider.sit);
+      stool.place(-1, 1);
       const hug = await actor(s, "sister", ["hug-1", "hug-2"], 0, H, tall, 300, wider["hug-1"]);
-      giving.alpha = sitting.alpha = hug.alpha = 0;
+      light.alpha = giving.alpha = sitting.alpha = hug.alpha = 0;
 
       return { stage: [x0 + 640, H - 200], edge: x0 + 110, play: async () => {
         w.ask({ kind: "click", at: door }, "knock");
@@ -1176,7 +1182,8 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         sister.away();
         /** she walks: nearer and nearer she grows, and her feet stay where she has put them */
         let phase = 0;
-        const walk = async (to: Point, z0: number, z1: number, speed: number, seen = () => {}) => {
+        const pie = sis;
+        const walk = async (to: Point, z0: number, z1: number, speed: number, sis = pie, all = steps, rest = "stand") => {
           const from = { x: sis.x, y: sis.y };
           const way = Math.hypot(to.x - from.x, to.y - from.y);
           let was = 0;
@@ -1187,11 +1194,10 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
             was = e;
             sis.alpha = Math.min(1, sis.alpha + 0.1);
             if (e > 0.55) sis.mesh.renderOrder = 295;
-            sis.round(steps, phase);
+            sis.round(all, phase);
             sis.place(z, z);
-            seen();
           });
-          sis.show("stand", 0.25);
+          sis.show(rest, 0.25);
         };
         // Aya runs to meet her at the path, the friends are around
         void aya.runTo(door.x + 420, 330).then(() => (aya.side = -1));
@@ -1221,35 +1227,53 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         giving.show("put-2", 0.7);
         await s.wait(0.9);
         sfx.plank();
+        // from this picture on the pie belongs to the table, and her hands are empty
+        giving.show("put-3", 0.35);
+        void s.tween(0.35, (e) => (laid.alpha = e));
         s.burst(T + 24, back, 14, 200);
+        await s.wait(0.9);
+        bare.alpha = 0;
+        giving.show("put-4", 0.6);
+        await s.wait(0.9);
         for (let i = 0; i < 40 && !places.every((p) => p.pal.seated); i++) await s.wait(0.25);
         w.party(0, 1, 2, 3);
         await s.wait(0.7);
+        // she goes round the table to the girl, and the girl runs out to her
+        Object.assign(light, { x: sis.x, y: sis.y });
+        light.place();
+        light.alpha = 1;
+        giving.alpha = 0;
+        aya.depth(300);
+        void aya.runTo(T + 620, 330).then(() => (aya.side = -1));
+        await walk({ x: T + 380, y: H - 40 }, 1, 1, 175, light, strides, "free");
+        await s.wait(0.5);
         // the next picture of the tale: the pie is on the table, and the two sisters have found each other
         await w.cut(() => {
-          giving.alpha = 0;
-          laid.alpha = 1;
-          bare.alpha = 0;
+          light.alpha = 0;
           aya.seen(false);
-          Object.assign(hug, { x: T + 560, y: H - 10 });
+          Object.assign(hug, { x: T + 470, y: H - 30 });
           hug.alpha = 1;
-          hug.place();
+          hug.place(-1, 1);
         });
-        const warm = s.on((t) => hug.place(1, 1 + 0.005 * Math.sin(t * 1.9), 0.008 * Math.sin(t * 1.1)));
+        const warm = s.on((t) => hug.place(-1, 1 + 0.005 * Math.sin(t * 1.9), 0.008 * Math.sin(t * 1.1)));
         await s.wait(1.2);
         hug.show("hug-2", 0.5);
-        s.burst(hug.x - 40, H + 330, 12, 150);
+        s.burst(hug.x + 40, H + 330, 12, 150);
         await s.wait(3);
         // and the last one: everybody at the table
         await w.cut(() => {
           warm();
           hug.alpha = 0;
           aya.seen(true);
-          Object.assign(sitting, { x: T + 505, y: H + 4 });
+          aya.depth(208.3);
+          aya.x = T + 92;
+          stool.alpha = 0;
           sitting.alpha = 1;
           sitting.place(-1, 1);
         });
         s.on((t) => sitting.place(-1, 1 + 0.005 * Math.sin(t * 1.9)));
+        await s.wait(0.9);
+        sitting.show("sit", 0.6);
         w.party(0, 1, 2, 3);
         await s.wait(5.5);
         // the last page: the whole tale was drawn by the two of them together

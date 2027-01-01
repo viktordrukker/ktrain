@@ -586,6 +586,7 @@
    ]
   ],
   "grows": "top",
+  "other": "lamps-2-lit",
   "note": "tie: the knot by which it hangs; lights: middle of each lantern, from the left to the right; other: the lanterns are lit, same size and place"
  },
  "lamps-3": {
@@ -612,6 +613,7 @@
    ]
   ],
   "grows": "top",
+  "other": "lamps-3-lit",
   "note": "tie: the knot by which it hangs; lights: middle of each lantern, from the left to the right; other: the lanterns are lit, same size and place"
  }
 }

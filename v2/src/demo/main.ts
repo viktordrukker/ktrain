@@ -5,6 +5,7 @@
 import "@fontsource/andika/cyrillic-700.css";
 import "@fontsource/andika/latin-700.css";
 import "./demo.css";
+import type { Texture } from "three";
 import { Aya, Sprite, Stage, clamp, drawn, has, lerp, letter } from "./engine";
 import points from "./points.json";
 import { Pal, butterflies, crane, flowers, leaves } from "./life";
@@ -107,34 +108,6 @@ const soil = () =>
     }
   });
 
-const lantern = (lit: boolean) =>
-  drawn(234, 300, (g) => {
-    g.lineJoin = g.lineCap = "round";
-    g.strokeStyle = "#4a3a30";
-    g.lineWidth = 7;
-    g.beginPath();
-    g.arc(117, 34, 20, Math.PI * 0.9, Math.PI * 2.1);
-    g.stroke();
-    const c = g.createLinearGradient(0, 70, 0, 260);
-    c.addColorStop(0, lit ? "#fff4c9" : "#f3ecdc");
-    c.addColorStop(1, lit ? "#ffc65c" : "#cfc4b2");
-    g.fillStyle = c;
-    g.beginPath();
-    g.moveTo(58, 72);
-    g.bezierCurveTo(-4, 120, 8, 218, 62, 256);
-    g.lineTo(172, 256);
-    g.bezierCurveTo(226, 218, 238, 120, 176, 72);
-    g.closePath();
-    g.fill();
-    g.stroke();
-    g.strokeStyle = lit ? "#d98f3a88" : "#8d7c6a66";
-    g.lineWidth = 3;
-    for (const d of [-62, 62]) g.beginPath(), g.moveTo(117 + d * 0.5, 74), g.quadraticCurveTo(117 + d * 1.5, 164, 117 + d * 0.5, 254), g.stroke();
-    g.fillStyle = "#a8713d";
-    g.strokeStyle = "#4a3a30";
-    g.lineWidth = 6;
-    for (const [x, y, w] of [[48, 50, 138], [54, 250, 126]]) g.beginPath(), g.roundRect(x, y, w, 26, 10), g.fill(), g.stroke();
-  });
 const ring = () =>
   drawn(256, 256, (g) => {
     g.lineCap = "round";
@@ -892,27 +865,48 @@ async function level() {
   }
 
   // ---------------------------------------------------------------- crystals and lanterns: touched, they get fireflies out of her palms
-  interface Lamp { x: number; y: number; cy: number; n: number; dull: Sprite; lit: Sprite; stars: [Sprite, Sprite][]; glow: Sprite; hover: number; share: number; on: boolean; rope?: Sprite }
-  const SPOT: Record<number, [number, number][]> = { 1: [[0, 0]], 2: [[0, 30], [0, -30]], 3: [[0, 36], [-27, -16], [27, -16]], 4: [[-27, 27], [27, 27], [-27, -27], [27, -27]], 5: [[-31, 34], [31, 34], [0, 0], [-31, -34], [31, -34]] };
+  interface Lamp { x: number; y: number; cy: number; n: number; dull: Sprite; lit: Sprite; stars: [Sprite, Sprite][]; glow: Sprite; hover: number; share: number; on: boolean; reach: [number, number]; parts: { lit: Sprite; at: Point; k: number }[] }
   const shiny = star(true);
   const pale = star(false);
   const wings = has("air/firefly-1") ? await s.tex("./assets/forest/air/firefly-1.webp") : wing();
-  const lamp = async (x: number, y: number, n: number, kind: "crystal" | "lantern", h: number, id: number): Promise<Lamp> => {
-    const hang = kind === "lantern";
+  const gem = async (x: number, y: number, n: number, h: number, id: number): Promise<Lamp> => {
     const m = (points as unknown as Record<string, { size: number[]; letter: number[]; base: number }>)[`crystal-${id}`];
-    const w = hang ? h * 0.78 : (h * m.size[0]) / m.size[1];
-    const [dark, warm] = hang ? [lantern(false), lantern(true)] : await Promise.all(["", "-lit"].map((l) => s.tex(`./assets/forest/crystal-${id}${l}.webp`)));
-    const make = (lit: boolean) => new Sprite(s, lit ? warm : dark, x, y, w, h, lit ? 220.2 : 220, hang ? 0.5 : 1 - m.base / m.size[1]);
+    const w = (h * m.size[0]) / m.size[1];
+    const [dark, warm] = await Promise.all(["", "-lit"].map((l) => s.tex(`./assets/forest/crystal-${id}${l}.webp`)));
+    const make = (lit: boolean) => new Sprite(s, lit ? warm : dark, x, y, w, h, lit ? 220.2 : 220, 1 - m.base / m.size[1]);
     // the signs stand on the clean facet, one over another
-    const fx = hang ? 0 : ((m.letter[0] - m.size[0] / 2) / m.size[0]) * w;
-    const c: Lamp = { x, y, cy: hang ? y - h * 0.06 : y + ((m.base - m.letter[1]) / m.size[1]) * h, n, dull: make(false), lit: make(true), stars: [], glow: s.light(x, hang ? y : y + h * 0.4, hang ? 620 : 560, 219, hang ? 0xffc95a : 0xffe0a0), hover: 0, share: 0, on: false };
+    const fx = ((m.letter[0] - m.size[0] / 2) / m.size[0]) * w;
+    const c: Lamp = { x, y, cy: y + ((m.base - m.letter[1]) / m.size[1]) * h, n, dull: make(false), lit: make(true), stars: [], glow: s.light(x, y + h * 0.4, 560, 219, 0xffe0a0), hover: 0, share: 0, on: false, reach: [125, 190], parts: [] };
     c.lit.alpha = c.glow.alpha = 0;
-    const k = h / 300;
-    const big = hang ? (n > 3 ? 46 : 54) * k : [0, 54, 48, 46][n];
-    const spots = hang ? SPOT[n].map(([a, b]) => [a * k, b * k]) : Array.from({ length: n }, (_, j) => [fx, ((n - 1) / 2 - j) * (big + 4)]);
-    c.stars = spots.map(([a, b]) => [pale, shiny].map((q, i) => new Sprite(s, q, x + a, c.cy + b, big, big, 221 + i * 0.1)) as [Sprite, Sprite]);
+    const big = [0, 54, 48, 46][n];
+    c.stars = Array.from({ length: n }, (_, j) => [pale, shiny].map((q, i) => new Sprite(s, q, x + fx, c.cy + ((n - 1) / 2 - j) * (big + 4), big, big, 221 + i * 0.1)) as [Sprite, Sprite]);
     c.stars.forEach(([, b]) => (b.alpha = 0));
-    if (hang) c.rope = new Sprite(s, drawn(8, 8, (g) => ((g.fillStyle = "#6b4a3a"), g.fillRect(0, 0, 8, 8))), x, y + h * 0.48, 6, 900, 219.5, 0);
+    return c;
+  };
+  /** One, two or three painted lanterns on one rope: they are the number themselves, every one is lit by a firefly of its own. */
+  const lamp = async (x: number, y: number, n: number): Promise<Lamp> => {
+    const m = (points as unknown as Record<string, { size: number[]; tie: number[]; lights: number[][] }>)[`lamps-${n}`];
+    const K = 0.5;
+    const [W, H] = m.size;
+    const [dark, warm] = await Promise.all(["", "-lit"].map((l) => s.tex(`./assets/forest/lamps-${n}${l}.webp`)));
+    const mid = x + (W / 2 - m.tie[0]) * K;
+    const make = (map: Texture, order: number) => new Sprite(s, map, mid, y, W * K, H * K, order, 1 - m.tie[1] / H);
+    // the painted rope goes on up into the crowns
+    const one = (await s.tex("./assets/forest/lamps-1.webp")).image as HTMLImageElement;
+    const rope = new Sprite(s, drawn(40, 1000, (g) => {
+      for (let i = 0; i < 5; i++) g.save(), g.translate(0, i % 2 ? (i + 1) * 200 : i * 200), g.scale(1, i % 2 ? -1 : 1), g.drawImage(one, 181, 80, 40, 201, 0, 0, 40, 201), g.restore();
+    }), x, y - 6, 40 * K, 1000, 219.5, 0);
+    const edge = [0, ...m.lights.slice(1).map((l, i) => (l[0] + m.lights[i][0]) / 2 + (n === 2 ? -43 : i ? 4 : -14)), W];
+    const parts = m.lights.map(([a, b], j) => {
+      // of the lit picture only this lantern
+      const cut = drawn(W, H, (g) => g.drawImage(warm.image as HTMLImageElement, edge[j], 0, edge[j + 1] - edge[j], H, edge[j], 0, edge[j + 1] - edge[j], H));
+      const q = { lit: make(cut, 220.2), at: { x: mid + (a - W / 2) * K, y: y - (b - m.tie[1]) * K }, k: 0 };
+      q.lit.alpha = 0;
+      return q;
+    });
+    const cy = parts.reduce((t, q) => t + q.at.y, 0) / n;
+    const c: Lamp = { x: mid, y, cy, n, dull: make(dark, 220), lit: rope, stars: [], glow: s.light(mid, cy, 420 + n * 130, 219, 0xffc95a), hover: 0, share: 0, on: false, reach: [(W * K) / 2 + 24, 230], parts };
+    c.glow.alpha = 0;
     return c;
   };
   async function kindle(list: Lamp[], ids: string[]) {
@@ -921,19 +915,23 @@ async function level() {
     let slips = 0;
     let next = 0;
     let quiet = 0;
+    let home = false;
     let ptr: Point = { x: 0, y: -9999 };
-    const near = (p: Point, c: Lamp) => Math.abs(p.x - c.x) < 125 && Math.abs(p.y - c.cy) < 190;
+    const near = (p: Point, c: Lamp) => Math.abs(p.x - c.x) < c.reach[0] && Math.abs(p.y - c.cy) < c.reach[1];
     s.on((t, dt) => {
       quiet += dt;
       list.forEach((c, i) => {
         c.hover = lerp(c.hover, !c.on && near(ptr, c) ? 1 : 0, Math.min(1, dt * 9));
         const call = order[next] === c ? clamp((quiet - [0.5, 1.5, 3, 5, 6][skill.fly]) / 2, 0, 1) : 0;
         c.glow.alpha = Math.max(c.share * (0.62 + 0.08 * Math.sin(t * 2 + i)), call * (0.34 + 0.2 * Math.sin(t * 4)), c.hover * 0.3);
-        c.lit.alpha = c.share;
-        const z = 1 + c.hover * 0.05 + call * 0.03 * Math.sin(t * 4);
-        for (const q of [c.dull, c.lit]) q.place(z, z);
+        if (!c.parts.length) c.lit.alpha = c.share;
+        const z = 1 + c.hover * (c.parts.length ? 0.025 : 0.05) + call * 0.03 * Math.sin(t * 4);
+        const sway = c.parts.length ? 0.011 * Math.sin(t * 0.9 + c.x) + call * 0.014 * Math.sin(t * 3) : 0;
+        for (const q of c.parts) (q.lit.alpha = q.k * (0.93 + 0.07 * Math.sin(t * 2.3 + q.at.x))), q.lit.place(z, z, sway);
+        for (const q of c.parts.length ? [c.dull] : [c.dull, c.lit]) q.place(z, z, sway);
       });
-      return next >= order.length && quiet > 3;
+      // the painted lanterns go on swaying and glimmering for good
+      return home && !list[0].parts.length;
     });
     // they sleep in the grass beside her, one for every light that will be needed: seen from the beginning, breathing softly
     const sleepers = Array.from({ length: list.reduce((m, c) => m + c.n, 0) }, (_, i) => {
@@ -976,7 +974,8 @@ async function level() {
         halo.place();
       });
       const [x0, y0] = [bug.x, bug.y];
-      const rest = { x: c.x + (j - (c.n - 1) / 2) * 44, y: c.rope ? c.y - 150 : c.y + 26 };
+      const own = c.parts[j];
+      const rest = own ? own.at : { x: c.x + (j - (c.n - 1) / 2) * 44, y: c.y + 26 };
       const up = 190 + j * 46;
       await s.tween(1.05, (k) => {
         const e = k * k * (3 - 2 * k);
@@ -988,8 +987,18 @@ async function level() {
       // it settles under the thing, and one more star is lit: a light for every star
       sfx.note(j + 1);
       s.burst(rest.x, rest.y, 8, 160);
-      const [dim, gold] = c.stars[j];
       const from = c.share;
+      // a lantern takes the firefly in and shines with it
+      if (own) {
+        await s.tween(0.6, (k) => {
+          own.k = k;
+          c.share = lerp(from, (j + 1) / c.n, k);
+          bug.alpha = 1 - k;
+          halo.alpha = 0.9 - 0.4 * k;
+        });
+        return;
+      }
+      const [dim, gold] = c.stars[j];
       void s.tween(0.5, (k) => {
         c.share = lerp(from, (j + 1) / c.n, k);
         gold.alpha = k;
@@ -1021,7 +1030,7 @@ async function level() {
           quiet = 9;
           sfx.wrong();
           void s.tween(0.35, (k) => {
-            for (const q of [c.dull, c.lit]) (q.x = c.x + Math.sin(k * 19) * 11 * (1 - k)), q.place();
+            for (const q of c.parts.length ? [c.dull] : [c.dull, c.lit]) (q.x = c.x + Math.sin(k * 19) * 11 * (1 - k)), q.place();
           });
           return true;
         }
@@ -1030,7 +1039,7 @@ async function level() {
         aya.halt();
         aya.side = c.x > aya.x ? 1 : -1;
         void aya.act("give");
-        flights.push(...c.stars.map((_, j) => s.wait(0.18 + j * 0.24).then(() => fly(c, j))));
+        flights.push(...Array.from({ length: c.n }, (_, j) => s.wait(0.18 + j * 0.24).then(() => fly(c, j))));
         if (++next < order.length) ask();
         else ok();
         return true;
@@ -1041,6 +1050,8 @@ async function level() {
     tell = "";
     learn("fly", (s.t - began) / list.length, slips);
     await Promise.all(flights);
+    await s.wait(0.6);
+    home = true;
   }
 
   // ================================================================ everything stands in its place before the curtain opens
@@ -1053,8 +1064,8 @@ async function level() {
   Object.assign(brook, { far: 11540, H1: 400, land: { x: 11670, y: 400 }, stops: [{ x: 10850, y: 680 }, { x: 11100, y: 540 }, { x: 11350, y: 540 }] });
   const ways = TWO || MORE ? [] : [await way(three, ["1", "2", "3"]), await way(cats, ["К", "О", "Т"]), await way(brook, ["↓", "↓", "→"])];
   const words = await Promise.all(PLANS.map((p, i) => way(p, [...WORDS[i][1]])));
-  const gems = TWO || MORE ? [] : await Promise.all([[5960, 2, 380, 2], [6430, 1, 310, 1], [6900, 3, 400, 5]].map(([x, n, h, id]) => lamp(x, 384, n, "crystal", h, id)));
-  const lamps = TWO || MORE ? [] : await Promise.all([[14760, 1040, 3], [15090, 1170, 1], [15420, 1040, 2]].map(([x, y, n]) => lamp(x, y, n, "lantern", 250, 40)));
+  const gems = TWO || MORE ? [] : await Promise.all([[5960, 2, 380, 2], [6430, 1, 310, 1], [6900, 3, 400, 5]].map(([x, n, h, id]) => gem(x, 384, n, h, id)));
+  const lamps = TWO || MORE ? [] : await Promise.all([[14700, 1385, 3], [15070, 1400, 1], [15400, 1390, 2]].map(([x, y, n]) => lamp(x, y, n)));
   const prizes = await Promise.all(TWO ? WORDS.map(([, , id]) => s.tex(`./assets/img/${id}.webp`)) : []);
   // stones in the wide brook that the bridge will lie on
   const hills = [{ x: 13080, y: 640 }, { x: 13470, y: 470 }];
@@ -1307,7 +1318,7 @@ async function level() {
   stage(15000, 350);
   void setTheme("evening");
   void s.tween(3, (k) => (s.dusk = k * 0.32));
-  await kindle(lamps, ["fly", "fly2", "fly3"]);
+  await kindle(lamps, ["lamp1", "lamp2", "lamp3"]);
   sfx.lullaby();
   // the little ones come to the light one by one, and it is they who dance
   led = false;
