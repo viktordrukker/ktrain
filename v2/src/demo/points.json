@@ -986,6 +986,73 @@
   "grows": "top",
   "note": "grip: middle of the knob of moss, to hold on to; tops: where it hangs"
  },
+ "lamps-1": {
+  "size": [
+   404,
+   853
+  ],
+  "tie": [
+   201,
+   32
+  ],
+  "lights": [
+   [
+    201,
+    562
+   ]
+  ],
+  "grows": "top",
+  "other": "lamps-1-lit",
+  "note": "tie: the knot by which it hangs; lights: middle of each lantern, from the left to the right; other: the lanterns are lit, same size and place"
+ },
+ "lamps-2": {
+  "size": [
+   671,
+   819
+  ],
+  "tie": [
+   285,
+   30
+  ],
+  "lights": [
+   [
+    118,
+    456
+   ],
+   [
+    462,
+    598
+   ]
+  ],
+  "grows": "top",
+  "note": "tie: the knot by which it hangs; lights: middle of each lantern, from the left to the right; other: the lanterns are lit, same size and place"
+ },
+ "lamps-3": {
+  "size": [
+   875,
+   900
+  ],
+  "tie": [
+   430,
+   28
+  ],
+  "lights": [
+   [
+    132,
+    468
+   ],
+   [
+    439,
+    657
+   ],
+   [
+    730,
+    407
+   ]
+  ],
+  "grows": "top",
+  "note": "tie: the knot by which it hangs; lights: middle of each lantern, from the left to the right; other: the lanterns are lit, same size and place"
+ },
  "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
  "crane": {
   "size": [

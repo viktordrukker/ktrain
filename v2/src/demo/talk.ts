@@ -78,6 +78,8 @@ const faces = new Map((["calm", "smile", "blink", "cheer", "hint", "wave-1", "wa
   const i = new Image();
   i.src = `./assets/forest/sister/face-${m}.webp`;
   i.alt = "";
+  i.decoding = "sync";
+  void i.decode().catch(() => {});
   i.draggable = false;
   sis.append(i);
   return [m, i] as const;

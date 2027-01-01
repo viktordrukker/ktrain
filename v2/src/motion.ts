@@ -74,6 +74,8 @@ export class Poser {
     if (!names.includes(this.b)) return this.show(a, 0.08);
     if (this.k < 1 && !names.includes(this.a)) return;
     this.sec = 0;
+    // two paintings without a way between them change in the middle of their time, so that each is seen as long as the others
+    if (a !== b && !this.motion?.get(a, b)) return phase - i < 0.5 ? this.put(a, a, 1) : this.put(b, b, 1);
     this.put(a, b, phase - i);
   }
   step(dt: number) {

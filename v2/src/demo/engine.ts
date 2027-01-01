@@ -358,7 +358,11 @@ const run = (d: string, i: number) => `./assets/run/sky/${d}-0${i}.webp`;
 const TALL = 285;
 const G = 1500;
 
-const [UP, DOWN] = ["up", "down"].map((d) => [1, 2, 3, 4, 5, 6, 7, 8].map((i) => run(d, i)));
+/** slow careful steps, for a log over the water */
+const UP = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => run("up", i));
+/** the run: she lands, sinks, pushes off from her toes and flies, twice; the flight is in the paintings. One painting is 30 units of the way, so the foot stays where it stands */
+const GO = [1, 2, 3, 4, 5, 6, 7, 8].map((i) => `./assets/climb/sky/go-${i}.webp`);
+const STRIDE = 242;
 const HOLD = ["grab-1", "hang-1", "hang-2"].map((n) => `./assets/climb/sky/${n}.webp`);
 const [REACH, SWING, HANG] = HOLD;
 /** seen from behind: hand over hand, one round is two holds; the hands stay where they are and the body goes up past them */
@@ -396,7 +400,7 @@ export class Aya {
     s.on((t, dt) => this.step(t, dt));
   }
   static async load(s: Stage) {
-    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...DOWN, ...HOLD, ...CLIMB]);
+    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...GO, ...HOLD, ...CLIMB]);
     await fig.flow(THREE, "aya");
     return new Aya(s, fig);
   }
@@ -441,7 +445,9 @@ export class Aya {
     this.side = x > from ? 1 : -1;
     this.ride = null;
     this.busy = true;
-    const stride = TALL * 1.2;
+    const stride = beam ? TALL * 1.2 : STRIDE;
+    // she starts with the push
+    const first = beam ? 0 : 2;
     let went = 0;
     let v = 90;
     let last = -1;
@@ -462,16 +468,15 @@ export class Aya {
         this.x = from + this.side * went;
         // on a narrow thing she goes slowly and sways
         const y = beam ? beam.y() : this.ground(this.x);
-        const slope = beam ? 0 : (this.ground(this.x + this.side * 18) - y) / 18;
-        const phase = ((went / stride) * 8) % 8;
+        const phase = ((went / stride) * 8 + first) % 8;
         const i = Math.floor(phase);
-        this.fig.round(slope < -0.12 ? DOWN : UP, phase);
+        this.fig.round(beam ? UP : GO, phase);
         if (i !== last) {
-          if (i % 4 === 1) sfx.step();
+          if (i % 4 === (beam ? 1 : 0)) sfx.step();
           last = i;
         }
-        this.y = y + rise(phase);
-        this.lean = -this.side * 0.05 * (v / speed) + (beam ? beam.sway * Math.sin(went / 21) : 0);
+        this.y = y + (beam ? rise(phase) : 0);
+        this.lean = (beam ? beam.sway * Math.sin(went / 21) : 0);
         this.squash = 1;
         if (went < way) return;
         this.y = y;
@@ -495,7 +500,7 @@ export class Aya {
    * and stops softly at its very edge; pushed on, she says why (wall).
    */
   roam(input: () => number, limits: () => [number, number], wall: () => void) {
-    const stride = TALL * 1.2;
+    const stride = STRIDE;
     let went = 0;
     let v = 0;
     let last = -1;
@@ -517,19 +522,18 @@ export class Aya {
       push = ask > 0.3 && to - x < 30 ? push + dt : 0;
       if (push > 0.25 && quiet <= 0) (quiet = 7), wall();
       if (Math.abs(v) > 38) {
+        if (!this.going) went = STRIDE / 4; // she starts with the push
         this.busy = this.going = true;
         this.side = Math.sign(v);
         went += moved;
-        const slope = (this.ground(x + this.side * 18) - this.y) / 18;
         const phase = ((went / stride) * 8) % 8;
         const i = Math.floor(phase);
-        this.fig.round(slope < -0.12 ? DOWN : UP, phase);
+        this.fig.round(GO, phase);
         if (i !== last) {
-          if (i % 4 === 1) sfx.step();
+          if (i % 4 === 0) sfx.step();
           last = i;
         }
-        this.y += rise(phase);
-        this.lean = -this.side * 0.05 * Math.min(1, Math.abs(v) / 440);
+        this.lean = 0;
         this.squash = 1;
       } else if (this.going) {
         this.busy = this.going = false;
