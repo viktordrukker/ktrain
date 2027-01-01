@@ -22,8 +22,8 @@ def thing(id, text, w, h, seeds=(1, 2), ref="moss", **k): return job(id, text + 
 SAME = " Everything else stays exactly as it is: the same place, size, outline, details and pencil lines, and the flat plain lilac background, without any glow on the background."
 def edit(id, src, text, w, h, seeds=(1,)): return [dict(id=f"{id}-{s}", prompt="Edit this painting. " + text + SAME, w=w, h=h, seed=s, ref=[f"{R}/{src}.png"]) for s in seeds]
 PICK = json.load(open(f"{W}/things-pick.json")) if os.path.exists(f"{W}/things-pick.json") else {}   # chosen paintings that get a second state
-ORDER = ("lamps lamps-hang lamps-lit bells bells-2 planks3 posts t4-rope hide hide-front hide-open log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a4-lilies a5-turtles a5-turtles-awake holds cliff seats blooms blooms-bud a2-logs a3-stones "
-         "splash a0-7-burrow a0-7-burrow-back play  t7-earth t8-rail t8-a flowers").split()   # crystals and boughs are painted in the branch v2-art, butterflies, fireflies and leaves in v2-art-birds
+ORDER = ("lamps lamps-hang lamps-lit bells bells-2 planks3 posts t4-rope hide hide-front hide-open ladders climb-tree rock-wall a4-lilies blooms blooms-lit bank-deep log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a5-turtles a5-turtles-awake holds cliff seats a2-logs a3-stones "
+         "splash a0-7-burrow a0-7-burrow-back play   t8-rail t8-a flowers").split()   # crystals and boughs are painted in the branch v2-art, butterflies, fireflies and leaves in v2-art-birds
 def put(name, jobs):
     if name in ORDER: json.dump(jobs, open(os.path.join(W, "things-jobs", f"{ORDER.index(name):02d}-{name}.json"), "w"), indent=1, ensure_ascii=False); print(name, len(jobs))
 
@@ -174,7 +174,7 @@ def hung(id, text, w, h): return job(id, text + SEAT + SIDE + E2, w, h)
 put("seats", v(hung("seat-1", "One single swing with a wide thick smooth wooden board as a seat, straight, with rounded corners.", 832, 1024), hung("seat-2", "One single swing with a seat made of a thick half log, the flat side up, brown bark on its rounded front with one big place where the bark is off.", 832, 1024),
   hung("seat-3", "One single swing with a seat carved of wood like a shallow smile, both ends curved up a little, a row of tiny white flowers winding up the left liana.", 832, 1024), hung("seat-4", "One single swing with a round seat, a thick slice of a tree trunk like a drum, its bark rim with one big place where the bark is off, large leaves at the knots.", 768, 1024)))
 CUSH = " It stands on one short thick green stem with big leaves on the ground. Seen from the side and slightly from above; its middle is one broad soft level cushion, good to stand on." + PLACE.format("plain soft pale petal")
-put("blooms", v(thing("bloom-1", "One single giant low forest flower with many short wide overlapping pale rose petals like a round cushion." + CUSH, 960, 832), thing("bloom-2", "One single giant bell flower turned upwards like a wide bowl, soft blue petals with rolled rims, a pale yellow cushion in it." + CUSH, 896, 960),
+put("blooms", v(thing("bloom-1", "One single giant low forest flower with many short wide overlapping pale rose petals like a round cushion." + CUSH, 960, 832), thing("bloom-2", "One single giant bell flower turned upwards like a wide bowl, clear rose pink petals with rolled rims, a pale yellow cushion in it." + CUSH, 896, 960),
   thing("bloom-3", "One single giant daisy with long rounded white petals hanging down a little all around a broad honey-yellow cushion." + CUSH, 1024, 768), thing("bloom-4", "One single giant tulip, wide open, three big coral petals in front like a high cup, a pale cushion on top." + CUSH, 832, 1024),
   thing("bloom-5", "One single giant water-lily-like flower with two rows of broad pointed cream petals with peach tips, very wide and low." + CUSH, 1088, 704), thing("bloom-6", "One single giant globe flower like a ball of round butter-yellow petals, flattened on top, on a slim high stem with two long leaves." + CUSH, 768, 1088)))
 WET = " Clear pale aqua and white water in soft watercolour with thin broken blue-grey lines, calm and friendly, small." 
@@ -269,13 +269,40 @@ put("hide-front", v(*[job(f"hide-{n}-front", f"Image 2 shows a plant. Paint only
 for p_ in ("hide-front",):
     q_ = os.path.join(W, "things-jobs", f"{ORDER.index(p_):02d}-{p_}.json"); js = json.load(open(q_)); [j["ref"].append(f"{R}/{PICK.get(j['id'][:6] + '-back', j['id'][:6] + '-back-1')}.png") for j in js]; json.dump(js, open(q_, "w"), indent=1)
 
+# ---- orders-3.md, part G: things of the second level
+def ladder_sketch(n, W_, H_):
+    def f(d):
+        top, bot = 110, H_ - 130; p = (bot - top) / n; h = p * .74; lean = lambda y: (H_ / 2 - y) * .1; L, R_ = W_ / 2 - 175, W_ / 2 + 175
+        for x in (L, R_): d.line([(x + lean(40), 40), (x + lean(H_ - 50), H_ - 50)], fill=(122, 92, 68), width=42)
+        for i in range(n):
+            y = top + i * p; c = W_ / 2 + lean(y + h / 2); d.rounded_rectangle((c - 232, y, c + 232, y + h), 22, fill=(232, 214, 180), outline=(122, 92, 68), width=4); d.rectangle((c - 214, y + 6, c + 214, y + 20), fill=(244, 232, 204)); [d.rectangle((c + o - 12, y - 6, c + o + 12, y + h + 6), fill=(150, 108, 68)) for o in (-186, 186)]
+    return f
+NUM = {4: "four", 5: "five"}
+for n_, w_, h_ in ((4, 704, 1152), (5, 704, 1344)): draw(f"ladder-{n_}", (w_, h_), ladder_sketch(n_, w_, h_))
+put("ladders", v(*[job(f"ladder-{n}", SKETCH + f"One flat squat rustic ladder of two thick parallel round branches with bark as side poles, leaning a little to the right, without any back legs, and exactly {NUM[n]} high, broad, flat, level wooden planks as steps; the front of every plank is one big smooth clean area of muted pale cream wood without lines, cracks or spots, its thin top edge a little lighter. Brown rope is tied around each plank and pole. {x}" + SIDE + CUT, w, h, (1, 2), f"moss ladder-{n}")
+  for n, w, h, x in ((4, 704, 1152, "A little moss on the left pole, clover and short grasses at the foot."), (5, 704, 1344, "One small ivy with few leaves winds up the left pole, two tiny yellow flowers and a fern at the foot."))]))
+BARK = (122, 94, 66)
+def tree(d):
+    d.polygon([(330, 1310), (380, 1180), (392, 700), (400, 200), (500, 200), (512, 700), (530, 1180), (590, 1310)], fill=BARK)
+    for x0, y, x1 in ((480, 1040, 830), (420, 850, 70), (480, 660, 820), (420, 480, 90), (470, 310, 770)):
+        d.line([(x0, y + 46), ((x0 + x1) / 2, y + 30), (x1, y + 26)], fill=BARK, width=52, joint="curve"); s_ = 1 if x1 > x0 else -1; d.ellipse((x1 - 70, y - 34, x1 + 50 , y + 22), fill=LEAF); d.rectangle((min(x0, x1) + 46, y, max(x0, x1) - 60, y + 12), fill=(140, 164, 84))
+    for x, y, r in ((450, 130, 110), (330, 160, 80), (570, 160, 84), (450, 70, 62)): d.ellipse((x - r * 1.2, y - r, x + r * 1.2, y + r), fill=(128, 160, 86))
+draw("climb-tree", (896, 1344), tree)
+put("climb-tree", job("climb-tree", SKETCH + "One single friendly old climbing tree: a thick straight trunk with soft brown bark and a broad rooted foot, a small round leafy crown at the very top, and exactly five thick, strong, level side branches like steps, by turns at the right and at the left; the upper side of each branch is flat with a soft carpet of moss, good to stand on, a small tuft of leaves at its end. No hollow, no holes in the bark, no dark places." + SIDE + CUT, 896, 1344, (1, 2), "moss climb-tree"))
+GREY = (168, 164, 156)
+def cliff5(d):
+    d.polygon([(190, 1300), (210, 900), (200, 500), (240, 130), (660, 120), (700, 480), (690, 900), (720, 1300)], fill=GREY); d.rounded_rectangle((225, 96, 675, 150), 24, fill=LEAF)
+    for x0, x1, y in ((90, 440, 1110), (470, 820, 930), (80, 430, 740), (470, 810, 540), (100, 430, 340)): d.rounded_rectangle((x0, y, x1, y + 84), 34, fill=(190, 184, 172)); d.rounded_rectangle((x0 + 4, y - 8, x1 - 4, y + 22), 14, fill=LEAF)
+draw("rock-wall", (896, 1344), cliff5)
+put("rock-wall", job("rock-wall", SKETCH + "One friendly rock like a broad stone pillar, built of big smooth rounded blocks of warm grey-beige stone with soft watercolour spots, its top level with soft moss, and exactly five broad flat stone ledges like steps, by turns at the left and at the right; each ledge is a thick rounded slab that stands out from the rock, its upper side level and covered with moss, good to stand on. A few tiny ferns and flowers in the joints. No holes, no caves, no dark places, no face." + SIDE + CUT, 896, 1344, (3, 4), "moss rock-wall"))
+put("bank-deep", job("bank-deep", "The inside of a high earth bank, cut open, as in image 1, filling the whole picture from edge to edge: warm brown earth in soft watercolour washes, some winding old tree roots with thin root hairs, rounded grey stones of different size, small pebbles. In the upper part lively and lighter like image 1, downwards calmer and darker, the lowest quarter only quiet very dark warm brown earth. No grass, no sky, no moss, no straight lines, no layers, no holes, no caves, no bones, no animals, no text.", 1536, 768, (1, 2), "earth", tile="x", steps=5))
 SIZE = lambda i: Image.open(f"{R}/{i}.png").size
 second = lambda n, t: [j for k, i in PICK.items() if k.startswith(n) for j in edit(k + ("-awake" if n == "turtle" else "-lit"), i, t, *SIZE(i))]
 put("a5-turtles-awake", second("turtle", AW)); put("a7-stars-lit", second("star", LITSTAR)); put("t2-crystals-lit", second("crystal", GLOW))
 put("lanterns-lit", second("lantern", "The paper lantern is now lit: soft warm golden light shines through the paper from inside, brightest in the large smooth middle, which stays clean and empty. Still watercolour, no rays, no sparks."))
 put("t8-flower-lit", second("big-flower", "The blossom now glows softly from inside like a paper lantern in warm golden light, brightest in the broad middle, which stays clean and empty; a little golden light falls on the petals and the stem. Still watercolour, no rays, no sparks."))
 put("a0-7-burrow-back", [j for k, i in PICK.items() if k == "burrow-1" for j in edit("burrow-1-back", i, "Behind the opening between the roots one now sees the cosy inside of a small earth burrow: soft warm light honey brown earth walls with a few fine roots and two small round stones, lit by gentle daylight, no darkness at all. It fills the opening completely.", *SIZE(i), (1, 2))])
-put("blooms-bud", [j for k, i in PICK.items() if k.startswith("bloom") for j in edit(k + "-bud", i, "The flower is closed: all its petals are folded together upwards into one big plump round bud of the same colours, with a green base, on the same stem. The stem and the leaves do not change.", *SIZE(i), (1, 2))])
+put("blooms-lit", [j for k, i in PICK.items() if k.startswith("bloom") for j in edit(k + "-bud", i, "The flower is closed: all its petals are folded together upwards into one big plump round bud of the same colours, with a green base, on the same stem. The stem and the leaves do not change.", *SIZE(i), (1, 2))])
 put("lamps-lit", second("lamps", "All the paper lanterns are now lit: soft warm golden light shines through the paper of each lantern from inside, brightest in its middle, the painted pattern still faintly visible. The ropes, rings and tassels do not change. Still watercolour, no rays, no sparks."))
 put("bells-2", [j for k, i in PICK.items() if k.startswith("bells") for st, t in (("lit", "Every bell flower now glows softly from inside like a little lamp: warm golden yellow light fills the opening of each bell and shines through the petals, brightest at the lower rim. The petals keep their rose colour at the top. Still watercolour, no rays, no sparks."),
   ("half", "Every bell flower is now only half open: its petals are still close together, a narrow slender bell with a small opening at its lower end, half as wide as before, at the same place on the same stem."), ("shut", "Every bell flower is now closed and asleep: each one is a plump drop-shaped closed bud of the same rose colour, hanging down at the same place on the same stem, all petals folded together to a soft tip, no opening."))
