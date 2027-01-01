@@ -1,0 +1,38 @@
+{
+ "stone-1": {
+  "size": [
+   586,
+   837
+  ],
+  "foot": [
+   292,
+   54
+  ],
+  "letter": [
+   300,
+   402
+  ],
+  "letterRadius": 120,
+  "letterTilt": 0,
+  "base": 792,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the water"
+ },
+ "stone-3": {
+  "size": [
+   683,
+   694
+  ],
+  "foot": [
+   341,
+   89
+  ],
+  "letter": [
+   341,
+   357
+  ],
+  "letterRadius": 140,
+  "letterTilt": 0,
+  "base": 667,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the water"
+ }
+}

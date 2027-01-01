@@ -2,7 +2,7 @@
 Same wall, same style words as forest.py; the finished forest pictures are the style reference. Paint with thingsgen.py, cut with thingsfinal.py."""
 import json, os, sys
 from PIL import Image
-W, F = sys.argv[1:3]; G = os.path.abspath(os.path.join(W, "things-guides")); R = os.path.abspath(os.path.join(W, "things-raw")); os.makedirs(G, exist_ok=True); os.makedirs(R, exist_ok=True)
+W, F = sys.argv[1:3]; G = os.path.abspath(os.path.join(W, "things-guides")); R = os.path.abspath(os.path.join(W, "things-raw")); os.makedirs(G, exist_ok=True); os.makedirs(R, exist_ok=True); os.makedirs(os.path.join(W, "things-jobs"), exist_ok=True)
 WALL = (200, 168, 240); HEXW = "#C8A8F0"
 def sheet(name, size, *parts):
     c = Image.new("RGB", size, WALL)
@@ -20,13 +20,13 @@ def job(id, text, w, h, seeds=(1, 2), ref="moss", **k): return [dict(id=f"{id}-{
 def thing(id, text, w, h, seeds=(1, 2), ref="moss", **k): return job(id, text + SIDE + CUT, w, h, seeds, ref, **k)
 SAME = " Everything else stays exactly as it is: the same place, size, outline, details and pencil lines, and the flat plain lilac background, without any glow on the background."
 def edit(id, src, text, w, h, seeds=(1,)): return [dict(id=f"{id}-{s}", prompt="Edit this painting. " + text + SAME, w=w, h=h, seed=s, ref=[f"{R}/{src}.png"]) for s in seeds]
-def put(name, jobs): json.dump(jobs, open(os.path.join(W, name + ".json"), "w"), indent=1, ensure_ascii=False); print(name, len(jobs))
+def put(name, jobs): json.dump(jobs, open(os.path.join(W, "things-jobs", name + ".json"), "w"), indent=1, ensure_ascii=False); print(name, len(jobs))
 
 STONE = (" The top is a calm, level, broad platform, seen as a narrow ellipse, covered with soft velvety green moss that hangs a little over the edge. The front of the stone is one big smooth clean area of muted pale warm grey without spots, cracks or pattern, towards the sides it turns softly into deep slate and warm brown-grey shade; no frame and no ring around the light area. "
          "A few velvety moss cushions on one shoulder and at the foot, one small fern and some clover leaves at the foot; the lowest part is a little darker, as if wet from a brook. A natural, slightly uneven, rounded outline like a stone polished by water.")
 put("t1-stones", thing("stone-1", "One single tall old mossy boulder, like a high step to jump on, almost twice as high as wide, standing upright, as wide at the top as at the foot." + STONE, 704, 1152, (1, 2)) +
-  thing("stone-2", "One single big old mossy boulder, like a step to jump on, a little higher than wide, as wide at the top as at the foot." + STONE, 832, 1024, (1, 2)) +
-  thing("stone-3", "One single round stout old mossy boulder, like a step to jump on, as high as wide, flat on top." + STONE, 896, 896, (1, 2)))
+  thing("stone-2", "One single big old mossy boulder, like a high step to jump on, clearly higher than wide, standing upright, as wide at the top as at the foot." + STONE, 768, 1152, (3, 4)) +
+  thing("stone-3", "One single big old mossy boulder, like a step to jump on, a little higher than wide, as wide at the top as at the foot." + STONE, 832, 1024, (1, 2)))
 
 CRY = (" Seen from the side. In the middle stands one very large broad crystal whose front face is one big flat smooth clean area of muted pale colour without lines, scratches or reflections, turning into deeper shade at its sides; smaller slender crystals lean gently to both sides of it, with softly blunted tips. The crystals grow out of one low rounded grey stone with soft green moss and two tiny ferns. Not sharp, gentle, calm.")
 put("t2-crystals", thing("crystal-1", "One single group of gentle forest crystals, pale blue-green." + CRY, 896, 896) + thing("crystal-2", "One single group of gentle forest crystals, pale lavender rose, warm greyish pink, clearly different from the background." + CRY, 896, 960) + thing("crystal-3", "One single group of gentle forest crystals, pale honey yellow and cream." + CRY, 960, 896))
@@ -72,3 +72,6 @@ put("t9-a", thing("flower-1-c", "One single forest flower, fully open blossom wi
   [dict(j, prompt=j["prompt"].replace("Friendly and calm, no face. ", "")) for j in thing("firefly-1", "One single small kind firefly, round and soft like a toy, flying to the right, side view: big calm dark eye with a small light in it, a tiny smile, two short feelers, two pairs of pale clear wings raised up, a small brown wing cover, a plump tail end glowing in soft warm yellow. Tiny tucked legs. No teeth.", 768, 768, (1, 2, 3))] +
   thing("leaf-fall-1", "One single fallen maple leaf, slightly curled, muted rust and honey, with a short stem, floating in the air.", 640, 640) + thing("leaf-fall-2", "One single fallen oak leaf with rounded lobes, slightly bent, muted ochre brown, with a short stem, floating in the air.", 640, 640) +
   thing("leaf-fall-3", "One single small birch leaf, slightly curled, clear soft yellow with a little green, with a short stem, floating in the air.", 640, 640))
+
+# ---- second states: they wait until the chosen painting is there
+GLOW = "The crystals now glow softly from inside, lit from below: warm golden light is brightest at the foot of the crystals and fades upwards; the large middle crystal is filled with calm even light and its big front face stays clean and empty; a little golden light falls on the moss and the stone. Still watercolour, no rays, no sparks."
