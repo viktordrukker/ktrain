@@ -402,7 +402,10 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         io.up = (_, e) => {
           const i = touch.get(e.pointerId);
           touch.delete(e.pointerId);
-          if (i !== undefined) on[i] = false;
+          if (i === undefined) return;
+          // a mouse or a pen is alone: what it has pressed stays down long enough to press the other one as well
+          if (e.pointerType === "touch") on[i] = false;
+          else void s.wait(4).then(() => (on[i] = false));
         };
         await new Promise<void>((ok) => s.on((t, dt) => {
           const both = on[0] && on[1];

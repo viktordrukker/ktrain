@@ -401,6 +401,211 @@
   "base": 375,
   "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line that stands on the ground or in the water; the whole upper side can be walked on"
  },
+ "bramble-1": {
+  "size": [
+   752,
+   419
+  ],
+  "base": 406,
+  "grows": "bottom",
+  "note": "base: the line of the ground; soft and not solid, to jump over"
+ },
+ "bramble-2": {
+  "size": [
+   716,
+   538
+  ],
+  "base": 516,
+  "grows": "bottom",
+  "note": "base: the line of the ground; soft and not solid, to jump over"
+ },
+ "bramble-4": {
+  "size": [
+   626,
+   449
+  ],
+  "base": 441,
+  "grows": "bottom",
+  "note": "base: the line of the ground; soft and not solid, to jump over"
+ },
+ "chick": {
+  "size": [
+   518,
+   560
+  ],
+  "foot": [
+   249,
+   539
+  ],
+  "ground": 539,
+  "head": [
+   297,
+   226
+  ],
+  "headRadius": 113,
+  "heads": {
+   "sit": [
+    297,
+    226
+   ],
+   "blink": [
+    297,
+    226
+   ]
+  },
+  "frames": [
+   "sit",
+   "blink"
+  ]
+ },
+ "duck": {
+  "size": [
+   585,
+   560
+  ],
+  "foot": [
+   276,
+   541
+  ],
+  "ground": 541,
+  "head": [
+   378,
+   264
+  ],
+  "headRadius": 71,
+  "heads": {
+   "sit": [
+    378,
+    264
+   ],
+   "blink": [
+    378,
+    264
+   ],
+   "run-1": [
+    386,
+    268
+   ],
+   "run-2": [
+    378,
+    256
+   ],
+   "run-3": [
+    386,
+    268
+   ],
+   "run-4": [
+    378,
+    256
+   ],
+   "swim-1": [
+    378,
+    282
+   ],
+   "swim-2": [
+    386,
+    284
+   ]
+  },
+  "frames": [
+   "sit",
+   "blink",
+   "run-1",
+   "run-2",
+   "run-3",
+   "run-4",
+   "swim-1",
+   "swim-2"
+  ],
+  "water": 500
+ },
+ "goose": {
+  "size": [
+   585,
+   560
+  ],
+  "foot": [
+   279,
+   541
+  ],
+  "ground": 541,
+  "head": [
+   381,
+   231
+  ],
+  "headRadius": 58,
+  "heads": {
+   "sit": [
+    381,
+    231
+   ],
+   "blink": [
+    381,
+    231
+   ],
+   "run-1": [
+    387,
+    235
+   ],
+   "run-2": [
+    367,
+    217
+   ],
+   "run-3": [
+    387,
+    235
+   ],
+   "run-4": [
+    367,
+    217
+   ],
+   "swim-1": [
+    381,
+    250
+   ],
+   "swim-2": [
+    373,
+    244
+   ]
+  },
+  "frames": [
+   "sit",
+   "blink",
+   "run-1",
+   "run-2",
+   "run-3",
+   "run-4",
+   "swim-1",
+   "swim-2"
+  ],
+  "water": 500
+ },
+ "dove": {
+  "size": [
+   554,
+   560
+  ],
+  "foot": [
+   289,
+   518
+  ],
+  "ground": 518,
+  "head": [
+   368,
+   326
+  ],
+  "headRadius": 54,
+  "heads": {
+   "sit": [
+    368,
+    326
+   ]
+  },
+  "frames": [
+   "sit"
+  ]
+ },
+ "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
  "bunny": {
   "size": [
    662,
@@ -432,7 +637,6 @@
    "sit"
   ]
  },
- "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
  "butterfly": {
   "size": [
    640,

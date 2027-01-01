@@ -114,11 +114,11 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
     const beam = new Sprite(s, await F("log-4"), (A + B) / 2 + 25, top - 6, 820, m.size[1] * k, 207, 1 - m.base / m.size[1]);
     beam.place();
     const ridge = top - 6 + (m.base - m.foot[1]) * k;
-    // wild roses: they close the path, and nobody has to touch them
-    for (const [d, h, f, o] of [[470, 190, 1, 203], [600, 250, -1, 202], [745, 205, 1, 205], [880, 262, -1, 203], [995, 182, 1, 206]] as const) {
-      const r = await pic("1f339", x0 + d, H - 12, h, o);
-      r.place(f * 1.25, 1);
-      s.on((t) => r.place(f * 1.25, 1, 0.02 * Math.sin(t * 1.2 + d)));
+    // brambles and wild roses: they close the path, and nobody has to touch them
+    for (const [id, d, h, o] of [["bramble-1", 545, 215, 205], ["bramble-2", 745, 268, 202], ["bramble-4", 945, 232, 206]] as const) {
+      const t0 = await F(id);
+      const r = new Sprite(s, t0, x0 + d, H - 10, h * ratio(t0), h, o, 0.03);
+      s.on((t) => r.place(1, 1, 0.014 * Math.sin(t * 1.2 + d)));
     }
     // the ladder leans against the first stone
     const rail = await F("rail");
@@ -227,7 +227,8 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
     const [boat] = await build(s, { ...plan("turtles", 1, x0, H), stops: [{ x: X[0], y: H - 6 }] }, [" "], []);
     const P = { x: X[0] };
     const isle = await stand("stone-3", X[1] + 230, line, 128, 205);
-    const chick = await pic("1f425", isle.x, line + 124, 100, 296);
+    const baby = await F("chick/sit");
+    const chick = new Sprite(s, baby, isle.x, line + 124, 128 * ratio(baby), 128, 296, 0.04);
     const trunk = await build(s, { ...plan("logs", 1, x0, H), stops: [{ x: X[2] + 345, y: H - 44 }] }, ["Л"], []);
     return { stage: null, edge: x0 - 60, play: async () => {
       w.chick.sp.alpha = 0;

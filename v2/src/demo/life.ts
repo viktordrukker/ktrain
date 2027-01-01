@@ -2,6 +2,7 @@
  * What happens on the way: friends who run after her with a weight of their own, a paper crane that knows where to go,
  * butterflies, flowers that wake up as she passes, somebody peeping out farther on.
  */
+import points from "./points.json";
 import { Aya, Sprite, Stage, clamp, drawn, has, lerp } from "./engine";
 import { windAt } from "../wind";
 import { sfx } from "../audio";
@@ -40,12 +41,17 @@ export class Pal {
     await Promise.all(set.map(async (f) => p.frames.set(f, await s.tex(F(`${id}/${f}`)))));
     const map = p.frames.get("sit") ?? (await s.tex(`./assets/img/${flat}.webp`));
     const im = map.image as HTMLImageElement;
-    p.sp = new Sprite(s, map, x, 0, (h * im.width) / im.height, h, 296, 0);
+    // painted frames have air around the body: the body keeps the height it had, the soles stand on the ground
+    const m = (points as unknown as Record<string, { size: number[]; ground?: number }>)[id];
+    const tall = p.frames.size ? h * 1.28 : h;
+    p.sp = new Sprite(s, map, x, 0, (tall * im.width) / im.height, tall, 296, p.frames.size && m?.ground ? 1 - m.ground / m.size[1] : 0);
+    while (p.frames.has(`run-${p.runs + 1}`)) p.runs++;
     p.looks = p.frames.size ? 1 : looks;
     s.on((t, dt) => p.step(t, dt));
     return p;
   }
   private looks: 1 | -1 = 1;
+  private runs = 0;
   private show(...names: string[]) {
     const m = names.map((n) => this.frames.get(n)).find(Boolean);
     if (m && this.sp.mesh.material.map !== m) this.sp.mesh.material.map = m;
@@ -123,7 +129,7 @@ export class Pal {
     this.idle = going || this.air ? 0 : this.idle + dt;
     if (this.glad > 0 && this.frames.has("joy-1")) this.show(`joy-${(Math.floor(t * 9) % 6) + 1}`, `joy-${(Math.floor(t * 9) % 4) + 1}`, "joy-1");
     else if (this.air) this.show(...(this.vy > 220 ? ["leap", "hop-2"] : this.vy > -260 ? ["fly", "hop-2"] : ["land", "hop-3"]));
-    else if (going) this.show(`run-${(Math.floor(this.gait * 6) % 6) + 1}`, "hop-1");
+    else if (going) this.show(`run-${(Math.floor(this.gait * 6) % Math.max(1, this.runs)) + 1}`, "hop-1");
     else this.show((this.idle * 0.37) % 1 < 0.04 ? "blink" : "sit", "sit");
     Object.assign(this.sp, { x: this.x, y: this.y });
     const breath = going || this.air ? 0 : Math.sin(t * 2.6 + this.h) * 0.012;
