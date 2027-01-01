@@ -1,0 +1,90 @@
+[
+ {
+  "id": "kittenw-1-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/kitten-w-1.png"
+  ],
+  "prompt": "This picture shows a small ginger and white kitten walking calmly to the right, seen from the side. Its head, back, tail and the two orange patches are already finished: keep them exactly as they are, the same place, the same size. Only its four legs are a rough mannequin of simple shapes: paint them as real short soft kitten legs in the same drawing style, exactly where they are in the sketch. The hind paw nearest to us has just stepped far forward under the belly; the front leg on the far side is lifted off the ground with a bent wrist; three paws stand. All four legs are plain creamy white without any orange marks, the two on the far side a little greyer. Exactly four legs and four paws. Fine soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no ground. No text."
+ },
+ {
+  "id": "kittenw-1-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/kitten-w-1.png"
+  ],
+  "prompt": "This picture shows a small ginger and white kitten walking calmly to the right, seen from the side. Its head, back, tail and the two orange patches are already finished: keep them exactly as they are, the same place, the same size. Only its four legs are a rough mannequin of simple shapes: paint them as real short soft kitten legs in the same drawing style, exactly where they are in the sketch. The hind paw nearest to us has just stepped far forward under the belly; the front leg on the far side is lifted off the ground with a bent wrist; three paws stand. All four legs are plain creamy white without any orange marks, the two on the far side a little greyer. Exactly four legs and four paws. Fine soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no ground. No text."
+ },
+ {
+  "id": "kittenw-2-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/kitten-w-2.png"
+  ],
+  "prompt": "This picture shows a small ginger and white kitten walking calmly to the right, seen from the side. Its head, back, tail and the two orange patches are already finished: keep them exactly as they are, the same place, the same size. Only its four legs are a rough mannequin of simple shapes: paint them as real short soft kitten legs in the same drawing style, exactly where they are in the sketch. The hind leg on the far side is lifted off the ground; the front paw on the far side has just stepped far forward; three paws stand. All four legs are plain creamy white without any orange marks, the two on the far side a little greyer. Exactly four legs and four paws. Fine soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no ground. No text."
+ },
+ {
+  "id": "kittenw-2-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/kitten-w-2.png"
+  ],
+  "prompt": "This picture shows a small ginger and white kitten walking calmly to the right, seen from the side. Its head, back, tail and the two orange patches are already finished: keep them exactly as they are, the same place, the same size. Only its four legs are a rough mannequin of simple shapes: paint them as real short soft kitten legs in the same drawing style, exactly where they are in the sketch. The hind leg on the far side is lifted off the ground; the front paw on the far side has just stepped far forward; three paws stand. All four legs are plain creamy white without any orange marks, the two on the far side a little greyer. Exactly four legs and four paws. Fine soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no ground. No text."
+ },
+ {
+  "id": "kittenw-3-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/kitten-w-3.png"
+  ],
+  "prompt": "This picture shows a small ginger and white kitten walking calmly to the right, seen from the side. Its head, back, tail and the two orange patches are already finished: keep them exactly as they are, the same place, the same size. Only its four legs are a rough mannequin of simple shapes: paint them as real short soft kitten legs in the same drawing style, exactly where they are in the sketch. The front leg nearest to us is lifted off the ground with a bent wrist; the hind leg nearest to us is stretched back; three paws stand. All four legs are plain creamy white without any orange marks, the two on the far side a little greyer. Exactly four legs and four paws. Fine soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no ground. No text."
+ },
+ {
+  "id": "kittenw-3-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/kitten-w-3.png"
+  ],
+  "prompt": "This picture shows a small ginger and white kitten walking calmly to the right, seen from the side. Its head, back, tail and the two orange patches are already finished: keep them exactly as they are, the same place, the same size. Only its four legs are a rough mannequin of simple shapes: paint them as real short soft kitten legs in the same drawing style, exactly where they are in the sketch. The front leg nearest to us is lifted off the ground with a bent wrist; the hind leg nearest to us is stretched back; three paws stand. All four legs are plain creamy white without any orange marks, the two on the far side a little greyer. Exactly four legs and four paws. Fine soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no ground. No text."
+ },
+ {
+  "id": "kittenw-4-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/kitten-w-4.png"
+  ],
+  "prompt": "This picture shows a small ginger and white kitten walking calmly to the right, seen from the side. Its head, back, tail and the two orange patches are already finished: keep them exactly as they are, the same place, the same size. Only its four legs are a rough mannequin of simple shapes: paint them as real short soft kitten legs in the same drawing style, exactly where they are in the sketch. The hind leg nearest to us is lifted off the ground and comes forward; the front paw nearest to us has just stepped far forward; three paws stand. All four legs are plain creamy white without any orange marks, the two on the far side a little greyer. Exactly four legs and four paws. Fine soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no ground. No text."
+ },
+ {
+  "id": "kittenw-4-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/kitten-w-4.png"
+  ],
+  "prompt": "This picture shows a small ginger and white kitten walking calmly to the right, seen from the side. Its head, back, tail and the two orange patches are already finished: keep them exactly as they are, the same place, the same size. Only its four legs are a rough mannequin of simple shapes: paint them as real short soft kitten legs in the same drawing style, exactly where they are in the sketch. The hind leg nearest to us is lifted off the ground and comes forward; the front paw nearest to us has just stepped far forward; three paws stand. All four legs are plain creamy white without any orange marks, the two on the far side a little greyer. Exactly four legs and four paws. Fine soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no ground. No text."
+ }
+]
