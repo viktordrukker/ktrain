@@ -5,7 +5,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 W, SRC = sys.argv[1], sys.argv[2]; G = os.path.abspath(os.path.join(W, "forest-guides")); os.makedirs(G, exist_ok=True)
 WALL = (200, 168, 240); HEXW = "#C8A8F0"
-im = Image.open(SRC).convert("RGB"); im.crop((0, 500, 700, 1080)).resize((1008, 832), 3).save(f"{G}/style.png"); im.crop((1180, 0, 1920, 620)).resize((992, 832), 3).save(f"{G}/style-top.png")
+im = Image.open(SRC).convert("RGB"); im.crop((0, 500, 700, 1080)).resize((1008, 832), 3).save(f"{G}/style.png"); im.crop((640, 250, 1340, 760)).resize((1136, 832), 3).save(f"{G}/style-mist.png"); im.crop((1180, 0, 1920, 620)).resize((992, 832), 3).save(f"{G}/style-top.png")
 STYLE = ("Hand-painted background art from a warm hand-drawn 2D anime feature film: very thin, delicate, slightly broken dark-brown pencil lines, rich soft watercolour and gouache shading with many close tones and painted light, muted natural forest greens and warm browns, "
          "gentle daylight from the upper left. Use only the drawing style, the line and the colours of image 1, not its composition. Not a flat cartoon, no thick black outlines. ")
 CUT = f" It stands alone on one completely flat, even, plain lilac background of colour {HEXW}, no floor, no shadow on the background, no gradient, no border, nothing else in the picture. The whole object is inside the picture with free space on every side. No text, no letters."
@@ -45,6 +45,13 @@ put("forest-near.json",
   job("trunk-2", "One big old tree trunk close to us, slightly leaning, forked into two stems high up, bark with a round knot hole, moss hanging from a thick side branch on the right with some oak-like leaves, roots spreading at the bottom." + TRUNK, 1088, 1600, (1,), "style.png style-top.png") +
   job("trunk-3", "One slim tall tree trunk close to us, gently curved like a long S, smooth grey-brown bark with patches of moss, one short leafy branch on the left near the top, small roots and a fern at the bottom." + TRUNK, 704, 1600, (1,), "style.png style-top.png") +
   job("crown", "A branch of an old oak-like tree hanging into the picture from the top edge, long and almost level, with many leaves in soft green clusters, sunlit at the tips, moss on the branch." + TREES, 1600, 704, (1, 2), "style-top.png"))
+
+# the far forest is painted in mist on white: what is darker than the mist becomes the layer
+MISTY = ("Hand-painted background from a warm hand-drawn 2D anime feature film, soft wet watercolour and gouache without any pencil lines or outlines. Use the painting manner and the misty blue-green colours of image 1, not its composition. "
+  "A distant old forest in thick morning mist, seen exactly from the side as a long wall of trees: many tall slender firs and some high round leafy trees, standing close together in three soft rows, the front row deeper blue-green with delicate natural branches, the rows behind paler and paler. "
+  "The tree tops are at very different heights, some reach almost to the top of the picture, between the groups there are open gaps. Downwards all trunks dissolve softly into white mist, the lowest third is plain white mist. The sky behind the trees is completely plain white and empty. "
+  "No mountains, no ground, no path, no clouds, no sun, no rope, no buildings, no animals, no text.")
+put("forest-far.json", [dict(id=f"farmist-{s}", prompt=MISTY, w=2176, h=1088, seed=s, ref=[f"{G}/style-mist.png"], tile=True, steps=6) for s in (1, 2)])
 
 # ---- big leaves close to the camera; forestfinal.py turns them into dark soft shapes, so here only the outline matters
 LEAF = f" Dark deep green, clear simple readable outline, few thin stems. Cut off only at the edge where it grows from. Everywhere else one completely flat, even, plain lilac background of colour {HEXW}, also between the leaves. No ground, no mist, no animals, no text."

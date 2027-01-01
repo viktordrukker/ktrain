@@ -67,4 +67,19 @@ if STEP == "sky":
     f = load("sky-1"); g = np.vstack([unline(f)[:425], unline(f, size=9, t=26, grow=3)[425:]]).astype(np.float32); g[425:520, 1390:1570] = unline(f)[425:520, 1390:1570]; g = np.array(Image.fromarray(np.hstack([g[:, -64:], g, g[:, :64]]).astype(np.uint8)).resize((round(1760 * 2400 / 1632), 1600), 3)).astype(np.float32); e = (g.shape[1] - 2400) // 2; g = g[:, e:e + 2400]
     y = np.arange(1600)[:, None, None]; k = .16 + .55 * np.clip((y - 760) / 500., 0, 1) + .2 * np.clip((y - 1250) / 300., 0, 1); w = 1 / (1 + np.exp(-(y - 620) / 50.)); g = g * (1 - k * w) + MIST * k * w   # distance: paler towards the mist
     save("sky", g.round().clip(0, 255).astype(np.uint8)); pts["sky"] = dict(size=[2400, 1600], loops=True, mist="#%02x%02x%02x" % tuple(int(v) for v in MIST), note="not transparent; mist: the colour into which all layers sink")
+W3, H3 = 3200, 1600
+def grow_ring(p, w=W3, h=H3, pad=64):
+    """bigger, still seamless"""
+    q = np.hstack([p[:, -pad:], p, p[:, :pad]]); z = w / p.shape[1]; e = round(pad * z); q = resize(q, w + 2 * e, round(h)); return q[:, e:e + w]
+
+def misty(p, air, tint, y0, y1, veil):
+    """air: how much of the layer is air (0..1) in colour tint; from y0 to y1 it sinks into the mist; veil: how dense the mist between the trees gets below"""
+    h = p.shape[0]; y = np.arange(h)[:, None, None].astype(np.float32); f = lambda a, b: (lambda t: t * t * (3 - 2 * t))(np.clip((y - a) / (b - a), 0, 1)); c, a = p[..., :3].astype(np.float32), p[..., 3:].astype(np.float32) / 255
+    c = c * (1 - air) + np.array(tint) * air; k = f(y0, y1); c = c * (1 - k) + MIST * k; v = f(y0, y1) * veil; A = a + (1 - a) * v; c = (c * a + MIST * (1 - a) * v) / np.maximum(A, 1e-4)
+    return np.dstack([c, A * 255]).round().clip(0, 255).astype(np.uint8)
+def layer(name, p, **k): save(name, p, 86); pts[name] = dict(size=[p.shape[1], p.shape[0]], loops=True, mist=pts["sky"]["mist"], **k)
+
+if STEP == "mid":
+    f = load("mid-1"); p = ring_matte(f, hole=90, loose=True); hat = cv2.morphologyEx(cv2.cvtColor(f, cv2.COLOR_RGB2GRAY), cv2.MORPH_BLACKHAT, np.ones((9, 9), np.uint8)).astype(np.float32); p[..., :3] = (p[..., :3] + .55 * hat[..., None]).clip(0, 255); p = grow_ring(p)
+    layer("mid", misty(p, .42, (176, 198, 196), 820, 1480, .9))
 t = json.dumps(pts, indent=1, ensure_ascii=False, default=int); open(PJ, "w").write(t + "\n")

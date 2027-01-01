@@ -10,9 +10,11 @@ def wall_of(f):
     q = lambda a: cv2.GaussianBlur(cv2.resize(a, None, fx=.125, fy=.125, interpolation=cv2.INTER_AREA), (0, 0), 5)
     num, den = q(s * sure[..., None]), q(sure); w = cv2.resize((num + base * .002) / (den[..., None] + .002), f.shape[1::-1], interpolation=cv2.INTER_LINEAR); return w, s
 
-def matte(f, t=13, hole=40, solid=None, keep=.02, reach=41, green=False):
+def matte(f, t=13, hole=40, solid=None, keep=.02, reach=41, green=False, loose=False):
     """f: RGB array -> RGBA. hole: smallest closed gap that counts as wall; keep: parts smaller than this share of the biggest are dropped"""
-    B, s = wall_of(f); d = np.abs(s - B).max(2); cand = ((d < t) | (s[..., 2] - s[..., 1] > .8 * (B[..., 2] - B[..., 1])) & (d < 2.2 * t)).astype(np.uint8); n, l, st, _ = cv2.connectedComponentsWithStats(cand, connectivity=4); ok = st[:, 4] >= hole; ok[0] = False; bg = ok[l]
+    B, s = wall_of(f); d = np.abs(s - B).max(2); cand = ((d < t) | (s[..., 2] - s[..., 1] > .8 * (B[..., 2] - B[..., 1])) & (d < 2.2 * t)).astype(np.uint8)
+    if loose: cand |= ((s[..., 2] > s[..., 1] + 12) & (s[..., 2] > s[..., 0] + 4) & (s.mean(2) > 165)).astype(np.uint8)   # an uneven wall, where the painting itself has nothing light and bluish
+    n, l, st, _ = cv2.connectedComponentsWithStats(cand, connectivity=4); ok = st[:, 4] >= hole; ok[0] = False; bg = ok[l]
     # a shadow on the wall is the wall in a darker tone
     q = s / np.maximum(s[..., 2:], 1); w = B / B[..., 2:]; dark = (np.abs(q - w).max(2) < .07) & (s[..., 2] > .55 * B[..., 2]) & (cv2.erode(cv2.dilate((np.abs(q - w).max(2) < .07).astype(np.uint8), np.ones((3, 3))), np.ones((7, 7))) > 0)
     n, l, st, _ = cv2.connectedComponentsWithStats((bg | dark).astype(np.uint8), connectivity=4); near = np.unique(l[bg]); bg = np.isin(l, near[near > 0])
