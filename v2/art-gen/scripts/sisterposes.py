@@ -19,6 +19,16 @@ def put4(R, O):
     edge = np.array([np.max(np.where((a[:632, x, 3] > 128) & (a[:632, x, 0] > a[:632, x, 2] + 9))[0], initial=0) for x in range(640)]); edge = np.array([np.median(edge[max(0, x - 6):x + 7]) for x in range(640)]) + 3
     a *= np.clip(edge[None] + 1 - yy, 0, 1)[..., None]; return over(legs, a)
 def down2(R, O): return load(f"{R}/sis-down2-1.png", -3 * K, (680, 880))
+def area(pts, size=(680, 880), s=.7): m = np.zeros((size[1] * 4, size[0] * 4), np.uint8); cv2.fillPoly(m, [np.int32(np.array(pts) * 4)], 255); return cv2.GaussianBlur(cv2.resize(m, size, interpolation=cv2.INTER_AREA).astype(np.float32) / 255, (0, 0), s)[..., None]
+def down1(R, O):
+    """she lowers herself on the stool: the painted body with the long skirt, under it the standing legs of put-1, behind her the stool"""
+    k, dx, dy, u = 1.0726, 25, 13, 596 / 832; a = load(f"{R}/sis-down1c-put31.png", dx, (680, 880), k * u, dy); C = lambda pts: [(x * k + dx, y * k + dy) for x, y in pts]
+    near = a * area(C([(0, 0), (600, 0), (600, 300), (446, 522), (430, 543), (403, 481), (376, 486), (364, 518), (342, 570), (314, 600), (299, 614), (230, 640), (0, 640)]))
+    front = wood(C([(376, 440), (402, 470), (444, 522), (449, 558), (447, 592), (432, 603), (412, 600), (394, 607), (372, 603), (350, 612), (326, 606), (326, 560)]), (84, 62, 54), (3, 20), 12)
+    shade = area(C([(376, 484), (403, 479), (420, 520), (412, 606), (326, 612), (342, 570), (364, 518)]), s=9); front[..., :3] *= 1 - .2 * shade; fold = area(C([(424, 528), (427, 528), (431, 600), (428, 600)]), s=.5) * .6; front[..., :3] *= 1 - fold
+    far = a * area(C([(290, 540), (362, 522), (380, 560), (394, 598), (380, 640), (290, 640)]))
+    q = old(O, "put-1"); legs = q.copy(); legs[:624] = q[624:625]; legs[:605] = 0; legs = cv2.warpAffine(legs.astype(np.float32), np.float32([[1, 0, 218], [0, 1, 0]]), (680, 880))
+    return over(over(over(over(stool(R, O), far), legs), front), near).astype(np.float32)
 Z = 4
 def wood(pts, col, grain, seed=1):
     """one flat side of a board: colour, a few fine streaks along the grain (x, y), dark pencil outline"""
@@ -46,7 +56,7 @@ def turn(k):
         for k_ in ([(246, 96), (238, 120), (229, 150), (224, 176), (219, 200), (216, 222), (214, 240), (226, 240), (262, 214), (262, 96)], [(338, 190), (385, 190), (384, 236), (362, 238), (351, 231), (345, 210)]): cv2.fillPoly(z, [np.int32(np.array(k_) * 4)], 255, cv2.LINE_AA)
         z = cv2.resize(z, (640, 1088), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255; z[240:] = 0; a = over(a.astype(np.float32), np.dstack([z * 40, z * 41, z * 46, z * 255]).astype(np.float32)); q = over(a, (h * m).astype(np.float32)); return cv2.warpAffine(q, np.float32([[K, 0, -7 * K], [0, K, 0]]), (506, 880), flags=cv2.INTER_AREA).clip(0, 255)
     return make
-MAKE = {"put-3": put3, "put-4": put4, "down-2": down2, "stool": stool, **{f"turn-{k}": turn(k) for k in (1, 2, 3)}}
+MAKE = {"put-3": put3, "put-4": put4, "down-1": down1, "down-2": down2, "stool": stool, **{f"turn-{k}": turn(k) for k in (1, 2, 3)}}
 if __name__ == "__main__":
     R, O, F = sys.argv[1:4]
     for n in sys.argv[4:] or MAKE: q = MAKE[n](R, O); write(un(q), f"{F}/sister/{n}.webp", q.shape[1]); print(n, os.path.getsize(f"{F}/sister/{n}.webp") // 1024, "KB")

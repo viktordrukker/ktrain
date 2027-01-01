@@ -50,3 +50,12 @@ Things of the air and of the routes (butterflies, leaves, nest, scarf, clouds). 
 mkdir -p work/raw && cp ../jobs/air/*.png work/raw/
 python airfinal.py work ../forest               # or some groups: airfinal.py work ../forest scarf clouds
 ```
+
+The big sister without the pie, sitting down and turning round (painted pictures and her older frames are kept in `../jobs/sister`), and the turns of the birds and the bunny (pictures in `../jobs/birds`, copied to `work/raw` like above):
+
+```
+python sisterfree.py ../jobs/sister/sis-free-1.png ../jobs/sister ../forest    # free, free-1..8
+python sisterposes.py ../jobs/sister ../jobs/sister ../forest                   # put-3, put-4, down-1, down-2, stool, turn-1..3
+python sistershow.py ../forest ../jobs/sister ../sheets                         # points and moving sheets
+python turn.py frames work ../forest duck chick bunny goose dove
+```
