@@ -192,13 +192,13 @@ async function level() {
   const inCave = () => clamp(Math.min((s.cx - CAVE[0]) / 420, (CAVE[1] - s.cx) / 420), 0, 1);
   const out = () => 1 - inCave();
   if (has("sky")) await s.layer(F("sky"), 0, 0.03, { show: out });
-  else await s.layer(W, 0, 0.08, { wrap: "mirror", mist: 0.12, show: out });
+  else await s.layer(W, 0, 0, { mist: 0.12, show: out }); // stands still: a mirrored seam looked like a face
   if (has("far")) await s.layer(F("far"), 10, 0.16, { show: out, mist: 0.28 });
   if (has("mid")) await s.layer(F("mid"), 20, 0.36, { show: out, mist: 0.14, sway: 1 });
   s.rays(30, out);
   if (has("near")) await s.layer(F("near"), 40, 0.62, { show: out, sway: 1 });
   if (has("cave-back")) await s.layer(F("cave-back"), 50, 0.4, { show: inCave });
-  else await s.layer("./assets/worlds/cubs-land.webp", 50, 0.3, { wrap: "mirror", tint: [0.16, 0.3, 0.34], show: inCave });
+  else await s.layer(W, 50, 0, { tint: [0.62, 0.62, 0.95], show: inCave });
 
   const top = has("ground-top") ? await s.tex(F("ground-top"), "repeat") : soil();
   if (!has("ground-top")) top.wrapS = 1000 as never;
@@ -585,21 +585,21 @@ async function level() {
   // 3. the cave: a light in her hand
   follow = false;
   s.aim = 6350;
-  await s.tween(1.1, (k) => (s.dark = k));
+  await s.tween(1.1, (k) => (s.dark = k * 0.55)); // dusk, never black: she must see everything around her
   bug.x = bug.tx = aya.x + 120;
   bug.y = bug.ty = 420;
   bug.on = true;
   const spots: Point[] = [{ x: 5960, y: 530 }, { x: 6570, y: 330 }, { x: 6270, y: 560 }, { x: 6860, y: 545 }, { x: 6230, y: 290 }];
   const cave = await crystals(spots.slice(0, [3, 3, 4, 5, 5][skill.fly]));
   sfx.done();
-  await s.tween(1.3, (k) => (s.dark = 1 - k * 0.72));
+  await s.tween(1.3, (k) => (s.dark = 0.55 - k * 0.37));
   await aya.joy(1.1);
   onMove = null;
   follow = true;
   const walk = aya.runTo(8130);
   await s.wait(2.4);
   bug.on = false;
-  await s.tween(1.2, (k) => (s.dark = 0.28 * (1 - k)));
+  await s.tween(1.2, (k) => (s.dark = 0.18 * (1 - k)));
   cave.stop();
   s.lights.length = 2;
   await walk;
@@ -628,7 +628,7 @@ async function level() {
   follow = false;
   s.aim = 11150;
   s.zoomAim = 0.97;
-  void s.tween(3, (k) => (s.dusk = k));
+  void s.tween(3, (k) => (s.dusk = k * 0.6));
   void setTheme("evening");
   const lamps = [{ x: 10980, y: 430 }, { x: 11300, y: 560 }, { x: 11620, y: 430 }].map((p) => {
     const body = new Sprite(s, drawn(200, 260, (g) => {
@@ -764,14 +764,19 @@ async function level() {
   await s.wait(0.5);
   sfx.lullaby();
 
-  // the friends have been waiting in the dark
-  const cubs = new Sprite(s, await s.tex("./assets/heroes/cubs-cheer.webp"), 11500, -6, 1, 1, 294, 0);
-  const im = cubs.mesh.material.map!.image as HTMLImageElement;
-  Object.assign(cubs, { h: 250, w: (250 * im.width) / im.height });
-  await s.tween(0.9, (k) => {
-    cubs.alpha = k;
-    cubs.place(1, 0.9 + 0.1 * k);
-  });
+  // the little ones come to the light one by one
+  for (const [n, [id, x, h]] of ([["1f425", 11330, 105], ["1f430", 11500, 190], ["1f986", 11700, 130]] as [string, number, number][]).entries()) {
+    const pal = new Sprite(s, await s.tex(`./assets/img/${id}.webp`), x + 700, -4, h, h, 294, 0);
+    void s.wait(n * 0.45).then(async () => {
+      await s.tween(1.5, (k) => {
+        pal.x = x + 700 * (1 - k);
+        pal.y = -4 + Math.abs(Math.sin(k * Math.PI * 5)) * 34;
+        pal.place();
+      });
+      s.on((t) => pal.place(1, 1 + 0.02 * Math.sin(t * 3 + n)));
+    });
+  }
+  await s.wait(2);
   await aya.runTo(11080, 300);
   await aya.joy(2.2);
   s.zoomAim = 1.12;

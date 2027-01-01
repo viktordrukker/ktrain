@@ -106,7 +106,7 @@ export class Stage {
         vec2 e = v - 0.5;
         float edge = smoothstep(0.42, 0.98, length(e * vec2(1.0, 0.92)) * 1.25);
         float a = max(dark * (1.0 - lit) * 0.93, max(dusk * 0.6 * (1.0 - lit * 0.85), edge * 0.34));
-        vec3 c = mix(vec3(0.02, 0.06, 0.05), vec3(0.03, 0.03, 0.13), max(dark, dusk));
+        vec3 c = mix(vec3(0.05, 0.11, 0.1), vec3(0.17, 0.15, 0.36), max(dark, dusk));
         gl_FragColor = vec4(c, a);
       }`, { dark: { value: 0 }, dusk: { value: 0 }, W: { value: 1 }, H: { value: 1 }, X: { value: 0 }, Y: { value: 0 }, lamp: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) } });
     const N = 260;
