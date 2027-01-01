@@ -1,5 +1,6 @@
 /**
- * What Aya says. A tap on her: if something is asked now, she tells the next step; if not, a short fact about what is around, five seconds at most.
+ * What is told. The voice is that of Aya's elder sister: she tells the story and waits at home with a pie, so Aya is "Aya" here and never "I".
+ * A tap on Aya: if something is asked now, the sister tells the next step; if not, a short fact about what is around, five seconds at most.
  * The line is heard where it is recorded (public/assets/say/<id>.mp3); until the voice is chosen it is shown in a bubble for the grown-up who reads it aloud.
  */
 import { audio } from "../audio";
@@ -16,7 +17,7 @@ export const LINES: Record<string, string> = {
   fly: "Нажми на кристалл. Где одна звёздочка?", fly2: "А где две звёздочки?", fly3: "А где три звёздочки?", fly4: "А где четыре звёздочки?", fly5: "А где пять звёздочек?",
   hill: "Нарисуй мостик через камни. По огонькам!",
   // why she cannot go on yet
-  w1: "Ой, высоко! Поднимемся по грибам?", w2: "Тут овраг. Нужен мостик!", w3: "Мне страшно без света в лесу. Зажжём кристаллы?",
+  w1: "Ой, высоко! Поднимемся по грибам?", w2: "Тут овраг. Нужен мостик!", w3: "Айе страшно без света в лесу. Зажжём кристаллы?",
   w4: "Ручеёк! Спустимся по камушкам?", w5: "Ручеёк широкий. Нужен мостик с горочкой!", w6: "Уже вечер. Давай зажжём фонарики?",
   up: "Проведи вверх, до фонарика.",
   lead: "Отнеси огонёк к последнему фонарику.",
@@ -34,12 +35,12 @@ export const LINES: Record<string, string> = {
   LINES[`l${c.length > 1 ? c : `Key${c}`}`] = `Найди букву ${"ЙЦУКЕНГШЩЗХЪФЫВАПРОЛДЖЭЯЧСМИТЬБЮ"[i]}.`;
 });
 Object.assign(LINES, {
-  thorns: "Ой, тропинку закрыли колючки. Полезли по лесенке!", up2: "Ещё выше!", beam: "Держи стрелку. Пройду по бревну над колючками.", tree: "Теперь на дерево!",
-  bird: "Журавлик! Он перенесёт меня через реку.", hang: "Держи кнопку, и я держусь!", letgo: "Отпускай! Там мягкий гриб.", hopdown: "А теперь на землю!", overit: "Перебрались! И друзья прибежали.",
+  thorns: "Ой, тропинку закрыли колючки. Полезли по лесенке!", up2: "Ещё выше!", beam: "Держи стрелку. Айя пройдёт по бревну над колючками.", tree: "Теперь на дерево!",
+  bird: "Журавлик! Он перенесёт Айю через реку.", hang: "Держи кнопку, и Айя крепко держится!", letgo: "Отпускай! Там мягкий гриб.", hopdown: "А теперь на землю!", overit: "Перебрались! И друзья прибежали.",
   lost: "Цыплёнок один на камне! Как к нему доплыть?", wake: "Черепаха спит. Постучи по панцирю: тук-тук.", swim: "Держи стрелку, и черепаха плывёт.", callhim: "Позови цыплёнка! Нажми на него.", swim2: "Плывём дальше!", block: "Бревно загородило путь. Найди букву Л.", saved: "Спасибо, черепаха!",
   stuck: "Котёнок залез высоко и боится слезть!", deep: "Держи дольше, и гриб подбросит до ветки.", kitty: "Нажми на котёнка. Иди в корзинку!", lower: "Крути колёсико, опустим корзинку.", safe: "Вот ты и дома, на земле!",
   drag: "Ёжик просит угощение. Возьми и отнеси!", thanks: "Спасибо! Это к чаю.",
-  hold: "Нажми и держи. Отпусти, и я взлечу!", hold3: "А теперь держи долго-долго!",
+  hold: "Нажми и держи. Отпусти, и Айя взлетит!", hold3: "А теперь держи долго-долго!",
   trace: "Веди за улиткой. Это буква М!", trace2: "М! Как мама.",
   plan: "Сначала выложи стрелки. Куда идти?", sp2: "Готово? Жми длинную кнопку!", plan2: "Ой, тут не так. Поправим?",
   chord: "Тянем вместе! Нажми сразу две буквы и держи.", chord2: "Вот это морковка!",
@@ -47,9 +48,9 @@ Object.assign(LINES, {
   press: "Нарисуй ветер. Большой звезде нажми сильнее, маленькой тихонько.",
   spin: "Намотай клубок. Кругами, кругами!", spin2: "Лови, котёнок!",
   handL: "Левая ручка! Найди букву.", handR: "А теперь правая ручка!", hands2: "Полоса пройдена! Смотри, тортик.",
-  erase: "Ой, лишняя буква. Сотри её!", erase2: "А какая буква нужна?",
-  paint: "Раскрась бабочку! Цвет возьми у цветка.", paint2: "Ожила! Полетели с нами.",
-  maze: "Проведи огонёк по дорожке. Не спеши.", knock: "Мы дома! Постучи два раза: тук-тук.", home: "Мама! Мы пришли пить чай!", wStumps: "Ой, цветы! Пойдём по пенькам, чтобы не помять?", wLilies: "Тут вода. Листья меня удержат!", wLadder: "Высоко! Поднимемся по лесенке?",
+  erase: "Красные буквы лишние. Сотри их!", erase2: "А какая буква нужна?",
+  paint: "Раскрась крылья! Каждому крылу свой цветок.", paint2: "Ожила! Полетели с нами.",
+  maze: "Проведи огонёк по дорожке. Не спеши.", knock: "Мы дома! Открой светящуюся дверь.", home: "Вот и вы! Пирог готов, садитесь пить чай!", wStumps: "Ой, цветы! Пойдём по пенькам, чтобы не помять?", wLilies: "Тут вода. Листья Айю удержат!", wLadder: "Высоко! Поднимемся по лесенке?",
   wTree: "Вот это дерево! Полезли по веткам?", wLogs: "Тут вода. Перейдём по брёвнышкам?", wVines: "Тут качели! Перелетим?", wTurtles: "Черепашки нас перевезут!", wRock: "Какая скала! Заберёмся?", wBlooms: "Цветы пружинят! Попрыгаем наверх?" });
 const FACTS = Object.keys(LINES).filter((k) => /^f\d/.test(k));
 let order: string[] = [];
@@ -62,7 +63,7 @@ let now: AudioBufferSourceNode | null = null;
 const box = document.createElement("div");
 box.className = "say";
 let timer = 0;
-export async function speak(id: string, at?: () => { x: number; y: number }) {
+export async function speak(id: string) {
   now?.stop();
   now = null;
   clearTimeout(timer);
@@ -80,8 +81,6 @@ export async function speak(id: string, at?: () => { x: number; y: number }) {
   }
   if (!box.isConnected) document.body.append(box);
   box.textContent = LINES[id];
-  const p = at?.();
-  if (p) box.style.left = `${Math.max(20, Math.min(80, (p.x / innerWidth) * 100))}%`, (box.style.top = `${Math.max(10, (p.y / innerHeight) * 100)}%`);
   box.classList.add("on");
   timer = window.setTimeout(() => box.classList.remove("on"), long * 1000);
 }

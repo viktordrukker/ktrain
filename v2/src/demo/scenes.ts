@@ -4,7 +4,7 @@
  */
 import * as THREE from "three";
 import { Aya, Sprite, Stage, clamp, lerp } from "./engine";
-import { Pal } from "./life";
+import { Pal, actor } from "./life";
 import { build, plan, sign, LOOK, type Plan, type Point, type Step } from "./routes";
 import { isQuest, quest, questGeo, type QuestKind } from "./quests";
 import { sfx } from "../audio";
@@ -87,15 +87,16 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
   switch (g.kind) {
     // ---------------------------------------------------------------- mouse: take, carry, let go
     case "drag": {
-      const hedge = await pic("1f994", x0 + 930, H, 250, 296);
+      const hedge = await actor(s, "hedgehog", ["sit", "blink", "happy", "run-1", "run-2", "run-3", "run-4"], x0 + 930, H, 190, 296);
       const from = [250, 430, 610].map((d, i) => ({ x: x0 + d, y: H + [14, 20, 10][i] }));
       const apples = await Promise.all(from.map((q, i) => pic(["1f34e", "1f350", "1f353"][i], q.x, q.y, [104, 122, 92][i], 302)));
-      const back = [[-62, 176], [8, 206], [72, 172]];
+      const back = [[-92, 128], [-34, 146], [20, 128]];
       return { stage: [x0 + 560, H - 250], edge: x0 + 120, play: async () => {
         let left = apples.map((_, i) => i);
         let got: { i: number; dx: number; dy: number } | null = null;
         const stop = s.on((t) => {
-          hedge.place(1, 1 + 0.015 * Math.sin(t * 2.4));
+          hedge.show((t * 0.31) % 1 < 0.05 ? "blink" : "sit");
+          hedge.place(-1, 1 + 0.015 * Math.sin(t * 2.4));
           left.forEach((i) => got?.i !== i && apples[i].place(1, 1, 0.06 * Math.sin(t * 2 + i)));
         });
         const next = () => w.ask(left.length ? { kind: "drag", from: { x: apples[left[0]].x, y: apples[left[0]].y + 50 }, to: { x: hedge.x, y: H + 140 } } : null, "drag");
@@ -124,7 +125,7 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
             if (Math.abs(a.x - hedge.x) < 230 && a.y < H + 520) {
               const n = apples.length - left.length;
               left = left.filter((k) => k !== i);
-              const [bx, by] = [hedge.x + back[n][0], H + back[n][1]];
+              const [bx, by] = [hedge.x - back[n][0], H + back[n][1]];
               void s.tween(0.35, (k) => ((a.x = lerp(ax, bx, k)), (a.y = lerp(ay, by, k) + Math.sin(Math.PI * k) * 50), a.place(0.86, 0.86))).then(() => {
                 sfx.note(n + 2);
                 s.burst(bx, by + 40, 10, 180);
@@ -145,7 +146,8 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         void s.tween(4.2, (k) => {
           const e = k < 0.15 ? 0 : (k - 0.15) / 0.85;
           const x = x0 + 930 + e * 1900;
-          const hop = Math.abs(Math.sin(k * 40)) * 12;
+          const hop = Math.abs(Math.sin(k * 40)) * 5;
+          hedge.show(k < 0.15 ? "happy" : `run-${(Math.floor(k * 46) % 4) + 1}`);
           hedge.x = x;
           hedge.y = H + hop;
           hedge.place(1, 1, 0.03 * Math.sin(k * 40));
@@ -251,7 +253,7 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         l.alpha = 0;
         return l;
       });
-      const snail = await pic("1f40c", pts[0].x, pts[0].y, 120, 250, 0.3);
+      const snail = await actor(s, "snail", ["crawl-1", "crawl-2", "crawl-3", "hide"], pts[0].x, pts[0].y, 110, 250);
       snail.alpha = 0;
       return { stage: [x0 + 400, H - 260], edge: x0 - 55, play: async () => {
         let n = 0;
@@ -269,6 +271,7 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
           const b = pts[Math.min(n + 2, pts.length - 1)];
           snail.x = lerp(snail.x, a.x, 0.25);
           snail.y = lerp(snail.y, a.y, 0.25);
+          snail.show(`crawl-${(Math.floor(t * 4) % 3) + 1}`);
           snail.place(b.x >= a.x ? 1 : -1, 1 + 0.04 * Math.sin(t * 6), clamp((b.y - a.y) * 0.004, -0.3, 0.3));
         });
         w.ask({ kind: "draw", path: pts }, "trace");
@@ -785,8 +788,14 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         };
         const stop = s.on((t) => {
           duck.place(1, 1 + 0.02 * Math.sin(t * 2), 0.04 * Math.sin(t * 1.4));
-          // the one that does not belong there trembles
-          list.forEach((q, i) => ((q.glow.alpha = i === have - 1 && !fixed[i] ? 0.35 + 0.2 * Math.sin(t * 4) : 0), i === have - 1 && !fixed[i] && (q.sign.mesh.rotation.z += 0.07 * Math.sin(t * 16))));
+          // what is right shines, what does not belong there is softly red, and the last of these trembles
+          list.forEach((q, i) => {
+            const on = i < have;
+            q.glow.mesh.material.color.set(fixed[i] ? 0xa8e05a : 0xff6a55);
+            q.glow.alpha = !on ? 0 : fixed[i] ? 0.34 : i === have - 1 ? 0.62 + 0.25 * Math.sin(t * 4) : 0.5;
+            q.sign.mesh.material.color.set(fixed[i] ? 0xffffff : 0xff8f7d);
+            if (on && !fixed[i] && i === have - 1) q.sign.mesh.rotation.z += 0.07 * Math.sin(t * 16);
+          });
         });
         void good;
         w.strip([...want, "⌫"], (x) => io.key?.(x === "⌫" ? "Backspace" : w.code[x]));
@@ -795,18 +804,21 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
           const ask = () => {
             const bad = have && !fixed[have - 1];
             [0, 1, 2, 3].forEach((i) => (w.cap(i)?.classList.toggle("done", i < have && fixed[i]), w.cap(i)?.classList.toggle("glow", !bad && i === have)));
+            // as long as something is to be rubbed out, only one key is asked for
+            [2, 3].forEach((i) => w.cap(i)?.classList.toggle("rest", !!bad));
             w.cap(4)?.classList.toggle("glow", !!bad);
             w.ask({ kind: "caps", list: [bad ? "⌫" : want[have]] }, bad ? "erase" : "erase2");
           };
           ask();
           io.key = (c) => {
             if (c === "Backspace") {
-              if (!have || fixed[have - 1]) return sfx.wrong(), aya.doubt();
+              if (!have || fixed[have - 1]) return;
               put(--have, false);
               sfx.pop();
             } else if (/^(Key|Bracket|Semi|Quote|Comma|Period)/.test(c)) {
-              if (have && !fixed[have - 1]) return sfx.wrong();
-              if (c !== w.code[want[have]]) return sfx.wrong();
+              // not yet: no sound of a mistake, the key that helps shows itself once more
+              if (have && !fixed[have - 1]) return w.cap(4)?.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }], 320), undefined;
+              if (c !== w.code[want[have]]) return w.cap(have)?.animate([{ transform: "scale(1)" }, { transform: "scale(1.16)" }, { transform: "scale(1)" }], 320), undefined;
               fixed[have] = true;
               put(have, true, want[have]);
               sfx.note(++have);
@@ -857,10 +869,15 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
       const C = { x: x0 + 640, y: H + 420 };
       const S = 620;
       const fly = new Sprite(s, map, C.x, C.y, S, S, 300, 0.5);
-      const pots = await Promise.all([["1f337", 250, "#f0566a"], ["1f33b", 1000, "#ffc531"], ["1fabb", 1150, "#8f7be0"]].map(async ([id, d, col]) => ({ sp: await pic(id as string, x0 + (d as number), H - 6, 230, 302, 0.03), col: new THREE.Color(col as string).convertLinearToSRGB() })));
+      // four flowers for four wings, and every choice is right
+      const pots = await Promise.all([["1f337", 190, "#f0566a"], ["1f33b", 330, "#ffc531"], ["1fabb", 960, "#8f7be0"], ["1f33c", 1110, "#6ec3f2"]].map(async ([id, d, col]) => ({ sp: await pic(id as string, x0 + (d as number), H - 6, 230, 302, 0.03), col: new THREE.Color(col as string).convertLinearToSRGB() })));
       const cells = new Set<number>();
       for (let y = 8; y < N; y += 16) for (let x = 8; x < N; x += 16) if (src.data[(y * N + x) * 4 + 3] > 200 && px[(y * N + x) * 4] > 120) cells.add((y >> 4) * 28 + (x >> 4));
       const all = cells.size;
+      // a wing is a quarter of the picture
+      const wing = (px: number, py: number) => (px < N / 2 ? 0 : 1) + (py < N * 0.497 ? 0 : 2);
+      const ofWing = (c: number) => wing((c % 28) * 16 + 8, ((c / 28) | 0) * 16 + 8);
+      const sizes = [0, 1, 2, 3].map((n) => [...cells].filter((c) => ofWing(c) === n).length);
       return { stage: [x0 + 640, H - 200], edge: x0 + 90, play: async () => {
         let col = pots[0].col;
         let pot = 0;
@@ -868,49 +885,67 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
           fly.place(1 + 0.012 * Math.sin(t * 2.2), 1);
           pots.forEach((q, i) => q.sp.place(i === pot ? 1.1 + 0.04 * Math.sin(t * 4) : 1, i === pot ? 1.1 + 0.04 * Math.sin(t * 4) : 1, 0.04 * Math.sin(t * 1.5 + i)));
         });
-        w.ask({ kind: "scrub", at: C, r: S * 0.45 }, "paint");
-        const dab = (p: Point, r = 34) => {
+        w.ask({ kind: "scrub", at: { x: C.x - 160, y: C.y + 130 }, r: S * 0.2 }, "paint");
+        const done = [false, false, false, false];
+        const used = new Set<number>();
+        const dab = (p: Point, only: number, r = 38) => {
           const [cx, cy] = [((p.x - C.x) / S + 0.5) * N, (0.5 - (p.y - C.y) / S) * N];
           const [ax, ay, bx, by] = [Math.max(0, cx - r) | 0, Math.max(0, cy - r) | 0, Math.min(N - 1, cx + r) | 0, Math.min(N - 1, cy + r) | 0];
           if (bx <= ax || by <= ay) return;
           for (let y = ay; y <= by; y++) for (let x = ax; x <= bx; x++) {
             const d = Math.hypot(x - cx, y - cy) / r;
             const i = (y * N + x) * 4;
-            if (d > 1 || px[i] < 75) continue;
+            if (d > 1 || px[i] < 75 || wing(x, y) !== only) continue;
             const a = Math.min(1, (1 - d) * 2.4);
             const l = px[i] / 235;
             for (const [j, v] of [col.r, col.g, col.b].entries()) now.data[i + j] = lerp(now.data[i + j], Math.min(255, v * 255 * l + (l > 1 ? 24 : 0)), a);
-            if (d < 0.8) cells.delete((y >> 4) * 28 + (x >> 4));
+            if (d < 0.9) cells.delete((y >> 4) * 28 + (x >> 4));
           }
           c.putImageData(now, 0, 0, ax, ay, bx - ax + 1, by - ay + 1);
           map.needsUpdate = true;
         };
         await new Promise<void>((ok) => {
           let last: Point | null = null;
+          let mine = 0;
+          const at = (p: Point) => wing(((p.x - C.x) / S + 0.5) * N, (0.5 - (p.y - C.y) / S) * N);
+          const take = (i: number) => ((pot = i), (col = pots[i].col), s.burst(pots[i].sp.x, H + 190, 10, 180));
+          // the whole wing takes the colour when most of it is done: it is not about patience
+          const check = () => {
+            const left = [...cells].filter((c) => ofWing(c) === mine);
+            if (done[mine] || left.length > sizes[mine] * 0.3) return;
+            done[mine] = true;
+            used.add(pot);
+            for (const q of left) dab({ x: C.x + (((q % 28) * 16 + 8) / N - 0.5) * S, y: C.y - (((q / 28) | 0) * 16 + 8 - N / 2) / N * S }, mine, 30);
+            sfx.note(done.filter(Boolean).length);
+            s.burst(C.x + (mine % 2 ? 150 : -150), C.y + (mine < 2 ? 130 : -130), 18, 260);
+            last = null;
+            if (done.every(Boolean)) return ok();
+            const next = pots.findIndex((_, i) => !used.has(i));
+            if (next >= 0) take(next);
+            const w0 = done.indexOf(false);
+            w.ask({ kind: "scrub", at: { x: C.x + (w0 % 2 ? 160 : -160), y: C.y + (w0 < 2 ? 130 : -120) }, r: S * 0.2 }, "paint");
+          };
           io.down = (p) => {
-            const i = pots.findIndex((q) => Math.abs(p.x - q.sp.x) < 105 && p.y < H + 250 && p.y > H - 40);
-            if (i >= 0) return (pot = i), (col = pots[i].col), sfx.pop(), s.burst(pots[i].sp.x, H + 190, 10, 180), true;
+            const i = pots.findIndex((q) => Math.abs(p.x - q.sp.x) < 75 && p.y < H + 250 && p.y > H - 40);
+            if (i >= 0) return take(i), sfx.pop(), true;
             if (far(p, C) > S * 0.85) return false;
             last = p;
-            dab(p);
+            mine = at(p);
+            dab(p, mine);
+            check();
             return true;
           };
           io.move = (p, e) => {
             if (!last || (e.pointerType === "mouse" && !e.buttons)) return;
             const n = Math.ceil(far(p, last) / 24);
-            for (let i = 1; i <= n; i++) dab({ x: lerp(last.x, p.x, i / n), y: lerp(last.y, p.y, i / n) });
+            for (let i = 1; i <= n; i++) dab({ x: lerp(last.x, p.x, i / n), y: lerp(last.y, p.y, i / n) }, mine);
             if (Math.random() < 0.12) sfx.draw(1 - cells.size / all);
             last = p;
-            // the last little places fill themselves: it is not about patience
-            if (cells.size < all * 0.22) ok();
+            check();
           };
           io.up = () => (last = null);
         });
         quiet();
-        for (let r = 0; r < 4; r++) {
-          for (const q of [...cells]) dab({ x: C.x + (((q % 28) * 16 + 8) / N - 0.5) * S, y: C.y - (((q / 28) | 0) * 16 + 8 - N / 2) / N * S }, 26);
-          await s.wait(0.05);
-        }
         stop();
         sfx.done();
         s.burst(C.x, C.y, 40, 480);
@@ -991,7 +1026,11 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
     // ---------------------------------------------------------------- mouse: knock twice; home
     case "knock": {
       const X = x0 + 720;
-      const house = await pic("1f3e1", X, H - 20, 760, 198, 0.05);
+      const house = await pic("1f3e1", X, H - 10, 760, 200.5, 0.135);
+      // the door of the painted house
+      const door = { x: X - 5, y: H + 145 };
+      const call = s.light(door.x, door.y, 420, 201);
+      call.alpha = 0;
       const shine = s.light(X, H + 300, 1300, 199);
       shine.alpha = 0;
       const mt = await s.tex("./assets/mama/3-smile.webp");
@@ -1000,21 +1039,19 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
       const tea = await Promise.all([pic("1fad6", x0 + 260, H, 150, 297), pic("1f370", x0 + 420, H, 130, 297)]);
       tea.forEach((q) => (q.alpha = 0));
       return { stage: [x0 + 560, H - 225], edge: x0 + 110, play: async () => {
-        w.ask({ kind: "double", at: { x: X, y: H + 200 } }, "knock");
+        w.ask({ kind: "click", at: door }, "knock");
+        const beat = s.on((t) => ((call.alpha = 0.55 + 0.3 * Math.sin(t * 3.2)), call.place(1 + 0.06 * Math.sin(t * 3.2), 1.3 + 0.06 * Math.sin(t * 3.2))));
         await new Promise<void>((ok) => {
-          let last = -9;
           io.down = (p) => {
-            if (Math.abs(p.x - X) > 360 || p.y > H + 740) return false;
+            if (Math.abs(p.x - door.x) > 190 || p.y > H + 420) return false;
             sfx.plank();
-            sfx.land(0.6);
-            shake(house, X);
-            s.burst(p.x, p.y, 5, 120);
-            // two knocks, in the time of a small hand
-            if (s.t - last < 1.6) ok();
-            last = s.t;
+            s.burst(p.x, p.y, 8, 160);
+            ok();
             return true;
           };
         });
+        beat();
+        void s.tween(0.5, (k) => (call.alpha = 0.6 * (1 - k)));
         quiet();
         await s.wait(0.5);
         sfx.chime();

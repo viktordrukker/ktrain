@@ -281,6 +281,156 @@
   "base": 1448,
   "note": "steps: tops of the knobs, for hands and feet, from below; place: the whole bare place (x0, y0, x1, y1), room for two or three signs; top: where the crown begins"
  },
+ "crystal-1": {
+  "size": [
+   507,
+   649
+  ],
+  "letter": [
+   274,
+   303
+  ],
+  "letterRadius": 38,
+  "letterTilt": 0,
+  "base": 639,
+  "other": "crystal-1-lit",
+  "note": "letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame"
+ },
+ "crystal-2": {
+  "size": [
+   521,
+   665
+  ],
+  "letter": [
+   284,
+   315
+  ],
+  "letterRadius": 36,
+  "letterTilt": 0,
+  "base": 652,
+  "other": "crystal-2-lit",
+  "note": "letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame"
+ },
+ "crystal-3": {
+  "size": [
+   578,
+   649
+  ],
+  "letter": [
+   290,
+   273
+  ],
+  "letterRadius": 40,
+  "letterTilt": 1,
+  "base": 638,
+  "other": "crystal-3-lit",
+  "note": "letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame"
+ },
+ "crystal-4": {
+  "size": [
+   486,
+   664
+  ],
+  "letter": [
+   332,
+   295
+  ],
+  "letterRadius": 42,
+  "letterTilt": 23,
+  "base": 654,
+  "other": "crystal-4-lit",
+  "note": "letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame"
+ },
+ "crystal-5": {
+  "size": [
+   622,
+   597
+  ],
+  "letter": [
+   299,
+   285
+  ],
+  "letterRadius": 62,
+  "letterTilt": 0,
+  "base": 582,
+  "other": "crystal-5-lit",
+  "note": "letter: middle of the clean facet; letterTilt: lean of the facet in degrees, clockwise; other: lit from inside, same frame"
+ },
+ "branch-1": {
+  "size": [
+   1170,
+   502
+  ],
+  "letter": [
+   600,
+   184
+  ],
+  "letterRadius": 60,
+  "letterTilt": 0,
+  "foot": [
+   354,
+   157
+  ],
+  "grip": [
+   408,
+   275
+  ],
+  "root": [
+   0,
+   236
+  ],
+  "note": "root: middle of the thick end at the left edge, lay it behind the trunk, mirror the picture for the other side; foot: where soles stand; grip: the lower side, where hands hold"
+ },
+ "branch-2": {
+  "size": [
+   1195,
+   467
+  ],
+  "letter": [
+   593,
+   253
+  ],
+  "letterRadius": 62,
+  "letterTilt": 0,
+  "foot": [
+   449,
+   227
+  ],
+  "grip": [
+   313,
+   359
+  ],
+  "root": [
+   0,
+   335
+  ],
+  "note": "root: middle of the thick end at the left edge, lay it behind the trunk, mirror the picture for the other side; foot: where soles stand; grip: the lower side, where hands hold"
+ },
+ "branch-3": {
+  "size": [
+   1184,
+   567
+  ],
+  "letter": [
+   619,
+   247
+  ],
+  "letterRadius": 49,
+  "letterTilt": 0,
+  "foot": [
+   408,
+   230
+  ],
+  "grip": [
+   408,
+   338
+  ],
+  "root": [
+   0,
+   327
+  ],
+  "note": "root: middle of the thick end at the left edge, lay it behind the trunk, mirror the picture for the other side; foot: where soles stand; grip: the lower side, where hands hold"
+ },
  "stone-1": {
   "size": [
    586,
@@ -510,6 +660,34 @@
   "base": 430,
   "grows": "bottom",
   "note": "base: the line of the ground; soft and not solid, to jump over"
+ },
+ "ladder-2": {
+  "size": [
+   626,
+   900
+  ],
+  "rungs": [
+   [
+    259,
+    690
+   ],
+   [
+    303,
+    435
+   ],
+   [
+    340,
+    180
+   ]
+  ],
+  "letterRadius": 76,
+  "letterTilt": 0,
+  "top": [
+   340,
+   90
+  ],
+  "base": 867,
+  "note": "rungs: middles of the clean places on the steps, from the lowest to the highest; feet stand 91 points above such a middle; top: upper edge of the highest step; base: the line of the ground"
  },
  "chick": {
   "size": [
@@ -939,6 +1117,97 @@
   ]
  },
  "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
+ "crane": {
+  "size": [
+   628,
+   560
+  ],
+  "hold": [
+   300,
+   498
+  ],
+  "holdHalf": 48,
+  "body": [
+   292,
+   308
+  ],
+  "head": [
+   518,
+   140
+  ],
+  "frames": [
+   "crane-big-1",
+   "crane-big-2",
+   "crane-big-3",
+   "crane-big-4"
+  ]
+ },
+ "air": {
+  "butterfly-a": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-a-1",
+    "butterfly-a-2",
+    "butterfly-a-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  },
+  "butterfly-b": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-b-1",
+    "butterfly-b-2",
+    "butterfly-b-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  },
+  "butterfly-c": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-c-1",
+    "butterfly-c-2",
+    "butterfly-c-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  },
+  "butterfly-d": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-d-1",
+    "butterfly-d-2",
+    "butterfly-d-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  }
+ },
  "bunny": {
   "size": [
    662,
@@ -1005,5 +1274,82 @@
    "blank-3"
   ],
   "note": "foot and ground: lowest point of the body in fly-1, it never stands; hinge: root of the wings. fly-1 wings up, 2 level, 3 down; play 1 2 3 2"
+ },
+ "snail": {
+  "size": [
+   747,
+   560
+  ],
+  "foot": [
+   321,
+   457
+  ],
+  "ground": 457,
+  "head": [
+   554,
+   335
+  ],
+  "air": [],
+  "frames": [
+   "crawl-1",
+   "crawl-2",
+   "crawl-3",
+   "hide"
+  ]
+ },
+ "hedgehog": {
+  "size": [
+   747,
+   560
+  ],
+  "foot": [
+   374,
+   469
+  ],
+  "ground": 469,
+  "head": [
+   525,
+   321
+  ],
+  "back": [
+   292,
+   208
+  ],
+  "air": [],
+  "frames": [
+   "blink",
+   "happy",
+   "run-1",
+   "run-2",
+   "run-3",
+   "run-4",
+   "sit"
+  ]
+ },
+ "frog": {
+  "size": [
+   684,
+   560
+  ],
+  "foot": [
+   321,
+   482
+  ],
+  "ground": 482,
+  "head": [
+   428,
+   214
+  ],
+  "air": [
+   "fly"
+  ],
+  "frames": [
+   "blink",
+   "crouch",
+   "fly",
+   "land",
+   "leap",
+   "sit"
+  ]
  }
 }

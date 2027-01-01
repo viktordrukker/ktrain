@@ -6,6 +6,7 @@ import "@fontsource/andika/cyrillic-700.css";
 import "@fontsource/andika/latin-700.css";
 import "./demo.css";
 import { Aya, Sprite, Stage, clamp, drawn, has, lerp, letter } from "./engine";
+import points from "./points.json";
 import { Pal, butterflies, crane, flowers, leaves } from "./life";
 import { ARROW, build, many, plan, star, type Kind, type Plan, type Step } from "./routes";
 import { WALKS, geo, scene, type Ask, type Geo, type World } from "./scenes";
@@ -105,74 +106,7 @@ const soil = () =>
       g.stroke();
     }
   });
-/** Crystals grow out of a mossy stone; the light comes into them from below. */
-const gem = (hue: number, lit: boolean) =>
-  drawn(420, 480, (g) => {
-    const ink = lit ? "#6a6fa8" : "#5b6787";
-    g.lineJoin = g.lineCap = "round";
-    const prism = (x: number, y: number, w: number, h: number, lean: number, dh: number) => {
-      g.save();
-      g.translate(x, y);
-      g.rotate(lean);
-      const c = (l: number, s: number) => `hsl(${hue + dh} ${lit ? s + 22 : s}% ${lit ? Math.min(96, l + 12) : l}%)`;
-      const face = (pts: [number, number][], top: string, low: string) => {
-        const f = g.createLinearGradient(0, -h, 0, 0);
-        f.addColorStop(0, top);
-        f.addColorStop(1, low);
-        g.fillStyle = f;
-        g.beginPath();
-        pts.forEach(([a, b]) => g.lineTo(a * w, -b * h));
-        g.closePath();
-        g.fill();
-      };
-      face([[-0.5, 0], [-0.5, 0.78], [-0.2, 0.7], [-0.2, 0]], c(74, 34), lit ? "#fff3c4" : c(60, 34));
-      face([[-0.2, 0], [-0.2, 0.7], [0.27, 0.7], [0.27, 0]], c(84, 40), lit ? "#fffbe6" : c(72, 38));
-      face([[0.27, 0], [0.27, 0.7], [0.5, 0.8], [0.5, 0]], c(64, 34), lit ? "#ffe6a6" : c(52, 34));
-      face([[-0.5, 0.78], [0.04, 1], [-0.2, 0.7]], c(90, 40), c(82, 40));
-      face([[-0.2, 0.7], [0.04, 1], [0.27, 0.7]], c(94, 46), c(88, 44));
-      face([[0.27, 0.7], [0.04, 1], [0.5, 0.8]], c(78, 36), c(70, 36));
-      g.strokeStyle = "#ffffffb0";
-      g.lineWidth = 3;
-      g.beginPath();
-      g.moveTo(-0.2 * w, -0.06 * h), g.lineTo(-0.2 * w, -0.7 * h), g.lineTo(0.04 * w, -h);
-      g.moveTo(0.27 * w, -0.06 * h), g.lineTo(0.27 * w, -0.7 * h);
-      g.stroke();
-      g.strokeStyle = ink;
-      g.lineWidth = 4.5;
-      g.beginPath();
-      for (const [a, b] of [[-0.5, 0], [-0.5, 0.78], [0.04, 1], [0.5, 0.8], [0.5, 0]]) g.lineTo(a * w, -b * h);
-      g.stroke();
-      g.restore();
-    };
-    prism(112, 420, 74, 230, -0.3, 14);
-    prism(312, 420, 82, 265, 0.27, -12);
-    prism(212, 430, 168, 410, 0, 0);
-    prism(74, 430, 46, 120, -0.5, 26);
-    prism(352, 430, 44, 130, 0.48, 20);
-    // the stone with moss it stands on
-    const st = g.createLinearGradient(0, 380, 0, 476);
-    st.addColorStop(0, "#a7ad9a");
-    st.addColorStop(1, "#6d7468");
-    g.fillStyle = st;
-    g.strokeStyle = "#454b45";
-    g.lineWidth = 4.5;
-    g.beginPath();
-    g.moveTo(26, 474);
-    g.bezierCurveTo(18, 420, 70, 396, 130, 402);
-    g.bezierCurveTo(180, 384, 260, 386, 300, 404);
-    g.bezierCurveTo(364, 394, 404, 424, 396, 474);
-    g.closePath();
-    g.fill();
-    g.stroke();
-    for (let i = 0; i < 34; i++) {
-      const x = 44 + ((i * 97) % 332);
-      const y = 408 + ((i * 31) % 26) + Math.abs(x - 210) * 0.06;
-      g.fillStyle = `hsl(${78 + ((i * 7) % 24)} 38% ${46 + ((i * 11) % 18)}%)`;
-      g.beginPath();
-      g.ellipse(x, y, 15 + (i % 4) * 3, 8 + (i % 3) * 2, 0, 0, 7);
-      g.fill();
-    }
-  });
+
 const lantern = (lit: boolean) =>
   drawn(234, 300, (g) => {
     g.lineJoin = g.lineCap = "round";
@@ -542,8 +476,8 @@ async function level() {
   // ---------------------------------------------------------------- what goes on around her
   const bird = await crane(s, aya);
   leaves(s);
-  butterflies(s, aya, MORE ? GEOS.map((p) => p.end + 380) : TWO ? PLANS.flatMap((p) => [p.land.x + 330]) : [620, 2950, 4980, 7900, 10150, 12100, 14250], base);
-  await flowers(s, aya, MORE ? [60, 240, 410, 590, 740, ...GEOS.flatMap((p) => [150, 330, 470, 640].map((d) => p.end + d))] : TWO ? [60, 210, 380, 540, ...PLANS.filter((p) => p.kind === "stumps").flatMap((p) => Array.from({ length: Math.floor((p.far - p.x0) / 62) }, (_, i) => p.x0 + 40 + i * 62)), ...PLANS.flatMap((p) => [140, 250, 420, 590].map((d) => p.land.x + d))] : [60, 330, 420, 800, 980, 1210, 2760, 3070, 3300, 3420, 3660, 4960, 5080, 7560, 7700, 7930, 8060, 9560, 9800, 10080, 10250, 10420, 10600, 11720, 11900, 12230, 12380, 12560, 13960, 14130, 14420, 14610, 14840, 15240, 15480, 15700], base, GEOS.filter((g) => g.kind === "paint").flatMap((g) => ["1f337", "1f33b", "1fabb"].map((id) => ({ x: g.x0 + 640, id }))));
+  await butterflies(s, aya, MORE ? GEOS.map((p) => p.end + 380) : TWO ? PLANS.flatMap((p) => [p.land.x + 330]) : [620, 2950, 4980, 7900, 10150, 12100, 14250], base);
+  await flowers(s, aya, MORE ? [60, 240, 410, 590, 740, ...GEOS.flatMap((p) => [150, 330, 470, 640].map((d) => p.end + d))] : TWO ? [60, 210, 380, 540, ...PLANS.filter((p) => p.kind === "stumps").flatMap((p) => Array.from({ length: Math.floor((p.far - p.x0) / 62) }, (_, i) => p.x0 + 40 + i * 62)), ...PLANS.flatMap((p) => [140, 250, 420, 590].map((d) => p.land.x + d))] : [60, 330, 420, 800, 980, 1210, 2760, 3070, 3300, 3420, 3660, 4960, 5080, 7560, 7700, 7930, 8060, 9560, 9800, 10080, 10250, 10420, 10600, 11720, 11900, 12230, 12380, 12560, 13960, 14130, 14420, 14610, 14840, 15240, 15480, 15700], base, GEOS.filter((g) => g.kind === "paint").flatMap((g) => ["1f337", "1f33b", "1fabb", "1f33c"].map((id) => ({ x: g.x0 + 640, id }))));
   // mushrooms and bridges are ground for the little ones too
   const held: { at(): Point; lit: boolean }[] = [];
   const under = (x: number) => {
@@ -555,10 +489,9 @@ async function level() {
   const duck = await Pal.load(s, aya, "duck", "1f986", TWO || MORE ? -600 : 5120, 125, under, 1);
   const hare = await Pal.load(s, aya, "bunny", "1f430", TWO || MORE ? -800 : 7860, 175, under, -1);
 
-  const mouth = () => ({ x: ((aya.x - s.cx) * s.zoom / s.vw + 0.5) * innerWidth, y: (1 - ((aya.y + 310 - s.low) * s.zoom) / s.vh) * innerHeight });
   // the cat waits beyond the edge of the picture until it is called by its name
   const cat = await Pal.load(s, aya, "kitten", "1f431", TWO || MORE ? -500 : 10560, 165, under, -1);
-  const say = (id: string) => void speak(id, mouth);
+  const say = (id: string) => void speak(id);
   touched = (p) => {
     if (cat.hit(p)) {
       if (aya.free && Math.abs(cat.x - aya.x) < 330 && (pets++ % 2 === 0)) {
@@ -937,14 +870,20 @@ async function level() {
   const shiny = star(true);
   const pale = star(false);
   const wings = wing();
-  const lamp = (x: number, y: number, n: number, kind: "crystal" | "lantern", h: number, hue: number): Lamp => {
+  const lamp = async (x: number, y: number, n: number, kind: "crystal" | "lantern", h: number, id: number): Promise<Lamp> => {
     const hang = kind === "lantern";
-    const w = hang ? h * 0.78 : h * 0.875;
-    const make = (lit: boolean) => new Sprite(s, hang ? lantern(lit) : gem(hue, lit), x, y, w, h, lit ? 220.2 : 220, hang ? 0.5 : 0.02);
-    const c: Lamp = { x, y, cy: hang ? y - h * 0.06 : y + h * 0.46, n, dull: make(false), lit: make(true), stars: [], glow: s.light(x, hang ? y : y + h * 0.4, hang ? 620 : 560, 219, hang ? 0xffc95a : 0xffe0a0), hover: 0, share: 0, on: false };
+    const m = (points as unknown as Record<string, { size: number[]; letter: number[]; base: number }>)[`crystal-${id}`];
+    const w = hang ? h * 0.78 : (h * m.size[0]) / m.size[1];
+    const [dark, warm] = hang ? [lantern(false), lantern(true)] : await Promise.all(["", "-lit"].map((l) => s.tex(`./assets/forest/crystal-${id}${l}.webp`)));
+    const make = (lit: boolean) => new Sprite(s, lit ? warm : dark, x, y, w, h, lit ? 220.2 : 220, hang ? 0.5 : 1 - m.base / m.size[1]);
+    // the signs stand on the clean facet, one over another
+    const fx = hang ? 0 : ((m.letter[0] - m.size[0] / 2) / m.size[0]) * w;
+    const c: Lamp = { x, y, cy: hang ? y - h * 0.06 : y + ((m.base - m.letter[1]) / m.size[1]) * h, n, dull: make(false), lit: make(true), stars: [], glow: s.light(x, hang ? y : y + h * 0.4, hang ? 620 : 560, 219, hang ? 0xffc95a : 0xffe0a0), hover: 0, share: 0, on: false };
     c.lit.alpha = c.glow.alpha = 0;
     const k = h / 300;
-    c.stars = SPOT[n].map(([a, b]) => [pale, shiny].map((m, i) => new Sprite(s, m, x + a * k, c.cy + b * k, (n > 3 ? 46 : 54) * k, (n > 3 ? 46 : 54) * k, 221 + i * 0.1)) as [Sprite, Sprite]);
+    const big = hang ? (n > 3 ? 46 : 54) * k : [0, 54, 48, 46][n];
+    const spots = hang ? SPOT[n].map(([a, b]) => [a * k, b * k]) : Array.from({ length: n }, (_, j) => [fx, ((n - 1) / 2 - j) * (big + 4)]);
+    c.stars = spots.map(([a, b]) => [pale, shiny].map((q, i) => new Sprite(s, q, x + a, c.cy + b, big, big, 221 + i * 0.1)) as [Sprite, Sprite]);
     c.stars.forEach(([, b]) => (b.alpha = 0));
     if (hang) c.rope = new Sprite(s, drawn(8, 8, (g) => ((g.fillStyle = "#6b4a3a"), g.fillRect(0, 0, 8, 8))), x, y + h * 0.48, 6, 900, 219.5, 0);
     return c;
@@ -1049,8 +988,8 @@ async function level() {
   Object.assign(brook, { far: 11540, H1: 400, land: { x: 11670, y: 400 }, stops: [{ x: 10850, y: 680 }, { x: 11100, y: 540 }, { x: 11350, y: 540 }] });
   const ways = TWO || MORE ? [] : [await way(three, ["1", "2", "3"]), await way(cats, ["К", "О", "Т"]), await way(brook, ["↓", "↓", "→"])];
   const words = await Promise.all(PLANS.map((p, i) => way(p, [...WORDS[i][1]])));
-  const gems = TWO || MORE ? [] : [[5960, 2, 300, 196], [6430, 1, 268, 268], [6900, 3, 330, 318]].map(([x, n, h, hue]) => lamp(x, 384, n, "crystal", h, hue));
-  const lamps = TWO || MORE ? [] : [[14760, 1040, 3], [15090, 1170, 1], [15420, 1040, 2]].map(([x, y, n]) => lamp(x, y, n, "lantern", 250, 40));
+  const gems = TWO || MORE ? [] : await Promise.all([[5960, 2, 380, 2], [6430, 1, 310, 1], [6900, 3, 400, 5]].map(([x, n, h, id]) => lamp(x, 384, n, "crystal", h, id)));
+  const lamps = TWO || MORE ? [] : await Promise.all([[14760, 1040, 3], [15090, 1170, 1], [15420, 1040, 2]].map(([x, y, n]) => lamp(x, y, n, "lantern", 250, 40)));
   const prizes = await Promise.all(TWO ? WORDS.map(([, , id]) => s.tex(`./assets/img/${id}.webp`)) : []);
   // stones in the wide brook that the bridge will lie on
   const hills = [{ x: 13080, y: 640 }, { x: 13470, y: 470 }];

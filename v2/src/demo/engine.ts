@@ -349,6 +349,9 @@ const run = (d: string, i: number) => `./assets/run/sky/${d}-0${i}.webp`;
 const TALL = 285;
 const G = 1500;
 
+const [UP, DOWN] = ["up", "down"].map((d) => [1, 2, 3, 4, 5, 6, 7, 8].map((i) => run(d, i)));
+/** the body rises a little in the middle of a step */
+const rise = (phase: number) => 9 * Math.max(0, 1 - Math.abs((phase % 4) - 3.5));
 export class Aya {
   x = 0;
   y = 0;
@@ -370,7 +373,9 @@ export class Aya {
     s.on((t, dt) => this.step(t, dt));
   }
   static async load(s: Stage) {
-    return new Aya(s, await Figure.load(THREE, [...HOP.map(hop), ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((i) => [run("up", i), run("down", i)])]));
+    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...DOWN]);
+    await fig.flow(THREE, "aya");
+    return new Aya(s, fig);
   }
   private step(t: number, dt: number) {
     if (this.ride && !this.busy) Object.assign(this, this.ride());
@@ -426,13 +431,14 @@ export class Aya {
         // on a narrow thing she goes slowly and sways
         const y = beam ? beam.y() : this.ground(this.x);
         const slope = beam ? 0 : (this.ground(this.x + this.side * 18) - y) / 18;
-        const i = Math.floor((went / stride) * 8) % 8;
+        const phase = ((went / stride) * 8) % 8;
+        const i = Math.floor(phase);
+        this.fig.round(slope < -0.12 ? DOWN : UP, phase);
         if (i !== last) {
-          this.fig.show(run(slope < -0.12 ? "down" : "up", i + 1));
           if (i % 4 === 1) sfx.step();
           last = i;
         }
-        this.y = y + (i === 3 || i === 7 ? 9 : 0);
+        this.y = y + rise(phase);
         this.lean = -this.side * 0.05 * (v / speed) + (beam ? beam.sway * Math.sin(went / 21) : 0);
         this.squash = 1;
         if (went < way) return;
@@ -483,13 +489,14 @@ export class Aya {
         this.side = Math.sign(v);
         went += moved;
         const slope = (this.ground(x + this.side * 18) - this.y) / 18;
-        const i = Math.floor((went / stride) * 8) % 8;
+        const phase = ((went / stride) * 8) % 8;
+        const i = Math.floor(phase);
+        this.fig.round(slope < -0.12 ? DOWN : UP, phase);
         if (i !== last) {
-          this.fig.show(run(slope < -0.12 ? "down" : "up", i + 1));
           if (i % 4 === 1) sfx.step();
           last = i;
         }
-        if (i === 3 || i === 7) this.y += 9;
+        this.y += rise(phase);
         this.lean = -this.side * 0.05 * Math.min(1, Math.abs(v) / 440);
         this.squash = 1;
       } else if (this.going) {

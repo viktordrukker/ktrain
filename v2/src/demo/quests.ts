@@ -99,7 +99,16 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
     aya.side = 1;
   };
   /** the friends went round by the long way and run to meet her */
-  const friends = (x: number) => [w.chick, w.duck, w.hare, w.cat].forEach((p, i) => ((p.x = x + 1150 + i * 130), (p.y = H)));
+  const friends = (x: number) => {
+    // they wait on firm ground until she is down with them; nobody runs out over the water
+    const all = [w.chick, w.duck, w.hare, w.cat];
+    all.forEach((p, i) => ((p.x = x + 1150 + i * 130), (p.y = H), (p.goal = x + 430 + i * 150)));
+    s.on(() => {
+      if (!aya.free || aya.x < x + 30 || aya.y > H + 40) return;
+      all.forEach((p) => (p.goal = null));
+      return true;
+    });
+  };
 
   // ------------------------------------------------------------------ thorns on the path, a river behind them: over the top
   if (g.kind === "over") {
@@ -121,17 +130,12 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
       s.on((t) => r.place(1, 1, 0.014 * Math.sin(t * 1.2 + d)));
     }
     // the ladder leans against the first stone
-    const rail = await F("rail");
-    const rung = await F("log-1");
-    const lx = (up: number) => x0 + 60 + up * 0.3;
-    const tall = 372;
-    for (const d of [-74, 74]) {
-      const r = new Sprite(s, rail, lx(0) + d, H - 8, 30, tall, 208, 0);
-      r.place(1, 1, -Math.atan(0.3));
-    }
-    const ups = [78, 178, 278];
-    for (const u of ups) new Sprite(s, rung, lx(u), H + u, 196, 66, 209, 0.5).place(1, 1, 0.03 * Math.sin(u));
-    const steps = await letters(["М", "О", "Х"], ups.map((u) => ({ x: lx(u), y: H + u })), "bark", 78);
+    const L = (marks as unknown as Record<string, { size: number[]; rungs: number[][]; top: number[]; base: number }>)["ladder-2"];
+    const lk = 340 / (L.base - L.top[1]);
+    const ladder = new Sprite(s, await F("ladder-2"), x0 + 88, H - 8, L.size[0] * lk, L.size[1] * lk, 208, 1 - L.base / L.size[1]);
+    ladder.place();
+    const rungs = L.rungs.map(([px, py]) => ({ x: ladder.x + (px - L.size[0] / 2) * lk, y: H - 8 + (L.base - py) * lk }));
+    const steps = await letters(["М", "О", "Х"], rungs, "wood", 74);
     steps.forEach((q) => (q.glow.mesh.renderOrder = 209.5, q.mark.mesh.renderOrder = 210));
     const on = await tree(x0 + 1600);
     const boughs = [on(292, 335), on(700, 412), on(806, 268)];
@@ -140,12 +144,14 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
     const cap = shroom[0];
     return { stage: null, edge: x0 - 40, play: async () => {
       await near(x0 - 30);
-      const look = eye(() => [aya.x + 300, Math.max(H - 240, Math.min(H + 120, aya.y - 520))]);
+      let fly = 0;
+      // in the air the whole bird is to be seen, and the river under her feet
+      const look = eye(() => fly ? [aya.x + 300, lerp(aya.y - 320, H - 215, fly)] : [aya.x + 300, Math.max(H - 240, Math.min(H + 120, aya.y - 520))]);
       // up the ladder, rung by rung
       row(["М", "О", "Х"]);
       for (const [i, q] of steps.entries()) {
         await press(q.sign, () => q, i ? "up2" : "thorns", i, q.glow);
-        await aya.climb(() => ({ x: lx(ups[i]) - 6, y: H + ups[i] + 10 }));
+        await aya.climb(() => ({ x: rungs[i].x - 6, y: rungs[i].y + 91 * lk }));
       }
       await aya.climb(() => ({ x: A - 60, y: top }));
       // along the trunk over the thorns, as long as the arrow is held
@@ -169,14 +175,15 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
       const from = { x: boughs[2].x + 30, y: boughs[2].y + 292 };
       const C = { x: from.x - 700, y: from.y + 260 };
       w.bird.pin = { ...C, size: 1, beat: true };
+      fly = 0.01;
       w.say("bird");
       sfx.chime();
-      await s.tween(2, (e) => Object.assign(w.bird.pin!, { x: lerp(C.x, from.x + 20, soft(e)), y: lerp(C.y, from.y + 128, soft(e)), size: 1 + 3.2 * soft(e) }));
+      await s.tween(2, (e) => Object.assign(w.bird.pin!, { x: lerp(C.x, from.x, soft(e)), y: lerp(C.y, from.y + 4, soft(e)), size: 1 + 3.2 * soft(e) }));
       let e = 0;
       let fast = 0;
       let down = false;
       let out = false;
-      const end = { x: cap.x, y: H + 640 };
+      const end = { x: cap.x, y: H + 540 };
       w.strip(["␣"], () => {});
       w.keysAway(!w.keyboard());
       w.cap(0)?.classList.add("glow");
@@ -193,9 +200,13 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
           e = Math.min(1, e + (dt / 5) * fast);
           if (e > 0 && !out) (out = true), sfx.leap();
           const x = lerp(from.x, end.x, e);
-          const y = lerp(from.y, end.y, soft(e)) + Math.sin(t * 2.6) * 12 * (out ? 1 : 0);
-          Object.assign(w.bird.pin!, { x: x + 20, y: y + 128 });
+          fly = Math.max(0.01, Math.min(1, e * 2.6));
+          // down in a long glide, close over the river, and up again to the mushroom
+          const dip = H + 395;
+          const y = (e < 0.55 ? lerp(from.y, dip, soft(e / 0.55)) : lerp(dip, end.y, soft((e - 0.55) / 0.45))) + Math.sin(t * 2.6) * 12 * (out ? 1 : 0);
+          Object.assign(w.bird.pin!, { x, y: y + 4 });
           // she hangs by her hands and swings back when the bird pulls
+          if (e > 0.4 && e < 0.72 && Math.random() < dt * 14) s.burst(x - 30, H - 52, 2, 90, 16);
           if (out) aya.hang(x, y, -0.16 * fast + 0.05 * Math.sin(t * 2.1));
           if (was < 1 && e >= 1) ask();
           if (e < 1 || down) return;
@@ -205,11 +216,14 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
       });
       quiet();
       await aya.jump(cap.at, 4);
+      fly = 0;
       cap.light();
       cap.feel.touch(4);
       const P = { ...w.bird.pin! };
       void s.tween(1.8, (q) => Object.assign(w.bird.pin!, { x: P.x + q * 620, y: P.y + q * 200, size: 4.2 - 3.2 * q })).then(() => (w.bird.pin = null));
       friends(g.far);
+      row(["␣"]);
+      w.keysAway(false); // the key is shown again: it is another task
       await press("␣", () => ({ x: cap.x, y: cap.y + 60 }), "hopdown");
       await aya.jump(() => ({ x: g.end - 60, y: H }), 130);
       quiet();

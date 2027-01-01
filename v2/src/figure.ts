@@ -6,6 +6,7 @@
 import type * as T from "three";
 import { content } from "./content";
 import { Loose, windAt } from "./wind";
+import { Motion, PULL, Poser } from "./motion";
 
 export type Three = typeof T;
 
@@ -39,6 +40,8 @@ export class Figure {
   /** how the picture lies round the figure: height of the figure in it, its middle, the ground under it (shares of the picture) */
   fit = { tall: 1, x: 0.5, ground: 0 };
   private next = 1.6 + Math.random() * 2;
+  /** poses go over into each other, when there are maps for it */
+  private poser: Poser | null = null;
   private readonly cloth = { scarf: new Loose("scarf"), hair: new Loose("hair"), hem: new Loose("hem") };
 
   private constructor(
@@ -57,27 +60,35 @@ export class Figure {
     const body = pose(first)?.tall ?? 1; // the scarf was cut from a picture that the figure fills
     this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), new THREE.ShaderMaterial({
       transparent: true, depthTest: false,
-      uniforms: { map: { value: null }, free: { value: null }, live: { value: 0 }, time: { value: 0 }, tail: { value: tail }, bend: { value: 0 }, knot: { value: new THREE.Vector2(KNOT[0], KNOT[1]) }, hair: { value: new THREE.Vector2() }, hem: { value: new THREE.Vector2() } },
+      uniforms: { map: { value: null }, free: { value: null }, mapA: { value: null }, freeA: { value: null }, flow: { value: null }, mk: { value: 1 }, turn: { value: 0 }, live: { value: 0 }, time: { value: 0 }, tail: { value: tail }, bend: { value: 0 }, knot: { value: new THREE.Vector2(KNOT[0], KNOT[1]) }, hair: { value: new THREE.Vector2() }, hem: { value: new THREE.Vector2() } },
       vertexShader: "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
       // map of freedom: green hair and strap, blue hems, the brighter the freer; red stays in front of the scarf.
       // The scarf turns round its knot, the farther from it the more: its length stays the same, so nothing stretches or tears
-      fragmentShader: `uniform sampler2D map, free, tail; uniform float live, time, bend; uniform vec2 hair, hem, knot; varying vec2 v;
+      fragmentShader: `${PULL}uniform sampler2D map, free, freeA, tail; uniform float live, time, bend; uniform vec2 hair, hem, knot; varying vec2 v;
         const vec2 KNOT = vec2(${KNOT.join(", ")}); const float SIDE = ${this.ratio.toFixed(4)}; const float LONG = ${LONG}; const float TSIDE = ${side.toFixed(4)}; const float BODY = ${body.toFixed(4)};
-        vec2 push(vec2 u) {
-          vec3 f = texture2D(free, u).rgb * live;
+        vec2 push(sampler2D loose, vec2 u) {
+          vec3 f = texture2D(loose, u).rgb * live;
           // a group is wide and its heads are small: the same wind takes a smaller share of the picture
           return (f.g * f.g * (hair * vec2(0.075, 0.03) + vec2(sin(time * 5.0 + u.y * 26.0) * 0.0022 * (0.3 + abs(hair.x)), 0.0)) + f.b * f.b * hem * vec2(0.045, 0.012)) * vec2(min(1.0, 0.4867 / SIDE), 1.0);
         }
         void main() {
-          vec2 d = push(v); d = push(v - d); d = push(v - d);
-          gl_FragColor = texture2D(map, v - d);
+          vec2 w = mk < 1.0 ? onB(v) : v;
+          vec2 d = push(free, w); d = push(free, w - d); d = push(free, w - d);
+          gl_FragColor = texture2D(map, w - d);
+          float before = texture2D(free, w).r;
+          if (mk < 1.0) {
+            vec2 z = onA(v);
+            d = push(freeA, z); d = push(freeA, z - d); d = push(freeA, z - d);
+            gl_FragColor = blend2(texture2D(mapA, z - d), gl_FragColor);
+            before = mix(texture2D(freeA, z).r, before, mk);
+          }
           ${tail ? `vec2 q = (v - knot) * vec2(SIDE, 1.0) / BODY;
           float r = length(q) / LONG;
           if (r < 1.12) {
             float a = bend * pow(r, 1.35) + sin(time * 6.5 - r * 5.5) * 0.09 * r * r * (0.25 + abs(bend));
             q = mat2(cos(a), -sin(a), sin(a), cos(a)) * q;
             vec4 s = texture2D(tail, q / vec2(TSIDE, 1.0) + KNOT);
-            s.a *= 1.0 - texture2D(free, v).r * live;
+            s.a *= 1.0 - before * live;
             float over = s.a + gl_FragColor.a * (1.0 - s.a);
             gl_FragColor = vec4((s.rgb * s.a + gl_FragColor.rgb * gl_FragColor.a * (1.0 - s.a)) / max(over, 0.001), over);
           }` : ""}
@@ -126,7 +137,42 @@ export class Figure {
     }
   }
   has = (src: string) => this.pics.has(src);
-  show(src: string) {
+  private static key = (src: string) => /([\w-]+)\.webp$/.exec(src)![1];
+  /** Maps of the ways between the poses. */
+  async flow(THREE: Three, who: string) {
+    const m = await Motion.load(THREE, who);
+    if (!m) return;
+    const byKey = new Map([...this.pics.keys()].map((x) => [Figure.key(x), x]));
+    this.poser = new Poser(m, Figure.key(this.src), (a, b, k, way) => {
+      const [x, y] = [byKey.get(a)!, byKey.get(b)!];
+      this.lid = 0;
+      this.src = y;
+      this.paint(x);
+      const u = this.mesh.material.uniforms;
+      const [fit, knot] = [this.fit, u.knot.value.clone()];
+      this.paint(y);
+      u.mk.value = way ? k : 1;
+      if (!way) return;
+      Object.assign(u.mapA, { value: this.pics.get(x) });
+      Object.assign(u.freeA, { value: this.maps.get(x) ?? null });
+      Object.assign(u.flow, { value: way.flow });
+      u.turn.value = way.turn;
+      // the place of the body in the picture goes along
+      u.knot.value.lerpVectors(knot, u.knot.value.clone(), k);
+      const l = (p: number, q: number) => p + (q - p) * k;
+      this.fit = { tall: l(fit.tall, this.fit.tall), x: l(fit.x, this.fit.x), ground: l(fit.ground, this.fit.ground) };
+    });
+  }
+  /** a round of poses; phase counts them, its fraction is the way from one to the next */
+  round(srcs: string[], phase: number) {
+    if (this.poser) this.poser.round(srcs.map(Figure.key), phase);
+    else this.show(srcs[Math.floor(phase) % srcs.length]);
+  }
+  show(src: string, sec = 0.09) {
+    if (this.poser && this.pics.has(src)) {
+      if (this.lid) this.paint(this.src), (this.lid = 0);
+      return this.poser.show(Figure.key(src), sec);
+    }
     if (!this.pics.has(src) || (this.src === src && !this.lid)) return;
     this.src = src;
     this.lid = 0;
@@ -135,7 +181,7 @@ export class Figure {
   /** Eyes: 50 ms down, 100 closed, 90 up; sometimes twice, as people do. */
   blink(t: number) {
     const l = this.lids.get(this.src);
-    if (!l || t < this.next) return;
+    if (!l || t < this.next || (this.poser && this.poser.k < 1)) return;
     const b = t - this.next;
     const want = b < 0.05 ? 1 : b < 0.15 ? 2 : b < 0.24 ? 1 : 0;
     if (want !== this.lid) this.paint(want ? l[want - 1] : this.src);
@@ -144,6 +190,7 @@ export class Figure {
   }
   /** x: place in the picture 0…1; bx, by: her own speed in heights a second; side: 1 looks right, -1 left. */
   step(t: number, dt: number, x: number, bx = 0, by = 0, side = 1) {
+    this.poser?.step(dt);
     const u = this.mesh.material.uniforms;
     const air = windAt(t, x);
     const { scarf, hair, hem } = this.cloth;

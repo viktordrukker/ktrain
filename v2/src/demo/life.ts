@@ -6,6 +6,8 @@ import points from "./points.json";
 import { Aya, Sprite, Stage, clamp, drawn, has, lerp } from "./engine";
 import { windAt } from "../wind";
 import { sfx } from "../audio";
+import * as THREE from "three";
+import { Motion, Poser, soften } from "../motion";
 
 import { voice } from "./voices";
 
@@ -37,7 +39,7 @@ export class Pal {
   }
   static async load(s: Stage, aya: Aya, id: string, flat: string, x: number, h: number, ground: (x: number) => number, looks: 1 | -1 = 1) {
     const p = new Pal(s, aya, x, h, ground);
-    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "leap", "fly", "fly-1", "fly-2", "fly-3", "fly-4", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
+    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "leap", "fly", "fly-1", "fly-2", "fly-3", "fly-4", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "hop-4", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
     await Promise.all(set.map(async (f) => p.frames.set(f, await s.tex(F(`${id}/${f}`)))));
     const map = p.frames.get("sit") ?? (await s.tex(`./assets/img/${flat}.webp`));
     const im = map.image as HTMLImageElement;
@@ -46,16 +48,29 @@ export class Pal {
     const tall = p.frames.size ? h * 1.28 : h;
     p.sp = new Sprite(s, map, x, 0, (tall * im.width) / im.height, tall, 296, p.frames.size && m?.ground ? 1 - m.ground / m.size[1] : 0);
     while (p.frames.has(`run-${p.runs + 1}`)) p.runs++;
+    if (p.frames.size) {
+      const turn = soften(p.sp.mesh.material);
+      p.poser = new Poser(await Motion.load(THREE, id), "sit", (a, b, k, way) => turn(p.frames.get(a)!, p.frames.get(b)!, k, way));
+    }
     p.looks = p.frames.size ? 1 : looks;
     s.on((t, dt) => p.step(t, dt));
     return p;
   }
   private looks: 1 | -1 = 1;
   private runs = 0;
+  private poser: Poser | null = null;
   private show(...names: string[]) {
-    const m = names.map((n) => this.frames.get(n)).find(Boolean);
-    if (m && this.sp.mesh.material.map !== m) this.sp.mesh.material.map = m;
+    const n = names.find((x) => this.frames.has(x));
+    if (n) this.poser?.show(n);
   }
+  /** a round of painted poses: run-1, run-2…; phase counts them */
+  private round(name: string, n: number, phase: number) {
+    const all = Array.from({ length: n }, (_, i) => `${name}-${i + 1}`).filter((x) => this.frames.has(x));
+    if (all.length) this.poser?.round(all, phase);
+    return all.length > 0;
+  }
+  /** a hare goes by leaps: it lands on its hands, gathers its legs, crouches and pushes off again */
+  private rest = 9;
   private doing: { name: string; sec: number; t: number } | null = null;
   private n = 0;
   hit = (p: { x: number; y: number }) => Math.abs(p.x - this.x) < this.h * 0.62 && p.y > this.y - 20 && p.y < this.y + this.h + 24;
@@ -91,8 +106,11 @@ export class Pal {
     const d = want - this.x;
     const far = Math.abs(d);
     const run = far > 26 ? clamp(far * 3.2, 120, 620) * Math.sign(d) : 0;
-    this.vx = lerp(this.vx, run, Math.min(1, dt * (this.air ? 2 : 8)));
-    if (Math.abs(this.vx) > 30) this.side = Math.sign(this.vx);
+    const leaper = this.frames.has("hop-4");
+    this.rest += dt;
+    if (!leaper) this.vx = lerp(this.vx, run, Math.min(1, dt * (this.air ? 2 : 8)));
+    else if (!this.air) this.vx = lerp(this.vx, run * 0.12, Math.min(1, dt * 14)); // on the ground it only gathers itself
+    if (Math.abs(this.vx) > (leaper ? 8 : 30)) this.side = Math.sign(this.vx);
     this.x += this.vx * dt;
     const g = this.ground(this.x);
     if (this.air) {
@@ -103,14 +121,23 @@ export class Pal {
       if (this.y <= g && this.vy < 0 && this.y > g - 70) {
         this.y = g;
         this.air = false;
-        this.vs = -6.5 * this.heavy;
+        this.rest = 0;
+        this.vs = (leaper ? -3 : -6.5) * this.heavy;
         this.s.burst(this.x, g + 6, 3, 90, 20);
       }
     } else {
       this.y = g;
       // a step ahead: as much push as its height needs; the cat does not hop while it sits, it goes
       const next = this.ground(this.x + Math.sign(this.vx) * 105);
-      if (Math.abs(this.vx) > 60 && next > g + 50) this.jump(Math.sqrt(2 * 1700 * (next - g + 70)));
+      if (leaper) {
+        const ready = this.rest > (this.glad > 0 ? 0.2 : 0.24);
+        if (ready && Math.abs(run) > 0) {
+          const up = Math.max(0, next - g);
+          this.jump(Math.sqrt(2 * 1700 * (up + 46 + Math.min(40, far * 0.12))));
+          const sec = (2 * this.vy) / 1700;
+          this.vx = Math.sign(run) * Math.min(far / sec, Math.abs(run) * 1.55);
+        } else if (ready && this.glad > 0) (this.jump(720), (this.spin = 1), this.s.burst(this.x, this.y + this.h, 5, 200, 26, -60));
+      } else if (Math.abs(this.vx) > 60 && next > g + 50) this.jump(Math.sqrt(2 * 1700 * (next - g + 70)));
       else if (Math.abs(this.vx) > 60 && next < g - 50) this.jump(300);
       else if (!this.frames.has("run-1") && !this.frames.has("walk-1") && Math.abs(this.vx) > 60) this.jump(170 + Math.abs(this.vx) * 0.12);
       else if (this.glad > 0) {
@@ -127,11 +154,13 @@ export class Pal {
     const going = Math.abs(this.vx) > 40;
     this.gait += (Math.abs(this.vx) * dt) / (this.h * 1.5);
     this.idle = going || this.air ? 0 : this.idle + dt;
-    if (this.glad > 0 && this.frames.has("joy-1")) this.show(`joy-${(Math.floor(t * 9) % 6) + 1}`, `joy-${(Math.floor(t * 9) % 4) + 1}`, "joy-1");
-    else if (this.air && this.frames.has("fly-1")) this.show(`fly-${(Math.floor(t * 14) % 4) + 1}`); // wings beat as long as it is in the air
-    else if (this.air) this.show(...(this.vy > 220 ? ["leap", "hop-2"] : this.vy > -260 ? ["fly", "hop-2"] : ["land", "hop-3"]));
-    else if (going) this.show(`run-${(Math.floor(this.gait * 6) % Math.max(1, this.runs)) + 1}`, "hop-1");
+    if (this.glad > 0 && this.frames.has("joy-1")) this.round("joy", 6, t * 9);
+    else if (this.air && this.frames.has("fly-1")) this.round("fly", 4, t * 14); // wings beat as long as it is in the air
+    else if (this.air) this.show(...(this.vy > 220 ? ["leap", "hop-2"] : this.vy > -210 ? ["fly", "hop-2"] : ["land", "hop-3"]));
+    else if (leaper && (this.rest < 0.24 || Math.abs(run) > 0)) this.show(this.rest < 0.04 ? "land" : this.rest < 0.13 ? "hop-4" : "crouch");
+    else if (going && this.round("run", this.runs, this.gait * 6)) void 0;
     else this.show((this.idle * 0.37) % 1 < 0.04 ? "blink" : "sit", "sit");
+    this.poser?.step(dt);
     Object.assign(this.sp, { x: this.x, y: this.y });
     const breath = going || this.air ? 0 : Math.sin(t * 2.6 + this.h) * 0.012;
     let sy = this.squash + breath;
@@ -156,11 +185,20 @@ export class Pal {
       else if (a.name === "flap") (wide = 1 + 0.2 * Math.abs(Math.sin(a.t * 17))), (sy *= 1.06);
       else if (a.name === "pet") (sy *= 1 + 0.07 * Math.sin(a.t * 3.4)), (roll = 0.03 * Math.sin(a.t * 3.4));
       else sy *= 1 + 0.07 * Math.sin(k * Math.PI * 4) * (1 - k); // a voice shakes the whole small body
-      this.show(`${a.name}-${(Math.floor(a.t * 9) % 3) + 1}`, `${a.name}-${(Math.floor(a.t * 9) % 2) + 1}`, a.name, "sit");
+      if (!this.round(a.name, 3, a.t * 9)) this.show(a.name, "sit");
       if (k >= 1) this.doing = null;
     }
     this.sp.place((2 - sy) * wide * turn * this.side * this.looks, sy, roll * this.side + clamp(this.air ? this.vy * 0.00022 * this.side : 0, -0.3, 0.3));
   }
+}
+
+/** A painted animal of a scene: one size, soles on the ground, frames by name. Its height is that of the picture without the air around it. */
+export async function actor(s: Stage, id: string, names: string[], x: number, y: number, h: number, order: number) {
+  const m = (points as unknown as Record<string, { size: number[]; ground: number }>)[id];
+  const pics = new Map(await Promise.all(names.map(async (n) => [n, await s.tex(F(`${id}/${n}`))] as const)));
+  const tall = h * 1.5;
+  const sp = new Sprite(s, pics.get(names[0])!, x, y, (tall * m.size[0]) / m.size[1], tall, order, 1 - m.ground / m.size[1]);
+  return Object.assign(sp, { show: (n: string) => void (pics.has(n) && (sp.mesh.material.map = pics.get(n)!)) });
 }
 
 /** The paper crane flies ahead with an invitation, waits where something is to be done, and comes back to look at her. */
@@ -168,16 +206,30 @@ export async function crane(s: Stage, aya: Aya) {
   const wings = await Promise.all([1, 2, 3, 4].map((i) => s.tex(`./assets/crane/0${i}.webp`)));
   const im = wings[0].image as HTMLImageElement;
   const c = new Sprite(s, wings[0], aya.x + 900, 640, (120 * im.width) / im.height, 120, 300);
+  // the big one with a little stick in its feet: for holding on to
+  const P = (points as unknown as Record<string, { size: number[]; hold: number[] }>).crane;
+  const strong = await Promise.all([1, 2, 3, 4].map((i) => s.tex(F(`crane/crane-big-${i}`))));
+  const big = new Sprite(s, strong[0], 0, 0, (470 * P.size[0]) / P.size[1], 470, 299, 1 - P.hold[1] / P.size[1]);
+  big.alpha = 0;
   const me = { ahead: 430, high: 520, x: c.x, y: c.y, pin: null as null | { x: number; y: number; size: number; beat: boolean } };
   s.on((t, dt) => {
     if (me.pin) {
       // called for work: it is where it is needed, and as big as it is needed
       const q = me.pin;
+      const grown = clamp((q.size - 1.6) / 1.2, 0, 1);
+      big.alpha = grown;
+      c.alpha = 1 - grown;
+      big.mesh.material.map = strong[Math.floor(t * 7) % 4];
+      const z = q.size / 4.2;
+      Object.assign(big, { x: q.x + (0.5 - P.hold[0] / P.size[0]) * big.w * z, y: q.y });
+      big.place(z, z, 0);
       c.mesh.material.map = wings[Math.floor(t * 7) % 4];
       Object.assign(c, { x: (me.x = q.x), y: (me.y = q.y) });
       c.place(q.size, q.size, 0.04 * Math.sin(t * 2));
       return;
     }
+    big.alpha = 0;
+    c.alpha = 1;
     const wx = aya.x + me.ahead + Math.sin(t * 0.5) * 90;
     const wy = s.low + 250 + me.high + Math.sin(t * 0.9) * 46;
     const ox = me.x;
@@ -195,39 +247,28 @@ export async function crane(s: Stage, aya: Aya) {
 }
 
 /** Butterflies sit in the grass and rise when somebody comes near. */
-export function butterflies(s: Stage, aya: Aya, spots: number[], base: (x: number) => number) {
-  const pic = (hue: number, open: boolean) =>
-    drawn(128, 96, (g) => {
-      for (const d of [-1, 1]) {
-        g.fillStyle = `hsl(${hue} 78% ${open ? 72 : 62}%)`;
-        g.beginPath();
-        g.ellipse(64 + d * (open ? 28 : 9), 36, open ? 27 : 9, 27, d * 0.5, 0, 7);
-        g.ellipse(64 + d * (open ? 20 : 7), 66, open ? 17 : 6, 18, d * -0.4, 0, 7);
-        g.fill();
-        g.fillStyle = "#fff9";
-        g.beginPath();
-        g.arc(64 + d * (open ? 30 : 9), 32, open ? 8 : 3, 0, 7);
-        g.fill();
-      }
-      g.fillStyle = "#5a4030";
-      g.beginPath();
-      g.ellipse(64, 50, 4, 24, 0, 0, 7);
-      g.fill();
-    });
-  const kinds = [42, 200, 330].map((h) => [pic(h, true), pic(h, false)]);
+export async function butterflies(s: Stage, aya: Aya, spots: number[], base: (x: number) => number) {
+  // four painted kinds, one of each in a company
+  const kinds = await Promise.all(["a", "b", "c", "d"].map((k) => Promise.all([1, 2, 3].map((i) => s.tex(`./assets/forest/air/butterfly-${k}-${i}.webp`)))));
   for (const [n, at] of spots.entries())
-    for (let i = 0; i < 4; i++) {
-      const [open, shut] = kinds[(n + i) % 3];
-      const b = new Sprite(s, shut, at + i * 62 - 90, base(at) + 42 + ((i * 29) % 40), 62, 46, 305);
+    for (const [i, pics] of kinds.entries()) {
+      const size = 104 + ((i * 2 + n) % 3) * 12;
+      const b = new Sprite(s, pics[0], at + ((i * 3 + n) % 4) * 74 - 110, base(at) + 52 + ((i * 29) % 40), size, size, 305);
       const home = { x: b.x, y: b.y };
       let up = 0;
+      let px = b.x;
+      let side = i % 2 ? -1 : 1;
       s.on((t, dt) => {
         if (Math.abs(aya.x - home.x) < 330) up = Math.min(1, up + dt * 0.8);
         const k = up * up * (3 - 2 * up);
         b.x = home.x + Math.sin(t * 1.1 + i * 2) * 130 * k + k * 90;
         b.y = home.y + k * (230 + i * 46) + Math.sin(t * 2.3 + i) * 34 * k;
-        b.mesh.material.map = (up ? Math.sin(t * 17 + i) : Math.sin(t * 1.4 + i)) > 0 ? open : shut;
-        b.place(1, 1, Math.sin(t * 2 + i) * 0.25 * k);
+        // at rest the wings breathe, in the air they beat
+        const f = up ? [2, 1, 0, 1][Math.floor(t * 15 + i * 1.7) % 4] : Math.sin(t * 1.3 + i * 2) > 0.6 ? 1 : 0;
+        b.mesh.material.map = pics[f];
+        if (up && Math.abs(b.x - px) > dt * 25) side = b.x > px ? 1 : -1;
+        px = b.x;
+        b.place(side, 1, side * (0.25 + 0.3 * k + Math.sin(t * 2 + i) * 0.2 * k));
       });
     }
 }

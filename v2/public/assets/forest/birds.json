@@ -426,5 +426,96 @@
    "land"
   ]
  },
- "note": "points of a picture: foot = where the soles stand (middle of both feet), ground = the line of the ground, the same in all frames; head = middle of the head at rest, heads = in every frame; water = the line of the water in swim-1 and swim-2, the feet paddle below it. Looks to the right"
+ "note": "points of a picture: foot = where the soles stand (middle of both feet), ground = the line of the ground, the same in all frames; head = middle of the head at rest, heads = in every frame; water = the line of the water in swim-1 and swim-2, the feet paddle below it. Looks to the right",
+ "crane": {
+  "size": [
+   628,
+   560
+  ],
+  "hold": [
+   300,
+   498
+  ],
+  "holdHalf": 48,
+  "body": [
+   292,
+   308
+  ],
+  "head": [
+   518,
+   140
+  ],
+  "frames": [
+   "crane-big-1",
+   "crane-big-2",
+   "crane-big-3",
+   "crane-big-4"
+  ]
+ },
+ "air": {
+  "butterfly-a": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-a-1",
+    "butterfly-a-2",
+    "butterfly-a-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  },
+  "butterfly-b": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-b-1",
+    "butterfly-b-2",
+    "butterfly-b-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  },
+  "butterfly-c": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-c-1",
+    "butterfly-c-2",
+    "butterfly-c-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  },
+  "butterfly-d": {
+   "size": [
+    380,
+    380
+   ],
+   "body": [
+    184,
+    206
+   ],
+   "frames": [
+    "butterfly-d-1",
+    "butterfly-d-2",
+    "butterfly-d-3"
+   ],
+   "note": "1 folded, 2 half open, 3 open; flies 3 2 1 2"
+  }
+ }
 }
