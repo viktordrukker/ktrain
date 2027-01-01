@@ -26,15 +26,19 @@ def parts(W, b):
     plain = bare * (1 - inner) + med * inner; head = full * h; x, y, r = EYE[b]; yy, xx = np.mgrid[:Q, :Q]; d = np.hypot(xx - x, yy - y); fill = cv2.inpaint(head[..., :3].clip(0, 255).astype(np.uint8), (d < r + 5).astype(np.uint8), 9, cv2.INPAINT_TELEA).astype(np.float32); fill = cv2.GaussianBlur(fill, (0, 0), 4) + np.random.RandomState(1).randn(Q, Q, 1).astype(np.float32) * 2; skin = np.dstack([fill, head[..., 3]]); e = np.clip((r + 5 - d) / 5, 0, 1)[..., None]
     keep = 1 - cv2.GaussianBlur(cv2.dilate((h[..., 0] > .5).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), 1)[..., None]
     tx = {"chick": 200, "duck": 212, "goose": 205, "dove": 175}[b]; t = np.clip((tx - xx) / 14, 0, 1)[..., None].astype(np.float32); plain = plain * (1 - t) + (full * low_ + bare * (1 - low_)) * t   # the feathers of the tail stay
-    tight = 1 - cv2.GaussianBlur(cv2.erode((h[..., 0] > .9).astype(np.uint8), np.ones((15, 15), np.uint8)).astype(np.float32), (0, 0), 2)[..., None]; fol = full * low_ + bare * (1 - low_)
+    tight = 1 - cv2.GaussianBlur(cv2.erode((h[..., 0] > .9).astype(np.uint8), np.ones((15, 15), np.uint8)).astype(np.float32), (0, 0), 2)[..., None]; rim = np.clip(({"chick": 335, "duck": 352, "goose": 306, "dove": 328}[b] - rows) / 6, 0, 1)[..., None].astype(np.float32); tight = np.minimum(tight, 1 - rim * (1 - keep))   # of the head itself no edge stays on the body
+    fol = full * low_ + bare * (1 - low_)
     return dict(folded0=fol * tight, plain0=plain * tight, folded=(full * low_ + bare * (1 - low_)) * keep, plain=plain * keep, head=head, blind=head * (1 - e) + skin * e, mute=head * (1 - bill), mute_blind=(head * (1 - e) + skin * e) * (1 - bill))
 def over(im, p, M):
     q = cv2.warpAffine(p, np.float32(M), (Q, Q), flags=cv2.INTER_LANCZOS4).clip(0, 255); return im * (1 - q[..., 3:] / 255) + q, q
 def turn(a, frm, to, flip=False, s=(1, 1)):
     """turn by a degrees (+ up) round the point frm, which then lies at to"""
     c, t = np.cos(np.deg2rad(a)), np.sin(np.deg2rad(a)); R = np.array([[c, t], [-t, c]]) @ np.diag([-s[0] if flip else s[0], s[1]]); return np.c_[R, np.array(to) - R @ np.array(frm)]
+def rigid(name, wn, at): return name == "goose" and wn is None and np.hypot(*at) <= 12   # the long neck turns with the body, without a seam
 def puppet(W, name, pitch=0, up=0, x=-20, at=(0, 0), tilt=0, open_=0, eye="open", turn_=False, wn=None, wf=None, near=(0, 0, "flat"), far=(0, 0, "flat"), fat=(1, 1), fan=0, tail=0, **k):
     turn_ = k.get("turn", turn_); b = B[name]; P = parts(W, name); z = b["zoom"]; rx, ry = b["body"]; m0 = V(N / 2 - 20, GROUND - b["stand"][1]); m = V(N / 2 + x, GROUND - b["stand"][1] - up); hd0, hd = m0 + b["at"], m + b["at"] + np.array(at); L = lambda u, v: m + D(pitch) * u - D(pitch + 90) * v
+    big = np.hypot(*at) > 12 or abs(pitch) > 9
+    if rigid(name, wn, at): at = L(b["at"][0], b["at"][1]) - m - b["at"]; hd = m + b["at"] + at; tilt = pitch
     put = lambda p: ((np.array(p) - (N / 2, GROUND)) * z + (N / 2, GROUND)) * K; off = np.array(OFF[name])
     def layer(f):   # rough shapes as a layer
         s = Pen(z); f(s); a = np.asarray(s.im.resize((Q, Q), Image.LANCZOS)).astype(np.float32); al = np.clip((np.abs(a - WALL).max(2) - 4) / 14, 0, 1)[..., None]; return np.dstack([a * al, al * 255])
@@ -46,14 +50,14 @@ def puppet(W, name, pitch=0, up=0, x=-20, at=(0, 0), tilt=0, open_=0, eye="open"
             for i in range(5): s.feather(L(-rx * .72, -ry * .1), 180 + pitch - 8 - tail * .5 + (i - 2) * fan, rx * (.9 if name != "dove" else 1.2), 32, b["tail"])
         c = {"chick": (250, 226, 128), "duck": (176, 104, 72), "goose": (226, 220, 212), "dove": (244, 238, 228)}[name]; w = {"chick": (108, 100), "duck": (74, 60), "goose": (96, 64), "dove": (84, 66)}[name]; j = L(rx * .42, -ry * .3)
         if turn_: q = L(rx * .5, -ry * .72); s.limb(j, q, w[0], w[1], c); s.limb(q, hd + D(0) * b["head"][0] * .5, w[1] * .9, w[1] * .9, c)
-        else: big = np.hypot(*at) > 12 or abs(pitch) > 9; s.limb(j, hd + D(-105) * b["head"][1] * .6, *(w if big else (w[0] * .8, w[1] * .8)), c, 2 if big else 0)
-    body = P[("folded" if wn is None else "plain") + ("" if np.hypot(*at) > 12 or abs(pitch) > 9 else "0")]
-    if name == "goose" and np.hypot(*at) > 12: yy, xx = np.mgrid[:Q, :Q]; body = body * (1 - np.clip(np.maximum(np.minimum((xx - 430) / 12, (376 - yy) / 12), np.minimum((xx - 395) / 4, (356 - yy) / 4)), 0, 1))[..., None].astype(np.float32)   # the long neck is drawn anew
+        else: s.limb(j, hd + D(-105) * b["head"][1] * .6, *(w if big else (w[0] * .8, w[1] * .8)), c, 2 if big else 0)
+    body = P[("folded" if wn is None else "plain") + ("" if big else "0")]
+    if name == "goose" and big: yy, xx = np.mgrid[:Q, :Q]; body = body * (1 - np.clip(np.maximum(np.minimum((xx - 430) / 12, (376 - yy) / 12), np.minimum((xx - 395) / 4, (356 - yy) / 4)), 0, 1))[..., None].astype(np.float32)   # the long neck is drawn anew
     im, _ = over(im, layer(back), I)
     for f, h, d, q in ((True, V(20, -14), 24, far), (False, V(0, -10), -6, near)): im, _ = over(im, realleg(name, put(hp + h), put(spot(q, d)), q[2], f, z * K), I)
     M = turn(pitch, put(m0) - off, put(m), s=fat); im, _ = over(im, body, M)
     j = L(rx * .58, -ry * .42)   # the neck again, now over the body and without a line
-    if np.hypot(*at) > 12 or abs(pitch) > 9: w, c = {"chick": (100, (251, 229, 136)), "duck": (62, (184, 110, 76)), "goose": (60, (222, 217, 210)), "dove": (62, (246, 240, 231))}[name]; im, _ = over(im, layer(lambda s: s.limb(j, hd + D(-105) * b["head"][1] * .6 if not turn_ else L(rx * .5, -ry * .7), w, w * .9, c, 0)), I)
+    if big: w, c = {"chick": (100, (251, 229, 136)), "duck": (62, (184, 110, 76)), "goose": (60, (222, 217, 210)), "dove": (62, (246, 240, 231))}[name]; im, _ = over(im, layer(lambda s: s.limb(j, hd + D(-105) * b["head"][1] * .6 if not turn_ else L(rx * .5, -ry * .7), w, w * .9, c, 0)), I)
     key = ("mute" if open_ else "") + ("_" if open_ and eye != "open" else "") + ("blind" if eye != "open" else ""); H = turn(-tilt if turn_ else tilt, put(hd0) - off, put(hd), turn_); im, hl = over(im, P[key or "head"], H)
     if eye != "open":
         ex, ey, r = EYE[name]; t = np.deg2rad(np.linspace(200, 340, 15) if eye == "shut" else np.linspace(160, 20, 15)); arc = np.c_[ex + np.cos(t) * r * .95, ey - np.sin(t) * r * .7 + (-r * .15 if eye == "shut" else r * .35)]; q = arc @ H[:, :2].T + H[:, 2]; o = np.zeros((Q * 2, Q * 2), np.uint8); cv2.polylines(o, [np.round(q * 2 * 16).astype(np.int32)], False, 255, 9, cv2.LINE_AA, 4); a = cv2.resize(o, (Q, Q), interpolation=cv2.INTER_AREA).astype(np.float32)[..., None] / 255; im = im * (1 - a) + np.dstack([a * c for c in bp.INK] + [a * 255])
