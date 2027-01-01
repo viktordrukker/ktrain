@@ -143,5 +143,77 @@
    "leap",
    "sit"
   ]
+ },
+ "home": {
+  "home-1": {
+   "size": [
+    1240,
+    955
+   ],
+   "door": [
+    547,
+    455,
+    683,
+    733
+   ],
+   "step": [
+    617,
+    749
+   ],
+   "base": 831
+  },
+  "home-1-open": {
+   "size": [
+    1240,
+    955
+   ],
+   "door": [
+    547,
+    455,
+    683,
+    733
+   ],
+   "step": [
+    617,
+    749
+   ],
+   "base": 831
+  }
+ },
+ "sister": {
+  "size": [
+   506,
+   880
+  ],
+  "foot": [
+   261,
+   831
+  ],
+  "ground": 831,
+  "tall": 820,
+  "head": [
+   252,
+   87
+  ],
+  "pie": [
+   340,
+   321
+  ],
+  "stride": [
+   136,
+   46
+  ],
+  "frames": [
+   "stand",
+   "walk-1",
+   "walk-2",
+   "walk-3",
+   "walk-4",
+   "walk-5",
+   "walk-6",
+   "walk-7",
+   "walk-8"
+  ],
+  "note": "walk-1..8 is one even cycle of two steps; stride: how far to the right and towards us she goes in one cycle"
  }
 }
