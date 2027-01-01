@@ -10,10 +10,11 @@ S = .92; OX, OY = 8, 640 - G.GY * .92; W, H = 900, 700      # sketch -> sheet: h
 def fit(f, k):
     """scale and shift that bring the painted head onto the planned one"""
     tilt = G.K[k][4]; plan = (np.array(G.K[k][3]) * (1, -1) + (0, G.GY)).astype(float); best = (-1,); g = cv2.cvtColor(f, cv2.COLOR_RGB2GRAY)
-    for s in np.arange(.84, 1.17, .02):
+    for s in np.arange(.9, 1.5, .03):
         for dt in (-6, -3, 0, 3, 6):
-            n = int(345 * s); q = np.array(G.HEAD.rotate(-tilt + dt, Image.BICUBIC, center=(190, 205)).resize((n, n), Image.LANCZOS)); m = (q[..., 3] > 200).astype(np.uint8); ys, xs = np.where(m); x0, y0, x1, y1 = xs.min(), ys.min(), xs.max(), ys.max(); t = cv2.cvtColor(q[..., :3], cv2.COLOR_RGB2GRAY)[y0:y1, x0:x1]; r = cv2.matchTemplate(g, t, cv2.TM_CCORR_NORMED, mask=m[y0:y1, x0:x1]); r2 = cv2.matchTemplate(g.astype(np.float32), t.astype(np.float32), cv2.TM_CCOEFF_NORMED); _, v, _, p = cv2.minMaxLoc(r2)
-            if v > best[0]: best = (v, s, dt, p[0] - x0 + 190 * 345 / 400 * s, p[1] - y0 + 205 * 345 / 400 * s)
+            n = int(345 * s); q = G.HEAD.rotate(-tilt + dt, Image.BICUBIC, center=(190, 205)).resize((n, n), Image.LANCZOS); w = Image.new("RGBA", q.size, G.BACK + (255,)); w.alpha_composite(q); x0, y0, x1, y1 = [int(v * n / 400) for v in (120, 110, 290, 305)]; t = cv2.cvtColor(np.array(w)[..., :3], cv2.COLOR_RGB2GRAY)[y0:y1, x0:x1]
+            _, v, _, p = cv2.minMaxLoc(cv2.matchTemplate(cv2.GaussianBlur(g, (0, 0), 2), cv2.GaussianBlur(t, (0, 0), 2), cv2.TM_CCOEFF_NORMED))
+            if v > best[0]: best = (v, s, dt, p[0] - x0 + 190 / 400 * n, p[1] - y0 + 205 / 400 * n)
     v, s, dt, cx, cy = best; return v, 1 / s, dt, np.array([cx, cy]), plan
 for a in sys.argv[4:]:
     k, raw = a.split("="); f = np.array(Image.open(f"{RAW}/{raw}.png").convert("RGB")); p = matte(f).astype(np.float32); p[..., :3] *= p[..., 3:] / 255
