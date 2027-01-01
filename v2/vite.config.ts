@@ -85,6 +85,8 @@ self.addEventListener("fetch", (e) => {
 export default defineConfig({
   define: { __BUILT__: JSON.stringify(new Date().toISOString().slice(0, 16)) },
   base: "./",
-  build: { target: "es2022", assetsInlineLimit: 0, chunkSizeWarningLimit: 800 },
+  build: { target: "es2022", rollupOptions: { input: ["index.html", "demo.html"] }, assetsInlineLimit: 0, chunkSizeWarningLimit: 800 },
+  // two pages: the game as it is, and the demo of the platformer
+  appType: "mpa",
   plugins: [offlinePrecache()],
 });

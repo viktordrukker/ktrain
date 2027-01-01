@@ -418,9 +418,23 @@ export const sfx = {
     low.frequency.setValueAtTime(900, t);
     low.frequency.exponentialRampToValueAtTime(240, t + 0.2);
     const g = c.createGain();
-    g.gain.value = 0.2 * Math.max(0.5, Math.min(1.3, hard));
+    g.gain.value = 0.2 * Math.max(0.2, Math.min(1.3, hard));
     s.connect(low).connect(g).connect(sfxGain);
     s.start(t);
+  },
+  /** a sole on moss: softer than a landing, never twice the same */
+  step() {
+    sfx.land(0.22 + Math.random() * 0.16);
+  },
+  /** the pen sings: the farther along the way, the higher */
+  draw(k: number) {
+    const t = audio().currentTime;
+    tone(PENTA[Math.max(0, Math.min(7, Math.floor(k * 8)))], "sine", t, 0.22, 0.07);
+  },
+  /** she pushes off */
+  leap() {
+    const t = audio().currentTime;
+    tone(260, "sine", t, 0.16, 0.1, 430);
   },
   /** a sole on a plank */
   plank() {

@@ -1,0 +1,437 @@
+/**
+ * A small painted platformer engine on three.js. World units: a screen is 1000 high, y grows upwards, 0 is the line her feet stand on.
+ * The picture is made of layers that slide against each other; light is added on top of it, darkness is taken away by lights.
+ */
+import * as THREE from "three";
+import { Figure } from "../figure";
+import { windAt } from "../wind";
+import { sfx } from "../audio";
+import art from "./art.json";
+
+export const has = (id: string) => (art as string[]).includes(id);
+export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
+export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2);
+const VERT = "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
+
+/** A picture drawn by code: letters, glows, and stand-ins for what is not painted yet. */
+export function drawn(w: number, h: number, draw: (g: CanvasRenderingContext2D) => void) {
+  const c = document.createElement("canvas");
+  [c.width, c.height] = [w, h];
+  draw(c.getContext("2d")!);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+export const letter = (s: string, color = "#fffaf0", edge = "#4a2b57") =>
+  drawn(256, 256, (g) => {
+    g.font = "700 190px Andika";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.lineJoin = "round";
+    g.lineWidth = 22;
+    g.strokeStyle = edge;
+    g.strokeText(s, 128, 138);
+    g.fillStyle = color;
+    g.fillText(s, 128, 138);
+  });
+const GLOW = drawn(256, 256, (g) => {
+  const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  for (const [k, a] of [[0, 1], [0.15, 0.62], [0.4, 0.2], [0.7, 0.05], [1, 0]]) r.addColorStop(k, `rgba(255,255,255,${a})`);
+  g.fillStyle = r;
+  g.fillRect(0, 0, 256, 256);
+});
+
+export class Sprite {
+  readonly mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
+  constructor(readonly s: Stage, map: THREE.Texture, public x: number, public y: number, public w: number, public h: number, order: number, readonly foot = 0.5, add = false) {
+    this.mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0, 0.5 - foot, 0), new THREE.MeshBasicMaterial({ map, transparent: true, depthTest: false, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }));
+    this.mesh.renderOrder = order;
+    this.place();
+    s.scene.add(this.mesh);
+  }
+  place(sx = 1, sy = 1, rot = 0) {
+    this.mesh.position.set(this.x, this.y, 0);
+    this.mesh.scale.set(this.w * sx, this.h * sy, 1);
+    this.mesh.rotation.z = rot;
+  }
+  get alpha() {
+    return this.mesh.material.opacity;
+  }
+  set alpha(a: number) {
+    this.mesh.material.opacity = a;
+    this.mesh.visible = a > 0.003;
+  }
+}
+
+interface Spark { x: number; y: number; vx: number; vy: number; t: number; life: number; size: number; lift: number }
+
+export class Stage {
+  readonly scene = new THREE.Scene();
+  readonly cam = new THREE.OrthographicCamera(0, 1, 1, 0, -10, 10);
+  readonly gl = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+  /** the middle of the view, its width and height, the lower edge */
+  cx = 0;
+  vw = 1600;
+  vh = 1000;
+  low = -250;
+  aim = 0;
+  zoom = 1;
+  zoomAim = 1;
+  t = 0;
+  dark = 0;
+  dusk = 0;
+  lights: { x: number; y: number; r: number }[] = [];
+  private every: ((t: number, dt: number) => boolean | void)[] = [];
+  private layers: { mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>; f: number; span: number; fixed: boolean; show: () => number }[] = [];
+  private night: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
+  private sparks: Spark[] = [];
+  private cloud: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  private last = 0;
+  private cache = new Map<string, Promise<THREE.Texture>>();
+  slow = 0;
+  private ratio = Math.min(2, devicePixelRatio);
+
+  constructor() {
+    document.body.append(this.gl.domElement);
+    this.gl.outputColorSpace = THREE.SRGBColorSpace;
+    // darkness with holes where the lights are, and the colour of the evening
+    this.night = this.sheet(500, `uniform float dark, dusk, W, H, X, Y; uniform vec3 lamp[8]; varying vec2 v;
+      void main() {
+        vec2 p = vec2(X + v.x * W, Y + v.y * H);
+        float lit = 0.0;
+        for (int i = 0; i < 8; i++) { float d = distance(p, lamp[i].xy) / max(lamp[i].z, 1.0); lit += lamp[i].z > 1.0 ? exp(-d * d * 1.9) : 0.0; }
+        lit = min(1.0, lit);
+        vec2 e = v - 0.5;
+        float edge = smoothstep(0.42, 0.98, length(e * vec2(1.0, 0.92)) * 1.25);
+        float a = max(dark * (1.0 - lit) * 0.93, max(dusk * 0.6 * (1.0 - lit * 0.85), edge * 0.34));
+        vec3 c = mix(vec3(0.02, 0.06, 0.05), vec3(0.03, 0.03, 0.13), max(dark, dusk));
+        gl_FragColor = vec4(c, a);
+      }`, { dark: { value: 0 }, dusk: { value: 0 }, W: { value: 1 }, H: { value: 1 }, X: { value: 0 }, Y: { value: 0 }, lamp: { value: Array.from({ length: 8 }, () => new THREE.Vector3()) } });
+    const N = 260;
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(new Float32Array(N * 3), 3));
+    geo.setAttribute("a", new THREE.BufferAttribute(new Float32Array(N * 2), 2));
+    this.cloud = new THREE.Points(geo, new THREE.ShaderMaterial({
+      transparent: true, depthTest: false, blending: THREE.AdditiveBlending, uniforms: { k: { value: 1 }, map: { value: GLOW } },
+      vertexShader: "attribute vec2 a; uniform float k; varying float o; void main() { o = a.y; gl_PointSize = a.x * k; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
+      fragmentShader: "uniform sampler2D map; varying float o; void main() { float g = texture2D(map, gl_PointCoord).a; gl_FragColor = vec4(vec3(1.0, 0.84, 0.46) * g * o, 1.0); }",
+    }));
+    this.cloud.frustumCulled = false;
+    this.cloud.renderOrder = 520;
+    this.scene.add(this.cloud);
+    addEventListener("resize", () => this.fit());
+    this.fit();
+  }
+  fit() {
+    const [w, h] = [innerWidth, innerHeight];
+    this.gl.setPixelRatio(this.ratio);
+    this.gl.setSize(w, h, false);
+    // every task is 1560 wide: a tall screen simply sees more sky
+    this.vh = Math.max(1000, 1560 / (w / h));
+    this.vw = (this.vh * w) / h;
+  }
+  tex(src: string, wrap?: "repeat" | "mirror"): Promise<THREE.Texture> {
+    let p = this.cache.get(src);
+    if (!p) this.cache.set(src, (p = new THREE.TextureLoader().loadAsync(src).then((t) => {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.generateMipmaps = true;
+      t.minFilter = THREE.LinearMipmapLinearFilter;
+      t.anisotropy = 4;
+      if (wrap) t.wrapS = wrap === "repeat" ? THREE.RepeatWrapping : THREE.MirroredRepeatWrapping;
+      return t;
+    })));
+    return p;
+  }
+  /** A sheet as large as the view. */
+  private sheet(order: number, frag: string, uniforms: Record<string, THREE.IUniform>, add = false) {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, 0), new THREE.ShaderMaterial({ transparent: true, depthTest: false, uniforms, vertexShader: VERT, fragmentShader: frag, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending }));
+    m.renderOrder = order;
+    m.frustumCulled = false;
+    this.scene.add(m);
+    return m;
+  }
+  /** A painted layer. f: how much of the camera's way it goes along (0 far away, 1 with the ground). crop: lower part of the picture that is used. */
+  async layer(src: string, order: number, f: number, o: { wrap?: "repeat" | "mirror"; mist?: number; tint?: [number, number, number]; sway?: number; show?: () => number } = {}) {
+    const map = await this.tex(src, o.wrap ?? "repeat");
+    const im = map.image as HTMLImageElement;
+    const mesh = this.sheet(order, `uniform sampler2D map; uniform float off, wide, time, blow, mist, sway, alpha; uniform vec3 tint; varying vec2 v;
+      void main() {
+        float b = sway * v.y * v.y * (blow * 0.0035 + sin(time * 0.7 + v.x * 9.0) * 0.0008);
+        vec4 c = texture2D(map, vec2(off + v.x * wide + b, v.y * 0.985));
+        // the air between the layers: cool and light, thicker near the ground
+        c.rgb = mix(c.rgb * tint, vec3(0.72, 0.86, 0.80), mist * (0.35 + 0.65 * (1.0 - v.y)));
+        gl_FragColor = vec4(c.rgb, c.a * alpha);
+        #include <colorspace_fragment>
+      }`, { map: { value: map }, off: { value: 0 }, wide: { value: 1 }, time: { value: 0 }, blow: { value: 0 }, mist: { value: o.mist ?? 0 }, sway: { value: o.sway ?? 0 }, alpha: { value: 1 }, tint: { value: new THREE.Vector3(...(o.tint ?? [1, 1, 1])) } });
+    this.layers.push({ mesh, f, span: im.width / im.height, fixed: f === 0, show: o.show ?? (() => 1) });
+  }
+  /** Long soft beams through the crowns. */
+  rays(order: number, show: () => number) {
+    const m = this.sheet(order, `uniform float time, off, alpha; varying vec2 v;
+      float n(float x) { return 0.5 + 0.5 * sin(x) * sin(x * 2.3 + 1.7) ; }
+      void main() {
+        float x = v.x * 1.6 + v.y * 0.62 + off;
+        float a = pow(n(x * 7.0 + time * 0.05), 3.0) * 0.6 + pow(n(x * 17.0 - time * 0.07), 4.0) * 0.4;
+        a *= smoothstep(0.0, 0.75, v.y) * alpha;
+        gl_FragColor = vec4(vec3(1.0, 0.93, 0.68) * a * 0.2, 1.0);
+      }`, { time: { value: 0 }, off: { value: 0 }, alpha: { value: 1 } }, true);
+    this.layers.push({ mesh: m, f: 0.35, span: 0, fixed: false, show });
+  }
+  light(x: number, y: number, size: number, order: number, color = 0xffc95a) {
+    const s = new Sprite(this, GLOW, x, y, size, size, order, 0.5, true);
+    s.mesh.material.color.set(color);
+    return s;
+  }
+  burst(x: number, y: number, n = 14, speed = 260, size = 34, lift = -260) {
+    for (let i = 0; i < n && this.sparks.length < 190; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = speed * (0.3 + Math.random() * 0.7);
+      this.sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 90, t: 0, life: 0.5 + Math.random() * 0.5, size: size * (0.4 + Math.random() * 0.8), lift });
+    }
+  }
+  /** Called at every picture until it returns true. */
+  on(f: (t: number, dt: number) => boolean | void) {
+    this.every.push(f);
+    return () => void (this.every = this.every.filter((x) => x !== f));
+  }
+  /** k goes 0…1 in so many seconds. */
+  tween(sec: number, f: (k: number) => void) {
+    return new Promise<void>((done) => {
+      let t = 0;
+      this.on((_, dt) => {
+        t += dt;
+        f(Math.min(1, t / sec));
+        if (t < sec) return;
+        done();
+        return true;
+      });
+    });
+  }
+  wait = (sec: number) => this.tween(sec, () => {});
+  toWorld(e: { clientX: number; clientY: number }) {
+    const [w, h] = [this.vw / this.zoom, this.vh / this.zoom];
+    return { x: this.cx - w / 2 + (e.clientX / innerWidth) * w, y: this.low + (1 - e.clientY / innerHeight) * h };
+  }
+  start() {
+    const frame = (ms: number) => {
+      requestAnimationFrame(frame);
+      if (document.hidden) return void (this.last = ms);
+      const real = this.last ? (ms - this.last) / 1000 : 0.016;
+      this.last = ms;
+      const dt = clamp(real, 0.001, 0.05);
+      this.t += dt;
+      // a device that cannot keep up gets fewer pixels, never fewer answers
+      this.slow = this.slow * 0.97 + real * 0.03;
+      if (this.slow > 0.03 && this.ratio > 1 && this.t > 4) {
+        this.ratio = Math.max(1, this.ratio - 0.5);
+        this.slow = 0.016;
+        this.fit();
+      }
+      this.cx = lerp(this.cx, this.aim, 1 - Math.exp(-dt * 2.6));
+      this.zoom = lerp(this.zoom, this.zoomAim, 1 - Math.exp(-dt * 1.6));
+      for (const f of this.every.slice()) if (f(this.t, dt)) this.every = this.every.filter((x) => x !== f);
+      this.draw(dt);
+    };
+    requestAnimationFrame(frame);
+  }
+  private draw(dt: number) {
+    const [w, h] = [this.vw / this.zoom, this.vh / this.zoom];
+    const x0 = this.cx - w / 2;
+    Object.assign(this.cam, { left: x0, right: x0 + w, bottom: this.low, top: this.low + h });
+    this.cam.updateProjectionMatrix();
+    for (const l of this.layers) {
+      const a = l.show();
+      l.mesh.visible = a > 0.004;
+      l.mesh.position.set(x0, this.low, 0);
+      l.mesh.scale.set(w, h, 1);
+      const u = l.mesh.material.uniforms;
+      u.alpha.value = a;
+      u.time.value = this.t;
+      if (l.span) {
+        u.wide.value = w / h / l.span;
+        u.off.value = (x0 * l.f) / (h * l.span);
+        u.blow.value = windAt(this.t, 0.5);
+      } else u.off.value = (x0 * l.f) / h;
+    }
+    const n = this.night.material.uniforms;
+    this.night.position.set(x0, this.low, 0);
+    this.night.scale.set(w, h, 1);
+    Object.assign(n.dark, { value: this.dark });
+    n.dusk.value = this.dusk;
+    [n.W.value, n.H.value, n.X.value, n.Y.value] = [w, h, x0, this.low];
+    (n.lamp.value as THREE.Vector3[]).forEach((p, i) => (this.lights[i] ? p.set(this.lights[i].x, this.lights[i].y, this.lights[i].r) : p.set(0, 0, 0)));
+    // pollen always hangs in the air; sparks live shortly
+    const pos = this.cloud.geometry.attributes.position as THREE.BufferAttribute;
+    const at = this.cloud.geometry.attributes.a as THREE.BufferAttribute;
+    this.cloud.material.uniforms.k.value = (innerHeight * this.ratio) / h;
+    let i = 0;
+    for (; i < 60; i++) {
+      const s = i * 77.7;
+      const px = x0 + ((((s * 13 + this.t * (8 + (i % 7) * 5) - x0 * (0.7 + (i % 5) * 0.12)) % w) + w) % w);
+      pos.setXYZ(i, px, this.low + ((s * 7) % h) + Math.sin(this.t * 0.5 + i) * 22, 0);
+      at.setXY(i, 12 + (i % 6) * 5, 0.22 + 0.2 * Math.sin(this.t * 1.3 + i * 2));
+    }
+    this.sparks = this.sparks.filter((p) => (p.t += dt) < p.life);
+    for (const p of this.sparks) {
+      p.vx *= 1 - 2.2 * dt;
+      p.vy += p.lift * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      pos.setXYZ(i, p.x, p.y, 0);
+      at.setXY(i++, p.size, 1 - p.t / p.life);
+    }
+    for (; i < 260; i++) at.setXY(i, 0, 0);
+    pos.needsUpdate = at.needsUpdate = true;
+    this.gl.render(this.scene, this.cam);
+  }
+}
+
+// ------------------------------------------------------------------ Aya
+const HOP = ["stand", "blink", "look", "crouch", "push", "rise", "top", "fall", "land", "both", "up", "joy"] as const;
+type Pose = (typeof HOP)[number];
+const hop = (p: Pose) => `./assets/hop/sky/${String(HOP.indexOf(p) + 1).padStart(2, "0")}.webp`;
+const run = (d: string, i: number) => `./assets/run/sky/${d}-0${i}.webp`;
+const TALL = 285;
+const G = 1500;
+
+export class Aya {
+  x = 0;
+  y = 0;
+  side = 1;
+  private squash = 1;
+  private lean = 0;
+  private busy = false;
+  private was = { x: 0, y: 0 };
+  private shade: Sprite;
+  /** height of the ground under a place */
+  ground: (x: number) => number = () => 0;
+  /** she rides on something that moves */
+  ride: (() => { x: number; y: number }) | null = null;
+  private constructor(readonly s: Stage, private fig: Figure) {
+    fig.mesh.renderOrder = 300;
+    s.scene.add(fig.mesh);
+    this.shade = new Sprite(s, GLOW, 0, 0, 190, 40, 299);
+    this.shade.mesh.material.color.set(0x10241a);
+    s.on((t, dt) => this.step(t, dt));
+  }
+  static async load(s: Stage) {
+    return new Aya(s, await Figure.load(THREE, [...HOP.map(hop), ...[1, 2, 3, 4, 5, 6, 7, 8].flatMap((i) => [run("up", i), run("down", i)])]));
+  }
+  private step(t: number, dt: number) {
+    if (this.ride && !this.busy) Object.assign(this, this.ride());
+    if (!this.busy) {
+      this.squash = 1 + Math.sin(t * 1.9) * 0.008;
+      this.lean = Math.sin(t * 0.62) * Math.sin(t * 0.23 + 1) * 0.012;
+      this.fig.blink(t);
+    }
+    const h = TALL;
+    this.fig.step(t, dt, clamp((this.x - this.s.cx) / this.s.vw + 0.5, 0, 1), (this.x - this.was.x) / dt / h, (this.y - this.was.y) / dt / h, this.side);
+    this.was = { x: this.x, y: this.y };
+    const give = 1 + (this.squash - 1) * 0.4;
+    const full = (h / this.fig.fit.tall) * give;
+    const wide = (h / this.fig.fit.tall) * this.fig.ratio * (2 - give) ** 0.8;
+    const m = this.fig.mesh;
+    m.position.set(this.x + this.side * (0.5 - this.fig.fit.x) * wide, this.y - this.fig.fit.ground * full, 0);
+    m.scale.set(wide * this.side, full, 1);
+    m.rotation.z = this.lean;
+    const g = this.ride ? this.y : this.ground(this.x);
+    const high = clamp((this.y - g) / 320, 0, 1);
+    Object.assign(this.shade, { x: this.x, y: g + 4, w: 190 * (1 - high * 0.5) });
+    this.shade.alpha = g < -200 ? 0 : 0.5 * (1 - high);
+    this.shade.place();
+  }
+  /** The picture follows the ground she has covered, so her soles do not slide. */
+  runTo(x: number, speed = 430) {
+    const from = this.x;
+    const way = Math.abs(x - from);
+    if (way < 4) return Promise.resolve();
+    this.side = x > from ? 1 : -1;
+    this.ride = null;
+    this.busy = true;
+    const stride = TALL * 1.2;
+    let went = 0;
+    let v = 90;
+    let last = -1;
+    return new Promise<void>((done) => {
+      this.s.on((_, dt) => {
+        const left = way - went;
+        v += (Math.min(speed, 110 + left * 2.4) - v) * Math.min(1, dt * 7);
+        went = Math.min(way, went + v * dt);
+        this.x = from + this.side * went;
+        const y = this.ground(this.x);
+        const slope = (this.ground(this.x + this.side * 18) - y) / 18;
+        const i = Math.floor((went / stride) * 8) % 8;
+        if (i !== last) {
+          this.fig.show(run(slope < -0.12 ? "down" : "up", i + 1));
+          if (i % 4 === 1) sfx.step();
+          last = i;
+        }
+        this.y = y + (i === 3 || i === 7 ? 9 : 0);
+        this.lean = -this.side * 0.05 * (v / speed);
+        this.squash = 1;
+        if (went < way) return;
+        this.y = y;
+        this.busy = false;
+        this.fig.show(hop("stand"));
+        done();
+        return true;
+      });
+    });
+  }
+  /** to: where she lands; it may move while she is in the air. */
+  async jump(to: () => { x: number; y: number }, high = 110) {
+    this.busy = true;
+    const a = { x: this.x, y: this.y };
+    this.side = to().x >= a.x ? 1 : -1;
+    // the crouch is short: the answer to the key is seen at once
+    this.fig.show(hop("crouch"));
+    await this.s.tween(0.1, (k) => (this.squash = 1 - 0.14 * ease(k)));
+    this.ride = null;
+    const top = Math.max(a.y, to().y) + high;
+    const fly = Math.sqrt((2 * (top - a.y)) / G) + Math.sqrt((2 * (top - to().y)) / G);
+    const v0 = Math.sqrt(2 * G * (top - a.y));
+    sfx.leap();
+    await this.s.tween(fly, (k) => {
+      const t = k * fly;
+      const b = to();
+      // the law of falling, and a little correction if the landing place has moved
+      const end = a.y + v0 * fly - (G / 2) * fly * fly;
+      this.x = lerp(a.x, b.x, k);
+      this.y = a.y + v0 * t - (G / 2) * t * t + (b.y - end) * k;
+      this.fig.show(hop(k < 0.13 ? "push" : k < 0.38 ? "rise" : k < 0.62 ? "top" : "fall"));
+      this.squash = 1 + 0.12 * Math.sin(Math.PI * Math.min(1, k * 1.5));
+      this.lean = -this.side * 0.07 * Math.sin(Math.PI * k);
+    });
+    this.lean = 0;
+    sfx.land(1);
+    this.fig.show(hop("land"));
+    this.ride = to;
+    await this.s.tween(0.2, (k) => {
+      Object.assign(this, to());
+      this.squash = 1 - 0.17 * Math.sin(Math.PI * k);
+      if (k > 0.7) this.fig.show(hop("up"));
+    });
+    this.fig.show(hop("stand"));
+    this.busy = false;
+  }
+  async joy(sec = 1.5) {
+    this.busy = true;
+    const y = this.y;
+    this.fig.show(hop("joy"));
+    await this.s.tween(sec, (k) => {
+      this.y = y + Math.abs(Math.sin(k * sec * 5.4)) * 42;
+      this.squash = 1;
+    });
+    this.y = y;
+    this.fig.show(hop("stand"));
+    this.busy = false;
+  }
+  /** Not that one: she starts and stops. */
+  doubt() {
+    if (this.busy) return;
+    this.busy = true;
+    void this.s.tween(0.45, (k) => (this.lean = -0.06 * this.side * Math.sin(Math.PI * k))).then(() => (this.busy = false));
+  }
+}

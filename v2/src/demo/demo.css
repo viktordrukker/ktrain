@@ -1,0 +1,18 @@
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; background: #17301f; touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: none; font-family: Andika, sans-serif; font-weight: 700; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.fade { position: fixed; inset: 0; background: #10231a; pointer-events: none; opacity: 0; transition: opacity 0.9s; }
+.fade.on { opacity: 1; }
+.start { position: fixed; inset: 0; display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
+.start i { width: 22vmin; height: 22vmin; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff6cf, #ffc94d 70%); box-shadow: 0 0 9vmin #ffd25fcc; display: grid; place-items: center; animation: breathe 2.4s ease-in-out infinite; }
+.start i::after { content: ""; margin-left: 2vmin; border: 5vmin solid transparent; border-left: 8vmin solid #6d3f86; border-right: 0; }
+@keyframes breathe { 50% { transform: scale(1.06); } }
+.keys { position: fixed; left: 0; right: 0; bottom: 5.5vh; display: flex; justify-content: center; gap: 2vmin; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), opacity 0.3s; }
+.keys.away { transform: translateY(30vh); opacity: 0; pointer-events: none; }
+.cap { width: min(15vmin, 13vw); height: min(15vmin, 13vw); border: 0; border-radius: 3vmin; font: inherit; font-size: min(8.5vmin, 7.5vw); color: #4b3b62; background: linear-gradient(#fffdf6, #f1e4cf); box-shadow: 0 1vmin 0 #b99f7e, 0 2vmin 3vmin #0005; transition: transform 0.06s, box-shadow 0.06s; }
+.cap:active, .cap.down { transform: translateY(0.8vmin); box-shadow: 0 0.2vmin 0 #b99f7e; }
+.cap.glow { background: linear-gradient(#fff6cf, #ffd05a); box-shadow: 0 1vmin 0 #c8902b, 0 0 5vmin #ffd25f; animation: breathe 1.3s ease-in-out infinite; }
+.cap.no { animation: no 0.3s; }
+@keyframes no { 25% { transform: translateX(-1vmin); } 75% { transform: translateX(1vmin); } }
+.home { position: fixed; left: 2vmin; top: 2vmin; width: 8vmin; height: 8vmin; border: 0; border-radius: 2.4vmin; background: #fffaf0cc; display: grid; place-items: center; }
+.home svg { width: 60%; }
