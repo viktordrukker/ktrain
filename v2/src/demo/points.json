@@ -876,6 +876,76 @@
   "grows": "bottom",
   "note": "base: the line of the water"
  },
+ "reeds-2": {
+  "size": [
+   773,
+   480
+  ],
+  "base": 450,
+  "grows": "bottom",
+  "note": "base: the line of the water"
+ },
+ "reeds-3": {
+  "size": [
+   459,
+   858
+  ],
+  "base": 830,
+  "grows": "bottom",
+  "note": "base: the line of the water"
+ },
+ "petals-pot-1": {
+  "size": [
+   557,
+   798
+  ],
+  "cup": [
+   291,
+   225
+  ],
+  "base": 767,
+  "grows": "bottom",
+  "note": "cup: the middle of the cup, things are put there; base: the line of the ground"
+ },
+ "petals-pot-2": {
+  "size": [
+   533,
+   743
+  ],
+  "cup": [
+   269,
+   188
+  ],
+  "base": 714,
+  "grows": "bottom",
+  "note": "cup: the middle of the cup, things are put there; base: the line of the ground"
+ },
+ "petals-pot-3": {
+  "size": [
+   570,
+   800
+  ],
+  "cup": [
+   284,
+   227
+  ],
+  "base": 773,
+  "grows": "bottom",
+  "note": "cup: the middle of the cup, things are put there; base: the line of the ground"
+ },
+ "petals-pot-4": {
+  "size": [
+   528,
+   810
+  ],
+  "cup": [
+   266,
+   191
+  ],
+  "base": 775,
+  "grows": "bottom",
+  "note": "cup: the middle of the cup, things are put there; base: the line of the ground"
+ },
  "chick": {
   "size": [
    518,

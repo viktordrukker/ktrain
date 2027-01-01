@@ -312,6 +312,14 @@ async function level() {
   for (const [a, b, h] of ponds) {
     await s.water(a - 190, b + 190, h, 700, 193, 1);
     await s.water(a + 4, b - 4, h - 26, 660, 215, 0.62);
+    // reeds stand in the shallow water under both banks, other ones at every river
+    for (const [j, [id, x, tall]] of ([[1 + (ponds.findIndex((q) => q[0] === a) % 3), a + 95, 250], [1 + ((ponds.findIndex((q) => q[0] === a) + 1) % 3), b - 105, 215]] as const).entries()) {
+      if (!has(`reeds-${id}`)) continue;
+      const m = (points as unknown as Record<string, { size: number[]; base: number }>)[`reeds-${id}`];
+      const size = id === 2 ? tall * 0.66 : tall;
+      const r = new Sprite(s, await s.tex(F(`reeds-${id}`)), x, h - 34, (size * m.size[0]) / m.size[1], size, 194, 1 - m.base / m.size[1]);
+      s.on((time) => r.place(j ? -1 : 1, 1, windAt(time, clamp((x - s.cx) / s.vw + 0.5, 0, 1)) * -0.06 + 0.012 * Math.sin(time * 1.1 + x)));
+    }
   }
   // a cliff, some lengths of the strip, a cliff: all three continue each other, stretched a little to fit
   // the inside of a high bank: washes, pale roots and stones, darker with depth; its side is torn like the edge of the turf

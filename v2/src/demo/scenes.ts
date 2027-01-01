@@ -877,7 +877,11 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
       const S = 690;
       const fly = new Sprite(s, map, C.x, C.y, S, S, 300, 0.5);
       // four flowers for four wings, and every choice is right
-      const pots = await Promise.all([["1f337", 175, "#f0566a"], ["1f33b", 305, "#ffc531"], ["1fabb", 975, "#8f7be0"], ["1f33c", 1115, "#6ec3f2"]].map(async ([id, d, col]) => ({ sp: await pic(id as string, x0 + (d as number), H - 6, 230, 302, 0.03), col: new THREE.Color(col as string).convertLinearToSRGB() })));
+      const pots = await Promise.all(([[1, 165, "#f0503f", 262], [2, 315, "#ffd23c", 236], [4, 965, "#a98be6", 270], [3, 1120, "#62b4f0", 246]] as const).map(async ([id, d, col, h]) => {
+        const t = await s.tex(`./assets/forest/petals-pot-${id}.webp`);
+        const m = (points as unknown as Record<string, { size: number[]; base: number }>)[`petals-pot-${id}`];
+        return { sp: new Sprite(s, t, x0 + d, H - 8, (h * m.size[0]) / m.size[1], h, 302, 1 - m.base / m.size[1]), col: new THREE.Color(col).convertLinearToSRGB() };
+      }));
       const cells = new Set<number>();
       for (let y = 8; y < N; y += 16) for (let x = 8; x < N; x += 16) if (which[y * N + x] >= 0) cells.add((y >> 4) * 28 + (x >> 4));
       const all = cells.size;
