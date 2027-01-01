@@ -4,7 +4,7 @@ import json, os, sys
 import cv2, numpy as np
 from PIL import Image
 import gpu1figures as G
-RAW, REF, BASE, OUT = sys.argv[1:5]; os.makedirs(OUT, exist_ok=True); F = f"{OUT}/points.json"; D = json.load(open(F)) if os.path.exists(F) else {}; W, H, X0, Y0 = 900, 1300, 34, 40; HEAD = np.array(Image.open(f"{REF}/aya-head.png").convert("RGBA")); lo = lambda x, s: cv2.GaussianBlur(x, (0, 0), s)
+RAW, REF, BASE, OUT = sys.argv[1:5]; F = f"{OUT}/points.json"; D = json.load(open(F)) if os.path.exists(F) else {}; W, H, X0, Y0 = 900, 1300, 34, 40; HEAD = np.array(Image.open(f"{REF}/aya-head.png").convert("RGBA")); lo = lambda x, s: cv2.GaussianBlur(x, (0, 0), s)
 def tones(f):
     q = cv2.medianBlur(f, 7).astype(np.int16); r, g, b = q[..., 0], q[..., 1], q[..., 2]; m = {"green": (g - r > 6) & (g >= b) & (r < 130), "boot": (r - g > 28) & (r - b > 40) & (g - b < 40) & (r > 70) & (r < 190), "jacket": (r - b > 70) & (g - b > 30)}
     return [np.median(f[:40].reshape(-1, 3), 0)] + [np.median(f[z], 0) for z in m.values()]
@@ -55,6 +55,7 @@ def seen(q, hands, soles, face):
     for x, y in soles: w = a[max(0, int(y) - 90):int(y) + 110, int(x) - 34:int(x) + 34] > 100; ys = np.where(w.any(1))[0]; S2.append((x, max(0, int(y) - 90) + ys.max()) if len(ys) else (x, y))
     return H2, S2
 if __name__ == "__main__":
+    os.makedirs(OUT, exist_ok=True)
     for a in sys.argv[5:]:
         k, raw = a.split("="); f = toned(np.array(Image.open(f"{RAW}/{raw}.png").convert("RGB"))); p = plan(k) or back(k); v, s, neck = fit(f, p["neck"]) if k in G.C else (1, 1, p["neck"])
         if v < .55: print("!! head not found", k, round(v, 2)); continue
