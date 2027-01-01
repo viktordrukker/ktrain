@@ -16,6 +16,7 @@
   "air": [
    "leap",
    "fly",
+   "joy-3",
    "joy-4"
   ],
   "frames": [
@@ -26,16 +27,22 @@
    "hop-2",
    "hop-3",
    "hop-4",
+   "joy-1",
+   "joy-2",
+   "joy-3",
    "joy-4",
    "joy-5",
    "joy-6",
    "land",
    "leap",
    "listen",
+   "scratch-1",
+   "scratch-2",
    "sit",
    "tea-1",
    "tea-2",
-   "wash-1"
+   "wash-1",
+   "wash-2"
   ]
  },
  "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
@@ -124,6 +131,7 @@
    "carry-2",
    "carry-3",
    "carry-4",
+   "curl",
    "happy",
    "joy-1",
    "joy-2",
@@ -570,6 +578,7 @@
    "climb-4",
    "fly",
    "joy-1",
+   "joy-2",
    "joy-3",
    "joy-4",
    "leap",
@@ -904,5 +913,14 @@
    ],
    "ground": 122
   }
+ },
+ "beside": {
+  "bunny": 0.42,
+  "squirrel": 0.34,
+  "hedgehog": 0.27,
+  "frog": 0.24,
+  "snail": 0.17,
+  "butterfly": 0.15,
+  "note": "how much to shrink a frame when the girl is 285 px tall, sheet animals-sizes.webp"
  }
 }
