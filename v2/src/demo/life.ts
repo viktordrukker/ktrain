@@ -37,7 +37,7 @@ export class Pal {
   }
   static async load(s: Stage, aya: Aya, id: string, flat: string, x: number, h: number, ground: (x: number) => number, looks: 1 | -1 = 1) {
     const p = new Pal(s, aya, x, h, ground);
-    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "leap", "fly", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
+    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "leap", "fly", "fly-1", "fly-2", "fly-3", "fly-4", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
     await Promise.all(set.map(async (f) => p.frames.set(f, await s.tex(F(`${id}/${f}`)))));
     const map = p.frames.get("sit") ?? (await s.tex(`./assets/img/${flat}.webp`));
     const im = map.image as HTMLImageElement;
@@ -128,6 +128,7 @@ export class Pal {
     this.gait += (Math.abs(this.vx) * dt) / (this.h * 1.5);
     this.idle = going || this.air ? 0 : this.idle + dt;
     if (this.glad > 0 && this.frames.has("joy-1")) this.show(`joy-${(Math.floor(t * 9) % 6) + 1}`, `joy-${(Math.floor(t * 9) % 4) + 1}`, "joy-1");
+    else if (this.air && this.frames.has("fly-1")) this.show(`fly-${(Math.floor(t * 14) % 4) + 1}`); // wings beat as long as it is in the air
     else if (this.air) this.show(...(this.vy > 220 ? ["leap", "hop-2"] : this.vy > -260 ? ["fly", "hop-2"] : ["land", "hop-3"]));
     else if (going) this.show(`run-${(Math.floor(this.gait * 6) % Math.max(1, this.runs)) + 1}`, "hop-1");
     else this.show((this.idle * 0.37) % 1 < 0.04 ? "blink" : "sit", "sit");

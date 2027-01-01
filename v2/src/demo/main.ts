@@ -1062,6 +1062,13 @@ async function level() {
 
   const go = el("button", "start");
   go.append(document.createElement("i"));
+  // heard from the first moment: a tap while the pictures are still coming is not lost
+  const tapped = new Promise<void>((ok) => go.addEventListener("click", () => {
+    unlockAudio();
+    if (!/[?&]test/.test(location.search)) void document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+    go.classList.add("down");
+    ok();
+  }, { once: true }));
   // the last places alone: for looking at them without the way
   const at = Number(/[?&]at=(\d+)/.exec(location.search)?.[1] ?? 0);
   const pals = [[chick, "chick", 150], [duck, "duck", 270], [hare, "hare", 400], [cat, "cat", 520]] as const;
@@ -1091,9 +1098,7 @@ async function level() {
   s.start();
   await s.wait(0.4);
   fade.classList.remove("on");
-  await new Promise<void>((ok) => go.addEventListener("click", () => ok(), { once: true }));
-  unlockAudio();
-  if (!/[?&]test/.test(location.search)) void document.documentElement.requestFullscreen?.({ navigationUI: "hide" }).catch(() => {});
+  await tapped;
   setMusic(true);
   void setTheme("path");
   go.remove();
