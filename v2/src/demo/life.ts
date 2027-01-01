@@ -6,6 +6,8 @@ import { Aya, Sprite, Stage, clamp, drawn, has, lerp } from "./engine";
 import { windAt } from "../wind";
 import { sfx } from "../audio";
 
+import { voice } from "./voices";
+
 const F = (id: string) => `./assets/forest/${id}.webp`;
 
 /** A small animal. It goes the way Aya went, a little later, and jumps where it has to, by the same law of falling. */
@@ -45,6 +47,21 @@ export class Pal {
     const m = names.map((n) => this.frames.get(n)).find(Boolean);
     if (m && this.sp.mesh.material.map !== m) this.sp.mesh.material.map = m;
   }
+  private doing: { name: string; sec: number; t: number } | null = null;
+  private n = 0;
+  hit = (p: { x: number; y: number }) => Math.abs(p.x - this.x) < this.h * 0.62 && p.y > this.y - 20 && p.y < this.y + this.h + 24;
+  /** Touched: every kind answers in its own way, and each time in another one. */
+  touch(kind: "cat" | "duck" | "chick" | "hare", want?: string) {
+    if (this.air) return;
+    const can = { cat: ["meow", "scratch", "wash"], duck: ["quack", "flap", "preen"], chick: ["peep", "flap", "peck"], hare: ["scratch", "listen", "wash"] }[kind];
+    const name = want ?? can[this.n++ % can.length];
+    this.doing = { name, sec: name === "pet" ? 2.6 : 1.3, t: 0 };
+    if (name === "pet") voice.purr();
+    else if (kind === "cat") name === "meow" && voice.meow();
+    else if (kind === "duck") voice.quack();
+    else if (kind === "chick") voice.peep();
+    if (name === "scratch") voice.rub();
+  }
   joy() {
     this.glad = 1.6;
   }
@@ -67,18 +84,20 @@ export class Pal {
       this.vy -= 1700 * dt;
       this.y += this.vy * dt;
       // it does not fall into an open place: it bounces off what is there and flies on
-      if (this.y <= g && this.vy < 0) {
+      if (this.y <= g && this.vy < 0 && this.y > g - 70) {
         this.y = g;
         this.air = false;
         this.vs = -6.5 * this.heavy;
         this.s.burst(this.x, g + 6, 3, 90, 20);
-      } else if (g < -150 && this.y < 60 && this.vy < 0) this.jump(560);
+      }
     } else {
       this.y = g;
-      // an edge ahead: crouch and leap over
-      if (g > -150 && this.ground(this.x + Math.sign(this.vx) * 70) < -150 && Math.abs(this.vx) > 60) this.jump(820);
-      else if (!this.frames.has("run-1") && Math.abs(this.vx) > 60) this.jump(250 + Math.abs(this.vx) * 0.22);
-      else if (this.glad > 0) this.jump(470);
+      // a step ahead: as much push as its height needs; the cat does not hop while it sits, it goes
+      const next = this.ground(this.x + Math.sign(this.vx) * 105);
+      if (Math.abs(this.vx) > 60 && next > g + 50) this.jump(Math.sqrt(2 * 1700 * (next - g + 70)));
+      else if (Math.abs(this.vx) > 60 && next < g - 50) this.jump(300);
+      else if (!this.frames.has("run-1") && !this.frames.has("walk-1") && Math.abs(this.vx) > 60) this.jump(170 + Math.abs(this.vx) * 0.12);
+      else if (this.glad > 0) this.jump(430);
     }
     this.glad = Math.max(0, this.glad - dt);
     // a soft body: a spring between tall and flat
@@ -92,8 +111,22 @@ export class Pal {
     else this.show((this.idle * 0.37) % 1 < 0.04 ? "blink" : "sit", "sit");
     Object.assign(this.sp, { x: this.x, y: this.y });
     const breath = going || this.air ? 0 : Math.sin(t * 2.6 + this.h) * 0.012;
-    const sy = this.squash + breath;
-    this.sp.place((2 - sy) * this.side * this.looks, sy, clamp(this.air ? this.vy * 0.00022 * this.side : 0, -0.3, 0.3));
+    let sy = this.squash + breath;
+    let wide = 1;
+    let roll = 0;
+    if (this.doing) {
+      const a = this.doing;
+      a.t += dt;
+      const k = a.t / a.sec;
+      if (a.name === "scratch") (roll = -0.12 + 0.035 * Math.sin(a.t * 44)), (sy *= 0.97);
+      else if (a.name === "wash") (roll = 0.05 * Math.sin(a.t * 9)), (sy *= 0.96 + 0.02 * Math.sin(a.t * 18));
+      else if (a.name === "flap") (wide = 1 + 0.2 * Math.abs(Math.sin(a.t * 17))), (sy *= 1.06);
+      else if (a.name === "pet") (sy *= 1 + 0.07 * Math.sin(a.t * 3.4)), (roll = 0.03 * Math.sin(a.t * 3.4));
+      else sy *= 1 + 0.07 * Math.sin(k * Math.PI * 4) * (1 - k); // a voice shakes the whole small body
+      this.show(`${a.name}-${(Math.floor(a.t * 9) % 3) + 1}`, `${a.name}-${(Math.floor(a.t * 9) % 2) + 1}`, a.name, "sit");
+      if (k >= 1) this.doing = null;
+    }
+    this.sp.place((2 - sy) * wide * this.side * this.looks, sy, roll * this.side + clamp(this.air ? this.vy * 0.00022 * this.side : 0, -0.3, 0.3));
   }
 }
 
@@ -105,7 +138,7 @@ export async function crane(s: Stage, aya: Aya) {
   const me = { ahead: 430, high: 520, x: c.x, y: c.y };
   s.on((t, dt) => {
     const wx = aya.x + me.ahead + Math.sin(t * 0.5) * 90;
-    const wy = me.high + Math.sin(t * 0.9) * 46;
+    const wy = s.low + 250 + me.high + Math.sin(t * 0.9) * 46;
     const ox = me.x;
     me.x = lerp(me.x, wx, 1 - Math.exp(-dt * 1.3));
     me.y = lerp(me.y, wy, 1 - Math.exp(-dt * 1.6));
@@ -121,7 +154,7 @@ export async function crane(s: Stage, aya: Aya) {
 }
 
 /** Butterflies sit in the grass and rise when somebody comes near. */
-export function butterflies(s: Stage, aya: Aya, spots: number[]) {
+export function butterflies(s: Stage, aya: Aya, spots: number[], base: (x: number) => number) {
   const pic = (hue: number, open: boolean) =>
     drawn(128, 96, (g) => {
       for (const d of [-1, 1]) {
@@ -144,7 +177,7 @@ export function butterflies(s: Stage, aya: Aya, spots: number[]) {
   for (const [n, at] of spots.entries())
     for (let i = 0; i < 4; i++) {
       const [open, shut] = kinds[(n + i) % 3];
-      const b = new Sprite(s, shut, at + i * 62 - 90, 42 + ((i * 29) % 40), 62, 46, 305);
+      const b = new Sprite(s, shut, at + i * 62 - 90, base(at) + 42 + ((i * 29) % 40), 62, 46, 305);
       const home = { x: b.x, y: b.y };
       let up = 0;
       s.on((t, dt) => {
@@ -159,7 +192,7 @@ export function butterflies(s: Stage, aya: Aya, spots: number[]) {
 }
 
 /** Flowers open when she comes: the way behind her is not the same any more. */
-export async function flowers(s: Stage, aya: Aya, places: number[]) {
+export async function flowers(s: Stage, aya: Aya, places: number[], base: (x: number) => number) {
   const art = has("flower-3") ? await Promise.all([1, 2, 3].map((i) => s.tex(F(`flower-${i}`)))) : null;
   const made = (hue: number, k: number) =>
     drawn(160, 220, (g) => {
@@ -188,12 +221,12 @@ export async function flowers(s: Stage, aya: Aya, places: number[]) {
     const set = sets[i % sets.length];
     const im = set[0].image as { width: number; height: number };
     const h = 92 + ((i * 41) % 62);
-    const f = new Sprite(s, set[0], x, -6, (h * im.width) / im.height, h, i % 4 ? 194 : 322, 0);
+    const f = new Sprite(s, set[0], x, base(x) - 6, (h * im.width) / im.height, h, i % 4 ? 194 : 322, 0);
     let k = 0;
     let rung = false;
     s.on((t, dt) => {
       if (aya.x > x - 110) k = Math.min(1, k + dt * 2.1);
-      if (k && !rung) (rung = true), s.burst(x, h * 0.8, 4, 110, 22), i % 2 || sfx.note(i % 7);
+      if (k && !rung) (rung = true), s.burst(x, base(x) + h * 0.8, 4, 110, 22), i % 2 || sfx.note(i % 7);
       f.mesh.material.map = set[k < 0.3 ? 0 : k < 0.65 ? 1 : 2];
       const pop = 1 + Math.sin(Math.min(1, k) * Math.PI) * 0.22;
       f.place(pop, pop, windAt(t, clamp((x - s.cx) / s.vw + 0.5, 0, 1)) * -0.09 + Math.sin(t * 1.3 + i) * 0.02);
@@ -218,7 +251,7 @@ export function leaves(s: Stage) {
     s.on((t, dt) => {
       p.y -= (62 + (i % 4) * 14) * dt;
       p.x += (Math.sin(t * 1.5 + i) * 70 + windAt(t, 0.5) * 150) * dt;
-      if (p.y < 4 - (i % 3) * 3 || Math.abs(p.x - s.cx) > s.vw * 0.8) Object.assign(p, { x: s.cx + (Math.random() - 0.5) * s.vw * 1.3, y: 760 + Math.random() * 300 });
+      if (p.y < s.low + 254 - (i % 3) * 3 || Math.abs(p.x - s.cx) > s.vw * 0.8) Object.assign(p, { x: s.cx + (Math.random() - 0.5) * s.vw * 1.3, y: s.low + 1000 + Math.random() * 300 });
       Object.assign(l, { x: p.x, y: p.y });
       l.place(Math.cos(t * 2.1 + i), 1, Math.sin(t * 1.5 + i) * 0.7);
     });

@@ -76,6 +76,7 @@ export class Stage {
   vw = 1600;
   vh = 1000;
   low = -250;
+  lowAim = -250;
   aim = 0;
   zoom = 1;
   zoomAim = 1;
@@ -230,6 +231,7 @@ export class Stage {
         this.fit();
       }
       this.cx = lerp(this.cx, this.aim, 1 - Math.exp(-dt * 2.6));
+      this.low = lerp(this.low, this.lowAim, 1 - Math.exp(-dt * 2));
       this.zoom = lerp(this.zoom, this.zoomAim, 1 - Math.exp(-dt * 1.6));
       for (const f of this.every.slice()) if (f(this.t, dt)) this.every = this.every.filter((x) => x !== f);
       this.draw(dt);
@@ -380,6 +382,78 @@ export class Aya {
       });
     });
   }
+  get free() {
+    return !this.busy;
+  }
+  /** The child leads her: input gives -1…1. Done when she has come to `to`; she cannot go back behind `from`. */
+  lead(from: number, to: number, input: () => number) {
+    this.ride = null;
+    const stride = TALL * 1.2;
+    let went = 0;
+    let v = 0;
+    let last = -1;
+    return new Promise<void>((done) => {
+      this.s.on((_, dt) => {
+        if (this.acting) return void (v = 0);
+        const want = input() * 440;
+        v += (want - v) * Math.min(1, dt * (want ? 6 : 11));
+        const x = clamp(this.x + v * dt, from, to);
+        const moved = Math.abs(x - this.x);
+        this.x = x;
+        const y = this.ground(x);
+        this.y = y;
+        if (Math.abs(v) > 45 && moved > 0.1) {
+          this.busy = true;
+          this.side = Math.sign(v);
+          went += moved;
+          const slope = ((this.ground(x + this.side * 18) - y) / 18) * 1;
+          const i = Math.floor((went / stride) * 8) % 8;
+          if (i !== last) {
+            this.fig.show(run(slope < -0.12 ? "down" : "up", i + 1));
+            if (i % 4 === 1) sfx.step();
+            last = i;
+          }
+          if (i === 3 || i === 7) this.y += 9;
+          this.lean = -this.side * 0.05 * Math.min(1, Math.abs(v) / 440);
+          this.squash = 1;
+        } else if (this.busy) {
+          this.busy = false;
+          this.fig.show(hop("stand"));
+        }
+        if (x < to - 4) return;
+        this.busy = false;
+        this.fig.show(hop("stand"));
+        done();
+        return true;
+      });
+    });
+  }
+  acting = false;
+  private turn = 0;
+  /** Something she does by herself when she is touched. What is painted is used; the rest is played with the poses she has. */
+  async act(name?: string) {
+    if (this.busy || this.acting) return;
+    const plays: Record<string, [Pose, number, (k: number) => void]> = {
+      look: ["look", 1.1, (k) => (this.lean = 0.05 * Math.sin(k * 6.3))],
+      bow: ["crouch", 0.9, (k) => (this.squash = 1 - 0.07 * Math.sin(Math.PI * k))],
+      cheer: ["joy", 1.0, (k) => (this.y = base + Math.abs(Math.sin(k * 6.3)) * 34)],
+      twirl: ["stand", 0.9, (k) => (this.side = Math.cos(k * Math.PI * 4) >= 0 ? side : -side)],
+      dance: ["up", 1.5, (k) => ((this.lean = 0.09 * Math.sin(k * 19)), (this.squash = 1 + 0.05 * Math.sin(k * 38)))],
+      tiptoe: ["stand", 0.9, (k) => (this.squash = 1 + 0.1 * Math.sin(Math.PI * k))],
+      balance: ["land", 1.2, (k) => (this.lean = 0.06 * Math.sin(k * 15))],
+      kneel: ["both", 2.6, (k) => (this.squash = 1 - 0.05 * Math.min(1, k * 6))],
+    };
+    const names = Object.keys(plays).slice(0, 7);
+    const [pose, sec, move] = plays[name ?? names[this.turn++ % names.length]];
+    const [base, side] = [this.y, this.side];
+    this.acting = this.busy = true;
+    this.fig.show(hop(pose));
+    await this.s.tween(sec, move);
+    Object.assign(this, { y: base, side, lean: 0, squash: 1 });
+    this.fig.show(hop("stand"));
+    this.acting = this.busy = false;
+  }
+  hit = (p: { x: number; y: number }) => Math.abs(p.x - this.x) < 105 && p.y > this.y - 30 && p.y < this.y + TALL + 30;
   /** to: where she lands; it may move while she is in the air. */
   async jump(to: () => { x: number; y: number }, high = 110) {
     this.busy = true;

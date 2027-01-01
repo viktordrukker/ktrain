@@ -16,3 +16,12 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; t
 @keyframes no { 25% { transform: translateX(-1vmin); } 75% { transform: translateX(1vmin); } }
 .home { position: fixed; left: 2vmin; top: 2vmin; width: 8vmin; height: 8vmin; border: 0; border-radius: 2.4vmin; background: #fffaf0cc; display: grid; place-items: center; }
 .home svg { width: 60%; }
+.say { position: fixed; transform: translate(-50%, -100%) scale(0.9); max-width: 46vw; padding: 1.6vmin 3vmin; border-radius: 3.4vmin; background: #fffaf0f2; color: #4b3b62; font-size: 3.3vmin; line-height: 1.25; text-align: center; box-shadow: 0 0.6vmin 2vmin #0003; opacity: 0; transition: opacity 0.25s, transform 0.3s cubic-bezier(0.2, 1.5, 0.5, 1); pointer-events: none; }
+.say.on { opacity: 1; transform: translate(-50%, -100%); }
+.pad { position: fixed; bottom: 4vmin; width: 15vmin; height: 15vmin; border: 0; border-radius: 50%; background: #fffaf0bb; display: grid; place-items: center; transition: opacity 0.3s, transform 0.1s; }
+.pad svg { width: 54%; }
+.pad.l { left: 4vmin; }
+.pad.r { right: 4vmin; }
+.pad.down { transform: scale(0.9); background: #ffe9a8; }
+.pad.glow { animation: breathe 1.2s ease-in-out infinite; background: #ffe08a; box-shadow: 0 0 5vmin #ffd25f; }
+.pad.away { opacity: 0; pointer-events: none; }

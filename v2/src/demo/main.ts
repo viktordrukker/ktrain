@@ -7,6 +7,7 @@ import "@fontsource/andika/latin-700.css";
 import "./demo.css";
 import { Aya, Sprite, Stage, clamp, drawn, has, lerp, letter } from "./engine";
 import { Pal, butterflies, crane, flowers, leaves } from "./life";
+import { fact, speak } from "./talk";
 import { setMusic, setTheme, sfx, unlockAudio } from "../audio";
 import marks from "./points.json";
 import { Ground, windAt } from "../wind";
@@ -149,7 +150,9 @@ const wing = () =>
   });
 
 // ------------------------------------------------------------------ what is asked now: for the tests only
-type Need = { kind: "key"; sign: string; code: string } | { kind: "draw"; path: Point[] } | { kind: "click" | "lead"; at: Point };
+/** what Aya would say now if she were asked */
+let tell = "";
+type Need = { kind: "walk" } | { kind: "key"; sign: string; code: string } | { kind: "draw"; path: Point[] } | { kind: "click" | "lead"; at: Point };
 let need: Need | null = null;
 
 // ------------------------------------------------------------------ the level
@@ -157,14 +160,16 @@ const W = "./assets/worlds/cubs-land.webp";
 const F = (id: string) => `./assets/forest/${id}.webp`;
 const CAVE = [5250, 7450];
 /** Solid ground; between the pieces the way is open. */
-const LAND: [number, number][] = [[-1800, 1500], [2560, 3900], [4800, 8250], [9420, 13000]];
+const LAND: [number, number, number][] = [[-1800, 2860, 0], [2560, 3900, 400], [4800, 9560, 400], [9240, 13000, 800]];
+/** height of the ground: where two pieces lie over each other, the upper one */
+const base = (x: number) => LAND.reduce((m, [a, b, h]) => (x >= a && x <= b ? Math.max(m, h) : m), -2000);
 
 async function level() {
   const s = new Stage();
   (window as never as { __d: () => unknown }).__d = () => {
     const px = (p: Point) => [((p.x - s.cx) * s.zoom / s.vw + 0.5) * innerWidth, (1 - ((p.y - s.low) * s.zoom) / s.vh) * innerHeight];
     const n = need;
-    return { skill, x: Math.round(s.cx), end: (window as never as { __end?: boolean }).__end, need: !n ? null : n.kind === "key" ? n : n.kind === "draw" ? { kind: n.kind, path: n.path.map(px) } : { kind: n.kind, at: px(n.at) } };
+    return { skill, x: Math.round(s.cx), end: (window as never as { __end?: boolean }).__end, need: !n ? null : n.kind === "key" ? n : n.kind === "draw" ? { kind: n.kind, path: n.path.map(px) } : n.kind === "walk" ? n : { kind: n.kind, at: px(n.at) } };
   };
   const fade = el("div", "fade on");
   const home = el("button", "home");
@@ -173,6 +178,7 @@ async function level() {
 
   const canvas = s.gl.domElement;
   const ids = new Set<number>();
+  let touched: (p: Point) => boolean = () => false;
   canvas.addEventListener("pointerdown", (e) => {
     e.preventDefault();
     if (e.pointerType === "pen") pen = true;
@@ -181,11 +187,15 @@ async function level() {
     if (ids.size) return;
     ids.add(e.pointerId);
     canvas.setPointerCapture(e.pointerId);
-    onDown?.(s.toWorld(e), e);
+    const p = s.toWorld(e);
+    if (touched(p)) return;
+    if (walking) goal = p.x;
+    onDown?.(p, e);
   });
   canvas.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse" && !ids.has(e.pointerId)) return;
     for (const c of e.getCoalescedEvents?.() ?? []) onMove?.(s.toWorld(c), e);
+    if (walking && goal !== null && ids.has(e.pointerId)) goal = s.toWorld(e).x;
     onMove?.(s.toWorld(e), e);
   });
   for (const n of ["pointerup", "pointercancel"] as const) canvas.addEventListener(n, (e) => ids.delete(e.pointerId) && onUp?.(s.toWorld(e), e));
@@ -213,10 +223,9 @@ async function level() {
     g.fillStyle = v;
     g.fillRect(0, 0, 512, 256);
   });
-  LAND.slice(1).forEach(([b], i) => {
-    const a = LAND[i][1];
-    const m = new Sprite(s, mist, (a + b) / 2, -300, b - a + 120, 300, 199, 0);
-    const f = new Sprite(s, mist, (a + b) / 2, -300, b - a + 120, 210, 235, 0);
+  [[3900, 4800, 400]].forEach(([a, b, h]) => {
+    const m = new Sprite(s, mist, (a + b) / 2, h - 300, b - a + 120, 300, 194, 0);
+    const f = new Sprite(s, mist, (a + b) / 2, h - 300, b - a + 120, 210, 202, 0);
     s.on((t) => {
       f.alpha = 0.85;
       m.place(1, 1 + 0.05 * Math.sin(t * 0.5));
@@ -224,9 +233,13 @@ async function level() {
     });
   });
   // a cliff, some lengths of the strip, a cliff: all three continue each other, stretched a little to fit
-  for (const [a, b] of LAND) {
+  const earth = drawn(8, 8, (g) => ((g.fillStyle = "#382a25"), g.fillRect(0, 0, 8, 8)));
+  for (const [z, [a, b, h]] of LAND.entries()) {
+    const order = z % 2 ? 196 : 200;
+    // the earth goes on below the picture
+    new Sprite(s, earth, (a + b) / 2, h - 1230, b - a - 150, 900, order - 1, 0);
     if (!has("ground-top")) {
-      new Sprite(s, soil(), (a + b) / 2, 0, b - a, 420, 200, 0.9);
+      new Sprite(s, soil(), (a + b) / 2, h, b - a, 420, order, 0.9);
       continue;
     }
     const [L, R, M] = [630, 621, 2048];
@@ -234,7 +247,7 @@ async function level() {
     const k = (b - a) / (L + R + n * M);
     let x = a;
     for (const [id, w] of [["ground-left", L], ...Array.from({ length: n }, () => ["ground-top", M]), ["ground-right", R]] as [string, number][]) {
-      new Sprite(s, await s.tex(F(id)), x + (w * k) / 2, 0, w * k + 1, 420, 200, 0.8);
+      new Sprite(s, await s.tex(F(id)), x + (w * k) / 2, h, w * k + 1, 420, order, 0.8);
       x += w * k;
     }
   }
@@ -245,7 +258,7 @@ async function level() {
     const t = await s.tex(F(id));
     const im = t.image as HTMLImageElement;
     const h = 150 + ((i * 37) % 90);
-    const p = new Sprite(s, t, x, -8, (h * im.width) / im.height, h, i % 3 ? 190 : 320, 0);
+    const p = new Sprite(s, t, x, base(x) - 8, (h * im.width) / im.height, h, i % 3 ? 190 : 320, 0);
     s.on((time) => p.place(1, 1, windAt(time, clamp((x - s.cx) / s.vw + 0.5, 0, 1)) * -0.05 + Math.sin(time + i) * 0.01));
   }
   for (let i = 0; i < 14; i++) {
@@ -257,6 +270,7 @@ async function level() {
     const p = new Sprite(s, t, 0, -290, (h * im.width) / im.height, h, 400, 0);
     const at = -600 + i * 1150;
     s.on((time) => {
+      p.y = s.low - 40;
       // nearer than the ground: it goes by faster
       p.x = at - (s.cx - at) * 0.35;
       p.place(1, 1, Math.sin(time * 0.8 + i) * 0.012 - windAt(time, 0.5) * 0.02);
@@ -264,14 +278,67 @@ async function level() {
   }
 
   const aya = await Aya.load(s);
+  // arrows of a keyboard, two round arrows on the glass, or simply a pen or a finger held where she should go
+  const held2 = { l: false, r: false };
+  let goal: number | null = null;
+  let walking = false;
+  const pads = (["l", "r"] as const).map((d) => {
+    const b = el("button", `pad ${d} away`);
+    b.innerHTML = `<svg viewBox="0 0 100 100" style="transform:scaleX(${d === "l" ? -1 : 1})"><path d="M14 50H80M54 22l28 28-28 28" fill="none" stroke="#6d3f86" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const set = (on: boolean) => (e: Event) => {
+      e.preventDefault();
+      held2[d] = on;
+      goal = null;
+      b.classList.toggle("down", on);
+    };
+    b.addEventListener("pointerdown", set(true));
+    for (const n of ["pointerup", "pointercancel", "pointerleave"]) b.addEventListener(n, set(false));
+    return b;
+  });
+  addEventListener("keydown", (e) => {
+    if (e.code === "ArrowLeft") held2.l = true;
+    if (e.code === "ArrowRight") held2.r = true;
+    if (/^Arrow/.test(e.code)) goal = null;
+  });
+  addEventListener("keyup", (e) => {
+    if (e.code === "ArrowLeft") held2.l = false;
+    if (e.code === "ArrowRight") held2.r = false;
+  });
+  addEventListener("blur", () => (held2.l = held2.r = false));
+  const input = () => {
+    if (held2.l !== held2.r) return held2.r ? 1 : -1;
+    if (goal === null) return 0;
+    const d = goal - aya.x;
+    return Math.abs(d) < 14 ? ((goal = null), 0) : clamp(d / 60, -1, 1);
+  };
+  let behind = -900;
+  /** The way to the next place is hers. */
+  async function walk(to: number) {
+    walking = true;
+    need = { kind: "walk" };
+    tell = "go";
+    let idle = 0;
+    const stop = s.on((_, dt) => {
+      idle = input() ? 0 : idle + dt;
+      pads[1].classList.toggle("glow", idle > 3.5);
+    });
+    pads.forEach((p) => p.classList.toggle("away", keyboard));
+    await aya.lead(behind, to, input);
+    stop();
+    behind = to - 700;
+    pads.forEach((p) => p.classList.add("away"));
+    walking = false;
+    need = null;
+    tell = "";
+    goal = null;
+  }
   let bridge: ((x: number) => number) | null = null;
-  const flat = (x: number) => (LAND.some(([a, b]) => x >= a - 30 && x <= b + 30) ? 0 : -400);
-  aya.ground = (x) => (x > 3900 && x < 4800 && bridge ? bridge(x) : flat(x));
+  aya.ground = (x) => (x > 3900 && x < 4800 && bridge ? bridge(x) : base(x));
   aya.x = -420;
   s.cx = s.aim = 250;
   let follow = true;
   s.on(() => {
-    if (follow) s.aim = aya.x + aya.side * 190;
+    if (follow) (s.aim = aya.x + aya.side * 190), (s.lowAim = Math.max(0, base(aya.x)) - 250);
     // her own light: small under the trees, the only one in the cave
     s.lights[0] = { x: aya.x, y: aya.y + 150, r: 250 };
   });
@@ -280,18 +347,48 @@ async function level() {
   // ---------------------------------------------------------------- what goes on around her
   const bird = await crane(s, aya);
   leaves(s);
-  butterflies(s, aya, [620, 2950, 4980, 7900, 10150]);
-  await flowers(s, aya, [60, 330, 420, 800, 980, 1210, 2760, 3050, 3300, 3420, 3660, 4960, 5080, 7560, 7700, 7930, 8060, 9560, 9800, 10080, 10250, 10420, 10600]);
+  butterflies(s, aya, [620, 2950, 4980, 7900, 10150], base);
+  await flowers(s, aya, [60, 330, 420, 800, 980, 1210, 2760, 3070, 3300, 3420, 3660, 4960, 5080, 7560, 7700, 7930, 8060, 9560, 9800, 10080, 10250, 10420, 10600], base);
   // mushrooms and bridges are ground for the little ones too
   const held: { at(): Point; lit: boolean }[] = [];
   const under = (x: number) => {
     const g = aya.ground(x);
-    return g > -200 ? g : Math.max(g, ...held.filter((h) => h.lit && Math.abs(h.at().x - x) < 125).map((h) => h.at().y));
+    return Math.max(g, ...held.filter((h) => h.lit && Math.abs(h.at().x - x) < 125).map((h) => h.at().y));
   };
   // somebody is already on the way: seen ahead, then gone behind the trees, until they meet
   const chick = await Pal.load(s, aya, "chick", "1f425", 1120, 100, under, -1);
   const duck = await Pal.load(s, aya, "duck", "1f986", 5120, 125, under, 1);
   const hare = await Pal.load(s, aya, "bunny", "1f430", 7860, 175, under, -1);
+
+  const mouth = () => ({ x: ((aya.x - s.cx) * s.zoom / s.vw + 0.5) * innerWidth, y: (1 - ((aya.y + 310 - s.low) * s.zoom) / s.vh) * innerHeight });
+  let cat: Pal | null = null;
+  const say = (id: string) => void speak(id, mouth);
+  touched = (p) => {
+    if (cat?.hit(p)) {
+      if (aya.free && Math.abs(cat.x - aya.x) < 330 && (pets++ % 2 === 0)) {
+        // she kneels down to it
+        aya.side = cat.x > aya.x ? 1 : -1;
+        cat.touch("cat", "pet");
+        s.burst(cat.x, cat.y + 130, 12, 130, 30, 60);
+        say("cat");
+        void aya.act("kneel");
+      } else cat.touch("cat");
+      return true;
+    }
+    for (const [pal, kind] of [[chick, "chick"], [duck, "duck"], [hare, "hare"]] as const) if (pal.hit(p)) return pal.touch(kind), true;
+    if (!aya.hit(p)) return false;
+    // asked for help she tells the next step, otherwise something about the wood
+    const help = tell && (tell !== "go" || asked++ % 3 === 2);
+    say(help ? tell : fact());
+    if (!need || need.kind === "walk") void aya.act();
+    return true;
+  };
+  let pets = 0;
+  (window as never as { __who: () => unknown }).__who = () => {
+    const px = (o: { x: number; y: number }, up: number) => [((o.x - s.cx) * s.zoom / s.vw + 0.5) * innerWidth, (1 - ((o.y + up - s.low) * s.zoom) / s.vh) * innerHeight];
+    return { aya: px(aya, 170), cat: cat ? px(cat, 70) : null, duck: px(duck, 60) };
+  };
+  let asked = 0;
 
   const glowPulse = (x: number, y: number, r = 360) => {
     const l = s.light(x, y, r, 205);
@@ -301,33 +398,39 @@ async function level() {
 
   // ---------------------------------------------------------------- stones of the way that carry a sign
   interface Step { sp: Sprite; sign: Sprite; glow: Sprite; x: number; y: number; feel: Ground; lit: boolean; drift: number; at(): Point }
-  async function steps(word: string[], x0: number, gap: number, high: number[], drift: number) {
+  async function steps(word: string[], x0: number, drift: number) {
+    const floor = base(x0);
     const list: Step[] = [];
     for (const [i, ch] of word.entries()) {
       const n = (i % 3) + 1;
       const dull = has(`mushroom-${n}`) ? await s.tex(F(`mushroom-${n}`)) : mush(false, [8, 340, 24][i % 3]);
       const im = dull.image as { width: number; height: number };
-      const w = 345;
-      const h = (w * im.height) / im.width;
+      // they stand on the ground and grow like stairs, up to the ledge
+      const up = [135, 255, 365][i];
+      const inf = (marks as unknown as Record<string, { size: number[]; foot: number[]; base: number }>)[`mushroom-${n}`];
+      const h = inf ? (up * inf.size[1]) / (inf.base - inf.foot[1] - 16) : up * 1.1;
+      const w = ((h * im.width) / im.height) * (i ? 1 : 1.4);
       // where soles stand and where the sign lies were marked by the painter
       const pt = (marks as unknown as Record<string, { size: number[]; foot: number[]; letter: number[] }>)[has(`mushroom-${n}`) ? `mushroom-${n}` : ""];
       const foot = pt ? 1 - (pt.foot[1] + 16) / pt.size[1] : 0.8;
       const off = pt ? { x: ((pt.letter[0] - pt.foot[0]) / pt.size[0]) * w, y: ((pt.foot[1] + 16 - pt.letter[1]) / pt.size[1]) * h } : { x: 0, y: -h * 0.16 };
-      const big = pt ? (n === 2 ? 128 : 104) : 150;
-      const x = x0 + i * gap;
-      const sp = new Sprite(s, dull, x, high[i % high.length], w, h, 210 + i, foot);
-      const sign = new Sprite(s, pt ? letter(ch, "#5a3277", "#fffaf0") : letter(ch), x, 0, big, big, 230 + i);
+      const big = pt ? Math.max(104, w * (n === 2 ? 0.37 : 0.28)) : 150;
+      const x = x0 + [0, 255, 545][i];
+      const top = floor + up;
+      const sp = new Sprite(s, dull, x, top, w, h, 212 - i, foot);
+      const sign = new Sprite(s, pt ? letter(ch, "#5a3277", "#fffaf0") : letter(ch), x, 0, big, big, 212 - i + 0.5);
       const glow = glowPulse(x, 0, 520);
-      const st: Step = { sp, sign, glow, x, y: high[i % high.length], feel: new Ground("cloud"), lit: false, drift: 0, at: () => ({ x: st.sp.x, y: st.sp.y }) };
+      const st: Step = { sp, sign, glow, x, y: top, feel: new Ground("cloud"), lit: false, drift: 0, at: () => ({ x: st.sp.x, y: st.sp.y }) };
       s.on((t, dt) => {
         st.feel.step(dt);
-        const sway = drift * Math.sin(t * 0.8 + i * 1.9);
-        sp.x = x + sway * 46;
-        sp.y = st.y + Math.sin(t * 0.9 + i * 1.3) * (5 + drift * 20) - st.feel.depth * 210;
-        const k = clamp(st.feel.depth * 1.3, -0.2, 0.3);
-        sp.place(1 + k * 0.5, 1 - k);
+        // rooted: the cap nods, and gives way under her feet
+        const sway = (0.012 + drift * 0.035) * Math.sin(t * (0.9 + drift * 0.5) + i * 1.9);
+        const k = clamp(st.feel.depth * 1.1, -0.15, 0.24);
+        sp.y = top - k * h * foot * 0.5;
+        sp.x = x - Math.sin(sway) * up;
+        sp.place(1 + k * 0.35, 1 - k * 0.5, sway);
         Object.assign(sign, { x: sp.x + off.x, y: sp.y + off.y * (1 - k) });
-        sign.place(1 + k * 0.5, 1 - k);
+        sign.place(1 + k * 0.35, 1 - k * 0.5, sway);
         Object.assign(glow, { x: sp.x, y: sp.y - 40 });
         glow.place();
       });
@@ -388,6 +491,7 @@ async function level() {
         caps([...word, ...more], (x) => press(CODE[x][0], x));
         onKey = press;
         need = { kind: "key", sign: ch, code: CODE[ch][0] };
+        tell = /\d/.test(ch) ? `n${ch}` : { К: "lK", О: "lO", Т: "lT" }[ch] ?? "go";
       });
       need = null;
       stop();
@@ -404,7 +508,8 @@ async function level() {
     learn("keys", (s.t - began) / word.length, slips);
     await moving;
     list.at(-1)!.feel.leave();
-    await aya.jump(() => land, 130);
+    follow = true;
+    await aya.jump(() => land, 90);
   }
 
   // ---------------------------------------------------------------- the bridge: her own line becomes the way
@@ -413,8 +518,9 @@ async function level() {
     let slips = 0;
     let pts: Point[] = [];
     let down = false;
-    const from = { x: a - 20, y: 0 };
-    const to = { x: b + 20, y: 0 };
+    const H = base(a - 30);
+    const from = { x: a - 20, y: H };
+    const to = { x: b + 20, y: H };
     const near = [260, 210, 170, 140, 120][skill.pen];
     const ends = [from, to].map((p) => glowPulse(p.x, p.y + 10, 420));
     const trail = Array.from({ length: 90 }, () => {
@@ -443,7 +549,8 @@ async function level() {
         if (p) Object.assign(g, p), g.place();
       });
     });
-    need = { kind: "draw", path: Array.from({ length: 25 }, (_, i) => ({ x: lerp(from.x, to.x, i / 24), y: Math.sin((Math.PI * i) / 24) * 200 })) };
+    tell = "draw";
+    need = { kind: "draw", path: Array.from({ length: 25 }, (_, i) => ({ x: lerp(from.x, to.x, i / 24), y: H + Math.sin((Math.PI * i) / 24) * 200 })) };
     await new Promise<void>((ok) => {
       const far = (p: Point, q: Point) => Math.hypot(p.x - q.x, p.y - q.y);
       onDown = (p) => {
@@ -462,7 +569,7 @@ async function level() {
         if (!down || (e.pointerType === "mouse" && !e.buttons)) return;
         const q = pts.at(-1)!;
         if (far(p, q) < 12) return;
-        pts.push({ x: p.x, y: clamp(p.y, -210, 560) });
+        pts.push({ x: p.x, y: clamp(p.y, H - 190, H + 470) });
         if (pts.length % 9 === 0) s.burst(p.x, p.y, 1, 60, 26, -120), sfx.draw((p.x - a) / (b - a));
         if (far(p, to) < near && p.x > a + (b - a) * 0.7) {
           down = false;
@@ -481,8 +588,8 @@ async function level() {
       const close = pts.map((p) => ({ d: Math.abs(p.x - x), y: p.y })).sort((m, n) => m.d - n.d).slice(0, 4);
       return close.reduce((m, c) => m + c.y / (c.d + 6), 0) / close.reduce((m, c) => m + 1 / (c.d + 6), 0);
     });
-    h[0] = h[N] = 0;
-    for (let r = 0; r < 5; r++) h = h.map((y, i) => (i && i < N ? (h[i - 1] + y * 2 + h[i + 1]) / 4 : 0));
+    h[0] = h[N] = H;
+    for (let r = 0; r < 5; r++) h = h.map((y, i) => (i && i < N ? (h[i - 1] + y * 2 + h[i + 1]) / 4 : H));
     const way = h.map((y) => y);
     bridge = (x) => {
       const k = clamp((x - from.x) / (to.x - from.x), 0, 1) * N;
@@ -492,8 +599,7 @@ async function level() {
     learn("pen", s.t - began, slips);
     stop();
     guide.alpha = 0;
-    sfx.chime();
-    const wood = planks(way.length);
+    // the light draws itself even …
     trail.forEach((g, i) => {
       const x = lerp(from.x, to.x, i / 89);
       const [ox, oy] = [g.x, g.y];
@@ -504,28 +610,78 @@ async function level() {
         g.place();
       });
     });
-    await s.tween(0.5, (k) => wood(k));
-    ends.forEach((e) => (e.alpha = 0.3));
-    s.on((t) => trail.forEach((g, i) => (g.alpha = 0.34 + 0.16 * Math.sin(t * 2 + i * 0.35))));
-    function planks(n: number) {
-      const one = drawn(64, 40, (g) => {
-        g.fillStyle = "#c99a5c";
-        g.beginPath();
-        g.roundRect(3, 4, 58, 30, 9);
-        g.fill();
-        g.strokeStyle = "#6b4526";
-        g.lineWidth = 4;
-        g.stroke();
+    await s.wait(0.5);
+    // … and becomes a bridge: plank after plank flies in from both banks, knocks into its place, the light goes out behind it
+    const wood = drawn(120, 64, (g) => {
+      const c = g.createLinearGradient(0, 0, 0, 64);
+      c.addColorStop(0, "#e6bd80");
+      c.addColorStop(1, "#a8713d");
+      g.fillStyle = c;
+      g.strokeStyle = "#5f3d22";
+      g.lineWidth = 5;
+      g.beginPath();
+      g.roundRect(5, 6, 110, 46, 14);
+      g.fill();
+      g.stroke();
+      g.lineWidth = 2;
+      g.strokeStyle = "#8a5b30";
+      for (const y of [20, 34]) g.beginPath(), g.moveTo(18, y), g.bezierCurveTo(46, y - 5, 74, y + 5, 102, y), g.stroke();
+    });
+    const count = 26;
+    const step = (to.x - from.x) / count;
+    const planks = Array.from({ length: count }, (_, i) => {
+      const x = from.x + (i + 0.5) * step;
+      const p = new Sprite(s, wood, x, 0, step * 1.12, 36, 207);
+      p.alpha = 0;
+      return { p, x, give: 0, v: 0, in: false };
+    });
+    const rope = Array.from({ length: 2 }, (_, side) => Array.from({ length: count + 1 }, (_, i) => {
+      const post = new Sprite(s, wood, from.x + i * step, 0, 11, 78, side ? 330 : 206, 0);
+      post.alpha = 0;
+      return post;
+    }));
+    s.on((t, dt) => planks.forEach((q, i) => {
+      if (!q.in) return;
+      // it bends a little under whoever is on it and swings back
+      const load = Math.max(0, 1 - Math.abs(aya.x - q.x) / 190) * (Math.abs(aya.y - bridge!(aya.x)) < 30 ? 1 : 0);
+      q.v += (-130 * (q.give - load * 13) - 9 * q.v) * dt;
+      q.give += q.v * dt;
+      q.p.y = bridge!(q.x) - 15 - q.give + Math.sin(t * 1.3 + i * 0.4) * 1.6;
+      const rise = (bridge!(q.x + step / 2) - bridge!(q.x - step / 2)) / step;
+      q.p.place(Math.hypot(1, rise), 1, Math.atan(rise));
+    }));
+    const put = (i: number) => {
+      const q = planks[i];
+      const [sx, sy] = [q.x < (from.x + to.x) / 2 ? from.x - 120 : to.x + 120, H + 330 + (i % 3) * 60];
+      return s.tween(0.42, (k) => {
+        const e = k * k * (3 - 2 * k);
+        q.p.alpha = Math.min(1, k * 4);
+        q.p.x = lerp(sx, q.x, e);
+        q.p.y = lerp(sy, bridge!(q.x) - 15, e) + Math.sin(Math.PI * k) * 120;
+        q.p.place(1, 1, (1 - e) * 7);
+      }).then(() => {
+        q.p.x = q.x;
+        q.in = true;
+        q.v = 190;
+        sfx.plank();
+        s.burst(q.x, bridge!(q.x), 3, 120, 22);
+        trail.forEach((g) => Math.abs(g.x - q.x) < step * 0.7 && void s.tween(0.3, (k) => (g.alpha = 0.85 * (1 - k))));
       });
-      const all = Array.from({ length: n - 1 }, (_, i) => new Sprite(s, one, 0, 0, 17, 30, 198));
-      return (k: number) => all.forEach((p, i) => {
-        const x = lerp(from.x, to.x, (i + 0.5) / (n - 1));
-        p.x = x;
-        p.y = bridge!(x) - 16 - (1 - k) * 60;
-        p.alpha = k;
-        p.place(1, 1, Math.atan2(bridge!(x + 8) - bridge!(x - 8), 16));
-      });
+    };
+    const all: Promise<void>[] = [];
+    for (let i = 0; i < count / 2; i++) {
+      all.push(put(i), put(count - 1 - i));
+      await s.wait(0.085);
     }
+    await Promise.all(all);
+    // the railing grows out of it
+    rope.forEach((row, side) => row.forEach((p, i) => {
+      if (i % 3) return;
+      p.y = bridge!(p.x) - 18 - side * 12;
+      void s.tween(0.35, (k) => ((p.alpha = 1), p.place(1, k)));
+    }));
+    sfx.chime();
+    ends.forEach((e) => (e.alpha = 0.25));
   }
 
   // ---------------------------------------------------------------- the firefly: the pointer itself is a light
@@ -574,6 +730,7 @@ async function level() {
         s.lights[2 + i] = { x: c.x, y: c.y, r: c.on ? 300 : 95 + call * 90 + c.hover * 40 };
       });
     });
+    tell = "fly";
     need = { kind: "click", at: list[0] };
     await new Promise<void>((ok) => {
       onMove = lead;
@@ -616,20 +773,35 @@ async function level() {
   void setTheme("path");
   go.remove();
 
-  // 1. one, two, three: every number is a jump
-  const ones = await steps(["1", "2", "3"], 1735, 290, [70, 150, 90], 0);
-  await aya.runTo(940);
-  chick.joy();
-  sfx.chime();
-  await aya.joy(0.9);
-  chick.lag = 150;
-  await aya.runTo(1400);
+  // the last place alone: for looking at it without the way
+  const last = /[?&]last/.test(location.search);
+  if (last) {
+    Object.assign(aya, { x: 9960, y: 800 });
+    s.cx = 9960;
+    s.low = 550;
+    for (const [p, x] of [[chick, 9800], [duck, 9700], [hare, 9600]] as const) Object.assign(p, { x, y: 800, lag: 200 });
+    behind = 9500;
+  }
+  // 1. one, two, three: mushrooms grow like stairs, every number is a step up
+  const ones = await steps(["1", "2", "3"], 1790, 0);
+  const meet = async (pal: Pal, lag: number, kind: "duck" | "chick" | "hare") => {
+    pal.touch(kind);
+    sfx.chime();
+    await aya.joy(0.8);
+    pal.joy();
+    pal.lag = lag;
+  };
+  if (!last) {
+  await walk(940);
+  await meet(chick, 150, "chick");
+  await walk(1560);
   follow = false;
-  s.aim = 2030;
+  s.aim = 2130;
+  s.lowAim = -170;
   await s.wait(0.5);
-  await typing(["1", "2", "3"], ones, ["5", "4", "6", "7"], { x: 2650, y: 0 });
-  follow = true;
-  await aya.runTo(3800);
+  await typing(["1", "2", "3"], ones, ["5", "4", "6", "7"], { x: 2760, y: 400 });
+  behind = 2660;
+  await walk(3800);
 
   // 2. the bridge is as she draws it
   follow = false;
@@ -641,50 +813,47 @@ async function level() {
   follow = true;
   bird.ahead = 430;
   bird.high = 520;
-  await aya.runTo(4960, 380);
-  duck.joy();
-  sfx.chime();
-  await aya.joy(0.9);
-  duck.lag = 270;
-  await aya.runTo(5750, 380);
+  await walk(4960);
+  await meet(duck, 270, "duck");
+  await walk(5750);
 
   // 3. the cave: a light in her hand
   follow = false;
   s.aim = 6350;
   await s.tween(1.1, (k) => (s.dark = k * 0.55)); // dusk, never black: she must see everything around her
   bug.x = bug.tx = aya.x + 120;
-  bug.y = bug.ty = 420;
+  bug.y = bug.ty = aya.y + 420;
   bug.on = true;
-  const spots: Point[] = [{ x: 5960, y: 530 }, { x: 6570, y: 330 }, { x: 6270, y: 560 }, { x: 6860, y: 545 }, { x: 6230, y: 290 }];
+  const spots: Point[] = [{ x: 5960, y: 930 }, { x: 6570, y: 730 }, { x: 6270, y: 960 }, { x: 6860, y: 945 }, { x: 6230, y: 690 }];
   const cave = await crystals(spots.slice(0, [3, 3, 4, 5, 5][skill.fly]));
   sfx.done();
   await s.tween(1.3, (k) => (s.dark = 0.55 - k * 0.37));
   await aya.joy(1.1);
   onMove = null;
   follow = true;
-  const walk = aya.runTo(7690);
-  await s.wait(2.4);
+  const on = walk(7690);
+  await Promise.race([on, s.wait(5)]);
   bug.on = false;
   await s.tween(1.2, (k) => (s.dark = 0.18 * (1 - k)));
   cave.stop();
   s.lights.length = 2;
-  await walk;
-  hare.joy();
-  sfx.chime();
-  await aya.joy(0.9);
-  hare.lag = 400;
-  await aya.runTo(8130);
+  await on;
+  await meet(hare, 400, "hare");
+  await walk(8230);
 
   // 4. the word is the way, and now the way floats
   const word = ["К", "О", "Т"];
-  const turn = await steps(word, 8520, 290, [110, 190, 120], skill.keys > 1 ? 1 : 0.45);
+  const turn = await steps(word, 8470, skill.keys > 1 ? 1 : 0.45);
   follow = false;
-  s.aim = 8830;
+  s.aim = 8810;
+  s.lowAim = 230;
   await s.wait(0.5);
-  await typing(word, turn, ["А", "М", "Л", "С", "И"], { x: 9540, y: 0 });
+  await typing(word, turn, ["А", "М", "Л", "С", "И"], { x: 9440, y: 800 });
+  behind = 9340;
+  }
   // what was spelled comes out of the bushes
-  const cat = await Pal.load(s, aya, "kitten", "1f431", 9900, 165, under, -1);
-  s.burst(9900, 90, 26, 320);
+  cat = await Pal.load(s, aya, "kitten", "1f431", 9900, 165, under, -1);
+  s.burst(9900, 890, 26, 320);
   sfx.chime();
   cat.joy();
   await aya.joy();
@@ -695,13 +864,13 @@ async function level() {
   follow = true;
 
   // 5. the big moment: three lanterns, three hands
-  await aya.runTo(10750);
+  await walk(10750);
   follow = false;
   s.aim = 11150;
   s.zoomAim = 0.97;
   void s.tween(3, (k) => (s.dusk = k * 0.6));
   void setTheme("evening");
-  const lamps = [{ x: 10980, y: 430 }, { x: 11300, y: 560 }, { x: 11620, y: 430 }].map((p) => {
+  const lamps = [{ x: 10980, y: 1230 }, { x: 11300, y: 1360 }, { x: 11620, y: 1230 }].map((p) => {
     const body = new Sprite(s, drawn(200, 260, (g) => {
       g.strokeStyle = "#3b2a22";
       g.lineWidth = 9;
@@ -756,6 +925,7 @@ async function level() {
     caps(["К", "А", "О", ...(skill.keys > 1 ? ["М", "Т"] : [])], (x) => press(CODE[x][0]));
     onKey = press;
     need = { kind: "key", sign: "А", code: CODE["А"][0] };
+    tell = "lA";
   });
   need = null;
   keys.classList.add("away");
@@ -770,7 +940,7 @@ async function level() {
       q.alpha = 0;
       return q;
     });
-    const [a, b] = [{ x: lamps[1].x, y: 60 }, lamps[1]];
+    const [a, b] = [{ x: lamps[1].x, y: 860 }, lamps[1]];
     let pts: Point[] = [];
     let down = false;
     const stop = s.on((t) => {
@@ -784,6 +954,7 @@ async function level() {
         if (p) Object.assign(q, p), q.place();
       });
     });
+    tell = "up";
     need = { kind: "draw", path: Array.from({ length: 16 }, (_, i) => ({ x: a.x, y: lerp(a.y, b.y, i / 15) })) };
     await new Promise<void>((ok) => {
       onDown = (p) => {
@@ -793,7 +964,7 @@ async function level() {
       onMove = (p, e) => {
         if (!down || (e.pointerType === "mouse" && !e.buttons)) return;
         pts.push(p);
-        if (pts.length % 8 === 0) sfx.draw(p.y / 600);
+        if (pts.length % 8 === 0) sfx.draw((p.y - 800) / 600);
         if (Math.hypot(p.x - b.x, p.y - b.y) < 130 && pts[0].y < b.y - 180) ok();
       };
       onUp = () => {
@@ -811,8 +982,9 @@ async function level() {
   await s.wait(0.9);
   // … and the firefly carries the last spark home
   bug.x = bug.tx = aya.x + 90;
-  bug.y = bug.ty = 300;
+  bug.y = bug.ty = aya.y + 300;
   bug.on = true;
+  tell = "lead";
   need = { kind: "lead", at: lamps[2] };
   await new Promise<void>((ok) => {
     const call = s.on((t) => {
@@ -836,7 +1008,8 @@ async function level() {
   sfx.lullaby();
 
   // the little ones come to the light one by one
-  const all = [cat, chick, duck, hare];
+  tell = "";
+  const all = [cat!, chick, duck, hare];
   all.forEach((p, i) => void s.wait(i * 0.5).then(() => ((p.lag = null), (p.goal = 11270 + i * 135))));
   await s.wait(2.6);
   await aya.runTo(11080, 300);
