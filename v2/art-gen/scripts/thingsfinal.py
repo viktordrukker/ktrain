@@ -119,3 +119,9 @@ if STEP == "banks":   # the land end is the old strip itself, so the bank stands
         pts["bank-" + side] = dict(size=[x1, H - TOP], foot=84, lastStep=end(384), water=350, slope=[[end(a), b] for a, b in ((384, 84), (600, 200), (730, 276), (860, 350))], note=("its left edge continues the right edge of ground-top" if side == "left" else "its right edge continues the left edge of ground-top") +
             "; foot: the line on which soles stand on the land; lastStep: x where the slope begins; slope: points of the way down; water: a good line for the surface, put water-top in front of the bank")
     keep()
+if STEP == "log-5":
+    write(["log-5"], [cut("log-5-3")], foot=(620, 256), letter=(620, 357), letterRadius=58, letterTilt=0, base=568, note=NOTE + "; base: the line of the ground or of the water")
+if STEP == "stones-2":
+    write(["stone-4"], [cut("stone-4-5")], foot=(381, 288), letter=(374, 476), letterRadius=98, letterTilt=0, base=944, note=NOTE + "; base: the line of the ground or of the water")
+if STEP == "reeds":
+    for n, raw, base in (("reeds-1", "reeds-1-1", 945),): write([n], [cut(raw, green=True, hole=24)], base=base, grows="bottom", note="base: the line of the water")

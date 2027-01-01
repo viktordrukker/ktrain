@@ -391,5 +391,50 @@
    ]
   ],
   "note": "its right edge continues the left edge of ground-top; foot: the line on which soles stand on the land; lastStep: x where the slope begins; slope: points of the way down; water: a good line for the surface, put water-top in front of the bank"
+ },
+ "log-5": {
+  "size": [
+   1073,
+   370
+  ],
+  "foot": [
+   542,
+   43
+  ],
+  "letter": [
+   542,
+   144
+  ],
+  "letterRadius": 58,
+  "letterTilt": 0,
+  "base": 355,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the ground or of the water"
+ },
+ "stone-4": {
+  "size": [
+   619,
+   757
+  ],
+  "foot": [
+   301,
+   53
+  ],
+  "letter": [
+   294,
+   241
+  ],
+  "letterRadius": 98,
+  "letterTilt": 0,
+  "base": 709,
+  "note": "foot: where soles stand; letter: middle of the clean pale place; base: the line of the ground or of the water"
+ },
+ "reeds-1": {
+  "size": [
+   496,
+   900
+  ],
+  "base": 874,
+  "grows": "bottom",
+  "note": "base: the line of the water"
  }
 }
