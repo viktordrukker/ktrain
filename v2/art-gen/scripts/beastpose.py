@@ -30,7 +30,10 @@ def hedgehog(P):
     leg(500, 1, D); leg(308, 3, D); m.chain([(*at(x, y), r) for x, y, r in ((290, 398, 62), (400, 400, 62), (480, 385, 50))], CREAM)
     if P.get("apple"): apple(m, *at(300, 184))
     m.patch(part("hedgehog", BACK, P.get("shut")), (350, 400), at(350, 400), P["a"]); leg(462, 0, L); leg(266, 2, L); return m
-def curl(): m = Man(768, 576); coat(m, [(366, 372, 104), (384, 372, 106), (402, 372, 104)], (226, 196, 150), (150, 112, 80), ball=True); return m
+def curl():
+    m = Man(768, 576); D = dict(shut=1); disc = [(262 + 104 * np.cos(t), 318 + 92 * np.sin(t)) for t in np.linspace(0, 2 * np.pi, 40)]; m.chain([(372, 372, 104), (392, 372, 104)], (176, 140, 102)); coat = part("hedgehog", disc)
+    for x, y, a in ((340, 392, -60), (420, 420, -120), (440, 340, 40), (350, 340, 0), (384, 376, -20)): m.patch(coat, (262, 318), (x, y), a, .72)
+    m.patch(part("hedgehog", moved(FACE, (450, 290), (482, 352), 1.22), 1), (482, 352), (432, 404), 42, .78); m.patch(part("hedgehog", [(x * .7 + 262 * .3, y * .5 + 318 * .5) for x, y in disc], 0), (262, 318), (424, 350), 30, 1.); return m
 
 # ---- squirrel: B hip, middle, chest; H head (x, y, turn); T tail; hind knee, heel, toe; fore elbow, wrist, paw
 S_ = {
@@ -90,15 +93,21 @@ LOOK = dict(
  squirrel="the same baby red squirrel as in image 2: the same round head with tufted ears, {eye}, small smile, slim rust-orange body, cream-white chest and belly, one big fluffy tail with a soft fluffy outline; exactly two front legs and two hind legs with soft paws",
  snail="the same baby snail as in image 2: the same honey-brown shell, smooth warm cream-olive body, {eye}, small smile, two long feelers with round ends",
  frog="the same baby frog as in image 2: the same big round head, {eye}, gentle closed smile, matt fresh leaf-green skin, cream-white throat and belly; exactly two slim front legs and two long hind legs, small rounded toes")
+WHO = dict(hedgehog="a baby hedgehog with a soft brush of a coat, cream face and {eye}", snail="a baby snail")
 OPEN, SHUT = "big round dark friendly eye", "the eye gently closed, one happy curved dark line"
-SAY = {"run": "It runs: the legs swing exactly as in the sketch.", "carry": "It walks and carries one small red apple with a leaf on top of its back.", "happy": "It lifts its nose, happy.", "joy": "It hops for joy.", "curl": "It has rolled itself up into one soft round ball of tufts: no face, no legs.", "leap": "It jumps up steeply, the hind legs stretched down and back to the toes.",
+SAY = {"run": "It runs, the legs are wide apart in the middle of a step.", "carry": "It walks and carries one small red apple with a leaf on top of its back.", "happy": "It lifts its nose, happy.", "joy": "It hops for joy.", "curl": "It has rolled itself up into one soft round ball of tufts: the legs are hidden, only the sleeping face with its closed eye peeps out.", "leap": "It jumps up steeply, the hind legs stretched down and back to the toes.",
  "fly": "It flies through the air, body long and level.", "climb": "It climbs straight up, belly to the right, nose up, all paws reach to the right as if to a tree; the tree itself is not drawn.", "nibble": "It sits upright and nibbles a small brown nut held in both front paws.", "crawl": "It crawls.", "hide": "The snail hides inside its shell: no head, no feelers, only the shell standing on the ground with a narrow soft edge of the body below.",
  "crouch": "It crouches low before a jump.", "land": "It lands on its front legs, the hind legs still folded in the air.", "croak": "It sings: the round pale throat bubble under the chin is blown up, mouth closed."}
 PROMPT = ("Image 1 is a rough mannequin sketch of a baby animal. Image 2 shows how this animal really looks. Paint image 1 as a finished drawing of {}. {} Exactly the pose of the sketch: the head, the body and every leg and paw at the same place, with the same angle and the same size as in image 1, seen from the side, facing right. "
  "Thin delicate dark-brown ink lines, soft transparent watercolour washes, no claws, no teeth. The background is one completely flat even plain lilac colour #C8A8F0 everywhere, no ground, no shadow, no light, nothing else.")
+# where the calm picture is too much like the pose the painter copies it instead of the sketch: there it gets the sketch alone
+ALONE = ("hedgehog", "snail")
+FINISH = ("This is an unfinished drawing of {}. {} The head and the back are already finished and stay exactly as they are. The flat coloured parts are still a rough sketch: paint them as finished parts of the same drawing, each at exactly the same place, with the same angle, length and outline as in the sketch: {}. "
+ "Thin delicate dark-brown ink lines, soft transparent watercolour washes, no claws, no teeth. The background is one completely flat even plain lilac colour #C8A8F0 everywhere, no ground, no shadow, no light, nothing else.")
+REST = dict(hedgehog="the four short brown legs, soft and a little furry, with small round paws, each leg in its own step, and the soft cream belly", snail="the smooth soft cream-olive body")
 ALL = dict(hedgehog=(hedgehog, HEDGE, {"curl": curl}), squirrel=(squirrel, S_, {}), snail=(snail, SNAIL, {"hide": hide}), frog=(frog, F_, {}))
 if __name__ == "__main__":
     n = sys.argv[2]; fn, T, X = ALL[n]; only = sys.argv[3].split(",") if len(sys.argv) > 3 else list(T) + list(X); J = []
     look = f"{K}/raw/{n}-calm.png"; look = look if os.path.exists(look) else f"{K}/in/calm-{n}.png"; ImageOps.contain(Image.open(look).convert("RGB"), (512, 512)).save(f"{K}/in/{n}-look.png")
-    for p in only: m = X[p]() if p in X else fn(T[p]); m.done().save(f"{K}/in/{n}-{p}.png"); s = p not in X and isinstance(T[p], dict) and T[p].get("shut"); J.append(dict(id=f"{n}-{p}", w=m.w, h=m.h, seed=11, ref=[f"{K}/in/{n}-{p}.png", f"{K}/in/{n}-look.png"], prompt=PROMPT.format(LOOK[n].format(eye=SHUT if s else OPEN), SAY[p.split("-")[0]])))
+    for p in only: m = X[p]() if p in X else fn(T[p]); m.done().save(f"{K}/in/{n}-{p}.png"); s = p not in X and isinstance(T[p], dict) and T[p].get("shut"); J.append(dict(id=f"{n}-{p}", w=m.w, h=m.h, seed=11, ref=[f"{K}/in/{n}-{p}.png"] + [f"{K}/in/{n}-look.png"] * (n not in ALONE), prompt=(FINISH.format(WHO[n].format(eye=SHUT if s else OPEN), SAY[p.split("-")[0]], REST[n]) if n in ALONE else PROMPT.format(LOOK[n].format(eye=SHUT if s else OPEN), SAY[p.split("-")[0]]))))
     json.dump(J, open(f"{K}/{n}.json", "w"), indent=1)
