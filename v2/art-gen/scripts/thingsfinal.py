@@ -315,3 +315,17 @@ def swing(raw):
 if STEP == "swings":
     for n, raw, foot, letter, r, tops in ((1, "swing-1-4", (416, 668), (416, 776), 90, [(180, 0), (652, 0)]), (2, "swing-2-3", (416, 665), (424, 800), 78, [(170, 0), (662, 0)]), (3, "swing-3-3", (416, 712), (416, 805), 80, [(150, 0), (682, 0)]), (4, "seat-4-1", (390, 320), (390, 593), 170, [(166, 0), (594, 0)])):
         if os.path.exists(f"{RAW}/{raw}.png"): write([f"swing-{n}"], [swing(raw) if n < 4 else one(cut(raw, green=True, hole=24))], foot=foot, letter=letter, letterRadius=r, letterTilt=0, tops=tops, grows="top", note="foot: where soles stand; letter: middle of the clean pale wood; tops: here the lianas leave the picture, they go on upwards")
+def amber(raw):
+    """a star: everything inside its dark outline"""
+    f = load(raw); l = cv2.cvtColor((f / 255.).astype(np.float32), cv2.COLOR_RGB2LAB); m = ((l[..., 2] > 2) | (l[..., 0] < 45)).astype(np.uint8); m[:60, :90] = 0; m = cv2.morphologyEx(m, cv2.MORPH_OPEN, np.ones((7, 7), np.uint8)); cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); u = np.zeros_like(m); cv2.drawContours(u, [max(cs, key=cv2.contourArea)], -1, 1, -1)
+    a = np.clip((low(u, 1.2) - .35) / .5, 0, 1); ink = np.array((92, 58, 40)); e = np.clip((1 - low(cv2.erode(u, np.ones((3, 3), np.uint8)), .8)) * 1.2, 0, 1)[..., None]; return np.dstack([f * (1 - e) + np.minimum(f, ink) * e, a * 255]).clip(0, 255).round().astype(np.uint8)
+def asleep(p):
+    """the same star before it is lit: pale moon lilac, the light inside is gone"""
+    l = cv2.cvtColor((p[..., :3] / 255.).astype(np.float32), cv2.COLOR_RGB2LAB); L = l[..., 0]; y, x = np.mgrid[:L.shape[0], :L.shape[1]]; n = low((p[..., 3] > 128).astype(np.float32), 26)
+    light = np.clip((n - .55) / .35, 0, 1); L = L - 15 * light * np.clip((L - 70) / 20, 0, 1); L = np.where(L > 45, 62 + (L - 45) * .62, L * 62 / 45.); t = np.clip((94 - L) / 30, .12, 1); q = p.copy(); q[..., :3] = (cv2.cvtColor(np.dstack([L, 11 * t, -17 * t]).astype(np.float32), cv2.COLOR_LAB2RGB) * 255).clip(0, 255).round().astype(np.uint8); return q
+if STEP == "small-stars":
+    for n, c in (("star", (256, 262)), ("star-2", (256, 262)), ("star-3", (256, 262))):
+        p = amber(f"star-{n[5:] or 1}-sk-4"); write([n, n + "-lit"], [asleep(p), p], center=c, note="pale and lit (-lit), one shape and size; center: the middle of the star")
+if STEP == "pencil-ring":
+    f = load("pencil-ring-2").astype(np.float32); d = 250 - f[..., 1]; a = np.clip((d - 6) / 62., 0, 1); w = np.clip((d - 40) / 160., 0, 1)[..., None]; c = np.array((196, 160, 236)) * (1 - w) + np.array((140, 92, 196)) * w; ys, xs = np.where(a > .2)
+    write(["pencil-ring"], [np.dstack([c, a * 255]).round().astype(np.uint8)], center=(int((xs.min() + xs.max()) / 2), int((ys.min() + ys.max()) / 2)), note="a ring drawn with a violet pencil, empty inside; center: its middle")

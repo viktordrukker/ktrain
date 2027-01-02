@@ -1399,5 +1399,52 @@
    "bloom-3-lit"
   ],
   "note": "closed, half open (-half), open (-lit), all of one size. foot: where soles stand on the open flower; top: where they stand on the closed one; letter: clean place on the open flower; base: the line of the ground"
+ },
+ "star": {
+  "size": [
+   387,
+   374
+  ],
+  "center": [
+   193,
+   202
+  ],
+  "other": "star-lit",
+  "note": "pale and lit (-lit), one shape and size; center: the middle of the star"
+ },
+ "star-2": {
+  "size": [
+   389,
+   400
+  ],
+  "center": [
+   187,
+   207
+  ],
+  "other": "star-2-lit",
+  "note": "pale and lit (-lit), one shape and size; center: the middle of the star"
+ },
+ "star-3": {
+  "size": [
+   375,
+   364
+  ],
+  "center": [
+   196,
+   188
+  ],
+  "other": "star-3-lit",
+  "note": "pale and lit (-lit), one shape and size; center: the middle of the star"
+ },
+ "pencil-ring": {
+  "size": [
+   435,
+   446
+  ],
+  "center": [
+   216,
+   222
+  ],
+  "note": "a ring drawn with a violet pencil, empty inside; center: its middle"
  }
 }
