@@ -11,6 +11,20 @@ export type Point = { x: number; y: number };
 export type Kind = "mushrooms" | "stones" | "stumps" | "turtles" | "lilies" | "logs" | "ladder" | "rock" | "branches" | "vines" | "flowers";
 type Bed = "ground" | "water" | "drop";
 /** Where the stops are, how the ground goes on after them. lower: how far the near ground reaches under the way; high: where the far ground begins. */
+/** painted things with their places marked on them: the ladder stands by its rungs, the rock by its ledges, the tree by its boughs */
+const PAINTED = marks as unknown as Record<string, { size: number[]; base: number; top: number[]; rungs: number[][]; letterRadius: number; holds: number[][]; boughs: number[][] }>;
+const ROCK = 0.94;
+const TREE = 1.25;
+/** from the middle of a board to its upper edge, where soles stand */
+const lift = (id: string) => PAINTED[id].rungs.at(-1)![1] - PAINTED[id].top[1];
+const RUNGS = (p: Plan) => {
+  const r = p.mix?.[0].startsWith("ladder") && PAINTED[p.mix[0]]?.rungs;
+  return r ? (p.stops.at(-1)!.y - p.stops[0].y) / (r[0][1] - r.at(-1)![1]) : 0;
+};
+export const rungs = (x: number, H: number, k: number, id = "ladder-2"): Point[] => {
+  const m = PAINTED[id];
+  return m.rungs.map(([px, py]) => ({ x: x + (px - m.size[0] / 2) * k, y: H - 8 + (m.base - py + lift(id)) * k }));
+};
 export interface Plan { kind: Kind; x0: number; H: number; H1: number; stops: Point[]; near: number; far: number; land: Point; bed: Bed; climb?: boolean; high?: number; /** what stands at each place: on one screen nothing is met twice */ mix?: string[] }
 
 export function plan(kind: Kind, n: number, x0: number, H: number): Plan {
@@ -46,19 +60,23 @@ export function plan(kind: Kind, n: number, x0: number, H: number): Plan {
       return { kind, x0, H, H1, stops, near: far + 700, far, land: { x: far + 190, y: H1 }, bed: "ground", high: 190 };
     }
     case "ladder": {
-      const stops = Array.from({ length: n }, (_, i) => ({ x: x0 + 190 + i * 7, y: H + 120 + i * 128 }));
+      const id = `ladder-${n}`;
+      const stops = PAINTED[id] ? rungs(x0 + 190, H, 0.64, id) : Array.from({ length: n }, (_, i) => ({ x: x0 + 190 + i * 7, y: H + 120 + i * 128 }));
       const H1 = stops[n - 1].y + 70;
-      return { kind, x0, H, H1, stops, near: x0 + 950, far: x0 + 250, land: { x: x0 + 450, y: H1 }, bed: "ground", climb: true };
+      return { kind, x0, H, H1, stops, near: x0 + 950, far: x0 + 250, land: { x: x0 + 450, y: H1 }, bed: "ground", climb: true, mix: PAINTED[id] ? [id] : undefined };
     }
     case "rock": {
-      const stops = Array.from({ length: n }, (_, i) => ({ x: x0 + 210 + (i % 2 ? 95 : -75), y: H + 125 + i * 125 }));
+      const m = PAINTED["rock-wall"];
+      const stops = m.holds.slice(0, n).map(([px, py]) => ({ x: x0 + 250 + (px - m.size[0] / 2) * ROCK, y: H - 8 + (m.base - py) * ROCK }));
       const H1 = stops[n - 1].y + 80;
       return { kind, x0, H, H1, stops, near: x0 + 1050, far: x0 + 330, land: { x: x0 + 540, y: H1 }, bed: "ground", climb: true };
     }
     case "branches": {
-      const stops = Array.from({ length: n }, (_, i) => ({ x: x0 + 330 + (i === n - 1 ? 190 : i % 2 ? 130 : -140), y: H + 330 + i * 122 }));
+      // the tree is turned round, so that the last bough looks the way she goes
+      const m = PAINTED["climb-tree"];
+      const stops = m.boughs.slice(0, n).map(([px, py]) => ({ x: x0 + 330 - (px - 303) * TREE, y: H - 8 + (m.base - py) * TREE }));
       const far = x0 + 420;
-      return { kind, x0, H, H1: H - 330, stops, near: x0 + 620, far, land: { x: x0 + 860, y: H - 330 }, bed: "ground", high: 50 };
+      return { kind, x0, H, H1: H - 330, stops, near: x0 + 620, far, land: { x: x0 + 860, y: H - 330 }, bed: "ground", high: 90 };
     }
   }
 }
@@ -299,10 +317,6 @@ export const star = (lit: boolean) => drawn(128, 128, (g) => shape(g, lit ? "#ff
 export interface Step { x: number; y: number; /** the whole thing is somewhere else now */ move(x: number, y?: number): void; feel: Ground; lit: boolean; near: Sprite; glow: Sprite; sign: Sprite; big: number; rot: number; /** pressed down by a held key, 0…1 */ squeeze: number; /** how deep it has gone under */ sink: number; at(): Point; hit(p: Point): boolean; light(): void }
 interface Spec { map: THREE.Texture; lit?: THREE.Texture; w: number; h: number; foot: number; sx?: number; sy: number; big?: number; order?: number; sway?: number; up?: number; bob?: number; sink?: number; hang?: number; flip?: boolean; /** it does not give under her */ hard?: boolean; look?: keyof typeof LOOK; flat?: number }
 
-/** The painted ladder has three steps; its places are where they are painted. */
-const RUNG = [[259, 690], [303, 435], [340, 180]];
-const RUNGS = (p: Plan) => (p.mix?.[0] === "ladder-2" ? (p.stops[2].y - p.stops[0].y) / (RUNG[0][1] - RUNG[2][1]) : 0);
-export const rungs = (x: number, H: number, k: number): Point[] => RUNG.map(([px, py]) => ({ x: x + (px - 313) * k, y: H - 8 + (867 - py + 91) * k }));
 export async function build(s: Stage, p: Plan, word: string[], held: { at(): Point; lit: boolean }[]): Promise<Step[]> {
   const F = (id: string) => s.tex(`./assets/forest/${id}.webp`);
   const M = marks as unknown as Record<string, { size: number[]; foot: number[]; letter: number[]; base: number }>;
@@ -340,32 +354,36 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
       // the tallest place has the tall one; the broad ones stand lower, and the second time they are turned round
       const tall = q.y - top;
       specs.push(await thing(i ? `stone-${3 - (i % 2)}` : "stone-1", tall, i, i > 2));
-    } else if (p.kind === "ladder" && RUNGS(p)) specs.push({ map: drawn(4, 4, () => {}), w: 150, h: 60, foot: 0.5, sy: -91 * RUNGS(p), look: "wood", big: 84, order: 226, sink: 0, hard: true });
+    } else if (p.kind === "ladder" && RUNGS(p)) specs.push({ map: drawn(4, 4, () => {}), w: 150, h: 60, foot: 0.5, sy: -lift(p.mix![0]) * RUNGS(p), look: "wood", big: Math.max(76, PAINTED[p.mix![0]].letterRadius * 2.1 * RUNGS(p)), order: 226, sink: 0, hard: true });
     else if (p.kind === "ladder") specs.push({ map: board(300), w: 224, h: 90, foot: 0.9, sy: -30, look: "wood", big: 84, order: 226, sink: 0.25 });
-    else if (p.kind === "rock") specs.push({ map: hold(i), w: 200, h: 112, foot: 0.84, sy: -50, look: "moss", big: 104, order: 226, sink: 0.06 });
+    else if (p.kind === "rock") {
+      // the letter is on the bare stone beside the ledge
+      const px = PAINTED["rock-wall"].holds[i][0];
+      specs.push({ map: drawn(4, 4, () => {}), w: 150, h: 60, foot: 0.5, sx: ((px < 288 ? 372 : 208) - px) * ROCK, sy: 14, look: "moss", big: 100, order: 226, sink: 0, hard: true });
+    }
     else if (p.kind === "branches") {
-      const right = q.x > p.x0 + 330;
-      const w = Math.abs(q.x - p.x0 - 330) + 120;
-      specs.push({ map: branch(), w, h: (w * 210) / 440, foot: 0.78, sx: 0, sy: -32, look: "bark", big: 100, order: 207, sway: 0.012, sink: 0.5, flip: !right });
+      // the letter is cut into the trunk, where the bough grows out of it
+      specs.push({ map: drawn(4, 4, () => {}), w: 150, h: 60, foot: 0.5, sx: p.x0 + 330 - q.x, sy: -6, look: "bark", big: 98, order: 207, sink: 0, hard: true });
     } else if (p.kind === "vines") specs.push({ map: board(260), w: 196, h: 90, foot: 0.9, sy: -33, look: "wood", big: 88, order: 212, hang: 900, sink: 0 });
     else specs.push({ map: bloom(HUES[i % 6], Math.round(up * 2), false), lit: bloom(HUES[i % 6], Math.round(up * 2), true), w: 200, h: (up + 42) * 1.02, foot: 1 - 42 / (up + 42), sy: -2, look: "wood", flat: 0.5, big: 128, order: 212 - (i % 6), sway: 0.03, up, sink: 1.1 });
   }
 
   // what the places belong to
   if (p.kind === "ladder" && RUNGS(p)) {
-    const m = M["ladder-2"];
+    const id = p.mix![0];
+    const m = PAINTED[id];
     const k = RUNGS(p);
-    new Sprite(s, await F("ladder-2"), p.stops[0].x - (RUNG[0][0] - m.size[0] / 2) * k, p.H - 8, m.size[0] * k, m.size[1] * k, 224, 1 - m.base / m.size[1]);
+    new Sprite(s, await F(id), p.stops[0].x - (m.rungs[0][0] - m.size[0] / 2) * k, p.H - 8, m.size[0] * k, m.size[1] * k, 224, 1 - m.base / m.size[1]);
   } else if (p.kind === "ladder") {
     const n = p.stops.length;
     const h = p.H1 - p.H + 110;
     for (const d of [-1, 1]) new Sprite(s, drawn(40, 800, (g) => shape(g, grad(g, 0, 800, "#d9ad72", "#8f6238"), () => g.roundRect(6, 6, 28, 790, 12))), p.stops[0].x + d * 78, p.H - 14, 26, h, 225, 0).place(1, 1, (-7 * (n - 1)) / Math.max(1, (n - 1) * 128));
   } else if (p.kind === "rock") {
-    const h = p.H1 - p.H + 50;
-    new Sprite(s, wall(Math.round(h)), p.x0 + 250, p.H - 22, 460, h, 204, 0);
+    const m = PAINTED["rock-wall"];
+    new Sprite(s, await F("rock-wall"), p.x0 + 250, p.H - 8, m.size[0] * ROCK, m.size[1] * ROCK, 224, 1 - m.base / m.size[1]).rooted(0.012, 0.05);
   } else if (p.kind === "branches") {
-    const h = p.stops.at(-1)!.y - p.H + 900;
-    new Sprite(s, trunk(Math.min(2000, Math.round(h))), p.x0 + 330, p.H - 20, 230, h, 205, 0);
+    const m = PAINTED["climb-tree"];
+    new Sprite(s, await F("climb-tree"), p.x0 + 330 - (m.size[0] / 2 - 303) * TREE, p.H - 8, m.size[0] * TREE, m.size[1] * TREE, 205, 1 - m.base / m.size[1]).place(-1, 1);
     new Sprite(s, heap(), p.land.x, p.H1 - 24, 400, 146, 320, 0);
   }
 

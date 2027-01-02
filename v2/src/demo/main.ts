@@ -646,8 +646,7 @@ async function level() {
       moving = moving.then(async () => {
         if (!i && Math.abs(aya.x - p.x0) > 240) await aya.runTo(p.x0 - 60, 620);
         list[i - 1]?.feel.leave();
-        if (p.kind === "branches") await aya.grab(st.at);
-        else if (p.climb) await aya.ladder(i, list.length, st.at, list[list.length - 1].at, p.H);
+        if (p.climb) await aya.ladder(i, list.length, st.at, list[list.length - 1].at, p.H);
         else await aya.jump(st.at, p.high);
         st.feel.touch(2.2);
       });
@@ -1168,7 +1167,7 @@ async function level() {
     const k = h / m.size[1];
     const [x, y] = [p.x - (m.seat[0] - m.size[0] / 2) * k, base(p.x) - (m.base - m.seat[1]) * k];
     const [back, ...front] = await Promise.all(["back", "front", "half", "open"].map(async (n, j) => new Sprite(s, await s.tex(F(`hide-${i + 1}-${n}`)), x, y, m.size[0] * k, h, j ? 298 + j * 0.1 : 290, 1 - m.base / m.size[1])));
-    for (const q of front) q.rooted(0.01, i === 2 ? 0.15 : 0.08);
+    for (const q of front) q.rooted(0.005, 0.05);
     front[1].alpha = front[2].alpha = 0;
     return { back, front, stir: 0, open: 0, now: 0 };
   }));

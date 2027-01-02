@@ -398,5 +398,54 @@
    467,
    356
   ]
+ },
+ "yarn-1": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   492,
+   433
+  ],
+  "ball": [
+   776,
+   496,
+   50
+  ]
+ },
+ "yarn-2": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   465,
+   461
+  ],
+  "ball": [
+   710,
+   569,
+   50
+  ]
+ },
+ "scratch-1": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   466,
+   345
+  ]
  }
 }

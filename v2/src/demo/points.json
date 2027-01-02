@@ -248,8 +248,8 @@
  },
  "climb-tree": {
   "size": [
-   831,
-   1474
+   605,
+   900
   ],
   "letter": [
    423,
@@ -285,8 +285,31 @@
    429,
    107
   ],
-  "base": 1448,
-  "note": "steps: tops of the knobs, for hands and feet, from below; place: the whole bare place (x0, y0, x1, y1), room for two or three signs; top: where the crown begins"
+  "base": 886,
+  "note": "boughs: where soles stand, from below; base: the line of the ground",
+  "boughs": [
+   [
+    447,
+    712
+   ],
+   [
+    158,
+    582
+   ],
+   [
+    451,
+    457
+   ],
+   [
+    162,
+    328
+   ],
+   [
+    429,
+    212
+   ]
+  ],
+  "grows": "bottom"
  },
  "crystal-1": {
   "size": [
@@ -1351,6 +1374,111 @@
    "hide-3-open"
   ],
   "note": "all layers have the same size: lay them exactly on each other. back, then the animal, then front; front -> half -> open parts the leaves. seat: the animal sits here; base: the line of the ground"
+ },
+ "ladder-4": {
+  "size": [
+   496,
+   900
+  ],
+  "rungs": [
+   [
+    229,
+    707
+   ],
+   [
+    244,
+    519
+   ],
+   [
+    263,
+    329
+   ],
+   [
+    283,
+    139
+   ]
+  ],
+  "letterRadius": 58,
+  "letterTilt": 0,
+  "top": [
+   283,
+   75
+  ],
+  "base": 868,
+  "grows": "bottom",
+  "note": "letterRadius: clean place around the middle of each board; rungs: middle of the boards, from below; top: upper edge of the highest board; base: the line of the ground"
+ },
+ "ladder-5": {
+  "size": [
+   411,
+   900
+  ],
+  "rungs": [
+   [
+    178,
+    736
+   ],
+   [
+    193,
+    581
+   ],
+   [
+    212,
+    427
+   ],
+   [
+    231,
+    269
+   ],
+   [
+    241,
+    115
+   ]
+  ],
+  "letterRadius": 44,
+  "letterTilt": 0,
+  "top": [
+   241,
+   59
+  ],
+  "base": 883,
+  "grows": "bottom",
+  "note": "letterRadius: clean place around the middle of each board; rungs: middle of the boards, from below; top: upper edge of the highest board; base: the line of the ground"
+ },
+ "rock-wall": {
+  "size": [
+   573,
+   900
+  ],
+  "holds": [
+   [
+    152,
+    783
+   ],
+   [
+    431,
+    650
+   ],
+   [
+    143,
+    507
+   ],
+   [
+    431,
+    363
+   ],
+   [
+    140,
+    215
+   ]
+  ],
+  "top": [
+   288,
+   51
+  ],
+  "base": 885,
+  "grows": "bottom",
+  "note": "holds: where soles stand, from below; top: one may stand on the top too; base: the line of the ground"
  },
  "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
  "crane": {

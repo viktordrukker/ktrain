@@ -912,5 +912,141 @@
    "hide-3-open"
   ],
   "note": "all layers have the same size: lay them exactly on each other. back, then the animal, then front; front -> half -> open parts the leaves. seat: the animal sits here; base: the line of the ground"
+ },
+ "ladder-4": {
+  "size": [
+   496,
+   900
+  ],
+  "rungs": [
+   [
+    229,
+    707
+   ],
+   [
+    244,
+    519
+   ],
+   [
+    263,
+    329
+   ],
+   [
+    283,
+    139
+   ]
+  ],
+  "letterRadius": 58,
+  "letterTilt": 0,
+  "top": [
+   283,
+   75
+  ],
+  "base": 868,
+  "grows": "bottom",
+  "note": "letterRadius: clean place around the middle of each board; rungs: middle of the boards, from below; top: upper edge of the highest board; base: the line of the ground"
+ },
+ "ladder-5": {
+  "size": [
+   411,
+   900
+  ],
+  "rungs": [
+   [
+    178,
+    736
+   ],
+   [
+    193,
+    581
+   ],
+   [
+    212,
+    427
+   ],
+   [
+    231,
+    269
+   ],
+   [
+    241,
+    115
+   ]
+  ],
+  "letterRadius": 44,
+  "letterTilt": 0,
+  "top": [
+   241,
+   59
+  ],
+  "base": 883,
+  "grows": "bottom",
+  "note": "letterRadius: clean place around the middle of each board; rungs: middle of the boards, from below; top: upper edge of the highest board; base: the line of the ground"
+ },
+ "climb-tree": {
+  "size": [
+   605,
+   900
+  ],
+  "boughs": [
+   [
+    447,
+    712
+   ],
+   [
+    158,
+    582
+   ],
+   [
+    451,
+    457
+   ],
+   [
+    162,
+    328
+   ],
+   [
+    429,
+    212
+   ]
+  ],
+  "base": 886,
+  "grows": "bottom",
+  "note": "boughs: where soles stand, from below; base: the line of the ground"
+ },
+ "rock-wall": {
+  "size": [
+   573,
+   900
+  ],
+  "holds": [
+   [
+    152,
+    783
+   ],
+   [
+    431,
+    650
+   ],
+   [
+    143,
+    507
+   ],
+   [
+    431,
+    363
+   ],
+   [
+    140,
+    215
+   ]
+  ],
+  "top": [
+   288,
+   51
+  ],
+  "base": 885,
+  "grows": "bottom",
+  "note": "holds: where soles stand, from below; top: one may stand on the top too; base: the line of the ground"
  }
 }
