@@ -21,6 +21,8 @@ if __name__ == "__main__":
         f[zone] = w; q = C.cut(f.round().astype(np.uint8), 0, int(neck[1] + 560)); q[..., 3] = np.where(zone, 0, q[..., 3])
         A = h[..., 3:].astype(np.float32) / 255; b = q[..., 3:] / 255; o = A + b * (1 - A); c = (h[..., :3] * A + q[..., :3] * b * (1 - A)) / np.maximum(o, .01); im = Image.new("RGBA", (W, H)); im.paste(Image.fromarray(np.dstack([c, o * 255]).clip(0, 255).round().astype(np.uint8)), (X0, Y0)); q = np.array(im)
         if k == "run-5": q[1030:, 556:, 3] = 0      # a stroke of shadow by the heel
+        if k == "ride-sit":      # a bit of the grey wall shut in between the arm and the knee
+            z = q[..., :3].astype(np.int16); hole = ((z.max(2) - z.min(2) < 24) & (z.min(2) > 125)).astype(np.uint8); hole[:, :480] = 0; hole[:, 720:] = 0; hole[:560] = 0; hole[735:] = 0; hole[:690, 634:] = 0; hole = cv2.dilate(cv2.morphologyEx(hole, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8)), np.ones((3, 3), np.uint8)); print("hole", int(hole.sum())); q[..., 3] = np.where(hole > 0, 0, q[..., 3])
         if k.startswith("knock") or k == "ride-sit":      # the painter drew thin lines of a door
             o = cv2.morphologyEx((q[..., 3] > 60).astype(np.uint8), cv2.MORPH_OPEN, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (11, 11))); n, l, st, _ = cv2.connectedComponentsWithStats(o); q[..., 3] = (q[..., 3] * cv2.GaussianBlur(cv2.dilate((l == 1 + np.argmax(st[1:, 4])).astype(np.uint8), np.ones((5, 5), np.uint8)).astype(np.float32), (0, 0), .7)).astype(np.uint8)
         if k in ("beam-4", "beam-8") or k in PO.POSES: q = peel(q, int(np.where((q[..., 3] > 100).any(1))[0].max()) - (60 if k not in TOP else TOP[k]), k in TOP)
