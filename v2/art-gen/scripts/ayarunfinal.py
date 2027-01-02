@@ -32,5 +32,5 @@ if __name__ == "__main__":
         dy = 0 if air else GROUND - lowest; q[q[..., 3] == 0] = 0; Image.fromarray(q).save(f"{OUT}/{k}.webp", quality=90, method=6, exact=True); m = q[..., 3] > 60; ys, xs = np.where(m); pt = lambda p: [round(float(p[0]) + X0), round(float(p[1]) + Y0 + dy)]
         D[k] = dict(size=[W, H], ground=GROUND, foot=F.lows(q[..., 3]), hip=pt(hip), knot=pt(neck + (23, 26)), body=[int(xs.mean()), int(ys.mean())], air=air)
         if k in PO.POSES: arm = lambda sh, a: pt(R.rot(R.rot(neck + sh, 118, a[0]), 134, a[1])); D[k]["hands"] = [arm((-34, 38), P[2]), arm((42, 36), P[3])]      # near, far
-       ; print(k, "moved", dy, "air", air, "TOUCHES EDGE" if m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any() else "")
+        print(k, "moved", dy, "air", air, "TOUCHES EDGE" if m[0].any() or m[-1].any() or m[:, 0].any() or m[:, -1].any() else "")
     json.dump(D, open(f0, "w"), indent=1)
