@@ -4,18 +4,17 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; t
 .fade { position: fixed; inset: 0; background: #10231a; pointer-events: none; opacity: 0; transition: opacity 0.9s; }
 .fade.on { opacity: 1; }
 .start { position: fixed; inset: 0; display: grid; place-items: center; border: 0; background: none; cursor: pointer; }
-.start i { width: 22vmin; height: 22vmin; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #fff6cf, #ffc94d 70%); box-shadow: 0 0 9vmin #ffd25fcc; display: grid; place-items: center; animation: breathe 2.4s ease-in-out infinite; }
-.start i::after { content: ""; margin-left: 2vmin; border: 5vmin solid transparent; border-left: 8vmin solid #6d3f86; border-right: 0; }
+.start i { width: 30vmin; height: 31vmin; background: url("/assets/forest/ui/play.webp") center / 100% 100% no-repeat; filter: drop-shadow(0 0 5vmin #ffe9a8cc); animation: breathe 2.4s ease-in-out infinite; }
 @keyframes breathe { 50% { transform: scale(1.06); } }
-.keys { position: fixed; left: 0; right: 0; bottom: 5.5vh; display: flex; justify-content: center; gap: 2vmin; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), opacity 0.3s; }
+.keys { position: fixed; left: 0; right: 0; bottom: 3.5vh; display: flex; justify-content: center; gap: 1.2vmin; transition: transform 0.35s cubic-bezier(0.2, 1.3, 0.5, 1), opacity 0.3s; }
 .keys.away { transform: translateY(30vh); opacity: 0; pointer-events: none; }
-.cap { width: min(15vmin, 13vw); height: min(15vmin, 13vw); border: 0; border-radius: 3vmin; font: inherit; font-size: min(8.5vmin, 7.5vw); color: #4b3b62; background: linear-gradient(#fffdf6, #f1e4cf); box-shadow: 0 1vmin 0 #b99f7e, 0 2vmin 3vmin #0005; transition: transform 0.06s, box-shadow 0.06s; }
-.cap:active, .cap.down { transform: translateY(0.8vmin); box-shadow: 0 0.2vmin 0 #b99f7e; }
-.cap.glow { background: linear-gradient(#fff6cf, #ffd05a); box-shadow: 0 1vmin 0 #c8902b, 0 0 5vmin #ffd25f; animation: breathe 1.3s ease-in-out infinite; }
+/* painted keys: the sign lies on the bright board, and goes down with it */
+.cap { --c: min(16vmin, 13.5vw); width: var(--c); height: calc(var(--c) * 0.989); border: 0; padding: 0 0 calc(var(--c) * 0.184); font: inherit; font-size: min(8.5vmin, 7.5vw); line-height: 1; color: #4b3b62; background: url("/assets/forest/ui/key.webp") center / 100% 100% no-repeat; transition: transform 0.06s; }
+.cap:active, .cap.down { background: url("/assets/forest/ui/key-press.webp") center / 100% 100% no-repeat !important; padding-bottom: 0; }
+.cap.glow { background: url("/assets/forest/ui/key-wait.webp") center / 100% 100% no-repeat; animation: breathe 1.3s ease-in-out infinite; }
 .cap.no { animation: no 0.3s; }
 @keyframes no { 25% { transform: translateX(-1vmin); } 75% { transform: translateX(1vmin); } }
-.home { position: fixed; left: 2vmin; top: 2vmin; width: 8vmin; height: 8vmin; border: 0; border-radius: 2.4vmin; background: #fffaf0cc; display: grid; place-items: center; }
-.home svg { width: 60%; }
+.home { position: fixed; left: 2vmin; top: 2vmin; width: 11vmin; height: 11.3vmin; border: 0; background: url("/assets/forest/ui/home.webp") center / 100% 100% no-repeat; }
 /* the sister in the upper corner, her words beside her: they cover nobody */
 /* down to the shoulders, and there the picture melts into the wood */
 .sister { position: fixed; right: 0; top: 0; width: 24vmin; height: 27vmin; overflow: hidden; -webkit-mask-image: linear-gradient(#000 82%, #0000 99%); mask-image: linear-gradient(#000 82%, #0000 99%); padding: 0; border: 0; background: none; z-index: 5; transform-origin: 100% 0; transition: transform 0.35s cubic-bezier(0.2, 1.4, 0.5, 1), opacity 0.6s; animation: breath 4.2s ease-in-out infinite; }
@@ -28,22 +27,27 @@ canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; t
 .say { position: fixed; right: 29vmin; top: 6vmin; transform: translateX(3vmin) scale(0.95); max-width: min(52vw, 80vmin); padding: 1.8vmin 3.2vmin; border-radius: 3.4vmin; background: #fffaf0f2; color: #4b3b62; font-size: 3.5vmin; line-height: 1.25; text-align: center; box-shadow: 0 0.6vmin 2vmin #0003; opacity: 0; transform-origin: 100% 50%; transition: opacity 0.25s, transform 0.3s cubic-bezier(0.2, 1.5, 0.5, 1); pointer-events: none; }
 .say.on { opacity: 1; transform: none; }
 .say::after { content: ""; position: absolute; right: -2vmin; top: 50%; margin-top: -1.4vmin; border: 1.4vmin solid #0000; border-left-color: #fffaf0f2; border-right: 0; border-left-width: 2.2vmin; }
-.pad { position: fixed; bottom: 4vmin; width: 15vmin; height: 15vmin; border: 0; border-radius: 50%; background: #fffaf0bb; display: grid; place-items: center; transition: opacity 0.3s, transform 0.1s; }
-.pad svg { width: 54%; }
-.pad.l { left: 4vmin; }
-.pad.r { right: 4vmin; }
-.pad.down { transform: scale(0.9); background: #ffe9a8; }
-.pad.glow { animation: breathe 1.2s ease-in-out infinite; background: #ffe08a; box-shadow: 0 0 5vmin #ffd25f; }
+.pad { position: fixed; bottom: 3vmin; width: 23vmin; height: 15vmin; border: 0; background: url("/assets/forest/ui/right.webp") center / 100% 100% no-repeat; transition: opacity 0.3s, transform 0.1s, filter 0.3s; }
+.pad.l { left: 3vmin; background: url("/assets/forest/ui/left.webp") center / 100% 100% no-repeat; }
+.pad.r { right: 3vmin; }
+.pad.down { transform: translateY(0.9vmin) scale(0.95); }
+.pad.glow { animation: breathe 1.2s ease-in-out infinite; filter: drop-shadow(0 0 1.2vmin #ffd25f) drop-shadow(0 0 3.5vmin #ffc94d) saturate(1.25); }
 .pad.away { opacity: 0; pointer-events: none; }
 .cap { position: relative; }
-.cap.wide { width: min(34vmin, 30vw); }
-.cap svg { width: 62%; height: 62%; display: block; margin: auto; }
-.cap.wide svg { width: 70%; }
-.cap i { position: absolute; left: 0; right: 0; bottom: 0.7vmin; font-style: normal; font-size: min(2.5vmin, 2.2vw); line-height: 1; color: #e0982a; letter-spacing: 0.2vmin; }
-.cap.stars { padding-bottom: 2vmin; }
-.cap.done { transform: scale(0.78); opacity: 0.55; background: linear-gradient(#f4f9e8, #cfe6b4); box-shadow: 0 0.5vmin 0 #93ad76; }
+.cap.wide { --w: min(42vmin, 36vw); width: var(--w); height: calc(var(--w) * 0.3345); padding-bottom: calc(var(--w) * 0.08); align-self: center; background: url("/assets/forest/ui/key-long.webp") center / 100% 100% no-repeat; }
+.cap.wide.glow { background: url("/assets/forest/ui/key-long-wait.webp") center / 100% 100% no-repeat; }
+.cap.wide:active, .cap.wide.down { background: url("/assets/forest/ui/key-long-press.webp") center / 100% 100% no-repeat !important; padding-bottom: 0; }
+.cap.erase { width: calc(var(--c) * 1.28); height: calc(var(--c) * 0.963); background: url("/assets/forest/ui/key-erase.webp") center / 100% 100% no-repeat; }
+.cap.erase.glow { background: url("/assets/forest/ui/key-erase-wait.webp") center / 100% 100% no-repeat; }
+.cap.erase:active, .cap.erase.down { background: url("/assets/forest/ui/key-erase-press.webp") center / 100% 100% no-repeat !important; }
+.cap svg { width: 50%; height: 50%; display: block; margin: auto; }
+.cap.wide svg { width: 60%; height: 50%; }
+.cap i { position: absolute; left: 50%; bottom: 28%; width: calc(var(--n) * var(--c) * 0.17); height: calc(var(--c) * 0.17); transform: translateX(-50%); background: url("/assets/forest/star-lit.webp") left center / calc(var(--c) * 0.17) auto repeat-x; filter: saturate(1.7) brightness(0.94); }
+.cap.stars { padding-bottom: calc(var(--c) * 0.34); }
+.cap.stars.down { padding-bottom: calc(var(--c) * 0.16); }
+.cap.done { transform: scale(0.78); opacity: 0.6; }
 .cap.rest { opacity: 0.35; }
-.cap { transition: transform 0.25s, opacity 0.25s, background 0.25s; }
+.cap { transition: transform 0.25s, opacity 0.25s; }
 .keys, .pad, .home, .say { z-index: 5; }
 .fade { z-index: 9; }
 .start { z-index: 8; }

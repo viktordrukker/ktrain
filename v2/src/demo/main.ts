@@ -52,6 +52,9 @@ let keyboard = !matchMedia("(any-pointer: coarse)").matches && !navigator.maxTou
 let pen = false;
 
 const keys = el("div", "keys away");
+// the painted buttons are there before they are pressed
+const painted = ["key", "key-long", "key-erase"].flatMap((n) => ["", "-wait", "-press"].map((z) => Object.assign(new Image(), { src: `./assets/forest/ui/${n}${z}.webp` })));
+painted.forEach((i) => void i.decode().catch(() => {}));
 addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || /^F\d/.test(e.code)) return;
   e.preventDefault();
@@ -73,9 +76,9 @@ function strip(signs: string[], press: (s: string) => void) {
     b.className = `cap${s === "␣" ? " wide" : ""}${many(s) ? " stars" : ""}`;
     if (s in ARROW) b.innerHTML = `<svg viewBox="0 0 100 100" style="transform:rotate(${ARROW[s]}deg)"><path d="M12 50H82M54 20l30 30-30 30" fill="none" stroke="#6d3f86" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
     else if (s === "␣") b.innerHTML = '<svg viewBox="0 0 200 60"><path d="M12 14v30h176V14" fill="none" stroke="#6d3f86" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    else if (s === "⌫") b.innerHTML = '<svg viewBox="0 0 100 100"><path d="M36 20H88V80H36L10 50zM50 38l24 24M74 38L50 62" fill="none" stroke="#c05b45" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    else if (s === "⌫") b.classList.add("erase"), b.setAttribute("aria-label", "Стереть"); // a broom is painted on it
     else b.textContent = s;
-    if (many(s)) b.append(Object.assign(document.createElement("i"), { textContent: "★".repeat(many(s)) }));
+    if (many(s)) b.append(Object.assign(document.createElement("i"), { style: `--n:${many(s)}` }));
     b.dataset.s = s;
     b.dataset.i = String(i);
     b.addEventListener("pointerdown", (e) => {
@@ -173,7 +176,7 @@ async function level() {
   };
   const fade = el("div", "fade on");
   const home = el("button", "home");
-  home.innerHTML = '<svg viewBox="0 0 24 24"><path d="M3 12 12 4l9 8v8h-6v-6H9v6H3z" fill="#c05b45"/></svg>';
+  home.setAttribute("aria-label", "Домой");
   home.addEventListener("click", () => (location.href = "./"));
 
   const canvas = s.gl.domElement;
@@ -286,7 +289,7 @@ async function level() {
   let led = false;
   const pads = (["l", "r"] as const).map((d) => {
     const b = el("button", `pad ${d} away`);
-    b.innerHTML = `<svg viewBox="0 0 100 100" style="transform:scaleX(${d === "l" ? -1 : 1})"><path d="M14 50H80M54 22l28 28-28 28" fill="none" stroke="#6d3f86" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    b.setAttribute("aria-label", d === "l" ? "Назад" : "Вперёд");
     const set = (on: boolean) => (e: Event) => {
       e.preventDefault();
       held2[d] = on;
