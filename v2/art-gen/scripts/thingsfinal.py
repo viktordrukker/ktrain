@@ -160,7 +160,21 @@ def leafy(p, c, base, top, side):
     while i < 200: r = rs.uniform(13, 27); cv2.ellipse(m, (int((x[i] + side * 4) * K), int((Y[i] + 4) * K)), (int(r * 1.15 * K), int(r * K)), rs.uniform(-30, 30), 0, 360, 255, -1); i += max(3, int(r * 1.35 / H * 200))
     a = cv2.resize(m, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255; line = np.zeros_like(m); cs, _ = cv2.findContours(m, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE); cv2.drawContours(line, cs, -1, 255, 8); line = cv2.resize(line, (w, h), interpolation=cv2.INTER_AREA).astype(np.float32) / 255 * .85
     near = low(a, 16); q = p.astype(np.float32); q[..., :3] *= (1 - .22 * np.clip((1 - near) * 2, 0, 1) * (a > 0))[..., None]; q[..., :3] = q[..., :3] * (1 - line[..., None]) + np.array((74, 52, 46)) * line[..., None]; q[..., 3] *= np.maximum(a, line * (a > 0)); return q
-def part(p, c, base, deg, foot=0, soft=False):
+def over(a, b):
+    """b laid on a, both with premultiplied colour"""
+    return b + a * (1 - b[..., 3:] / 255)
+def tufts(shape, base, places):
+    """low clumps of grass and flowers at the foot of a bush, so that it does not end in a straight line. places: (which, scale, x, how far it ends above the ground)"""
+    p = cut("hide-3-open-4", fruit=True); h, w = p.shape[:2]; z = (p[..., 2].astype(int) > p[..., 1].astype(int) + 5) & (p[..., 2] > 110) & (p[..., 0] < 215); z = cv2.dilate(z.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; p[z, 3] = 0; out = np.zeros((*shape, 4), np.float32); each = []
+    for edge, x0, x1, mid in (([(470, 340), (395, 415), (378, 440), (378, 500), (398, 580), (414, 640), (411, 720)], 0, 1, 240), ([(575, 335), (640, 420), (657, 480), (655, 530), (637, 600), (627, 640), (622, 720)], w, 0, 790)):      # the painting has a stone between the two clumps
+        m = np.zeros((h, w), np.uint8); cv2.fillPoly(m, [np.array([(x0, 0), (edge[0][0], 0)] + edge + [(edge[-1][0], h), (x0, h)])], 1); q = p.copy(); q[m == 0] = 0; q = one(q).astype(np.float32); q[..., :3] *= q[..., 3:] / 255; each.append((q, mid))
+    for which, k, x, up in places:
+        q, mid = each[which]; flip = k < 0; k = abs(k); M = np.float32([[-k if flip else k, 0, x + (mid if flip else -mid) * k], [0, k, base - up - 705 * k]]); q = cv2.GaussianBlur(q, (0, 0), .42 / k) if k < .7 else q; out = over(out, cv2.warpAffine(q, M, shape[::-1], flags=cv2.INTER_LINEAR))
+    return out
+def ragged(p, base, seed, deep=26):
+    """blades end at different heights"""
+    rs = np.random.RandomState(seed); w = p.shape[1]; x = np.cumsum(rs.uniform(7, 19, w // 8)); cutline = np.interp(np.arange(w), x, rs.uniform(-3, deep, len(x))); p = p.copy(); p[..., 3] = (p[..., 3] * np.clip(base + 1 - cutline[None] - np.arange(p.shape[0])[:, None], 0, 1)).astype(np.uint8); return p
+def part(p, c, base, deg, foot=0, soft=False, more=(None, None)):
     """parts a bush like a curtain: every stem stays in the ground and bends aside, the higher the more"""
     h, w = p.shape[:2]; s = cv2.medianBlur(seam(p, c).astype(np.float32)[:, None], 5)[:, 0]; q = p.astype(np.float32); q[..., :3] *= q[..., 3:] / 255; out = np.zeros_like(q); top = np.where(p[..., 3].max(1) > 8)[0].min(); H = base - top
     t = np.arange(0, H + 200); phi = np.radians(deg) * np.clip(t / H, 0, 1) ** .6; X = np.cumsum(np.sin(phi)) + foot; Y = np.cumsum(np.cos(phi)); yy, xx = np.mgrid[:h, :w].astype(np.float32)
@@ -169,6 +183,7 @@ def part(p, c, base, deg, foot=0, soft=False):
         if soft: m = leafy(p, c, base, top, side); m[..., :3] *= m[..., 3:] / 255
         else:
             z = ((np.arange(w)[None] - s[:, None]) * side >= -1) & (p[..., 3] > 20); k, lab, st, _ = cv2.connectedComponentsWithStats(cv2.morphologyEx(z.astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))); z = np.isin(lab, 1 + np.where(st[1:, 4] > 900)[0]); m = q * np.clip(low(cv2.dilate(z.astype(np.uint8), np.ones((3, 3), np.uint8)), .7), 0, 1)[..., None]
+        if more[0] is not None: m = over(m, more[side > 0])
         r = cv2.remap(m, (xx - side * go).astype(np.float32), (base - up).astype(np.float32), cv2.INTER_CUBIC, borderValue=(0, 0, 0, 0)).clip(0, 255); out = r + out * (1 - r[..., 3:] / 255)
     out[..., :3] /= np.maximum(out[..., 3:] / 255, .004); return out.clip(0, 255).round().astype(np.uint8)
 BEAM = [(155,360),(158,348),(169,340),(178,342),(170,338),(171,332),(178,330),(164,322),(165,318),(172,314),(164,302),(166,297),(176,297),(186,305),(189,296),(194,301),(200,296),(202,297),(201,288),(205,281),(211,280),(201,268),(201,261),(206,256),(214,254),(202,238),(203,232),(212,230),(224,244),(226,234),(234,229),(242,230),(248,236),(250,227),(256,226),(259,232),(258,223),(250,216),(249,211),(255,206),(260,201),(267,198),(255,192),(248,182),(252,179),(253,170),(260,170),(269,178),(278,188),(281,177),(289,172),(294,174),(297,182),(305,170),(312,160),(320,157),(309,154),(310,150),(316,149),(308,135),(308,130),(315,130),(326,140),(330,140),(335,148),(336,140),(342,126),(349,134),(356,126),(366,125),(379,126),(370,110),(372,105),(380,110),(390,122),(391,113),(398,110),(398,101),(410,107),(420,92),(420,0),(0,0),(0,360)]      # a ray of light beside hide-1-back, along the outline
@@ -177,12 +192,20 @@ if STEP == "hide":     # an animal sits between the back and the front; all laye
         b, f = [one(cut(r, fruit=fruit)) for r in raws]; h, w = b.shape[:2]; P = 230
         if n == 1: m = np.ones((h, w), np.uint8); cv2.fillPoly(m, [np.array(BEAM)], 0); b[m == 0] = 0; b = one(b); ink = np.zeros((h * 4, w * 4), np.uint8); cv2.polylines(ink, [np.array(BEAM[:-3]) * 4 + 4], False, 255, 7, cv2.LINE_AA); ink = (cv2.resize(ink, (w, h), interpolation=cv2.INTER_AREA) / 255. * .8)[..., None]; b = np.dstack([b[..., :3] * (1 - ink) + np.array((92, 64, 54)) * ink, np.maximum(b[..., 3:], ink * 255)]).round().astype(np.uint8)
         if n == 2:
-            for p in (b, f): z = (p[..., 2].astype(int) > p[..., 1].astype(int) + 7) & (p[..., 2] > 110); z = cv2.dilate(z.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; p[z, 3] = 0       # wall between the blades
+            for p in (b, f): q = cv2.GaussianBlur(p[..., :3], (0, 0), 1).astype(int); z = (q[..., 2] > q[..., 1] + 9) & (q[..., 2] > q[..., 0] + 4) & (q[..., 2] > 135) & (p[..., 3] > 0); k_, lab, st, _ = cv2.connectedComponentsWithStats(z.astype(np.uint8)); z = z & (st[lab, 4] > 24); z = cv2.dilate(z.astype(np.uint8), np.ones((3, 3), np.uint8)) > 0; p[z & (q.min(2) > 105), 3] = 0       # wall between the blades
         b, f = [np.pad(p, ((0, 0), (P, P), (0, 0))) for p in (b, f)]; f = np.roll(f, down, 0); f[:max(down, 0)] = 0; y = np.arange(h)[:, None]; k = np.clip(base + 4 - y, 0, 1)
         for p in (b, f): p[..., 3] = p[..., 3] * k
         a, o = ((9, 34), (17, 76)) if n == 1 else ((17, 14), (34, 34))
-        write([f"hide-{n}-back", f"hide-{n}-front", f"hide-{n}-half", f"hide-{n}-open"], [b, f, part(f, c + P, base, *a, n == 1), part(f, c + P, base, *o, n == 1)], seat=(seat[0] + P, seat[1]), base=base, grows="bottom",
+        more = (None, None) if n < 3 else [tufts(f.shape[:2], base - 5, [(i, k, x + P, up) for i, k, x, up in t]) for t in ([(1, -.5, 330, 9), (0, .6, 212, 2), (0, -.4, 428, -2)], [(0, -.52, 700, 9), (1, .6, 815, 2), (1, .42, 592, -2)])]
+        f = ragged(f, base, n, (14, 24, 30)[n - 1]); f = one(f); g = f.astype(np.float32); g[..., :3] *= g[..., 3:] / 255; g = g if n < 3 else over(over(g, more[0]), more[1]); g[..., :3] /= np.maximum(g[..., 3:] / 255, .004); g = g.clip(0, 255).round().astype(np.uint8)
+        write([f"hide-{n}-back", f"hide-{n}-front", f"hide-{n}-half", f"hide-{n}-open"], [b, g, part(f, c + P, base, *a, n == 1, more), part(f, c + P, base, *o, n == 1, more)], seat=(seat[0] + P, seat[1]), base=base, grows="bottom",
             note="all layers have the same size: lay them exactly on each other. back, then the animal, then front; front -> half -> open parts the leaves. seat: the animal sits here; base: the line of the ground")
+    for n, W, H, sx, sy, by in ((1, 1114, 720, 552, 643, 708), (2, 896, 714, 464, 651, 702)):      # the game already knows these frames
+        d = pts[f"hide-{n}-back"]; dx, dy = sx - d["seat"][0], sy - d["seat"][1]
+        for l in ("back", "front", "half", "open"):
+            i = Image.open(f"{OUT}/hide-{n}-{l}.webp").convert("RGBA"); q = np.zeros((H + 40, W + 40, 4), np.uint8); q[dy + 20:dy + 20 + i.height, dx + 20:dx + 20 + i.width] = np.array(i); save(f"hide-{n}-{l}", q[20:-20, 20:-20])
+        print("moved", dx, dy, d["base"] + dy - by); d.update(size=[W, H], seat=[sx, sy], base=d["base"] + dy)
+    keep()
 def hue(p, raw, deg, gain=1., least=10, lift=0):
     """rose petals painted over in one pure colour (deg: its place on the Lab circle); light and brush strokes stay, leaves keep their colour. Above row 480 there are only petals: no holes there"""
     q = p.copy(); f = load(raw); u = cv2.morphologyEx((q[..., 3] > 128).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (15, 15))); _, lab, st, _ = cv2.connectedComponentsWithStats(1 - u, connectivity=4); u = (u > 0) | (st[lab, 4] < 3000)
