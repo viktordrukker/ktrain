@@ -447,5 +447,44 @@
    466,
    345
   ]
+ },
+ "joy-3": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   449,
+   353
+  ]
+ },
+ "joy-4": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   464,
+   396
+  ]
+ },
+ "peek": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   483,
+   443
+  ]
  }
 }

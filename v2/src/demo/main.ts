@@ -6,7 +6,7 @@ import "@fontsource/andika/cyrillic-700.css";
 import "@fontsource/andika/latin-700.css";
 import "./demo.css";
 import type { Texture } from "three";
-import { Aya, Sprite, Stage, clamp, drawn, has, lerp, letter } from "./engine";
+import { Aya, Sprite, Stage, clamp, drawn, ease, has, lerp } from "./engine";
 import points from "./points.json";
 import { Pal, butterflies, crane, flowers, leaves } from "./life";
 import { ARROW, build, many, plan, star, type Kind, type Plan, type Step, rungs } from "./routes";
@@ -615,7 +615,12 @@ async function level() {
     await moving;
     list.at(-1)!.feel.leave();
     await aya.jump(() => p.land, 90);
-    if (p.kind === "branches") s.burst(p.land.x, p.land.y + 40, 26, 420, 40);
+    if (p.heap) {
+      const heap = p.heap;
+      heap.touch(3);
+      s.burst(p.land.x, p.land.y + 40, 26, 420, 40);
+      void s.wait(0.9).then(() => heap.leave());
+    }
     free2();
     behind = p.land.x - 60;
     on(next, line2);
@@ -1224,16 +1229,38 @@ async function level() {
       Pal.edge = limit + 20;
       await walk(w.p.x0 - 330);
       await typing(w, after ? after - 50 : w.p.land.x + 700, after ? WHY[words[i + 1].p.kind] : "w4");
-      // the word comes alive
-      const pic = new Sprite(s, prizes[i], w.p.land.x + 40, w.p.land.y + 470, 190, 190, 340);
-      const shine = s.light(pic.x, pic.y, 620, 339);
-      void s.tween(4.2, (k) => {
-        const z = Math.min(1, k * 7) * (1 + 0.25 * Math.sin(Math.min(1, k * 7) * Math.PI)) * Math.min(1, (1 - k) * 8);
-        pic.y = shine.y = w.p.land.y + 470 + k * 60;
-        pic.place(z, z, Math.sin(k * 14) * 0.07);
-        shine.alpha = 0.7 * Math.min(1, z);
-        shine.place();
-      }).then(() => (pic.alpha = shine.alpha = 0));
+      // the word comes out of the star, and then flies to the sister: she puts it into her album
+      const [x0, y0] = [w.p.land.x, w.p.land.y + 92];
+      const pic = new Sprite(s, prizes[i], x0, y0, 190, 190, 340);
+      const shine = s.light(x0, y0, 620, 339);
+      void (async () => {
+        await s.tween(1.9, (k) => {
+          const up = ease(Math.min(1, k * 3.2));
+          const z = up * (1 + 0.22 * Math.sin(up * Math.PI));
+          pic.y = shine.y = y0 + up * 340;
+          pic.place(z, z, Math.sin(k * 9) * 0.06);
+          shine.alpha = 0.7 * up;
+          shine.place();
+        });
+        const [x, y] = [pic.x, pic.y];
+        sfx.leap();
+        await s.tween(1.1, (k) => {
+          const e = ease(k);
+          // the page is in the corner of the picture, wherever the view goes meanwhile
+          const page = { x: s.cx + (s.vw / 2 - 165) / s.zoom, y: s.low + (s.vh - 195) / s.zoom };
+          pic.x = shine.x = lerp(x, page.x, e);
+          pic.y = shine.y = lerp(y, page.y, e) + Math.sin(Math.PI * e) * 90;
+          const z = lerp(1, 0.3, e);
+          pic.place(z, z, -0.5 * Math.sin(Math.PI * e));
+          pic.alpha = Math.min(1, (1 - k) * 9);
+          shine.alpha = 0.6 * (1 - e);
+          shine.place();
+        });
+        pic.alpha = shine.alpha = 0;
+        s.burst(pic.x, pic.y, 10, 160, 18);
+        sfx.pop();
+        sister.mood("smile", 1.6);
+      })();
       s.burst(pic.x, pic.y, 30, 380);
       sfx.done();
       party(i % 4, (i + 1) % 4);

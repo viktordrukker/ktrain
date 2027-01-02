@@ -1654,6 +1654,47 @@
   ],
   "note": "closed, half open (-half), open (-lit), all of one size. foot: where soles stand on the open flower; top: where they stand on the closed one; letter: clean place on the open flower; base: the line of the ground"
  },
+ "leaf-heap": {
+  "size": [
+   920,
+   432
+  ],
+  "foot": [
+   461,
+   44
+  ],
+  "base": 399,
+  "grows": "bottom",
+  "note": "foot: where one lands, soft: the soles may sink in by some 60 points; base: the line of the ground"
+ },
+ "swing-4": {
+  "size": [
+   587,
+   900
+  ],
+  "foot": [
+   295,
+   318
+  ],
+  "letter": [
+   295,
+   589
+  ],
+  "letterRadius": 169,
+  "letterTilt": 0,
+  "tops": [
+   [
+    73,
+    0
+   ],
+   [
+    498,
+    0
+   ]
+  ],
+  "grows": "top",
+  "note": "foot: where soles stand; letter: middle of the clean pale wood; tops: here the lianas leave the picture, they go on upwards"
+ },
  "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
  "crane": {
   "size": [

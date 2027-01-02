@@ -65,6 +65,15 @@ export class Sprite {
     m.customProgramCacheKey = () => `rooted ${from} ${to}`;
     return this;
   }
+  /** It hangs on lianas that go on upwards past the edge of their painting: tall: how many heights of the painting there are, rope: the share of it from the top where there is nothing but them. */
+  hung(tall: number, rope: number) {
+    const m = this.mesh.material;
+    m.onBeforeCompile = (s) => void (s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", `vec2 q = vec2(vMapUv.x, vMapUv.y * ${tall.toFixed(4)});
+      if (q.y > 0.998) q.y = 0.998 - abs(mod(q.y - 0.998 + ${rope.toFixed(4)}, ${(rope * 2).toFixed(4)}) - ${rope.toFixed(4)});
+      diffuseColor *= textureGrad(map, q, dFdx(vMapUv) * vec2(1.0, ${tall.toFixed(4)}), dFdy(vMapUv) * vec2(1.0, ${tall.toFixed(4)}));`));
+    m.customProgramCacheKey = () => `hung ${tall} ${rope}`;
+    return this;
+  }
   /**
    * A bud that opens: closed, half open and open are three paintings of one plant. The petals part from the calyx (cx, cy: shares from the left and from below),
    * the stem and its leaves stay where they are. Returns the hand that opens it, 0…1.

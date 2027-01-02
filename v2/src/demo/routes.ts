@@ -25,7 +25,7 @@ export const rungs = (x: number, H: number, k: number, id = "ladder-2"): Point[]
   const m = PAINTED[id];
   return m.rungs.map(([px, py]) => ({ x: x + (px - m.size[0] / 2) * k, y: H - 8 + (m.base - py + lift(id)) * k }));
 };
-export interface Plan { kind: Kind; x0: number; H: number; H1: number; stops: Point[]; near: number; far: number; land: Point; bed: Bed; climb?: boolean; high?: number; /** what stands at each place: on one screen nothing is met twice */ mix?: string[] }
+export interface Plan { kind: Kind; x0: number; H: number; H1: number; stops: Point[]; near: number; far: number; land: Point; bed: Bed; climb?: boolean; high?: number; /** what stands at each place: on one screen nothing is met twice */ mix?: string[]; /** what she lands in */ heap?: Ground }
 
 export function plan(kind: Kind, n: number, x0: number, H: number): Plan {
   const row = (d: number, y: (i: number) => number, a = 165) => Array.from({ length: n }, (_, i) => ({ x: x0 + a + i * d, y: y(i) }));
@@ -98,130 +98,6 @@ const grad = (g: G, y0: number, y1: number, a: string, b: string) => {
   c.addColorStop(1, b);
   return c;
 };
-const tufts = (g: G, n: number, x0: number, x1: number, y: number, hue = 84) => {
-  for (let i = 0; i < n; i++) {
-    g.fillStyle = `hsl(${hue + ((i * 7) % 20)} 40% ${44 + ((i * 11) % 20)}%)`;
-    g.beginPath();
-    g.ellipse(x0 + ((i * 97) % (x1 - x0)), y + ((i * 31) % 14), 15 + (i % 4) * 3, 8 + (i % 3) * 2, 0, 0, 7);
-    g.fill();
-  }
-};
-const lily = (k: number) => drawn(420, 190, (g) => {
-  shape(g, grad(g, 20, 150, "#a9cf7c", "#5f9a5f"), () => {
-    g.moveTo(206, 84);
-    g.lineTo(300, 26);
-    g.bezierCurveTo(440, 40, 440, 150, 210, 152);
-    g.bezierCurveTo(-20, 150, -20, 30, 190, 22);
-    g.closePath();
-  }, "#3f6a46");
-  g.strokeStyle = "#d9ecb488";
-  g.lineWidth = 4;
-  for (const [x, y] of [[40, 70], [60, 120], [150, 144], [270, 142], [372, 112], [384, 70], [120, 34]]) g.beginPath(), g.moveTo(206, 84), g.quadraticCurveTo((206 + x) / 2, (84 + y) / 2 + 6, x, y), g.stroke();
-  if (k % 2) for (let i = 0; i < 7; i++) {
-    g.save();
-    g.translate(352, 54);
-    g.rotate(-1.25 + i * 0.42);
-    shape(g, i % 2 ? "#ffd9e6" : "#fff0f5", () => g.ellipse(0, -24, 10, 25, 0, 0, 7), "#b9788f", 3);
-    g.restore();
-  }
-});
-const log = () => drawn(460, 200, (g) => {
-  shape(g, grad(g, 20, 190, "#b98a5c", "#6f4c33"), () => g.roundRect(8, 26, 420, 158, 70));
-  g.strokeStyle = "#5b3e2a88";
-  g.lineWidth = 4;
-  for (const y of [58, 92, 128, 158]) g.beginPath(), g.moveTo(60, y), g.bezierCurveTo(150, y - 9, 250, y + 9, 352, y), g.stroke();
-  shape(g, "#f0d9ab", () => g.ellipse(398, 105, 50, 78, 0, 0, 7));
-  g.strokeStyle = "#c39a62";
-  for (const r of [0.72, 0.46, 0.2]) g.beginPath(), g.ellipse(398, 105, 50 * r, 78 * r, 0, 0, 7), g.stroke();
-  tufts(g, 24, 50, 340, 24);
-});
-const board = (w = 320) => drawn(w, 120, (g) => {
-  shape(g, grad(g, 6, 114, "#ecc78c", "#b27d48"), () => g.roundRect(6, 8, w - 12, 102, 26));
-  g.strokeStyle = "#94643a88";
-  g.lineWidth = 3;
-  for (const y of [34, 62, 90]) g.beginPath(), g.moveTo(24, y), g.bezierCurveTo(w * 0.3, y - 7, w * 0.7, y + 7, w - 24, y), g.stroke();
-  for (const x of [26, w - 26]) shape(g, "#7a5535", () => g.arc(x, 58, 6, 0, 7), INK, 0);
-});
-const hold = (k: number) => drawn(300, 170, (g) => {
-  shape(g, grad(g, 10, 160, "#cfcdb9", "#8c8f83"), () => {
-    g.moveTo(14, 46);
-    g.bezierCurveTo(60, 14, 230, 10, 286, 42);
-    g.bezierCurveTo(292, 96, 220 + k * 14, 160, 150, 162);
-    g.bezierCurveTo(70, 160, 6, 100, 14, 46);
-  }, "#4a504c");
-  tufts(g, 24, 26, 278, 24);
-});
-const wall = (h: number) => drawn(460, h, (g) => {
-  shape(g, grad(g, 0, h, "#b9b6a2", "#7f8379"), () => {
-    g.moveTo(40, h + 9);
-    g.bezierCurveTo(10, h * 0.7, 64, h * 0.4, 30, h * 0.16);
-    g.bezierCurveTo(60, -4, 380, -6, 452, 26);
-    g.lineTo(452, h + 9);
-  }, "#4a504c");
-  for (let i = 0; i < h / 30; i++) {
-    g.fillStyle = i % 2 ? "#ffffff1a" : "#4b575818";
-    g.beginPath();
-    g.ellipse(70 + ((i * 83) % 340), 40 + ((i * 137) % (h - 60)), 46 + ((i * 17) % 40), 22 + ((i * 23) % 26), i, 0, 7);
-    g.fill();
-  }
-  g.strokeStyle = "#4a504c55";
-  g.lineWidth = 4;
-  for (let i = 0; i < h / 90; i++) {
-    const [x, y] = [70 + ((i * 131) % 320), 60 + i * 86];
-    g.beginPath(), g.moveTo(x, y), g.quadraticCurveTo(x + 34, y + 14, x + 26, y + 56), g.stroke();
-  }
-  tufts(g, 40, 40, 440, 10);
-});
-const trunk = (h: number) => drawn(300, h, (g) => {
-  const c = g.createLinearGradient(40, 0, 270, 0);
-  for (const [k, x] of [[0, "#c59a78"], [0.4, "#a87858"], [1, "#6c4a3a"]] as const) c.addColorStop(k, x);
-  shape(g, c, () => {
-    g.moveTo(6, h + 8);
-    g.bezierCurveTo(70, h - 60, 76, h - 160, 80, h * 0.5);
-    g.lineTo(96, -8);
-    g.lineTo(214, -8);
-    g.lineTo(226, h * 0.5);
-    g.bezierCurveTo(230, h - 160, 236, h - 60, 296, h + 8);
-  });
-  g.strokeStyle = "#54392c77";
-  g.lineWidth = 4;
-  for (let i = 0; i < h / 46; i++) {
-    const [x, y] = [104 + ((i * 47) % 100), ((i * 149) % (h - 120)) + 20];
-    g.beginPath(), g.moveTo(x, y), g.bezierCurveTo(x + 5, y + 30, x - 5, y + 60, x + 3, y + 96), g.stroke();
-  }
-  tufts(g, 26, 66, 130, h * 0.62, 78);
-});
-const leafy = (g: G, n: number, x0: number, x1: number, y: number) => {
-  for (let i = 0; i < n; i++) {
-    g.save();
-    g.translate(x0 + ((i * 67) % (x1 - x0)), y + ((i * 41) % 54));
-    g.rotate((i * 2.4) % 6.3);
-    shape(g, `hsl(${74 + ((i * 9) % 34)} 42% ${50 + ((i * 7) % 18)}%)`, () => (g.moveTo(0, -24), g.quadraticCurveTo(20, 0, 0, 24), g.quadraticCurveTo(-20, 0, 0, -24)), "#4f6a3c", 2.5);
-    g.restore();
-  }
-};
-/** grows to the right out of the trunk */
-const branch = () => drawn(440, 210, (g) => {
-  shape(g, grad(g, 40, 130, "#b98a68", "#7b5643"), () => {
-    g.moveTo(0, 34);
-    g.bezierCurveTo(120, 52, 250, 40, 420, 56);
-    g.bezierCurveTo(430, 70, 425, 82, 410, 86);
-    g.bezierCurveTo(260, 100, 120, 120, 0, 150);
-  });
-  leafy(g, 22, 300, 424, 84);
-  tufts(g, 12, 60, 290, 40);
-});
-const heap = () => drawn(520, 190, (g) => {
-  for (let i = 0; i < 130; i++) {
-    const a = (i * 2.399) % 6.283;
-    const q = Math.sqrt(i / 130);
-    g.save();
-    g.translate(260 + Math.cos(a) * 236 * q, 176 - Math.abs(Math.sin(a)) * 140 * (1 - 0.55 * q * Math.abs(Math.cos(a))));
-    g.rotate(i * 1.7);
-    shape(g, `hsl(${[44, 32, 58, 78][i % 4]} 66% ${60 + ((i * 7) % 12)}%)`, () => (g.moveTo(0, -26), g.quadraticCurveTo(23, 0, 0, 26), g.quadraticCurveTo(-23, 0, 0, -26)), "#9a6f35", 2.5);
-    g.restore();
-  }
-});
 export const ARROW: Record<string, number> = { "→": 0, "↓": 90, "←": 180, "↑": -90 };
 /** How many it is: a child who does not know the digit yet counts the stars under it. */
 export const many = (s: string) => (/^[1-5]$/.test(s) ? Number(s) : 0);
@@ -300,7 +176,7 @@ export const star = (lit: boolean) => drawn(128, 128, (g) => shape(g, lit ? "#ff
 
 // ------------------------------------------------------------------ the places themselves
 export interface Step { x: number; y: number; /** the whole thing is somewhere else now */ move(x: number, y?: number): void; feel: Ground; lit: boolean; near: Sprite; glow: Sprite; sign: Sprite; big: number; rot: number; /** pressed down by a held key, 0…1 */ squeeze: number; /** how deep it has gone under */ sink: number; at(): Point; hit(p: Point): boolean; light(): void }
-interface Spec { map: THREE.Texture; lit?: THREE.Texture; w: number; h: number; foot: number; sx?: number; sy: number; /** three paintings: bud, half open, open; bud: where the letter is while it is closed; end: how big it is in the heart of the flower */ opens?: { half: THREE.Texture; open: THREE.Texture; cx: number; cy: number; bud: number; end: number }; big?: number; order?: number; sway?: number; up?: number; bob?: number; sink?: number; hang?: number; flip?: boolean; /** it does not give under her */ hard?: boolean; look?: keyof typeof LOOK; flat?: number }
+interface Spec { map: THREE.Texture; lit?: THREE.Texture; w: number; h: number; foot: number; sx?: number; sy: number; /** three paintings: bud, half open, open; bud: where the letter is while it is closed; end: how big it is in the heart of the flower */ opens?: { half: THREE.Texture; open: THREE.Texture; cx: number; cy: number; bud: number; end: number }; big?: number; order?: number; sway?: number; up?: number; bob?: number; sink?: number; hang?: number; /** how the lianas go on upwards */ rope?: [number, number]; flip?: boolean; /** it does not give under her */ hard?: boolean; look?: keyof typeof LOOK; flat?: number }
 
 export async function build(s: Stage, p: Plan, word: string[], held: { at(): Point; lit: boolean }[]): Promise<Step[]> {
   const F = (id: string) => s.tex(`./assets/forest/${id}.webp`);
@@ -346,7 +222,6 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
       const tall = q.y - top;
       specs.push(await thing(i ? `stone-${3 - (i % 2)}` : "stone-1", tall, i, i > 2));
     } else if (p.kind === "ladder" && RUNGS(p)) specs.push({ map: drawn(4, 4, () => {}), w: 150, h: 60, foot: 0.5, sy: -lift(p.mix![0]) * RUNGS(p), look: "wood", big: Math.max(76, PAINTED[p.mix![0]].letterRadius * 2.1 * RUNGS(p)), order: 226, sink: 0, hard: true });
-    else if (p.kind === "ladder") specs.push({ map: board(300), w: 224, h: 90, foot: 0.9, sy: -30, look: "wood", big: 84, order: 226, sink: 0.25 });
     else if (p.kind === "rock") {
       // the letter is on the bare stone beside the ledge
       const px = PAINTED["rock-wall"].holds[i][0];
@@ -355,8 +230,14 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
     else if (p.kind === "branches") {
       // the letter is cut into the trunk, where the bough grows out of it
       specs.push({ map: drawn(4, 4, () => {}), w: 150, h: 60, foot: 0.5, sx: p.x0 + 330 - q.x, sy: -6, look: "bark", big: 98, order: 207, sink: 0, hard: true });
-    } else if (p.kind === "vines") specs.push({ map: board(260), w: 196, h: 90, foot: 0.9, sy: -33, look: "wood", big: 88, order: 212, hang: 900, sink: 0 });
-    else {
+    } else if (p.kind === "vines") {
+      const ids = [1, 2, 3, 4].map((n) => `swing-${n}`).filter(has);
+      const id = ids[i % ids.length];
+      const m = M[id];
+      const k = Math.min(0.4, 236 / m.size[0]);
+      const tall = 1 + 900 / (m.size[1] * k);
+      specs.push({ map: await F(id), w: m.size[0] * k, h: m.size[1] * k * tall, foot: (1 - m.foot[1] / m.size[1]) / tall, sx: (m.letter[0] - m.foot[0]) * k, sy: (m.foot[1] - m.letter[1]) * k, look: "wood", big: clamp(m.letterRadius! * 1.7 * k, 84, 130), order: 212, hang: 900, sink: 0, rope: [tall, (m.foot[1] * 0.6) / m.size[1]] });
+    } else {
       // low broad flowers first, tall ones on the way up
       const ids = [1, 2, 3, 4, 5, 6].map((n) => `bloom-${n}`).filter(has).sort((a, b) => M[a].base - M[a].foot[1] - M[b].base + M[b].foot[1]);
       const id = ids[i % ids.length];
@@ -375,17 +256,21 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
     const m = PAINTED[id];
     const k = RUNGS(p);
     new Sprite(s, await F(id), p.stops[0].x - (m.rungs[0][0] - m.size[0] / 2) * k, p.H - 8, m.size[0] * k, m.size[1] * k, 224, 1 - m.base / m.size[1]);
-  } else if (p.kind === "ladder") {
-    const n = p.stops.length;
-    const h = p.H1 - p.H + 110;
-    for (const d of [-1, 1]) new Sprite(s, drawn(40, 800, (g) => shape(g, grad(g, 0, 800, "#d9ad72", "#8f6238"), () => g.roundRect(6, 6, 28, 790, 12))), p.stops[0].x + d * 78, p.H - 14, 26, h, 225, 0).place(1, 1, (-7 * (n - 1)) / Math.max(1, (n - 1) * 128));
   } else if (p.kind === "rock") {
     const m = PAINTED["rock-wall"];
     new Sprite(s, await F("rock-wall"), p.x0 + 250, p.H - 8, m.size[0] * ROCK, m.size[1] * ROCK, 224, 1 - m.base / m.size[1]).rooted(0.012, 0.05);
   } else if (p.kind === "branches") {
     const m = PAINTED["climb-tree"];
     new Sprite(s, await F("climb-tree"), p.x0 + 330 - (m.size[0] / 2 - 303) * TREE, p.H - 8, m.size[0] * TREE, m.size[1] * TREE, 205, 1 - m.base / m.size[1]).place(-1, 1);
-    new Sprite(s, heap(), p.land.x, p.H1 - 24, 400, 146, 320, 0);
+    // a heap of leaves: she falls into it softly, it gives way and swells again
+    const q = M["leaf-heap"];
+    const pile = new Sprite(s, await F("leaf-heap"), p.land.x, p.H1 - 10, q.size[0] * 0.46, q.size[1] * 0.46, 320, 1 - q.base / q.size[1]);
+    const soft = (p.heap = new Ground("cloud"));
+    s.on((_, dt) => {
+      soft.step(dt);
+      const d = clamp(soft.depth, -0.12, 0.3);
+      pile.place(1 + d * 0.5, 1 - d * 1.3);
+    });
   }
 
   return specs.map((c, i) => {
@@ -397,7 +282,7 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
     if (over) over.alpha = 0;
     const petals = c.opens && sp.opens(c.opens.half, c.opens.open, c.opens.cx, c.opens.cy);
     let wide = 0;
-    const rope = c.hang ? [-78, 78].map((d) => ({ d, r: new Sprite(s, drawn(16, 64, (g) => shape(g, "#b99b62", () => g.rect(4, -4, 8, 72), "#6d5733", 2)), q.x, q.y, 11, c.hang!, order - 0.5, 0) })) : [];
+    if (c.rope) sp.hung(...c.rope);
     const big = c.big ?? 124;
     const mark = new Sprite(s, sign(word[i], LOOK[c.look ?? "wood"], c.flat ?? 1), q.x, 0, big * 2, big, order + 0.5);
     const glow = s.light(q.x, q.y, 480, 203);
@@ -426,7 +311,6 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
         sp.x = q.x + Math.sin(turn) * c.hang;
         sp.y = q.y + (1 - Math.cos(turn)) * c.hang - k * 60;
         st.rot = turn;
-        for (const { d, r } of rope) (r.x = sp.x + d * Math.cos(turn)), (r.y = sp.y - 12), r.place(1, 1, turn);
       } else {
         sp.x = q.x - Math.sin(a) * (c.up ?? 0);
         sp.y = q.y + (c.bob ?? 0) * Math.sin(t * 1.5 + i * 2.1) - k * (c.up ?? 34) * (c.sink ?? 1) * 0.9 - st.sink;
