@@ -392,10 +392,10 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
       const list = await build(s, row([x0 + 640, 112, "stump"], [x0 + 950, 156, "stone-2"]), ["А", "О"], []);
       return { stage: [x0 + 480, H - 250], edge: x0 + 190, play: async () => {
         w.free(false);
-        await aya.runTo(x0 + 205, 430);
+        await aya.runTo(x0 + 245, 430);
         aya.side = 1;
-        Object.assign(w.cat, { goal: x0 + 90 });
-        Object.assign(w.hare, { goal: x0 - 20 });
+        // everyone has a place of his own behind her
+        [w.chick, w.cat, w.duck, w.hare].forEach((p, i) => (p.goal = x0 + [135, 15, -115, -240][i]));
         const codes = ["А", "О"].map((c) => w.code[c]);
         const on = [false, false];
         const touch = new Map<number, number>();
@@ -444,7 +444,7 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         await s.tween(1, (e) => ((root.x = x0 + 330 + e * 250), (root.y = lerp(y, H - 10, e) + Math.sin(Math.PI * e) * 420), root.place(1, 1, -e * 7.85)));
         sfx.land(1);
         root.y = H + 60;
-        w.cat.goal = w.hare.goal = null;
+        w.chick.goal = w.duck.goal = w.cat.goal = w.hare.goal = null;
         w.party(3, 2, 0, 1);
         w.say("chord2");
         void s.wait(1.5).then(() => s.tween(0.8, (e) => (root.alpha = 1 - e)));
@@ -1211,7 +1211,11 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
           sis.show(rest, 0.25);
         };
         // Aya runs to meet her at the path, the friends are around
-        void aya.runTo(door.x + 420, 330).then(() => (aya.side = -1));
+        void aya.runTo(door.x + 420, 330).then(async () => {
+          aya.side = -1;
+          await s.wait(0.3);
+          await aya.act("wave");
+        });
         Object.assign(sis, spot(M.step[0], M.step[1] - 8));
         await walk({ x: door.x + 130, y: H - 4 }, ((M.door[3] - M.door[1]) * 0.9) / TALL, 1, 92);
         w.say("home");

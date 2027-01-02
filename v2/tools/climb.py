@@ -7,14 +7,21 @@ R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 S, D = f"{R}/public/assets/forest/aya-climb", f"{R}/public/assets/climb/sky"
 os.makedirs(D, exist_ok=True)
 P = json.load(open(f"{S}/points.json"))
+M = json.load(open(f"{R}/tools/motion/aya.json"))
+M["size"] = {}
+SMALL = 0.8  # on the tablet she is 630 dots high: the full size only fills the memory
+def save(a, name):
+    a[a[..., 3] == 0] = 0
+    im = Image.fromarray(a)
+    M["size"][name] = im.size[1]  # joints are marked in dots of the full picture
+    im.resize((round(im.size[0] * SMALL), round(im.size[1] * SMALL)), Image.LANCZOS).save(f"{D}/{name}.webp", quality=90, alpha_quality=95, method=6, exact=True)
 out = {}
 for name, p in P.items():
     im = Image.open(f"{S}/{name}.webp").convert("RGBA")
     w, h = im.size
     W = round(h * 900 / 1100); dx = (W - w) // 2
     c = Image.new("RGBA", (W, h)); c.paste(im, (dx, 0))
-    a = np.array(c); a[a[..., 3] == 0] = 0
-    Image.fromarray(a).save(f"{D}/{name}.webp", quality=90, alpha_quality=95, method=6, exact=True)
+    save(np.array(c), name)
     share = lambda q: [round((q[0] + dx) / W, 4), round(q[1] / h, 4)]
     mid = lambda qs: [sum(q[0] for q in qs) / len(qs), sum(q[1] for q in qs) / len(qs)]
     e = {"knot": share(p["knot"]), "body": [share(p["body"])[0], share(p["body"])[1]], "foot": share([p["body"][0], p["lowest"]]), "k": round(1100 / h, 4)}
@@ -22,7 +29,6 @@ for name, p in P.items():
     out[name] = e
 # seen from behind: the body stays in its place on the canvas, the hands and soles go down past it; she has no loose end of the scarf there
 B = f"{R}/public/assets/forest/aya"
-M = json.load(open(f"{R}/tools/motion/aya.json"))
 back = []
 for name, p in json.load(open(f"{B}/points.json")).items():
     n = name.replace("hang", "back")
@@ -30,8 +36,7 @@ for name, p in json.load(open(f"{B}/points.json")).items():
     w, h = im.size
     W = round(h * 900 / 1100); dx = (W - w) // 2
     c = Image.new("RGBA", (W, h)); c.paste(im, (dx, 0))
-    a = np.array(c); a[a[..., 3] == 0] = 0
-    Image.fromarray(a).save(f"{D}/{n}.webp", quality=90, alpha_quality=95, method=6, exact=True)
+    save(np.array(c), n)
     share = lambda q: [round((q[0] + dx) / W, 4), round(q[1] / h, 4)]
     out[n] = {"knot": [-3, -3], "body": share(p["body"]), "foot": share([p["body"][0], 1131]), "k": round(1100 / h, 4), "hands": share([(p["hands"][0][0] + p["hands"][1][0]) / 2, (p["hands"][0][1] + p["hands"][1][1]) / 2])}
     M[n] = [[x + dx, y] for x, y in [*p["hands"], *p["soles"], [450, 250], [450, 470], [370, 470], [530, 470], [450, 700], [390, 760], [510, 760]]]
@@ -47,8 +52,7 @@ RUN = {1: [(500, 150), (474, 235), (523, 265), (540, 335), (395, 290), (600, 290
        7: [(515, 138), (483, 215), (533, 247), (552, 320), (385, 245), (612, 292), (500, 357), (345, 630), (470, 645), (440, 420), (355, 480), (450, 590), (575, 430), (610, 535), (715, 430), (450, 632), (620, 700), (570, 880), (640, 935), (410, 800), (320, 920), (345, 1025)],
        8: [(500, 130), (473, 211), (523, 243), (540, 315), (370, 245), (600, 290), (490, 355), (340, 620), (470, 640), (435, 420), (355, 480), (480, 590), (555, 430), (590, 540), (700, 455), (450, 628), (590, 750), (600, 910), (685, 955), (440, 800), (285, 850), (255, 955)]}
 for i, q in RUN.items():
-    a = np.array(Image.open(f"{B}/run/run-{i}.webp").convert("RGBA")); a[a[..., 3] == 0] = 0
-    Image.fromarray(a).save(f"{D}/go-{i}.webp", quality=90, alpha_quality=95, method=6, exact=True)
+    save(np.array(Image.open(f"{B}/run/run-{i}.webp").convert("RGBA")), f"go-{i}")
     p = json.load(open(f"{B}/run/points.json"))[f"run-{i}"]
     out[f"go-{i}"] = {"knot": [round(p["knot"][0] / 900, 4), round(p["knot"][1] / 1100, 4)], "body": [0.498, 0.52], "foot": [0.498, round(1040 / 1100, 4)], "k": 1}
     M[f"go-{i}"] = [list(z) for z in q]
@@ -60,20 +64,35 @@ for d, new in (("back", "away"), ("over", "over")):
         w, h = im.size
         W = round(h * 900 / 1100); dx = (W - w) // 2
         c = Image.new("RGBA", (W, h)); c.paste(im, (dx, 0))
-        a = np.array(c); a[a[..., 3] == 0] = 0
-        Image.fromarray(a).save(f"{D}/{n}.webp", quality=90, alpha_quality=95, method=6, exact=True)
+        save(np.array(c), n)
         x = round(((510 if name == "over-4" else p["body"][0]) + dx) / W, 4)
         out[n] = {"knot": [-3, -3], "body": [x, 0.5], "foot": [x, round(p.get("edge", p["foot"][1]) / h, 4)], "k": round(1100 / h, 4)}
 # turning round, braking and starting: clean changes of paintings, as in a film; the end of the scarf is behind her back while she turns
 for d in ("run", "turn", "beam"):
     for name, p in json.load(open(f"{B}/{d}/points.json")).items():
         if d == "run" and name not in ("start", "stop"): continue
-        a = np.array(Image.open(f"{B}/{d}/{name}.webp").convert("RGBA")); a[a[..., 3] == 0] = 0
-        Image.fromarray(a).save(f"{D}/{name}.webp", quality=90, alpha_quality=95, method=6, exact=True)
+        save(np.array(Image.open(f"{B}/{d}/{name}.webp").convert("RGBA")), f"{name}")
         knot = p.get("knot") or ([p["body"][0], 335] if name == "skid" else None)
         out[name] = {"knot": [round(knot[0] / 900, 4), round(knot[1] / 1100, 4)] if knot else [-3, -3], "body": [round(p["body"][0] / 900, 4), 0.52], "foot": [round(p["body"][0] / 900, 4), round(1040 / 1100, 4)], "k": 1}
+# what she does with her hands: the body is the one of the first picture of the jump, so the joints are its joints, and the arms have their own
+A = {k: dict(zip(M["joints"], M["01"])) for k in ("give", "knock-1", "knock-2", "wave-1", "wave-2")}
+A["give"].update(elB=(505, 522), haB=(622, 530), elF=(610, 480), haF=(717, 503))
+A["knock-1"].update(shF=(550, 400), elF=(580, 488), haF=(688, 356))
+A["knock-2"].update(shF=(545, 400), elF=(602, 475), haF=(750, 397))
+A["wave-1"].update(shF=(545, 400), elF=(610, 400), haF=(610, 241))
+A["wave-2"].update(shF=(545, 400), elF=(625, 375), haF=(656, 236))
+KNEEL = [(487, 290), (457, 375), (530, 395), (517, 460), (385, 440), (592, 440), (475, 512), (342, 787), (517, 800), (417, 587), (480, 712), (553, 784), (555, 587), (617, 687), (665, 762), (450, 793), (460, 985), (305, 962), (255, 1000), (617, 787), (605, 950), (667, 1012)]
+PET = [(532, 295), (490, 375), (570, 395), (552, 455), (425, 440), (612, 440), (512, 512), (345, 787), (500, 800), (457, 587), (520, 725), (569, 789), (570, 580), (657, 612), (778, 657), (450, 787), (457, 987), (320, 962), (270, 1012), (620, 800), (607, 950), (670, 1012)]
+A["kneel"] = dict(zip(M["joints"], KNEEL))
+A["pet-1"] = dict(zip(M["joints"], PET))
+A["pet-2"] = A["pet-1"] | {"elF": (668, 595), "haF": (795, 616)}
+for name, p in json.load(open(f"{B}/act/points.json")).items():
+    save(np.array(Image.open(f"{B}/act/{name}.webp").convert("RGBA")), f"act-{name}")
+    out[f"act-{name}"] = {"knot": [round(p["knot"][0] / 900, 4), round(p["knot"][1] / 1100, 4)], "body": [0.5, 0.52], "foot": [0.5, round(1040 / 1100, 4)], "k": 1}
+    if name in A: M[f"act-{name}"] = [list(A[name][j]) for j in M["joints"]]
+pairs += ["01>act-give", "01>act-knock-1", "act-knock-1>act-knock-2", "01>act-knock-2", "01>act-wave-1", "act-wave-1>act-wave-2", "01>act-wave-2", "01>act-kneel", "act-kneel>act-pet-1", "act-pet-1>act-pet-2"]
 pairs += [f"go-{i}>go-{i % 8 + 1}" for i in (1, 3, 4, 5, 7, 8)] + [f"01>go-{i}" for i in (3, 4, 5, 6)] + ["04>go-5"]  # where the legs cross one another a clean change of paintings is better
-M["pairs"] = [q for q in M["pairs"] if "climb" not in q and "back" not in q and "go-" not in q and "down-" not in q] + pairs
+M["pairs"] = [q for q in M["pairs"] if "climb" not in q and "back" not in q and "go-" not in q and "down-" not in q and "act-" not in q] + pairs
 json.dump(M, open(f"{R}/tools/motion/aya.json", "w"))
 json.dump(out, open(f"{R}/src/climb.json", "w"), indent=1)
 print(out)

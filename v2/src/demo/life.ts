@@ -36,6 +36,8 @@ export class Pal {
   /** place it keeps behind the leader; null: it stays where it is */
   lag: number | null = null;
   goal: number | null = null;
+  /** where it is to look when it has come; 0: as it has come */
+  face = 0;
   constructor(private s: Stage, private aya: Aya, x: number, readonly h: number, private ground: (x: number) => number, private heavy = 1) {
     this.x = x;
   }
@@ -186,7 +188,7 @@ export class Pal {
     const run = far > 26 ? (walks ? clamp(far < 110 ? far * 1.5 : 165 + (far - 110) * 4.6, 90, 620) : clamp(far * 3.2, 120, 620)) * Math.sign(d) : 0;
     const leaper = this.frames.has("crouch") && this.frames.has("hop-4");
     const turns = this.frames.has("turn-3");
-    if (turns && this.turning < 0 && !this.air && run && Math.sign(run) !== this.side) this.turning = 0;
+    if (turns && this.turning < 0 && !this.air && (run ? Math.sign(run) : this.face || this.side) !== this.side) this.turning = 0;
     if (this.turning >= 0) {
       this.turning += dt / 0.4;
       this.vx = 0;

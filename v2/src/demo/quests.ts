@@ -281,7 +281,7 @@ export async function quest(w: World, g: Geo): Promise<{ stage: [number, number]
       boat.light();
       sfx.chime();
       await aya.jump(boat.at, 90);
-      aya.ride = boat.at;
+      aya.sit(boat.at, 62);
       /** it swims as long as she is led on, and waits on the water when not */
       const swim = async (to: number, line2: string) => {
         w.strip(["→"], () => {});

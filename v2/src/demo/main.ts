@@ -370,7 +370,7 @@ async function level() {
     const p = new Sprite(s, t, x, base(x) - 8, (h * im.width) / im.height, h, i % 3 ? 190 : 320, 0);
     s.on((time) => p.place(1, 1, windAt(time, clamp((x - s.cx) / s.vw + 0.5, 0, 1)) * -0.05 + Math.sin(time + i) * 0.01));
   }
-  const aya = await Aya.load(s);
+  const aya = await Aya.load(s, LEVEL === 4 ? ["ride-sit", "pull-2"] : []);
   ayaPose = () => aya.shows;
   // arrows of a keyboard, two round arrows on the glass, or simply a pen or a finger held where she should go
   const held2 = { l: false, r: false };
@@ -494,15 +494,29 @@ async function level() {
     const all = !n ? [] : [typeof n.at === "function" ? n.at() : n.at, ...(n.ats ?? []), ...(n.path ?? []), n.from, n.to];
     sister.aside(all.some((q) => q && (q.x - s.cx) * s.zoom + s.vw / 2 > s.vw - 350 && (q.y - s.low) * s.zoom > s.vh - 390));
   });
+  /** the cat comes under her hand, she kneels down and strokes it */
+  const stroke = async () => {
+    const [x, side] = [aya.x, cat.x > aya.x ? 1 : -1];
+    cat.goal = x + side * 140;
+    cat.face = -side;
+    say("cat");
+    for (let i = 0; i < 20 && Math.abs(cat.x - cat.goal) > 30; i++) await s.wait(0.08);
+    if (Math.abs(aya.x - x) < 30 && aya.free) {
+      aya.side = side;
+      await s.wait(0.3);
+      const pet = aya.act("pet");
+      await s.wait(0.5);
+      cat.touch("cat", "pet");
+      s.burst(cat.x, cat.y + 130, 12, 130, 30, 60);
+      await pet;
+    }
+    cat.goal = null;
+    cat.face = 0;
+  };
   touched = (p) => {
     if (cat.hit(p)) {
-      if (aya.free && Math.abs(cat.x - aya.x) < 330 && (pets++ % 2 === 0)) {
-        // she kneels down to it
-        aya.side = cat.x > aya.x ? 1 : -1;
-        cat.touch("cat", "pet");
-        s.burst(cat.x, cat.y + 130, 12, 130, 30, 60);
-        say("cat");
-        void aya.act("kneel");
+      if (aya.free && cat.goal === null && Math.abs(cat.x - aya.x) < 330 && (pets++ % 2 === 0)) {
+        void stroke();
       } else cat.touch("cat");
       return true;
     }
@@ -982,8 +996,8 @@ async function level() {
         bug.place(1, 1, 0.25 * (1 - k) + 0.12 * Math.sin(k * 34));
         halo.place();
       });
-      // up to her lifted hand, once round it, and from there where she sends it
-      const palm = { x: aya.x + aya.side * 62, y: aya.y + 250 };
+      // to her open hands, once round it, and from there where she sends it
+      const palm = { x: aya.x + aya.side * 80, y: aya.y + 186 };
       const [sx, sy] = [bug.x, bug.y];
       await s.tween(0.75, (k) => {
         const e = k * k * (3 - 2 * k);
@@ -1042,7 +1056,7 @@ async function level() {
         quiet = 0;
         aya.halt();
         aya.side = c.x > aya.x ? 1 : -1;
-        void aya.act("give");
+        void aya.act("give", 1.45 + 0.24 * c.n);
         flights.push(...Array.from({ length: c.n }, (_, j) => s.wait(0.18 + j * 0.24).then(() => fly(c, j))));
         if (++next < order.length) ask();
         else ok();

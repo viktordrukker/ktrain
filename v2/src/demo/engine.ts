@@ -397,6 +397,14 @@ const [SKID, STOP, START] = ["skid", "stop", "start"].map((n) => `./assets/climb
 const AWAY = [1, 2, 3].map((i) => `./assets/climb/sky/away-${i}.webp`);
 const OVER = [1, 2, 3, 4].map((i) => `./assets/climb/sky/over-${i}.webp`);
 const FRAME = 0.062;
+/** what she does with her hands: painted poses and how long each is seen */
+const ACT = (n: string) => `./assets/climb/sky/act-${n}.webp`;
+const DO: Record<string, [string, number][]> = {
+  give: [["give", 0.95]],
+  wave: [["wave-1", 0.24], ["wave-2", 0.2], ["wave-1", 0.2], ["wave-2", 0.2], ["wave-1", 0.2], ["wave-2", 0.3]],
+  pet: [["kneel", 0.4], ["pet-1", 0.36], ["pet-2", 0.3], ["pet-1", 0.3], ["pet-2", 0.3], ["pet-1", 0.3], ["pet-2", 0.3], ["kneel", 0.35]],
+  knock: [["knock-1", 0.13], ["knock-2", 0.13], ["knock-1", 0.12], ["knock-2", 0.16]],
+};
 const HOLD = ["grab-1", "hang-1", "hang-2"].map((n) => `./assets/climb/sky/${n}.webp`);
 const [REACH, SWING, HANG] = HOLD;
 /** seen from behind: hand over hand, one round is two holds; the hands stay where they are and the body goes up past them */
@@ -436,8 +444,9 @@ export class Aya {
     this.shade.mesh.material.color.set(0x10241a);
     s.on((t, dt) => this.step(t, dt));
   }
-  static async load(s: Stage) {
-    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...GO, ...HOLD, ...CLIMB, ...TURN, ...AWAY, ...OVER, SKID, STOP, START]);
+  /** more: poses that only some of the ways need */
+  static async load(s: Stage, more: string[] = []) {
+    const fig = await Figure.load(THREE, [...HOP.map(hop), ...UP, ...GO, ...HOLD, ...CLIMB, ...TURN, ...AWAY, ...OVER, SKID, STOP, START, ...["give", "wave-1", "wave-2", "kneel", "pet-1", "pet-2", ...more].map(ACT)]);
     await fig.flow(THREE, "aya");
     return new Aya(s, fig);
   }
@@ -622,20 +631,29 @@ export class Aya {
   acting = false;
   private turn = 0;
   /** Something she does by herself when she is touched. What is painted is used; the rest is played with the poses she has. */
-  async act(name?: string) {
+  async act(name?: string, hold?: number) {
     if (name && this.going) this.halt();
     if (this.busy || this.acting) return;
     const plays: Record<string, [Pose, number, (k: number) => void]> = {
       look: ["look", 1.1, (k) => (this.lean = 0.05 * Math.sin(k * 6.3))],
       bow: ["crouch", 0.9, (k) => (this.squash = 1 - 0.07 * Math.sin(Math.PI * k))],
       dance: ["up", 1.5, (k) => ((this.lean = 0.09 * Math.sin(k * 19)), (this.squash = 1 + 0.05 * Math.sin(k * 38)))],
-      tiptoe: ["stand", 0.9, (k) => (this.squash = 1 + 0.1 * Math.sin(Math.PI * k))],
       balance: ["land", 1.2, (k) => (this.lean = 0.06 * Math.sin(k * 15))],
-      give: ["up", 0.9, (k) => (this.squash = 1 + 0.05 * Math.sin(Math.PI * k))],
-      kneel: ["both", 2.6, (k) => (this.squash = 1 - 0.05 * Math.min(1, k * 6))],
     };
-    const names = Object.keys(plays).slice(0, 6);
-    const [pose, sec, move] = plays[name ?? names[this.turn++ % names.length]];
+    const names = ["wave", ...Object.keys(plays)];
+    const what = name ?? names[this.turn++ % names.length];
+    if (DO[what]) {
+      this.acting = this.busy = true;
+      Object.assign(this, { lean: 0, squash: 1 });
+      for (const [n, sec] of DO[what]) {
+        this.fig.show(ACT(n), 0.14);
+        await this.s.wait(hold ?? sec);
+      }
+      this.fig.show(hop("stand"), 0.16);
+      this.acting = this.busy = false;
+      return;
+    }
+    const [pose, sec, move] = plays[what];
     const [base, side] = [this.y, this.side];
     this.acting = this.busy = true;
     this.fig.show(hop(pose));
@@ -849,13 +867,22 @@ export class Aya {
     this.fig.show(HANG, 0.28);
     await this.s.wait(0.3);
   }
+  /** She sits down on what carries her; down: how much lower than her soles stood */
+  sit(at: () => { x: number; y: number }, down: number) {
+    const t0 = this.s.t;
+    this.fig.show(ACT("ride-sit"), 0.2);
+    this.ride = () => {
+      const p = at();
+      return { x: p.x, y: p.y - down * ease(clamp((this.s.t - t0) / 0.25, 0, 1)) };
+    };
+  }
   /** She pulls with all her weight, leaning back; 0: she stands again. */
   pull(k: number, t: number) {
     if (k) {
       this.busy = true;
-      this.fig.show(hop("crouch"));
-      this.lean = 0.2 + 0.05 * Math.sin(t * 9);
-      this.squash = 1 + 0.03 * Math.sin(t * 12);
+      this.fig.show(ACT("pull-2"), 0.14);
+      this.lean = 0.03 + 0.03 * Math.sin(t * 9);
+      this.squash = 1 + 0.02 * Math.sin(t * 12);
     } else if (this.busy && !this.going && !this.acting) {
       this.busy = false;
       this.lean = 0;

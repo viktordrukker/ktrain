@@ -47,7 +47,9 @@ for path in sorted(glob.glob(f"{ROOT}/tools/motion/*.json")):
     gw, gh = J["grid"]
     def pic(n):
         for d in J["dir"]:
-            if os.path.exists(f"{ROOT}/{d}/{n}.webp"): return load(f"{ROOT}/{d}/{n}.webp")
+            if os.path.exists(f"{ROOT}/{d}/{n}.webp"):
+                a, k = load(f"{ROOT}/{d}/{n}.webp")
+                return a, TALL / J["size"][n] if n in J.get("size", {}) else k
     out, names, rows = [], [], []
     for pair in J["pairs"]:
         a, b = pair.split(">")
