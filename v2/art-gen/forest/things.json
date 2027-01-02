@@ -1108,5 +1108,15 @@
   ],
   "base": 359,
   "note": "foot: where soles stand, the whole leaf may be walked on; base: the nearest edge, it lies on the water"
+ },
+ "bank-deep": {
+  "size": [
+   1536,
+   618
+  ],
+  "loops": true,
+  "overlap": 120,
+  "bottom": "#291e1b",
+  "note": "no seam from right to left: repeat it along the length. Draw it in front of ground-top, overlap points higher than the lower edge of ground-top: its upper part is transparent, so the roots grow together; below its lower edge fill with the colour bottom"
  }
 }

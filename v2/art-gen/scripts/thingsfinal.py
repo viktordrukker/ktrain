@@ -254,3 +254,20 @@ if STEP == "climb":     # the second level: long ladders, a tree and a rock to c
 if STEP == "lilies":
     for n, p, foot, base in (("lily-1", cut("lily-1-1"), (496, 340), 524), ("lily-2", cut("lily-2-1"), (511, 268), 424), ("lily-3", flood("lily-3-2"), (548, 272), 428), ("lily-4", cut("lily-4-1"), (530, 340), 518), ("lily-5", cut("lily-5-1"), (630, 300), 468)):
         write([n], [one(p)], foot=foot, base=base, note="foot: where soles stand, the whole leaf may be walked on; base: the nearest edge, it lies on the water")
+if STEP == "bank-deep":     # goes on below ground-top: its upper part is transparent and lies over the dark lower part of ground-top; gets darker downwards
+    EARTH = np.array((57, 41, 37), np.float32); f = load("bank-deep-2").astype(np.float32); N = f.shape[1]; P = 260; y0, FADE = 150, 130; w = np.hstack([f[:, -P:], f, f[:, :P]]); l = np.log(w.mean(2) + 8)
+    def guided(a, r, eps):
+        """smooth light that keeps to sharp borders"""
+        b = lambda x: cv2.blur(x, (2 * r + 1, 2 * r + 1)); m = b(a); v = b(a * a) - m * m; k = v / (v + eps); return b(k) * a + b(m * (1 - k))
+    light = guided(l, 46, .012)[:, P:-P]; Y = np.arange(f.shape[0], dtype=np.float32); S = lambda a, b: (lambda x: x * x * (3 - 2 * x))(np.clip((Y - a) / (b - a), 0, 1))
+    even = .05 + .9 * S(400, 530); flat = (light - 5.1) * even[:, None]; c = f + 2; m = c.mean(2, keepdims=True); u = (.75 * S(430, 545))[:, None, None]; c = (c * (1 - u) + m * np.array((1.14, .98, .88)) * u) * np.array((1.03, .985, .95)); c = 178 * (c / 178) ** 1.35       # the painting has a hard border of light and dark at 550: there its light is made even
+    a0, a1 = 505, 640; lw = low(l[:, P:-P], 1.5); cum = np.cumsum(lw, 0); win = lambda a, b: (cum[a0 + b:a1 + b] - cum[a0 + a:a1 + a]) / (b - a); gain = np.hstack([win(-20, -2) - win(2, 20)] * 3); n = a1 - a0; best = -gain[:, 0]; back = np.zeros(gain.shape, int)       # the border line: the way with the strongest drop of light, all around
+    for x in range(1, gain.shape[1]): z = np.stack([np.pad(best, 3, constant_values=1e9)[3 + k:3 + k + n] + abs(k) * .12 for k in range(-3, 4)]); back[:, x] = z.argmin(0) - 3; best = z.min(0) - gain[:, x]
+    way = np.zeros(gain.shape[1], int); way[-1] = best.argmin()
+    for x in range(gain.shape[1] - 1, 0, -1): way[x - 1] = np.clip(way[x] + back[way[x], x], 0, n - 1)
+    way = low(way[None].astype(np.float32), 3)[0, N:2 * N] + a0; dy = Y[:, None] - way[None]; near = np.exp(-(dy / 26) ** 2); up = (near * (dy < 0)); dn = (near * (dy >= 0)); rest = np.log(c.mean(2)) - flat; rest = np.hstack([rest[:, -P:], rest, rest[:, :P]]); mean = lambda m_: (lambda v: low(rest * v, 22) / (low(v, 22) + 1e-3))(np.hstack([m_[:, -P:], m_, m_[:, :P]]).astype(np.float32))[:, P:-P]
+    step = np.clip(mean((dy < -3) & (dy > -60)) - mean((dy > 3) & (dy < 60)), -.2, 1.2); step = low(np.hstack([step[:, -P:], step, step[:, :P]]), 30)[:, P:-P]; flat = flat + step * np.where(dy < 0, .5 * np.exp(-(np.abs(dy) / 75) ** 1.3), -.5 * np.exp(-(np.abs(dy) / 75) ** 1.3))
+    q = c * np.exp(-flat)[..., None] * (.58 * (1 - .3 * S(260, 540)) * (1 - .3 * S(560, 768)))[:, None, None]; e = (.8 * S(600, 768))[:, None, None]; end = EARTH * .72; q = q * (1 - e) + end * e; q[-1] = end; a = 255 * S(y0, y0 + FADE)[:, None] * np.ones((1, N))
+    thin = (np.abs(dy) < 5).astype(np.uint8); w8 = np.hstack([q[:, -40:], q, q[:, :40]]).clip(0, 255).astype(np.uint8); w8 = cv2.inpaint(w8, np.hstack([thin[:, -40:], thin, thin[:, :40]]), 4, cv2.INPAINT_TELEA)[:, 40:-40]; k = low(thin, .8)[..., None]; q = q * (1 - k) + w8 * k      # a thin light thread stays on the border
+    q = np.dstack([q, a])[y0:]; q[0] = 0; H = q.shape[0]; save("bank-deep", q.clip(0, 255).round().astype(np.uint8))
+    pts["bank-deep"] = dict(size=[N, H], loops=True, overlap=FADE - 10, bottom="#%02x%02x%02x" % tuple(int(c) for c in end.round()), note="no seam from right to left: repeat it along the length. Draw it in front of ground-top, overlap points higher than the lower edge of ground-top: its upper part is transparent, so the roots grow together; below its lower edge fill with the colour bottom"); keep()
