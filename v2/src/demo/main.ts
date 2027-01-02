@@ -9,7 +9,7 @@ import type { Texture } from "three";
 import { Aya, Sprite, Stage, clamp, drawn, ease, has, lerp } from "./engine";
 import points from "./points.json";
 import { Pal, butterflies, crane, flowers, leaves } from "./life";
-import { ARROW, build, many, plan, star, type Kind, type Plan, type Step, rungs } from "./routes";
+import { ARROW, build, many, plan, type Kind, type Plan, type Step, rungs } from "./routes";
 import { WALKS, geo, glade, scene, type Ask, type Geo, type World } from "./scenes";
 import { fact, sister, speak } from "./talk";
 import { setMusic, setTheme, sfx, unlockAudio } from "../audio";
@@ -88,53 +88,6 @@ function strip(signs: string[], press: (s: string) => void) {
 }
 const cap = (i: number) => keys.querySelector<HTMLElement>(`[data-i="${i}"]`);
 
-// ------------------------------------------------------------------ pictures that stand in until the painted ones come
-const soil = () =>
-  drawn(1024, 420, (g) => {
-    const s = g.createLinearGradient(0, 0, 0, 420);
-    s.addColorStop(0, "#41552f");
-    s.addColorStop(0.35, "#2c3a26");
-    s.addColorStop(1, "#131d16");
-    g.fillStyle = s;
-    g.fillRect(0, 30, 1024, 390);
-    for (let i = 0; i < 520; i++) {
-      const x = (i * 197) % 1024;
-      g.strokeStyle = `hsl(${78 + ((i * 7) % 30)} 42% ${28 + ((i * 13) % 26)}%)`;
-      g.lineWidth = 5;
-      g.beginPath();
-      g.moveTo(x, 44);
-      g.quadraticCurveTo(x + 4, 24, x + ((i * 11) % 18) - 9, 8 + ((i * 17) % 20));
-      g.stroke();
-    }
-  });
-
-const ring = () =>
-  drawn(256, 256, (g) => {
-    g.lineCap = "round";
-    g.setLineDash([30, 28]);
-    for (const [w, c] of [[17, "#6d3f86"], [10, "#fff3c0"]] as const) (g.strokeStyle = c), (g.lineWidth = w), g.beginPath(), g.arc(128, 128, 112, 0, 7), g.stroke();
-  });
-const wing = () =>
-  drawn(256, 256, (g) => {
-    for (const s of [-1, 1]) {
-      g.save();
-      g.translate(128, 118);
-      g.rotate(s * 0.6);
-      g.fillStyle = "#ffffffcc";
-      g.beginPath();
-      g.ellipse(s * 46, -10, 48, 24, 0, 0, 7);
-      g.fill();
-      g.restore();
-    }
-    g.fillStyle = "#ffe27a";
-    g.beginPath();
-    g.ellipse(128, 138, 24, 38, 0, 0, 7);
-    g.fill();
-    g.fillStyle = "#54382b";
-    g.beginPath();
-    g.arc(128, 100, 20, 0, 7);
-    g.fill();
-  });
 
 // ------------------------------------------------------------------ what is asked now: for the tests only
 /** what Aya would say now if she were asked */
@@ -303,10 +256,6 @@ async function level() {
     // the earth goes on below the picture
     const wide = (last ? GLADE.b : b) - a - 60;
     await s.earth(a + 30, a + 30 + wide, h - 172, 1040, order + 0.1);
-    if (!has("ground-top")) {
-      new Sprite(s, soil(), (a + b) / 2, h, b - a, 420, order, 0.9);
-      continue;
-    }
     const [L, R, M] = [630, last ? 0 : 621, 2048];
     const n = Math.max(0, Math.round((b - a - L - R) / M));
     const k = (b - a) / (L + R + n * M);
@@ -499,13 +448,15 @@ async function level() {
 
   // ---------------------------------------------------------------- a way with signs on it
   interface Way { p: Plan; word: string[]; list: Step[]; end: Sprite; shine: Sprite }
+  const star = (i: number, lit = true) => s.tex(`./assets/forest/star${i % 3 ? `-${(i % 3) + 1}` : ""}${lit ? "-lit" : ""}.webp`);
+  let ways0 = 0;
   const way = async (p: Plan, word: string[]): Promise<Way> => {
     const list = await build(s, p, word, held);
     // the last leap has its own mark on the far bank; on a keyboard it is the long key
     // where the way goes down the far bank is under the picture: then the mark hangs beside the last place, always within reach of a finger
     const last = p.stops[p.stops.length - 1];
     const below = p.land.y < last.y - 260;
-    const end = new Sprite(s, star(true), below ? Math.min(p.land.x, last.x + 250) : p.land.x, below ? last.y - 40 : p.land.y + 92, 104, 104, 292);
+    const end = new Sprite(s, await star(ways0++), below ? Math.min(p.land.x, last.x + 250) : p.land.x, below ? last.y - 40 : p.land.y + 92, 104, 104, 292);
     const shine = s.light(end.x, end.y, 380, 291);
     end.alpha = shine.alpha = 0;
     return { p, word, list, end, shine };
@@ -630,7 +581,11 @@ async function level() {
 
   // ---------------------------------------------------------------- the bridge: her own line becomes the way
   const heads = new Map<number, [Point, Point]>();
+  const sky = Promise.all([0, 1, 2].map((i) => star(i, false)));
+  const lit3 = Promise.all([0, 1, 2].map((i) => star(i)));
+  const pencil0 = s.tex("./assets/forest/pencil-ring.webp");
   async function drawing(a: number, b: number, via: Point[] = []) {
+    const [dull, gold, pencil] = await Promise.all([sky, lit3, pencil0]);
     const began = s.t;
     let slips = 0;
     let pts: Point[] = [];
@@ -649,9 +604,10 @@ async function level() {
       const e = clamp((x - knots[i].x) / (knots[i + 1].x - knots[i].x), 0, 1);
       return { x, y: lerp(knots[i].y, knots[i + 1].y, e * e * (3 - 2 * e)) };
     };
-    const lights = via.map((q) => ({ ...q, sp: new Sprite(s, star(false), q.x, q.y, 92, 92, 242), g: glowPulse(q.x, q.y, 380), hit: false }));
+    const lights = via.map((q, i) => ({ ...q, sp: new Sprite(s, dull[i % 3], q.x, q.y, 96, 96, 242), lit: new Sprite(s, gold[i % 3], q.x, q.y, 96, 96, 242.5), g: glowPulse(q.x, q.y, 380), hit: false }));
+    lights.forEach((q) => (q.lit.alpha = 0));
     const ends = [from, to].map((p) => glowPulse(p.x, p.y + 10, 620));
-    const round = new Sprite(s, ring(), from.x, from.y + 20, 300, 300, 241);
+    const round = new Sprite(s, pencil, from.x, from.y + 20, 300, 300, 241);
     const trail = Array.from({ length: 90 }, () => {
       const g = s.light(0, 0, 84, 240);
       g.alpha = 0;
@@ -665,7 +621,7 @@ async function level() {
       Object.assign(round, { x: head.x, y: head.y + (pts.length ? 0 : 20) });
       round.alpha = down ? 0 : 0.95;
       round.place(1 + 0.07 * Math.sin(t * 3.4), 1 + 0.07 * Math.sin(t * 3.4), t * 0.5);
-      lights.forEach((q) => ((q.g.alpha = q.hit ? 0.8 : 0.3 + 0.25 * Math.sin(t * 3.4)), q.sp.place(1 + 0.08 * Math.sin(t * 3.4 + q.x), 1 + 0.08 * Math.sin(t * 3.4 + q.x))));
+      lights.forEach((q) => ((q.g.alpha = q.hit ? 0.8 : 0.3 + 0.25 * Math.sin(t * 3.4)), q.sp.place(1 + 0.08 * Math.sin(t * 3.4 + q.x), 1 + 0.08 * Math.sin(t * 3.4 + q.x)), q.lit.place(1 + 0.08 * Math.sin(t * 3.4 + q.x), 1 + 0.08 * Math.sin(t * 3.4 + q.x)), (q.lit.alpha = lerp(q.lit.alpha, q.hit ? 1 : 0, Math.min(1, dt * 9)))));
       ends[0].alpha = pts.length ? 0.3 : 0.45 + 0.35 * Math.sin(t * 3.4);
       ends[1].alpha = pts.length ? 0.5 + 0.4 * Math.sin(t * 4) : 0.25;
       // a spark shows the way again and again until she begins
@@ -722,7 +678,7 @@ async function level() {
         if (Math.random() < 0.2) s.burst(p.x, p.y, 1, 60, 26, -120), sfx.draw((p.x - a) / (b - a));
         for (const v of lights) {
           const hit = pts.some((w) => Math.hypot(w.x - v.x, w.y - v.y) < 125);
-          if (hit && !v.hit) sfx.chime(), s.burst(v.x, v.y, 16), (v.sp.mesh.material.map = star(true));
+          if (hit && !v.hit) sfx.chime(), s.burst(v.x, v.y, 16);
           v.hit = hit;
         }
         if (Math.hypot(p.x - to.x, p.y - to.y) < near && p.x > a + (b - a) * 0.7 && lights.every((v) => v.hit)) {
@@ -762,7 +718,7 @@ async function level() {
       const i = Math.min(N - 1, Math.floor(k));
       return lerp(way[i], way[i + 1], k - i);
     };
-    lights.forEach((q) => void s.tween(0.5, (k) => ((q.sp.alpha = 1 - k), (q.g.alpha = 0.8 * (1 - k)))));
+    lights.forEach((q) => void s.tween(0.5, (k) => ((q.sp.alpha = q.lit.alpha = 1 - k), (q.g.alpha = 0.8 * (1 - k)))));
     learn("pen", s.t - began, slips);
     stop();
     guide.alpha = 0;
@@ -851,7 +807,7 @@ async function level() {
 
   // ---------------------------------------------------------------- bell-flowers and lanterns: touched, they get fireflies out of her palms
   interface Lamp { x: number; cy: number; n: number; glow: Sprite; hover: number; share: number; on: boolean; reach: [number, number]; shift: number; parts: { at: Point; k: number }[]; draw: (z: number, t: number, call: number) => void }
-  const wings = has("air/firefly-1") ? await s.tex("./assets/forest/air/firefly-1.webp") : wing();
+  const wings = await s.tex("./assets/forest/air/firefly-1.webp");
   /** One, two or three bell-flowers on one stem, asleep; a firefly flies into each, it opens and shines. */
   const bells = async (x: number, y: number, n: number, h: number): Promise<Lamp> => {
     const m = (points as unknown as Record<string, { size: number[]; cups: number[][]; base: number }>)[`bells-${n}`];

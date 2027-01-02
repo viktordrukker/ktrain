@@ -81,17 +81,8 @@ export function plan(kind: Kind, n: number, x0: number, H: number): Plan {
   }
 }
 
-// ------------------------------------------------------------------ painted by code, in the ink and washes of the wood, until the painter's ones come
-const INK = "#4a3a30";
+// ------------------------------------------------------------------ the signs: letters, digits and arrows are the only thing written by code
 type G = CanvasRenderingContext2D;
-const shape = (g: G, fill: string | CanvasGradient, d: () => void, ink = INK, w = 5) => {
-  g.lineJoin = g.lineCap = "round";
-  g.fillStyle = fill;
-  g.beginPath();
-  d();
-  g.fill();
-  if (w) (g.strokeStyle = ink), (g.lineWidth = w), g.stroke();
-};
 const grad = (g: G, y0: number, y1: number, a: string, b: string) => {
   const c = g.createLinearGradient(0, y0, 0, y1);
   c.addColorStop(0, a);
@@ -172,7 +163,6 @@ export const sign = (s: string, look: Look, flat = 1) => drawn(512, 256, (g) => 
     g.fill();
   }
 });
-export const star = (lit: boolean) => drawn(128, 128, (g) => shape(g, lit ? "#ffd44f" : "#f6f4ff", () => star5(g, 64, 68, 52), lit ? "#b8741c" : "#6a6c9c", 12));
 
 // ------------------------------------------------------------------ the places themselves
 export interface Step { x: number; y: number; /** the whole thing is somewhere else now */ move(x: number, y?: number): void; feel: Ground; lit: boolean; near: Sprite; glow: Sprite; sign: Sprite; big: number; rot: number; /** pressed down by a held key, 0…1 */ squeeze: number; /** how deep it has gone under */ sink: number; at(): Point; hit(p: Point): boolean; light(): void }

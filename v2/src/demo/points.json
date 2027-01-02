@@ -1779,6 +1779,105 @@
   "grows": "top",
   "note": "foot: where soles stand; letter: middle of the clean pale wood; tops: here the lianas leave the picture, they go on upwards"
  },
+ "bloom-2": {
+  "size": [
+   584,
+   895
+  ],
+  "foot": [
+   291,
+   70
+  ],
+  "letter": [
+   291,
+   322
+  ],
+  "letterRadius": 90,
+  "top": [
+   291,
+   117
+  ],
+  "base": 874,
+  "grows": "bottom",
+  "other": [
+   "bloom-2-half",
+   "bloom-2-lit"
+  ],
+  "note": "closed, half open (-half), open (-lit), all of one size. foot: where soles stand on the open flower; top: where they stand on the closed one; letter: clean place on the open flower; base: the line of the ground"
+ },
+ "bloom-3": {
+  "size": [
+   602,
+   884
+  ],
+  "foot": [
+   299,
+   67
+  ],
+  "letter": [
+   299,
+   347
+  ],
+  "letterRadius": 60,
+  "top": [
+   299,
+   122
+  ],
+  "base": 869,
+  "grows": "bottom",
+  "other": [
+   "bloom-3-half",
+   "bloom-3-lit"
+  ],
+  "note": "closed, half open (-half), open (-lit), all of one size. foot: where soles stand on the open flower; top: where they stand on the closed one; letter: clean place on the open flower; base: the line of the ground"
+ },
+ "star": {
+  "size": [
+   387,
+   374
+  ],
+  "center": [
+   193,
+   202
+  ],
+  "other": "star-lit",
+  "note": "pale and lit (-lit), one shape and size; center: the middle of the star"
+ },
+ "star-2": {
+  "size": [
+   389,
+   400
+  ],
+  "center": [
+   187,
+   207
+  ],
+  "other": "star-2-lit",
+  "note": "pale and lit (-lit), one shape and size; center: the middle of the star"
+ },
+ "star-3": {
+  "size": [
+   375,
+   364
+  ],
+  "center": [
+   196,
+   188
+  ],
+  "other": "star-3-lit",
+  "note": "pale and lit (-lit), one shape and size; center: the middle of the star"
+ },
+ "pencil-ring": {
+  "size": [
+   435,
+   446
+  ],
+  "center": [
+   216,
+   222
+  ],
+  "note": "a ring drawn with a violet pencil, empty inside; center: its middle"
+ },
  "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
  "crane": {
   "size": [
