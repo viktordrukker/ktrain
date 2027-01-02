@@ -22,6 +22,94 @@
   "prompt": "This is a finished picture of a small ginger and white kitten. Change only its mouth: the kitten calls softly, its small mouth is open a little, pink inside, no teeth; its chin is lifted a little. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
  },
  {
+  "id": "kittenm-meow-b-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/kitten-sit-done.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change only its mouth: the kitten meows, calling its friend: its mouth is wide open in a small round o, soft pink inside, the chin down. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-meow-b-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/kitten-sit-done.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change only its mouth: the kitten meows, calling its friend: its mouth is wide open in a small round o, soft pink inside, the chin down. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-scratch-1b-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/kitten-scratch-2-clean.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change only its front paws and its gaze: both front legs are stretched up higher, to the height of its ears, far out to the right of its face, and it looks up at its paws with a big round gentle eye. The hind legs, the back and the one raised tail stay. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-scratch-1b-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/kitten-scratch-2-clean.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change only its front paws and its gaze: both front legs are stretched up higher, to the height of its ears, far out to the right of its face, and it looks up at its paws with a big round gentle eye. The hind legs, the back and the one raised tail stay. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-yarn-1b-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/kitten-yarn-1-clean.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change only its eye and mouth: a big round wide open gentle grey eye with a soft highlight, looking curious and glad, a soft small smile. The coat on the hind leg is plain white. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-yarn-1b-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/kitten-yarn-1-clean.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change only its eye and mouth: a big round wide open gentle grey eye with a soft highlight, looking curious and glad, a soft small smile. The coat on the hind leg is plain white. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-yarn-2b-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/kitten-yarn-2-clean.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change only its eye and mouth: a big round wide open gentle grey eye with a soft highlight, looking curious and glad, a soft small smile. The front leg is plain white. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-yarn-2b-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/kitten-yarn-2-clean.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change only its eye and mouth: a big round wide open gentle grey eye with a soft highlight, looking curious and glad, a soft small smile. The front leg is plain white. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
   "id": "kittenm-pet-1",
   "w": 960,
   "h": 768,

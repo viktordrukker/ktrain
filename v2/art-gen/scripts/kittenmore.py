@@ -4,6 +4,10 @@ SIT, STAND = "ref/kitten-sit-done.png", "ref/kitten-stand-done.png"
 KEEP = " Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
 P = {
  "meow": (SIT, "Change only its mouth: the kitten calls softly, its small mouth is open a little, pink inside, no teeth; its chin is lifted a little."),
+ "meow-b": (SIT, "Change only its mouth: the kitten meows, calling its friend: its mouth is wide open in a small round o, soft pink inside, the chin down."),
+ "scratch-1b": ("ref/kitten-scratch-2-clean.png", "Change only its front paws and its gaze: both front legs are stretched up higher, to the height of its ears, far out to the right of its face, and it looks up at its paws with a big round gentle eye. The hind legs, the back and the one raised tail stay."),
+ "yarn-1b": ("ref/kitten-yarn-1-clean.png", "Change only its eye and mouth: a big round wide open gentle grey eye with a soft highlight, looking curious and glad, a soft small smile. The coat on the hind leg is plain white."),
+ "yarn-2b": ("ref/kitten-yarn-2-clean.png", "Change only its eye and mouth: a big round wide open gentle grey eye with a soft highlight, looking curious and glad, a soft small smile. The front leg is plain white."),
  "pet": (SIT, "Change only its head: the kitten is being stroked, it has lifted its chin and pushes its head up with pleasure, both eyes closed in a happy smile, ears a little to the sides."),
  "wash-1": (SIT, "Change only its near front leg: the kitten has lifted that paw to its mouth and licks it with the tip of a small pink tongue, eyes half closed; the other front paw stands."),
  "wash-2": (SIT, "Change only its near front leg and the tilt of its head: the kitten wipes its cheek and ear with the lifted bent front paw, head bent down a little, eyes closed; the other front paw stands."),
