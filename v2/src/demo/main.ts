@@ -296,55 +296,13 @@ async function level() {
     }
   }
   // a cliff, some lengths of the strip, a cliff: all three continue each other, stretched a little to fit
-  // the inside of a high bank: washes, pale roots and stones, darker with depth; its side is torn like the edge of the turf
-  const inside = (w: number, h: number) =>
-    drawn(w, h, (g) => {
-      g.beginPath();
-      g.moveTo(w / 2, 0);
-      for (let y = 0; y <= h; y += 22) g.lineTo(9 + 9 * Math.sin(y * 0.031) + 6 * Math.sin(y * 0.11), y);
-      for (let y = h; y >= 0; y -= 22) g.lineTo(w - 9 - 9 * Math.sin(y * 0.027 + 2) - 6 * Math.sin(y * 0.13), y);
-      g.closePath();
-      g.fillStyle = "#3f302a";
-      g.fill();
-      g.save();
-      g.clip();
-      const n = Math.round((w * h) / 9000);
-      for (let i = 0; i < n; i++) {
-        const [x, y] = [(i * 383) % w, (i * 211) % h];
-        g.fillStyle = ["#5a453726", "#2c211e2e", "#7a5c4322", "#4f5a5624"][i % 4];
-        g.beginPath();
-        g.ellipse(x, y, 40 + ((i * 17) % 60), 20 + ((i * 23) % 34), i, 0, 7);
-        g.fill();
-      }
-      g.lineCap = "round";
-      for (let i = 0; i < n / 5; i++) {
-        let [x, y] = [(i * 557) % w, (i * 307) % h];
-        for (const [lw, c] of [[11, "#2a1f1c"], [7, "#6d5444"]] as const) {
-          g.lineWidth = lw;
-          g.strokeStyle = c;
-          g.beginPath();
-          g.moveTo(x, y);
-          g.bezierCurveTo(x + 50, y + 34, x + 90 - ((i * 31) % 60), y + 70, x + 150 - ((i * 47) % 120), y + 120);
-          g.stroke();
-        }
-        [x, y] = [(x + 211) % w, (y + 97) % h];
-        g.fillStyle = "#7b7466";
-        g.strokeStyle = "#2f2622";
-        g.lineWidth = 4;
-        g.beginPath();
-        g.ellipse(x, y, 20 + (i % 3) * 7, 13 + (i % 2) * 6, 0.3, 0, 7);
-        g.fill();
-        g.stroke();
-      }
-      g.restore();
-    });
   for (const [z, [a, z1, h]] of LAND.entries()) {
     const last = GLADE && z === LAND.length - 1;
     const b = last ? GLADE.a + 1 : z1;
     const order = z % 2 ? 196 : 200;
     // the earth goes on below the picture
     const wide = (last ? GLADE.b : b) - a - 60;
-    new Sprite(s, inside(Math.min(2048, Math.round(wide * 0.7)), 630), a + 30 + wide / 2, h - 1210, wide, 900, order - 1, 0);
+    await s.earth(a + 30, a + 30 + wide, h - 172, 1040, order + 0.1);
     if (!has("ground-top")) {
       new Sprite(s, soil(), (a + b) / 2, h, b - a, 420, order, 0.9);
       continue;

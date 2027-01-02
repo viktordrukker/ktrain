@@ -259,7 +259,7 @@ export const LOOK: Record<string, Look> = {
   wood: { a: "#6b3f22", b: "#8b5730", ink: "#452813", edge: "#ffeabf", cut: true },
   bark: { a: "#ffe9bd", b: "#e9bf83", ink: "#4a2f20", edge: "#3a2418", cut: true },
   shell: { a: "#a5613c", b: "#70402b", ink: "#4a2a20", edge: "#fff3da" },
-  leaf: { a: "#fffbe0", b: "#e8f0b0", ink: "#2f5a3c", edge: "#ffffff" },
+  leaf: { a: "#2f6a48", b: "#1d4a35", ink: "#163a2b", edge: "#fbffe4" },
   moss: { a: "#5f8f3c", b: "#3f6b2e", ink: "#2c4826", edge: "#e9efcf", moss: true },
 };
 export const sign = (s: string, look: Look, flat = 1) => drawn(512, 256, (g) => {
@@ -348,7 +348,13 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
       specs.push({ ...c, w: c.w * (i ? 1 : 1.3), sway: 0.02, look: i % 3 === 1 ? "dark" : "pale", flat: 0.82, big: [106, 150, 150][i % 3], order: 212 - (i % 6) });
     } else if (p.kind === "stumps") specs.push({ ...(await painted("stump", "-", 112, 0.1)), look: "wood", big: 108, order: 206 });
     else if (p.kind === "turtles") specs.push({ ...(await painted("turtle", "turtle-awake", 158, 0.3)), look: "shell", flat: 0.9, big: 138, bob: 5, order: 206 });
-    else if (p.kind === "lilies") specs.push({ map: lily(i), w: 220, h: 100, foot: 0.62, sy: -6, look: "leaf", flat: 0.6, big: 132, bob: 5, sway: 0.03, sink: 2.2 });
+    else if (p.kind === "lilies") {
+      // every leaf is another one
+      const id = `lily-${(i % 5) + 1}`;
+      const m = M[id];
+      const k = [0.31, 0.33, 0.29, 0.32, 0.3][i % 5];
+      specs.push({ map: await F(id), w: m.size[0] * k, h: m.size[1] * k, foot: 1 - m.foot[1] / m.size[1], sx: (m.foot[0] - m.size[0] / 2) * k, sy: -4, look: "leaf", flat: 0.6, big: 128, bob: 5, sway: 0.03, sink: 2.2 });
+    }
     else if (p.kind === "logs") specs.push({ ...(await thing("log-1", [84, 100, 74, 92][i % 4], i, i % 2 > 0)), up: undefined, bob: 8, sway: 0.05, sink: 1.5 });
     else if (p.kind === "stones") {
       // the tallest place has the tall one; the broad ones stand lower, and the second time they are turned round

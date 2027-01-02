@@ -195,8 +195,30 @@ export class Stage {
       }`, { time: { value: 0 }, off: { value: 0 }, alpha: { value: 1 } }, true);
     this.layers.push({ mesh: m, f: 0.35, span: 0, fixed: false, show });
   }
-  /** A stream: bands of light run along it, its edge is never still. */
-  /** Painted water: two lengths of the same painting go over each other against the stream, so the strokes flow and the glints come and go. */
+  /** The inside of a high bank, from its roots down into the dark. Every second length is turned round; the sides are torn, as earth is. */
+  async earth(a: number, b: number, top: number, deep: number, order: number) {
+    const map = await this.tex("./assets/forest/bank-deep.webp", "mirror");
+    map.wrapT = THREE.ClampToEdgeWrapping;
+    const m = this.sheet(order, `uniform sampler2D map; uniform float W, H, X; varying vec2 v;
+      void main() {
+        float x = v.x * W, d = (1.0 - v.y) * H;
+        float l = 14.0 + 9.0 * sin(d * 0.045) + 6.0 * sin(d * 0.16), r = 14.0 + 9.0 * sin(d * 0.039 + 2.0) + 6.0 * sin(d * 0.19);
+        float side = min(x - l, W - x - r);
+        vec4 c = texture2D(map, vec2((x + X) / 1536.0, 1.0 - min(d, 612.0) / 618.0));
+        // the same cool earth as under the turf, darker with the depth
+        float grey = dot(c.rgb, vec3(0.3, 0.59, 0.11));
+        c.rgb = mix(vec3(grey), c.rgb, 0.5) * mix(vec3(0.74, 0.66, 0.70), vec3(0.95, 0.88, 0.90), smoothstep(120.0, 420.0, d));
+        // the torn side is darker, as the edge of a drawing
+        c.rgb *= 0.55 + 0.45 * smoothstep(3.0, 26.0, side);
+        c.a *= smoothstep(-1.5, 1.5, side);
+        gl_FragColor = vec4(c.rgb, c.a);
+        #include <colorspace_fragment>
+      }`, { map: { value: map }, W: { value: b - a }, H: { value: deep }, X: { value: 60000 + a * 1.37 } });
+    m.position.set(a, top - deep, 0);
+    m.scale.set(b - a, deep, 1);
+    m.frustumCulled = true;
+  }
+  /** A stream, its edge is never still. Painted water: two lengths of the same painting go over each other against the stream, so the strokes flow and the glints come and go. */
   async water(a: number, b: number, top: number, deep: number, order: number, alpha: number) {
     const [skin, body] = await Promise.all(["water-top", "water-deep"].map((n) => this.tex(`./assets/forest/${n}.webp`, "repeat")));
     body.wrapT = THREE.RepeatWrapping;

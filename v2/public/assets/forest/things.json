@@ -1048,5 +1048,75 @@
   "base": 885,
   "grows": "bottom",
   "note": "holds: where soles stand, from below; top: one may stand on the top too; base: the line of the ground"
+ },
+ "lily-1": {
+  "size": [
+   833,
+   420
+  ],
+  "foot": [
+   389,
+   223
+  ],
+  "base": 407,
+  "note": "foot: where soles stand, the whole leaf may be walked on; base: the nearest edge, it lies on the water"
+ },
+ "lily-2": {
+  "size": [
+   757,
+   360
+  ],
+  "foot": [
+   375,
+   190
+  ],
+  "base": 346,
+  "note": "foot: where soles stand, the whole leaf may be walked on; base: the nearest edge, it lies on the water"
+ },
+ "lily-3": {
+  "size": [
+   880,
+   370
+  ],
+  "foot": [
+   440,
+   201
+  ],
+  "base": 357,
+  "note": "foot: where soles stand, the whole leaf may be walked on; base: the nearest edge, it lies on the water"
+ },
+ "lily-4": {
+  "size": [
+   814,
+   443
+  ],
+  "foot": [
+   437,
+   253
+  ],
+  "base": 431,
+  "note": "foot: where soles stand, the whole leaf may be walked on; base: the nearest edge, it lies on the water"
+ },
+ "lily-5": {
+  "size": [
+   890,
+   372
+  ],
+  "foot": [
+   518,
+   191
+  ],
+  "base": 359,
+  "note": "foot: where soles stand, the whole leaf may be walked on; base: the nearest edge, it lies on the water"
+ },
+ "bank-deep": {
+  "size": [
+   1536,
+   618
+  ],
+  "loops": true,
+  "overlap": 120,
+  "bottom": "#291e1b",
+  "note": "no seam from right to left: repeat it along the length. Draw it in front of ground-top, overlap points higher than the lower edge of ground-top: its upper part is transparent, so the roots grow together; below its lower edge fill with the colour bottom"
  }
 }
