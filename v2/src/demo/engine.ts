@@ -56,6 +56,15 @@ export class Sprite {
     this.mesh.scale.set(this.w * sx, this.h * sy, 1);
     this.mesh.rotation.z = rot;
   }
+  /** its foot goes into the grass blade by blade, not in a straight line; from, to: shares of the height */
+  rooted(from: number, to: number) {
+    const m = this.mesh.material;
+    m.onBeforeCompile = (s) => void (s.fragmentShader = s.fragmentShader.replace("#include <map_fragment>", `#include <map_fragment>
+      float blade = 0.5 + 0.25 * sin(vMapUv.x * 131.0) + 0.25 * sin(vMapUv.x * 57.0 + 1.7);
+      diffuseColor.a *= smoothstep(${from.toFixed(3)}, ${to.toFixed(3)}, vMapUv.y + blade * ${((to - from) * 0.6).toFixed(3)} - ${((to - from) * 0.3).toFixed(3)});`));
+    m.customProgramCacheKey = () => `rooted ${from} ${to}`;
+    return this;
+  }
   get alpha() {
     return this.mesh.material.opacity;
   }

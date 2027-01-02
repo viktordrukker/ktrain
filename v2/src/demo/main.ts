@@ -820,12 +820,12 @@ async function level() {
     // every board is another one; the second time it comes with its other side to us
     const count = Math.round((b - a) / 104);
     const step = (to.x - from.x) / count;
-    const kinds = [1, 3, 4, 5, 6];
+    const kinds = [1, 3, 4, 5, 6, 2];
     const M = points as unknown as Record<string, { size: number[]; foot: number[] }>;
     const planks = await Promise.all(Array.from({ length: count }, async (_, i) => {
       const x = from.x + (i + 0.5) * step;
-      const m = M[`plank-${kinds[(i * 2 + (via.length ? 1 : 0)) % kinds.length]}`];
-      const map = await s.tex(F(`plank-${kinds[(i * 2 + (via.length ? 1 : 0)) % kinds.length]}`));
+      const m = M[`plank-${kinds[(i * 5 + (via.length ? 1 : 0)) % kinds.length]}`];
+      const map = await s.tex(F(`plank-${kinds[(i * 5 + (via.length ? 1 : 0)) % kinds.length]}`));
       const wide = step * 1.05;
       const p = new Sprite(s, map, x, 0, wide, (wide * m.size[1]) / m.size[0], 207, 1 - m.foot[1] / m.size[1]);
       p.alpha = 0;
@@ -1160,16 +1160,28 @@ async function level() {
   pads.forEach((p) => p.classList.remove("away"));
 
   // friends are not given: each sits in its own hiding place, moves the leaves and calls, and is found by the child
-  const DENS = [["bramble-4", 205], ["reeds-2", 190], ["bramble-2", 250]] as const;
-  const dens = LEVEL !== 1 ? [] : await Promise.all(DENS.map(async ([id, h], i) => {
-    const t = await s.tex(`./assets/forest/${id}.webp`);
-    const im = t.image as HTMLImageElement;
+  // it sits between two layers of a bush; the front one parts like a curtain
+  const DENS = [235, 250, 325];
+  const dens = LEVEL !== 1 ? [] : await Promise.all(DENS.map(async (h, i) => {
     const p = pals[i][0];
-    return { sp: new Sprite(s, t, p.x + 20, base(p.x) - 12, (h * im.width) / im.height, h, 298, 0.03), stir: 0 };
+    const m = (points as unknown as Record<string, { size: number[]; seat: number[]; base: number }>)[`hide-${i + 1}-back`];
+    const k = h / m.size[1];
+    const [x, y] = [p.x - (m.seat[0] - m.size[0] / 2) * k, base(p.x) - (m.base - m.seat[1]) * k];
+    const [back, ...front] = await Promise.all(["back", "front", "half", "open"].map(async (n, j) => new Sprite(s, await s.tex(F(`hide-${i + 1}-${n}`)), x, y, m.size[0] * k, h, j ? 298 + j * 0.1 : 290, 1 - m.base / m.size[1])));
+    for (const q of front) q.rooted(0.01, i === 2 ? 0.15 : 0.08);
+    front[1].alpha = front[2].alpha = 0;
+    return { back, front, stir: 0, open: 0, now: 0 };
   }));
   dens.forEach((d, i) => s.on((t, dt) => {
     d.stir = Math.max(0, d.stir - dt);
-    d.sp.place(1, 1, 0.012 * Math.sin(t * 1.1 + i) + 0.05 * Math.min(1, d.stir * 2) * Math.sin(t * 21));
+    const shake = Math.min(1, d.stir * 2);
+    d.back.place(1, 1, 0.006 * Math.sin(t * 1.1 + i));
+    // closed 0, half 1, open 2; while somebody stirs inside, the leaves come apart a little and close again
+    d.now += clamp((d.open || (d.stir > 0.25 ? 0.9 : 0)) - d.now, -dt * 5, dt * 7);
+    d.front.forEach((q, j) => {
+      q.alpha = clamp(1.5 - Math.abs(d.now - j) * 1.5, 0, 1);
+      q.place(1, 1, 0.008 * Math.sin(t * 1.1 + i) + 0.022 * shake * Math.sin(t * 21));
+    });
   }));
   const seek = async (i: number) => {
     const [pal, kind] = pals[i];
@@ -1195,7 +1207,9 @@ async function level() {
     need = null;
     tell = "";
     [limit, why] = [far, line];
-    d.stir = 1.4;
+    d.stir = 1.1;
+    d.open = 2;
+    await s.wait(0.45);
     pal.sp.mesh.renderOrder = 299;
     s.burst(pal.x, pal.y + 90, 14, 220);
     say(`found${i}`);

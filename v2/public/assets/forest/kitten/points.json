@@ -307,5 +307,96 @@
    435
   ],
   "step": 17.7
+ },
+ "meow": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   483,
+   450
+  ]
+ },
+ "pet": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   482,
+   450
+  ]
+ },
+ "wash-1": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   493,
+   449
+  ]
+ },
+ "wash-2": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   492,
+   448
+  ]
+ },
+ "joy-1": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   455,
+   423
+  ]
+ },
+ "joy-2": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 604,
+  "inAir": true,
+  "body": [
+   457,
+   369
+  ]
+ },
+ "scratch-2": {
+  "size": [
+   900,
+   700
+  ],
+  "ground": 640,
+  "lowest": 640,
+  "inAir": false,
+  "body": [
+   467,
+   356
+  ]
  }
 }

@@ -133,9 +133,9 @@ export class Pal {
   /** Touched: every kind answers in its own way, and each time in another one. */
   touch(kind: "cat" | "duck" | "chick" | "hare", want?: string) {
     if (this.air) return;
-    const can = { cat: ["meow", "scratch", "wash"], duck: ["quack", "flap", "preen"], chick: ["peep", "flap", "peck"], hare: ["scratch", "listen", "wash"] }[kind];
+    const can = { cat: ["meow", "wash", "pet"], duck: ["quack", "flap", "preen"], chick: ["peep", "flap", "peck"], hare: ["scratch", "listen", "wash"] }[kind];
     const name = want ?? can[this.n++ % can.length];
-    this.doing = { name, sec: name === "pet" ? 2.6 : 1.3, t: 0 };
+    this.doing = { name, sec: name === "pet" || (name === "wash" && kind === "cat") ? 2.6 : 1.3, t: 0 };
     if (name === "pet") voice.purr();
     else if (kind === "cat") name === "meow" && voice.meow();
     else if (kind === "duck") voice.quack();
@@ -145,6 +145,7 @@ export class Pal {
   /** The little ones are glad for everybody: each in its own way, for so many seconds. */
   party(kind: "cat" | "duck" | "chick" | "hare", sec = 2.2) {
     this.glad = sec;
+    this.doing = null;
     this.kind = kind;
     if (kind === "cat") voice.meow();
     else if (kind === "duck") voice.quack();
@@ -248,7 +249,8 @@ export class Pal {
     if (walk) this.pace = this.pace < 0 ? 2 : this.pace + (Math.abs(this.vx) * dt) / (17.7 * (this.sp.h / 700));
     else if (this.pace >= 0) (this.pace = -1), (this.gait = 0);
     if (busy) this.show(`turn-${Math.min(3, 1 + Math.floor(this.turning * 3))}`);
-    else if (this.glad > 0 && this.frames.has("joy-1")) this.round("joy", 6, t * 9);
+    else if (this.glad > 0 && this.frames.has("joy-3")) this.round("joy", 6, t * 9);
+    else if (this.glad > 0 && this.frames.has("joy-1")) this.show(this.air ? "joy-2" : "joy-1");
     else if (this.air && this.frames.has("take-1") && this.aloft < 0.16) this.poser?.show(`take-${Math.min(3, 1 + Math.floor(this.aloft / 0.054))}`, 0.05);
     else if (this.air && this.frames.has("down-1") && this.vy < -120 && this.y - g < 46) this.poser?.show(this.y - g > 20 ? "down-1" : "down-2", 0.05);
     else if (this.air && this.frames.has("fly-1")) this.round("fly", this.beats, t * 3.5 * this.beats); // wings beat as long as it is in the air
@@ -274,7 +276,10 @@ export class Pal {
       else if (a.name === "flap") (sy *= 1.02);
       else if (a.name === "pet") (sy *= 1 + 0.07 * Math.sin(a.t * 3.4)), (roll = 0.03 * Math.sin(a.t * 3.4));
       else sy *= 1 + 0.07 * Math.sin(k * Math.PI * 4) * (1 - k); // a voice shakes the whole small body
-      if (!this.round(a.name, 3, a.t * 9)) this.show(a.name, "sit");
+      // washing is unhurried; a voice opens the mouth twice
+      const painted = this.frames.has(a.name) || this.frames.has(`${a.name}-2`);
+      if (painted && a.name !== "flap") (roll *= 0.3), (sy = this.squash + breath + (sy - this.squash - breath) * 0.4);
+      if (!this.round(a.name, 3, a.t * (a.name === "wash" ? 3.6 : 9))) this.show(...(a.name === "meow" && k > 0.35 && k < 0.5 ? ["sit"] : [a.name, "sit"]));
       if (k >= 1) this.doing = null;
     }
     this.sp.place((2 - sy) * this.side * this.looks, sy, roll * this.side + clamp(this.air ? this.vy * 0.00022 * this.side : 0, -0.3, 0.3));
