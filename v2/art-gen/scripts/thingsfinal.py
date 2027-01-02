@@ -289,3 +289,8 @@ if STEP == "blooms":
         if all(os.path.exists(f"{RAW}/{t}.png") for t in two):
             o = blossom(raw, row); write([f"bloom-{n}", f"bloom-{n}-half", f"bloom-{n}-lit"], [*[blossom(t, row, o, (None if n != 4 else w_)) for t, w_ in zip(two, ((5, 17), (4, 6)))], o], foot=foot, letter=letter, letterRadius=r, top=top, base=base, grows="bottom",
                 note="closed, half open (-half), open (-lit), all of one size. foot: where soles stand on the open flower; top: where they stand on the closed one; letter: clean place on the open flower; base: the line of the ground")
+if STEP == "leaf-heap":
+    write(["leaf-heap"], [one(cut("leaf-heap-1", fruit=True))], foot=(545, 190), base=545, grows="bottom", note="foot: where one lands, soft: the soles may sink in by some 60 points; base: the line of the ground")
+if STEP == "swings":
+    for n, raw, foot, letter, r, tops in ((1, "swing-1-3", (416, 640), (416, 764), 95, [(180, 0), (652, 0)]), (2, "swing-2-3", (416, 665), (416, 797), 80, [(170, 0), (662, 0)]), (3, "swing-3-3", (416, 712), (416, 805), 80, [(150, 0), (682, 0)]), (4, "seat-4-1", (390, 320), (390, 593), 170, [(166, 0), (594, 0)])):
+        if os.path.exists(f"{RAW}/{raw}.png"): write([f"swing-{n}"], [one(cut(raw, green=True, hole=24))], foot=foot, letter=letter, letterRadius=r, letterTilt=0, tops=tops, grows="top", note="foot: where soles stand; letter: middle of the clean pale wood; tops: here the lianas leave the picture, they go on upwards")

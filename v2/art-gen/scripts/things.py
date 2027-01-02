@@ -367,18 +367,25 @@ def bud(d, x, low, top, w, col, tip, half):
     if half: d.ellipse((x - w * .34, top + h * .1, x + w * .34, top + h * .5), fill=(250, 240, 200))
     for s, k in ((-1.25 * o, .25), (1.25 * o, .25), (-.7 * o, .6), (.7 * o, .6)): petal(d, x + s * w * .1, low, x + s * w, top + h * (.16 if half else .1) * (1 + abs(s) * .3), w * (.62 if half else .7), tuple(int(c * (1 - .1 * k)) for c in mix(k)))
     petal(d, x, low, x, top + h * (.3 if half else 0), w * (.66 if half else .8), mix(.1)); [petal(d, x, low + h * .05, x + s * w * .42, low - h * .2, w * .22, GREEN) for s in (-1, 0, 1)]
-def bowl(d): stem(d, (448, 925), (446, 800), (448, 640)); leaf(d, 446, 905, -290, -110, 52); leaf(d, 450, 905, 290, -120, 52); [petal(d, 448, 610, x, y, w, c) for x, y, w, c in ((300, 110, 260, (150, 178, 214)), (596, 110, 260, (150, 178, 214)), (448, 90, 270, (164, 190, 222)))]; d.ellipse((220, 230, 676, 420), fill=(246, 238, 206), outline=(150, 130, 90), width=4); [petal(d, 448, 650, x, y, w, c) for x, y, w, c in ((90, 260, 250, (122, 154, 198)), (806, 260, 250, (122, 154, 198)), (270, 330, 280, (134, 166, 208)), (626, 330, 280, (134, 166, 208)), (448, 390, 290, (146, 176, 214)))]
-def daisy(d):
-    stem(d, (512, 850), (510, 740), (512, 560)); leaf(d, 510, 835, -330, -90, 50); leaf(d, 514, 835, 330, -100, 50)
-    for r, c in ((1., (226, 230, 232)), (.93, (244, 244, 238))):
-        for a in np.arange(0, 360, 22.5) + (11 if r == 1. else 0): u = np.radians(a); petal(d, 512 + 150 * np.cos(u), 300 + 70 * np.sin(u), 512 + 425 * r * np.cos(u), 318 + 222 * r * np.sin(u), 118, c, .62)
-    d.ellipse((300, 190, 724, 408), fill=(236, 200, 112), outline=(150, 110, 60), width=4); d.ellipse((350, 210, 674, 372), fill=(250, 234, 186))
-draw("bloom-2", (896, 960), bowl); draw("bloom-3", (1024, 896), daisy)
-ONTOP = " Its middle is one broad soft level cushion, good to stand on, calm and clean without any pattern."
-put("blooms", v(job("bloom-2-sk", SKETCH + "One single giant forest flower like a wide open bowl of broad round clear cornflower blue petals, with a pale cream yellow cushion inside, on one short thick green stem with two leaves." + ONTOP + SIDE + CUT, 896, 960, (3, 4), "moss bloom-2"),
-  job("bloom-3-sk", SKETCH + "One single giant daisy seen slightly from above: many long rounded white petals all around a broad honey yellow middle, on one short thick green stem with two leaves." + ONTOP + SIDE + CUT, 1024, 896, (3, 4), "moss bloom-3")))
+# the last two steps are high: a long stem, the calyx at 600, soles at 115, ground at 925
+def tall(d, other=False):
+    d.line(curve([(384, 925), (380, 780), (384, 600)]), fill=(104, 138, 84), width=34, joint="curve"); 
+    if other: leaf(d, 384, 890, -240, -150, 50); leaf(d, 386, 905, 290, -40, 42); leaf(d, 386, 730, 170, -130, 36); return
+    leaf(d, 384, 905, -280, -60, 46); leaf(d, 386, 905, 280, -70, 46); leaf(d, 382, 800, -200, -150, 40); leaf(d, 386, 770, 200, -140, 40)
+def calyx(d, x=384, y=612): [petal(d, x, y, x + s * 92, y - 78, 74, GREEN) for s in (-1, 1, 0)]
+def upbell(d):
+    tall(d); B = (134, 170, 216); [petal(d, 384, 300, x, y, 220, (164, 192, 226)) for x, y in ((230, 66), (538, 66), (384, 56))]; d.ellipse((170, 82, 598, 214), fill=(247, 239, 208), outline=(150, 130, 90), width=4)
+    right = curve([(430, 612), (560, 540), (600, 410), (606, 290), (668, 128)]); rim = curve([(668, 128), (590, 205), (498, 168), (384, 232), (270, 168), (178, 205), (100, 128)]); d.polygon(right + rim + [(768 - x, y) for x, y in right][::-1], fill=B, outline=(74, 98, 136), width=4)
+    [d.line(curve(q), fill=(96, 128, 176), width=5) for q in ([(270, 172), (300, 380), (360, 600)], [(498, 172), (468, 380), (408, 600)])]; calyx(d)
+def fan(d):
+    tall(d, True); col = ((214, 128, 158), (226, 146, 172), (234, 164, 186)); row = lambda n, span, rx, ry, cy, w, c: [petal(d, 384, 600, 384 + rx * np.sin(u), cy - ry * np.cos(u), w, c) for u in sorted(np.radians(np.linspace(-span, span, n)), key=lambda u: -abs(u))]
+    row(9, 96, 292, 290, 350, 120, col[0]); d.ellipse((214, 84, 554, 224), fill=(248, 240, 214), outline=(150, 120, 100), width=4); row(8, 82, 250, 190, 380, 118, col[1]); row(5, 56, 170, 130, 410, 116, col[2]); calyx(d)
+draw("bloom-2", (768, 1088), upbell); draw("bloom-3", (768, 1088), fan)
+ONTOP = " Its middle on top is one broad soft level cushion, good to stand on, calm and clean without any pattern."
+put("blooms", v(job("bloom-2-tall", SKETCH + "One single giant bellflower turned upwards like a high goblet of clear cornflower blue, with softly rolled tips, a pale cream cushion inside on top, a small green calyx, on one long straight green stem with four leaves." + ONTOP + SIDE + CUT, 768, 1088, (3, 4), "moss bloom-2"),
+  job("bloom-3-tall", SKETCH + "One single giant forest flower like a high open fan of many long rounded petals of clear rose pink in three rows, a pale cream cushion on top, a small green calyx, on one long straight green stem with four leaves." + ONTOP + SIDE + CUT, 768, 1088, (3, 4), "moss bloom-3")))
 BUDS = {"bloom-1": (490, 575, 190, 400, (238, 196, 184), (246, 220, 206), ("rect", 90, 50, 870, 604)), "bloom-4": (412, 612, 150, 350, (232, 132, 108), (240, 166, 140), ("rect", 120, 80, 710, 640)), "bloom-5": (543, 545, 110, 400, (246, 232, 204), (240, 180, 146), ("rect", 130, 30, 970, 500)),
-  "bloom-6": (389, 600, 210, 330, (246, 222, 140), (250, 234, 176), ("ellipse", 92, 80, 678, 622)), "bloom-2": (448, 640, 170, 380, (134, 166, 208), (160, 188, 220), ("rect", 40, 40, 856, 690)), "bloom-3": (512, 575, 150, 360, (240, 238, 226), (250, 248, 240), ("rect", 40, 40, 984, 610))}
+  "bloom-6": (389, 600, 210, 330, (246, 222, 140), (250, 234, 176), ("ellipse", 92, 80, 678, 622)), "bloom-2": (384, 612, 130, 330, (134, 170, 216), (164, 192, 226), ("rect", 30, 30, 738, 600)), "bloom-3": (384, 612, 130, 320, (222, 140, 168), (234, 164, 186), ("rect", 30, 30, 738, 600))}
 def fold(src, name, half):
     x, low, top, w, col, tip, (kind, *box) = BUDS[name]; g = Image.open(f"{R}/{src}.png").convert("RGB"); wall = tuple(int(c) for c in np.median(np.array(g)[:40].reshape(-1, 3), 0)); M = Image.new("L", g.size, 0); m = ImageDraw.Draw(M); (m.rectangle if kind == "rect" else m.ellipse)(box, fill=255)
     S = g.copy(); S.paste(Image.new("RGB", g.size, wall), (0, 0), M); d = ImageDraw.Draw(S)
@@ -390,3 +397,18 @@ for n_ in BUDS:
         for st, t in (("shut", "one big plump closed bud: all petals folded together upwards into one soft rounded tip, no opening"), ("half", "one half open flower like a cup: the petals still stand upwards, only their tips part, a little of the pale cushion inside can be seen")):
             fold(PICK[n_], n_, st == "half"); js += [dict(id=f"{n_}-{st}-{k}", w=SIZE(PICK[n_])[0], h=SIZE(PICK[n_])[1], seed=k, ref=[f"{G}/{n_}-{st}.png"], prompt=f"Edit this painting. The blossom on top of the stem is only a flat rough sketch: paint it as carefully as the leaves, with fine brown pencil lines, soft watercolour shading and light from the upper left, with exactly the same outline, size, colours and place. It is {t}, with a small cup of green sepals below. The stem is green and round." + SAME) for k in (5,)]
 put("blooms-lit", js)
+# swings: the letter is on the thick front side of the board itself
+def liana(d, x, y, col=(118, 132, 78), flowers=False):
+    for k, c in ((0, col), (1, tuple(int(a * .8) for a in col))): d.line(curve([(x + 9 * np.sin(t * .05 + k * np.pi), t) for t in range(-20, int(y), 30)] + [(x, y)], 6), fill=c, width=15, joint="curve")
+    d.ellipse((x - 24, y - 60, x + 24, y - 22), fill=(104, 112, 66)); [leaf(d, x, t, s * 62, -26, 20) for t, s in ((110, 1), (250, -1), (390, 1))]
+    if flowers: [d.ellipse((x + s * 30 + a - 11, t + b - 11, x + s * 30 + a + 11, t + b + 11), fill=(246, 244, 236)) for t, s in ((60, -1), (180, 1), (320, -1), (460, 1)) for a, b in ((0, -12), (12, 0), (0, 12), (-12, 0))]
+TOPF = (196, 152, 104); FACE = (240, 226, 190); EDGE = (112, 76, 50)
+def swing1(d): d.rounded_rectangle((96, 610, 736, 700), 30, fill=TOPF, outline=EDGE, width=4); d.rounded_rectangle((96, 650, 736, 870), 34, fill=FACE, outline=EDGE, width=4); liana(d, 180, 655); liana(d, 652, 655)
+def swing2(d):
+    d.polygon(curve([(80, 660), (100, 800), (210, 890), (416, 912), (622, 890), (732, 800), (752, 660)]), fill=(122, 86, 62), outline=EDGE, width=4); d.ellipse((80, 610, 752, 712), fill=TOPF, outline=EDGE, width=4); d.ellipse((236, 708, 596, 886), fill=FACE, outline=EDGE, width=3); liana(d, 170, 662, (132, 116, 76)); liana(d, 662, 662, (132, 116, 76))
+def swing3(d):
+    up = curve([(70, 560), (190, 660), (416, 700), (642, 660), (762, 560)]); d.polygon(up + curve([(770, 640), (660, 830), (416, 900), (172, 830), (62, 640)]), fill=FACE, outline=EDGE, width=4); d.polygon(up + [(x, y + 34 - abs(x - 416) * .05) for x, y in up[::-1]], fill=TOPF, outline=EDGE, width=3); liana(d, 150, 640, (110, 128, 84), True); liana(d, 682, 640, (110, 128, 84), True)
+for n_, f_ in ((1, swing1), (2, swing2), (3, swing3)): draw(f"swing-{n_}", (832, 1024), f_)
+SWING = " It hangs level from two long thick twisted green lianas that leave the picture at its upper edge. The broad front side of the seat is calm, clean, pale bare wood without knots, cracks and pattern. No paper, no card, no board standing on the seat: above the seat there is only the plain wall. Seen from the front and a little from above."
+put("seats", v(job("swing-1", SKETCH + "One swing: its seat is one thick straight wooden board with rounded corners." + SWING + SIDE + E2, 832, 1024, (3, 4), "moss swing-1"), job("swing-2", SKETCH + "One swing: its seat is half a thick log, flat side up, with brown bark on its round front; in the middle of the front the bark is off in one big oval of pale wood." + SWING + SIDE + E2, 832, 1024, (3, 4), "moss swing-2"),
+  job("swing-3", SKETCH + "One swing: its seat is carved of pale wood like a shallow smile with both ends up, small white flowers grow on the lianas." + SWING + SIDE + E2, 832, 1024, (3, 4), "moss swing-3")))
