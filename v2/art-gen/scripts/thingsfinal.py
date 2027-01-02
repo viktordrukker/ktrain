@@ -282,19 +282,27 @@ def blossom(raw, row, like=None, warm=None):
         if warm: l[..., 1:] += np.array(warm) * (w * np.clip(l[..., 0] / 50 - .5, 0, 1))[..., None]
         p[..., :3] = (cv2.cvtColor(l, cv2.COLOR_LAB2RGB) * 255).clip(0, 255).round().astype(np.uint8)
     return one(p)
-def cream(p, raw, x, y, rx, ry):
+def sister(t, o, holes):
+    """a bud of the same plant as the open flower o: petals with the same lights and colours, stem and leaves are the very same. holes: ellipses (the cushion) that do not count as petals"""
+    p = blossom(t, 604); y, x = np.mgrid[:p.shape[0], :p.shape[1]]; lab = lambda q: cv2.cvtColor((q[..., :3] / 255.).astype(np.float32), cv2.COLOR_RGB2LAB); l, k = lab(p), lab(o)
+    green = lambda l: low(cv2.morphologyEx(((l[..., 1] < -5) & (l[..., 2] > 4) & (y > 500)).astype(np.uint8), cv2.MORPH_CLOSE, cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (41, 41))), 1.2); inside = lambda q: (q[..., 3] > 250) & (y < 590)
+    wp = (1 - green(l)) * np.clip((612 - y) / 8., 0, 1); wo = inside(o) & (green(k) < .05); [wo.__iand__(((x - a) / c) ** 2 + ((y - b) / d) ** 2 > 1) for a, b, c, d in holes]
+    Q = np.linspace(0, 100, 201); a = np.percentile(l[..., 0][inside(p) & (wp > .95)], Q); b = np.percentile(k[..., 0][wo], Q); L = np.interp(l[..., 0], a, b); L = L * .8 + l[..., 0] * .2; n_ = np.arange(101); K = k[wo]
+    tab = [np.array([(K[:, i] * (g := np.exp(-((K[:, 0] - t_) / 5) ** 2))).sum() / (g.sum() + 1e-3) for t_ in n_]) for i in (1, 2)]; new = np.dstack([L] + [np.interp(L, n_, q) for q in tab]).astype(np.float32); l = l * (1 - wp[..., None]) + new * wp[..., None]
+    q = p.copy(); q[..., :3] = (cv2.cvtColor(l.astype(np.float32), cv2.COLOR_LAB2RGB) * 255).clip(0, 255).round().astype(np.uint8); m = np.maximum(np.clip((y - 614) / 5., 0, 1), ((x > 484) & (y > 582)).astype(np.float32))[..., None]; return one((q * (1 - m) + o * m).round().astype(np.uint8))
+def cream(p, raw, x, y, rx, ry, whole=False):
     """the pale cushion inside gets its painted colour back"""
-    f = load(raw); l = cv2.cvtColor((f / 255.).astype(np.float32), cv2.COLOR_RGB2LAB); yy, xx = np.mgrid[:f.shape[0], :f.shape[1]]; e = low((((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2 < 1).astype(np.float32), 1.5); m = (l[..., 0] > 55) & (l[..., 2] > l[..., 1] + 2); m = low(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)), 1.2) * e
+    f = load(raw); l = cv2.cvtColor((f / 255.).astype(np.float32), cv2.COLOR_RGB2LAB); yy, xx = np.mgrid[:f.shape[0], :f.shape[1]]; e = low((((xx - x) / rx) ** 2 + ((yy - y) / ry) ** 2 < 1).astype(np.float32), 1.5); m = (l[..., 0] > 55) & (l[..., 2] > l[..., 1] + 2) | whole & (l[..., 0] > 84) & (l[..., 1] < 7); m = low(cv2.morphologyEx(m.astype(np.uint8), cv2.MORPH_OPEN, np.ones((5, 5), np.uint8)), 1.2) * e
     q = p.copy(); q[..., :3] = (p[..., :3] * (1 - m[..., None]) + f * m[..., None]).clip(0, 255).astype(np.uint8); return q
 if STEP == "blooms":
-    for n, raw, row, foot, letter, r, top, base in ((1, "bloom-1-1", 604, (486, 305), (486, 318), 80, (490, 215), 750), (2, "bloom-2-soft-3", 604, (384, 118), (384, 370), 105, (384, 165), 922), (3, "bloom-3-soft-3", 604, (384, 120), (384, 400), 60, (384, 175), 922), (4, "bloom-4-1", 640, (420, 150), (417, 391), 100, (412, 180), 955),
+    for n, raw, row, foot, letter, r, top, base in ((1, "bloom-1-1", 604, (486, 305), (486, 318), 80, (490, 215), 750), (2, "bloom-2-soft-3", 604, (384, 118), (384, 370), 90, (384, 165), 922), (3, "bloom-3-soft-3", 604, (384, 120), (384, 400), 60, (384, 175), 922), (4, "bloom-4-1", 640, (420, 150), (417, 391), 100, (412, 180), 955),
         (5, "bloom-5-1", 552, (549, 285), (549, 290), 78, (543, 135), 652), (6, "bloom-6-1", 622, (400, 140), (394, 309), 140, (389, 235), 972)):
         two = [f"bloom-{n}-{s}-5" for s in ("shut", "half")]
         if all(os.path.exists(f"{RAW}/{t}.png") for t in two):
             o = blossom(raw, row)
             if n == 3: o = hue(o, raw, 314, .95)
-            shut, half = [blossom(t, row, o, (None if n != 4 else w_)) for t, w_ in zip(two, ((5, 17), (4, 6)))]
-            if n == 3: o = cream(o, raw, 384, 164, 186, 74); half = cream(half, two[1], 384, 187, 124, 51)
+            shut, half = [blossom(t, row, o, (None if n != 4 else w_)) for t, w_ in zip(two, ((5, 17), (4, 6)))] if n not in (2, 3) else [sister(t, o, [(384, 160, 222, 84)] if n == 2 else [(384, 164, 190, 78)]) for t in two]
+            if n == 3: o = cream(o, raw, 384, 164, 186, 74); half = cream(half, two[1], 384, 187, 124, 51, True)
             write([f"bloom-{n}", f"bloom-{n}-half", f"bloom-{n}-lit"], [shut, half, o], foot=foot, letter=letter, letterRadius=r, top=top, base=base, grows="bottom",
                 note="closed, half open (-half), open (-lit), all of one size. foot: where soles stand on the open flower; top: where they stand on the closed one; letter: clean place on the open flower; base: the line of the ground")
 if STEP == "leaf-heap":
