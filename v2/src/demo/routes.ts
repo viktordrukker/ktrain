@@ -46,7 +46,7 @@ export function plan(kind: Kind, n: number, x0: number, H: number): Plan {
     case "lilies": return over(235, -76);
     case "logs": return over(250, -44);
     case "stones": return over(250, 0, Math.min(440, 100 * (n + 1)), 150);
-    case "vines": return { ...over(265, 46, 120), bed: "drop", high: 130 };
+    case "vines": return { ...over(292, 46, 120), bed: "drop", high: 130 };
     case "mushrooms": {
       const stops = row(265, (i) => H + 135 + i * 115);
       const far = stops[n - 1].x + 30;

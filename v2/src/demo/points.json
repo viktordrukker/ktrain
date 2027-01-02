@@ -1695,6 +1695,90 @@
   "grows": "top",
   "note": "foot: where soles stand; letter: middle of the clean pale wood; tops: here the lianas leave the picture, they go on upwards"
  },
+ "swing-1": {
+  "size": [
+   663,
+   883
+  ],
+  "foot": [
+   332,
+   668
+  ],
+  "letter": [
+   332,
+   776
+  ],
+  "letterRadius": 90,
+  "letterTilt": 0,
+  "tops": [
+   [
+    96,
+    0
+   ],
+   [
+    568,
+    0
+   ]
+  ],
+  "grows": "top",
+  "note": "foot: where soles stand; letter: middle of the clean pale wood; tops: here the lianas leave the picture, they go on upwards"
+ },
+ "swing-2": {
+  "size": [
+   674,
+   900
+  ],
+  "foot": [
+   337,
+   648
+  ],
+  "letter": [
+   345,
+   779
+  ],
+  "letterRadius": 76,
+  "letterTilt": 0,
+  "tops": [
+   [
+    97,
+    0
+   ],
+   [
+    577,
+    0
+   ]
+  ],
+  "grows": "top",
+  "note": "foot: where soles stand; letter: middle of the clean pale wood; tops: here the lianas leave the picture, they go on upwards"
+ },
+ "swing-3": {
+  "size": [
+   718,
+   900
+  ],
+  "foot": [
+   358,
+   704
+  ],
+  "letter": [
+   358,
+   796
+  ],
+  "letterRadius": 79,
+  "letterTilt": 0,
+  "tops": [
+   [
+    95,
+    0
+   ],
+   [
+    621,
+    0
+   ]
+  ],
+  "grows": "top",
+  "note": "foot: where soles stand; letter: middle of the clean pale wood; tops: here the lianas leave the picture, they go on upwards"
+ },
  "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
  "crane": {
   "size": [
