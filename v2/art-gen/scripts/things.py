@@ -22,7 +22,7 @@ def thing(id, text, w, h, seeds=(1, 2), ref="moss", **k): return job(id, text + 
 SAME = " Everything else stays exactly as it is: the same place, size, outline, details and pencil lines, and the flat plain lilac background, without any glow on the background."
 def edit(id, src, text, w, h, seeds=(1,)): return [dict(id=f"{id}-{s}", prompt="Edit this painting. " + text + SAME, w=w, h=h, seed=s, ref=[f"{R}/{src}.png"]) for s in seeds]
 PICK = json.load(open(f"{W}/things-pick.json")) if os.path.exists(f"{W}/things-pick.json") else {}   # chosen paintings that get a second state
-ORDER = ("bank-deep lamps lamps-hang lamps-lit bells bells-2 bells-shut planks3 posts t4-rope bridge-again hide hide-front hide-open ladders climb-tree rock-wall a4-lilies blooms blooms-lit seats g8 t8-a log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a5-turtles a5-turtles-awake holds cliff a2-logs a3-stones "
+ORDER = ("bank-deep lamps lamps-hang lamps-lit bells bells-2 bells-shut planks3 posts t4-rope bridge-again hide hide-front hide-open ladders climb-tree rock-wall a4-lilies blooms-lit seats blooms g8 t8-a log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a5-turtles a5-turtles-awake holds cliff a2-logs a3-stones "
          "splash a0-7-burrow a0-7-burrow-back play   t8-rail flowers").split()   # crystals and boughs are painted in the branch v2-art, butterflies, fireflies and leaves in v2-art-birds
 def put(name, jobs):
     if name in ORDER: json.dump(jobs, open(os.path.join(W, "things-jobs", f"{ORDER.index(name):02d}-{name}.json"), "w"), indent=1, ensure_ascii=False); print(name, len(jobs))
@@ -373,17 +373,22 @@ def tall(d, other=False):
     if other: leaf(d, 384, 890, -240, -150, 50); leaf(d, 386, 905, 290, -40, 42); leaf(d, 386, 730, 170, -130, 36); return
     leaf(d, 384, 905, -280, -60, 46); leaf(d, 386, 905, 280, -70, 46); leaf(d, 382, 800, -200, -150, 40); leaf(d, 386, 770, 200, -140, 40)
 def calyx(d, x=384, y=612): [petal(d, x, y, x + s * 92, y - 78, 74, GREEN) for s in (-1, 1, 0)]
+def soft(d, x0, y0, x1, y1, w, col, line=(150, 86, 116)):
+    """a petal with a broad round tip"""
+    a, b = np.array((x0, y0), float), np.array((x1, y1), float); u = b - a; n = np.array((-u[1], u[0])) / np.hypot(*u); side = [(0, .1), (.3, .33), (.62, .5), (.86, .42), (.97, .2)]
+    o = curve([tuple(a + u * t + n * w * k) for t, k in side] + [tuple(b + u * .005)] + [tuple(a + u * t - n * w * k) for t, k in side[::-1]]); d.polygon(o, fill=col, outline=line, width=4)
 def upbell(d):
-    tall(d); B = (134, 170, 216); [petal(d, 384, 300, x, y, 220, (164, 192, 226)) for x, y in ((230, 66), (538, 66), (384, 56))]; d.ellipse((170, 82, 598, 214), fill=(247, 239, 208), outline=(150, 130, 90), width=4)
-    right = curve([(430, 612), (560, 540), (600, 410), (606, 290), (668, 128)]); rim = curve([(668, 128), (590, 205), (498, 168), (384, 232), (270, 168), (178, 205), (100, 128)]); d.polygon(right + rim + [(768 - x, y) for x, y in right][::-1], fill=B, outline=(74, 98, 136), width=4)
-    [d.line(curve(q), fill=(96, 128, 176), width=5) for q in ([(270, 172), (300, 380), (360, 600)], [(498, 172), (468, 380), (408, 600)])]; calyx(d)
+    tall(d); B = (134, 170, 216); ln = (74, 98, 136); [soft(d, 384, 300, x, y, 190, (164, 192, 226), ln) for x, y in ((220, 84), (548, 84), (384, 60))]; d.ellipse((170, 82, 598, 222), fill=(247, 239, 208), outline=(150, 130, 90), width=4)
+    d.polygon(curve([(340, 612), (200, 560), (150, 430), (140, 300), (104, 196), (118, 150), (170, 150), (226, 196), (270, 178), (330, 176), (384, 216), (438, 176), (498, 178), (542, 196), (598, 150), (650, 150), (664, 196), (628, 300), (618, 430), (568, 560), (428, 612)]), fill=B, outline=ln, width=4)
+    [d.line(curve(q), fill=(96, 128, 176), width=5) for q in ([(226, 200), (290, 400), (362, 600)], [(542, 200), (478, 400), (406, 600)])]; calyx(d)
 def fan(d):
-    tall(d, True); col = ((214, 128, 158), (226, 146, 172), (234, 164, 186)); row = lambda n, span, rx, ry, cy, w, c: [petal(d, 384, 600, 384 + rx * np.sin(u), cy - ry * np.cos(u), w, c) for u in sorted(np.radians(np.linspace(-span, span, n)), key=lambda u: -abs(u))]
-    row(9, 96, 292, 290, 350, 120, col[0]); d.ellipse((214, 84, 554, 224), fill=(248, 240, 214), outline=(150, 120, 100), width=4); row(8, 82, 250, 190, 380, 118, col[1]); row(5, 56, 170, 130, 410, 116, col[2]); calyx(d)
+    tall(d, True); col = ((150, 122, 190), (170, 142, 206), (190, 164, 220)); col = ((206, 122, 154), (222, 142, 170), (234, 166, 188))
+    row = lambda n, span, rx, ry, cy, w, c: [soft(d, 384, 604, 384 + rx * np.sin(u), cy - ry * np.cos(u), w, c) for u in sorted(np.radians(np.linspace(-span, span, n)), key=lambda u: -abs(u))]
+    row(9, 88, 276, 300, 366, 150, col[0]); d.ellipse((200, 92, 568, 236), fill=(248, 240, 214), outline=(150, 120, 100), width=4); row(6, 80, 262, 190, 400, 150, col[1]); row(5, 62, 190, 130, 420, 140, col[2]); calyx(d)
 draw("bloom-2", (768, 1088), upbell); draw("bloom-3", (768, 1088), fan)
 ONTOP = " Its middle on top is one broad soft level cushion, good to stand on, calm and clean without any pattern."
-put("blooms", v(job("bloom-2-tall", SKETCH + "One single giant bellflower turned upwards like a high goblet of clear cornflower blue, with softly rolled tips, a pale cream cushion inside on top, a small green calyx, on one long straight green stem with four leaves." + ONTOP + SIDE + CUT, 768, 1088, (3, 4), "moss bloom-2"),
-  job("bloom-3-tall", SKETCH + "One single giant forest flower like a high open fan of many long rounded petals of clear rose pink in three rows, a pale cream cushion on top, a small green calyx, on one long straight green stem with four leaves." + ONTOP + SIDE + CUT, 768, 1088, (3, 4), "moss bloom-3")))
+put("blooms", v(job("bloom-2-soft", SKETCH + "One single giant bellflower turned upwards like a high goblet of clear cornflower blue, with softly rolled round tips, a pale cream cushion inside on top, a small green calyx, on one long straight green stem with four leaves." + ONTOP + SIDE + CUT, 768, 1088, (3, 4), "moss bloom-2"),
+  job("bloom-3-soft", SKETCH + "One single giant forest flower like a high open fan of many broad petals with round soft tips, clear rose pink, in three rows, a pale cream cushion on top, a small green calyx, on one long straight green stem with four leaves." + ONTOP + SIDE + CUT, 768, 1088, (3, 4), "moss bloom-3")))
 BUDS = {"bloom-1": (490, 575, 190, 400, (238, 196, 184), (246, 220, 206), ("rect", 90, 50, 870, 604)), "bloom-4": (412, 612, 150, 350, (232, 132, 108), (240, 166, 140), ("rect", 120, 80, 710, 640)), "bloom-5": (543, 545, 110, 400, (246, 232, 204), (240, 180, 146), ("rect", 130, 30, 970, 500)),
   "bloom-6": (389, 600, 210, 330, (246, 222, 140), (250, 234, 176), ("ellipse", 92, 80, 678, 622)), "bloom-2": (384, 612, 130, 330, (134, 170, 216), (164, 192, 226), ("rect", 30, 30, 738, 600)), "bloom-3": (384, 612, 130, 320, (222, 140, 168), (234, 164, 186), ("rect", 30, 30, 738, 600))}
 def fold(src, name, half):
