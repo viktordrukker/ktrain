@@ -33,3 +33,14 @@ python paths.py join ../worlds raw ../worlds-path        # finished pictures and
 ```
 
 Real centres of the stops are in `MOVED`, seeds in `SEED`, boxes where the old picture stays in `KEEP`.
+
+Things of the forest game (`../forest`, points in `../forest/things.json`): sketches and prompts are in `things.py`, cutting and points in `thingsfinal.py`. Copy `things-pick.json` (the chosen paintings) into the work folder first.
+
+```
+python things.py <work> ../forest                              # sketches and jobs, in <work>/things-jobs
+python thingsgen.py <work>/things-raw <work>/things-jobs       # paint; what is there already is skipped
+python thingsfinal.py <work>/things-raw ../forest swings       # cut one group; the names are after STEP ==
+```
+
+- A second state (bud, half open) is drawn as a flat sketch over the finished painting and then painted: `fold()`. Words alone do not change it.
+- Pale petals and wood are cut by `flood()`, all else by `cut()`. Look at every picture on green: holes show only there.
