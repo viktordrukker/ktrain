@@ -110,6 +110,72 @@
   "prompt": "This is a finished picture of a small ginger and white kitten. Change only its eye and mouth: a big round wide open gentle grey eye with a soft highlight, looking curious and glad, a soft small smile. The front leg is plain white. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
  },
  {
+  "id": "kittenm-joy-3-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/kitten-stand-done.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change its pose: the kitten rears up for joy on both hind legs, body slanting up to the right, both front paws lifted in the air in front of its chest, tail straight up, bright round eyes, a happy smile with closed mouth. All four legs are plain white. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-joy-3-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/kitten-stand-done.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change its pose: the kitten rears up for joy on both hind legs, body slanting up to the right, both front paws lifted in the air in front of its chest, tail straight up, bright round eyes, a happy smile with closed mouth. All four legs are plain white. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-joy-4-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/kitten-stand-done.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change its pose: the kitten comes down from a happy hop: both front paws stand on the floor, its back slants up to the lifted hind legs, tail straight up, eyes closed in a happy smile. All four legs are plain white. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-joy-4-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/kitten-stand-done.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change its pose: the kitten comes down from a happy hop: both front paws stand on the floor, its back slants up to the lifted hind legs, tail straight up, eyes closed in a happy smile. All four legs are plain white. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-peek-1",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/kitten-sit-done.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change only its front legs: both front paws are lifted and rest side by side in front of its chest, bent down at the wrist, as on the edge of a basket which is not drawn; it looks ahead, curious, ears up. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
+  "id": "kittenm-peek-2",
+  "w": 960,
+  "h": 768,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/kitten-sit-done.png"
+  ],
+  "prompt": "This is a finished picture of a small ginger and white kitten. Change only its front legs: both front paws are lifted and rest side by side in front of its chest, bent down at the wrist, as on the edge of a basket which is not drawn; it looks ahead, curious, ears up. Everything else stays exactly the same: the same kitten, the same drawing style, the same coat with the same orange patches and the striped tail with a white tip, the same size and place. Exactly four paws, one tail. Soft pencil lines, hand-painted gouache colours. Flat even lilac background, no shadow, no other things. No text."
+ },
+ {
   "id": "kittenm-pet-1",
   "w": 960,
   "h": 768,
