@@ -251,3 +251,6 @@ if STEP == "climb":     # the second level: long ladders, a tree and a rock to c
     write(["ladder-5"], [one(cut("ladder-5-2", hole=24))], rungs=[(314, 1073), (336, 854), (362, 635), (390, 412), (403, 193)], letterRadius=62, letterTilt=0, top=(403, 113), base=1282, grows="bottom", note="letterRadius: clean place around the middle of each board" + R)
     write(["climb-tree"], [one(cut("climb-tree-2"))], boughs=[(657, 1047), (234, 856), (663, 674), (241, 486), (631, 317)], base=1300, grows="bottom", note="boughs: where soles stand, from below; base: the line of the ground")
     p = one(cut("rock-wall-3")); p[1252:] = 0; write(["rock-wall"], [p], holds=[(275, 1106), (644, 930), (264, 741), (644, 551), (260, 356)], top=(455, 139), base=1240, grows="bottom", note="holds: where soles stand, from below; top: one may stand on the top too; base: the line of the ground")
+if STEP == "lilies":
+    for n, p, foot, base in (("lily-1", cut("lily-1-1"), (496, 340), 524), ("lily-2", cut("lily-2-1"), (511, 268), 424), ("lily-3", flood("lily-3-2"), (548, 272), 428), ("lily-4", cut("lily-4-1"), (530, 340), 518), ("lily-5", cut("lily-5-1"), (630, 300), 468)):
+        write([n], [one(p)], foot=foot, base=base, note="foot: where soles stand, the whole leaf may be walked on; base: the nearest edge, it lies on the water")
