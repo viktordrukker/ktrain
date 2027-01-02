@@ -271,3 +271,21 @@ if STEP == "bank-deep":     # goes on below ground-top: its upper part is transp
     thin = (np.abs(dy) < 5).astype(np.uint8); w8 = np.hstack([q[:, -40:], q, q[:, :40]]).clip(0, 255).astype(np.uint8); w8 = cv2.inpaint(w8, np.hstack([thin[:, -40:], thin, thin[:, :40]]), 4, cv2.INPAINT_TELEA)[:, 40:-40]; k = low(thin, .8)[..., None]; q = q * (1 - k) + w8 * k      # a thin light thread stays on the border
     q = np.dstack([q, a])[y0:]; q[0] = 0; H = q.shape[0]; save("bank-deep", q.clip(0, 255).round().astype(np.uint8))
     pts["bank-deep"] = dict(size=[N, H], loops=True, overlap=FADE - 10, bottom="#%02x%02x%02x" % tuple(int(c) for c in end.round()), note="no seam from right to left: repeat it along the length. Draw it in front of ground-top, overlap points higher than the lower edge of ground-top: its upper part is transparent, so the roots grow together; below its lower edge fill with the colour bottom"); keep()
+def blossom(raw, row, like=None, warm=None):
+    """a flower: pale petals are cut by flood(), the leaves below the row by cut(), which takes the painted shadow away. like: the petals get the colour of this open flower"""
+    a, b = flood(raw), cut(raw, green=True, hole=24); y = np.arange(a.shape[0])[:, None]; p = np.where((y < row)[..., None], a, b)
+    if like is not None:
+        L = lambda q: cv2.cvtColor((q[..., :3] / 255.).astype(np.float32), cv2.COLOR_RGB2LAB); green = lambda q: low(np.clip((q[..., 1].astype(np.float32) - np.maximum(q[..., 0], q[..., 2]) + 2) / 8, 0, 1), 1.2); w = (1 - green(p)) * np.clip((row - y) / 20., 0, 1); w0 = (1 - green(like)) * (like[..., 3] > 250) * (y < row); l, l0 = L(p), L(like)
+        k = l0[..., 0]; n_ = np.arange(101); table = [np.array([(l0[..., i] * (g := w0 * np.exp(-((k - t) / 5) ** 2))).sum() / (g.sum() + 1e-3) for t in n_]) for i in (1, 2)]      # the colour of the open petals for every lightness
+        for i in (1, 2): l[..., i] += (np.interp(l[..., 0], n_, table[i - 1]) - l[..., i]) * w * .85 * (warm is None)
+        l[..., 1:] *= 1 + .35 * w[..., None]; l[..., 0] += w * 14 * np.clip(l[..., 0] / 100, 0, 1) * np.clip(1.25 - l[..., 0] / 100, 0, 1)
+        if warm: l[..., 1:] += np.array(warm) * (w * np.clip(l[..., 0] / 50 - .5, 0, 1))[..., None]
+        p[..., :3] = (cv2.cvtColor(l, cv2.COLOR_LAB2RGB) * 255).clip(0, 255).round().astype(np.uint8)
+    return one(p)
+if STEP == "blooms":
+    for n, raw, row, foot, letter, r, top, base in ((1, "bloom-1-1", 604, (486, 305), (486, 318), 80, (490, 215), 750), (2, "bloom-2-sk-3", 690, (450, 285), (450, 520), 90, (448, 200), 915), (3, "bloom-3-sk-4", 610, (510, 290), (510, 299), 80, (512, 180), 847), (4, "bloom-4-1", 640, (420, 150), (417, 391), 100, (412, 180), 955),
+        (5, "bloom-5-1", 552, (549, 285), (549, 290), 78, (543, 135), 652), (6, "bloom-6-1", 622, (400, 140), (394, 309), 140, (389, 235), 972)):
+        two = [f"bloom-{n}-{s}-5" for s in ("shut", "half")]
+        if all(os.path.exists(f"{RAW}/{t}.png") for t in two):
+            o = blossom(raw, row); write([f"bloom-{n}", f"bloom-{n}-half", f"bloom-{n}-lit"], [*[blossom(t, row, o, (None if n != 4 else w_)) for t, w_ in zip(two, ((5, 17), (4, 6)))], o], foot=foot, letter=letter, letterRadius=r, top=top, base=base, grows="bottom",
+                note="closed, half open (-half), open (-lit), all of one size. foot: where soles stand on the open flower; top: where they stand on the closed one; letter: clean place on the open flower; base: the line of the ground")
