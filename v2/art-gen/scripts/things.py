@@ -329,7 +329,7 @@ put("a5-turtles-awake", second("turtle", AW)); put("a7-stars-lit", second("star"
 put("lanterns-lit", second("lantern", "The paper lantern is now lit: soft warm golden light shines through the paper from inside, brightest in the large smooth middle, which stays clean and empty. Still watercolour, no rays, no sparks."))
 put("t8-flower-lit", second("big-flower", "The blossom now glows softly from inside like a paper lantern in warm golden light, brightest in the broad middle, which stays clean and empty; a little golden light falls on the petals and the stem. Still watercolour, no rays, no sparks."))
 put("a0-7-burrow-back", [j for k, i in PICK.items() if k == "burrow-1" for j in edit("burrow-1-back", i, "Behind the opening between the roots one now sees the cosy inside of a small earth burrow: soft warm light honey brown earth walls with a few fine roots and two small round stones, lit by gentle daylight, no darkness at all. It fills the opening completely.", *SIZE(i), (1, 2))])
-put("blooms-lit", [j for k, i in PICK.items() if k.startswith("bloom") for j in edit(k + "-bud", i, "The flower is closed: all its petals are folded together upwards into one big plump round bud of the same colours, with a green base, on the same stem. The stem and the leaves do not change.", *SIZE(i), (1, 2))])
+
 put("lamps-lit", second("lamps", "All the paper lanterns are now lit: soft warm golden light shines through the paper of each lantern from inside, brightest in its middle, the painted pattern still faintly visible. The ropes, rings and tassels do not change. Still watercolour, no rays, no sparks."))
 put("bells-2", [j for k, i in PICK.items() if k.startswith("bells") for st, t in (("lit", "Every bell flower now glows softly from inside like a little lamp: warm golden yellow light fills the opening of each bell and shines through the petals, brightest at the lower rim. The petals keep their rose colour at the top. Still watercolour, no rays, no sparks."),)
   for j in edit(f"{k}-{st}", i, t + " Stem and leaves do not change.", *SIZE(i), (1, 2) if st != "lit" else (1,))])
@@ -355,3 +355,38 @@ for n_ in BELLS:
         for st, t in (("shut", "closed, sleeping buds: plump, drop-shaped, all petals folded together into one soft tip at the lower end, no opening"), ("half", "half open bells: slender, narrow, the petals still close together, only the tips at the lower end part a little")):
             shut(PICK[n_], n_, st == "half"); js += [dict(id=f"{n_}-{st}-{k}", w=SIZE(PICK[n_])[0], h=1024, seed=k, ref=[f"{G}/{n_}-{st}.png"], prompt=f"Edit this painting. The pink flowers are only a flat rough sketch: paint them as carefully as the leaves, with fine pencil lines, soft watercolour shading and light from the upper left, with exactly the same outline, size and place. They are {t}. The stems above them are painted green and round like the rest of the stem." + SAME) for k in (5, 6)]
 put("bells-shut", js)
+# flowers to stand on: two open ones from sketches; the closed and half open ones are drawn over the finished open flower and painted again
+GREEN = (122, 156, 84)
+def petal(d, x, y, tx, ty, w, col, belly=.5):
+    """a plump petal from its foot (x, y) to its tip (tx, ty)"""
+    a, b = np.array((x, y), float), np.array((tx, ty), float); v = b - a; n = np.array((-v[1], v[0])) / (np.hypot(*v) + 1e-6); side = lambda s: [tuple(a + v * t + n * s * w * k) for t, k in ((0, .12), (.18, .36), (belly, .5), (.8, .3), (1, .02))]
+    d.polygon(curve(side(1)) + curve(side(-1))[::-1], fill=col, outline=tuple(int(c * .6) for c in col), width=4)
+def bud(d, x, low, top, w, col, tip, half):
+    """a flower whose petals still hold together; half: the tips part like a cup"""
+    h = low - top; mix = lambda k: tuple(int(a * (1 - k) + b * k) for a, b in zip(col, tip)); o = .62 if half else .2
+    if half: d.ellipse((x - w * .34, top + h * .1, x + w * .34, top + h * .5), fill=(250, 240, 200))
+    for s, k in ((-1.25 * o, .25), (1.25 * o, .25), (-.7 * o, .6), (.7 * o, .6)): petal(d, x + s * w * .1, low, x + s * w, top + h * (.16 if half else .1) * (1 + abs(s) * .3), w * (.62 if half else .7), tuple(int(c * (1 - .1 * k)) for c in mix(k)))
+    petal(d, x, low, x, top + h * (.3 if half else 0), w * (.66 if half else .8), mix(.1)); [petal(d, x, low + h * .05, x + s * w * .42, low - h * .2, w * .22, GREEN) for s in (-1, 0, 1)]
+def bowl(d): stem(d, (448, 925), (446, 800), (448, 640)); leaf(d, 446, 905, -290, -110, 52); leaf(d, 450, 905, 290, -120, 52); [petal(d, 448, 610, x, y, w, c) for x, y, w, c in ((300, 110, 260, (150, 178, 214)), (596, 110, 260, (150, 178, 214)), (448, 90, 270, (164, 190, 222)))]; d.ellipse((220, 230, 676, 420), fill=(246, 238, 206), outline=(150, 130, 90), width=4); [petal(d, 448, 650, x, y, w, c) for x, y, w, c in ((90, 260, 250, (122, 154, 198)), (806, 260, 250, (122, 154, 198)), (270, 330, 280, (134, 166, 208)), (626, 330, 280, (134, 166, 208)), (448, 390, 290, (146, 176, 214)))]
+def daisy(d):
+    stem(d, (512, 850), (510, 740), (512, 560)); leaf(d, 510, 835, -330, -90, 50); leaf(d, 514, 835, 330, -100, 50)
+    for r, c in ((1., (226, 230, 232)), (.93, (244, 244, 238))):
+        for a in np.arange(0, 360, 22.5) + (11 if r == 1. else 0): u = np.radians(a); petal(d, 512 + 150 * np.cos(u), 300 + 70 * np.sin(u), 512 + 425 * r * np.cos(u), 318 + 222 * r * np.sin(u), 118, c, .62)
+    d.ellipse((300, 190, 724, 408), fill=(236, 200, 112), outline=(150, 110, 60), width=4); d.ellipse((350, 210, 674, 372), fill=(250, 234, 186))
+draw("bloom-2", (896, 960), bowl); draw("bloom-3", (1024, 896), daisy)
+ONTOP = " Its middle is one broad soft level cushion, good to stand on, calm and clean without any pattern."
+put("blooms", v(job("bloom-2-sk", SKETCH + "One single giant forest flower like a wide open bowl of broad round clear cornflower blue petals, with a pale cream yellow cushion inside, on one short thick green stem with two leaves." + ONTOP + SIDE + CUT, 896, 960, (3, 4), "moss bloom-2"),
+  job("bloom-3-sk", SKETCH + "One single giant daisy seen slightly from above: many long rounded white petals all around a broad honey yellow middle, on one short thick green stem with two leaves." + ONTOP + SIDE + CUT, 1024, 896, (3, 4), "moss bloom-3")))
+BUDS = {"bloom-1": (490, 575, 190, 400, (238, 196, 184), (246, 220, 206), ("rect", 90, 50, 870, 604)), "bloom-4": (412, 612, 150, 350, (232, 132, 108), (240, 166, 140), ("rect", 120, 80, 710, 640)), "bloom-5": (543, 545, 110, 400, (246, 232, 204), (240, 180, 146), ("rect", 130, 30, 970, 500)),
+  "bloom-6": (389, 600, 210, 330, (246, 222, 140), (250, 234, 176), ("ellipse", 92, 80, 678, 622)), "bloom-2": (448, 640, 170, 380, (134, 166, 208), (160, 188, 220), ("rect", 40, 40, 856, 690)), "bloom-3": (512, 575, 150, 360, (240, 238, 226), (250, 248, 240), ("rect", 40, 40, 984, 610))}
+def fold(src, name, half):
+    x, low, top, w, col, tip, (kind, *box) = BUDS[name]; g = Image.open(f"{R}/{src}.png").convert("RGB"); wall = tuple(int(c) for c in np.median(np.array(g)[:40].reshape(-1, 3), 0)); M = Image.new("L", g.size, 0); m = ImageDraw.Draw(M); (m.rectangle if kind == "rect" else m.ellipse)(box, fill=255)
+    S = g.copy(); S.paste(Image.new("RGB", g.size, wall), (0, 0), M); d = ImageDraw.Draw(S)
+    if name == "bloom-5": d.polygon([(425, 490), (520, 500), (540, 600), (430, 590)], fill=(96, 128, 92)); d.polygon([(560, 500), (725, 490), (716, 590), (560, 600)], fill=(96, 128, 92))
+    d.line((x, low - 20, x, max(box[3], low) + 14), fill=(104, 138, 84), width=46 if name in ("bloom-1", "bloom-5") else 34); bud(d, x, low, top, w * (.9 if half else 1), col, tip, half); S.save(f"{G}/{name}-{'half' if half else 'shut'}.png")
+js = []
+for n_ in BUDS:
+    if n_ in PICK:
+        for st, t in (("shut", "one big plump closed bud: all petals folded together upwards into one soft rounded tip, no opening"), ("half", "one half open flower like a cup: the petals still stand upwards, only their tips part, a little of the pale cushion inside can be seen")):
+            fold(PICK[n_], n_, st == "half"); js += [dict(id=f"{n_}-{st}-{k}", w=SIZE(PICK[n_])[0], h=SIZE(PICK[n_])[1], seed=k, ref=[f"{G}/{n_}-{st}.png"], prompt=f"Edit this painting. The blossom on top of the stem is only a flat rough sketch: paint it as carefully as the leaves, with fine brown pencil lines, soft watercolour shading and light from the upper left, with exactly the same outline, size, colours and place. It is {t}, with a small cup of green sepals below. The stem is green and round." + SAME) for k in (5,)]
+put("blooms-lit", js)
