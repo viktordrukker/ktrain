@@ -25,6 +25,8 @@ export class Pal {
   private squash = 1;
   private vs = 0;
   private gait = 0;
+  /** it walks: pictures of the step so far, −1 when it runs; they are counted by the way it went, so its paws do not slide */
+  private pace = -1;
   private idle = 0;
   private frames = new Map<string, import("three").Texture>();
   private glad = 0;
@@ -39,7 +41,7 @@ export class Pal {
   }
   static async load(s: Stage, aya: Aya, id: string, flat: string, x: number, h: number, ground: (x: number) => number, looks: 1 | -1 = 1) {
     const p = new Pal(s, aya, x, h, ground);
-    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "stand", "leap", "fly", "fly-1", "fly-2", "fly-3", "fly-4", "fly-5", "fly-6", "take-1", "take-2", "take-3", "down-1", "down-2", "down-3", "turn-1", "turn-2", "turn-3", "turn-4", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "hop-4", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
+    const set = ["run-1", "run-2", "run-3", "run-4", "run-5", "run-6", "crouch", "stand", "walk-1", "walk-2", "walk-3", "walk-4", "walk-5", "walk-6", "walk-7", "walk-8", "leap", "fly", "fly-1", "fly-2", "fly-3", "fly-4", "fly-5", "fly-6", "take-1", "take-2", "take-3", "down-1", "down-2", "down-3", "turn-1", "turn-2", "turn-3", "turn-4", "land", "sit", "blink", "joy-1", "joy-2", "joy-3", "joy-4", "joy-5", "joy-6", "hop-1", "hop-2", "hop-3", "hop-4", "scratch-1", "scratch-2", "wash-1", "wash-2", "meow", "pet", "flap-1", "flap-2", "flap-3", "quack", "preen", "peck", "peep", "listen"].filter((f) => has(`${id}/${f}`));
     await Promise.all(set.map(async (f) => p.frames.set(f, await s.tex(F(`${id}/${f}`)))));
     const tea = id === "kitten" ? "cat" : id;
     if (has(`${tea}/tea-1`)) await Promise.all(["tea-1", "tea-2"].map(async (f) => p.frames.set(f, await s.tex(F(`${tea}/${f}`)))));
@@ -179,7 +181,9 @@ export class Pal {
     const want = this.firm(this.goal ?? (this.lag === null ? this.x : Math.min(Pal.edge, this.aya.x - this.aya.side * this.lag)), dt);
     const d = want - this.x;
     const far = Math.abs(d);
-    const run = far > 26 ? clamp(far * 3.2, 120, 620) * Math.sign(d) : 0;
+    const walks = this.frames.has("walk-8");
+    // from afar it runs, the last steps it walks
+    const run = far > 26 ? (walks ? clamp(far < 110 ? far * 1.5 : 165 + (far - 110) * 4.6, 90, 620) : clamp(far * 3.2, 120, 620)) * Math.sign(d) : 0;
     const leaper = this.frames.has("crouch") && this.frames.has("hop-4");
     const turns = this.frames.has("turn-3");
     if (turns && this.turning < 0 && !this.air && run && Math.sign(run) !== this.side) this.turning = 0;
@@ -237,6 +241,10 @@ export class Pal {
     const going = Math.abs(this.vx) > 40;
     this.gait += (Math.abs(this.vx) * dt) / (this.h * 1.5);
     this.idle = going || this.air ? 0 : this.idle + dt;
+    const walk = walks && going && !this.air && !busy && Math.abs(this.vx) < (this.pace < 0 ? 170 : 215);
+    // the first step is the one that looks most like standing; a run begins from its first leap
+    if (walk) this.pace = this.pace < 0 ? 2 : this.pace + (Math.abs(this.vx) * dt) / (17.7 * (this.sp.h / 700));
+    else if (this.pace >= 0) (this.pace = -1), (this.gait = 0);
     if (busy) this.show(`turn-${Math.min(3, 1 + Math.floor(this.turning * 3))}`);
     else if (this.glad > 0 && this.frames.has("joy-1")) this.round("joy", 6, t * 9);
     else if (this.air && this.frames.has("take-1") && this.aloft < 0.16) this.poser?.show(`take-${Math.min(3, 1 + Math.floor(this.aloft / 0.054))}`, 0.05);
@@ -244,6 +252,7 @@ export class Pal {
     else if (this.air && this.frames.has("fly-1")) this.round("fly", this.beats, t * 3.5 * this.beats); // wings beat as long as it is in the air
     else if (this.air) this.show(...(this.vy > 220 ? ["leap", "hop-2"] : this.vy > -210 ? ["fly", "hop-2"] : ["land", "hop-3"]));
     else if (leaper && (this.rest < 0.24 || Math.abs(run) > 0)) this.show(this.rest < 0.04 ? "land" : this.rest < 0.13 ? "hop-4" : "crouch");
+    else if (walk && this.round("walk", 8, this.pace)) void 0;
     else if (going && this.round("run", this.runs, this.gait * 6)) void 0;
     else if (this.frames.has("stand") && this.idle < 0.3) this.show("stand"); // it stands still first, then sits down
     else this.show((this.idle * 0.37) % 1 < 0.04 ? "blink" : "sit", "sit");

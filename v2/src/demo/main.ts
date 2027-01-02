@@ -483,6 +483,7 @@ async function level() {
   // the cat waits beyond the edge of the picture until it is called by its name
   const cat = await Pal.load(s, aya, "kitten", "1f431", TWO || MORE ? -500 : 10560, 165, under, -1);
   for (const p of [chick, duck, hare, cat]) p.solid = solid;
+  if (/[?&]test/.test(location.search)) Object.assign(window, { __pals: { chick, duck, hare, cat } });
   const say = (id: string) => void speak(id);
   // the sister tells the next step; when nothing is to be done, something about the wood
   const advise = () => say(tell && (tell !== "go" || asked++ % 3 === 2) ? tell : fact());
