@@ -231,7 +231,7 @@ export class Pal {
       } else if (Math.abs(this.vx) > 60 && next > g + 50) this.jump(Math.sqrt(2 * 1700 * (next - g + 70)));
       else if (Math.abs(this.vx) > 60 && next < g - 50) this.jump(300);
       else if (!this.frames.has("run-1") && !this.frames.has("walk-1") && Math.abs(this.vx) > 60) this.jump(170 + Math.abs(this.vx) * 0.12);
-      else if (this.glad > 0 && !busy) {
+      else if (this.glad > 0 && !busy && (this.rest > 1.1 || !this.frames.has("joy-4") || this.kind !== "cat")) {
         // the hare leaps high, the chick bounces quickly, the duck beats its wings, the cat springs to both sides
         this.jump({ hare: 720, chick: 400, duck: 360, cat: 540 }[this.kind]);
         this.s.burst(this.x, this.y + this.h, 5, 200, 26, -60);
@@ -249,7 +249,9 @@ export class Pal {
     if (walk) this.pace = this.pace < 0 ? 2 : this.pace + (Math.abs(this.vx) * dt) / (17.7 * (this.sp.h / 700));
     else if (this.pace >= 0) (this.pace = -1), (this.gait = 0);
     if (busy) this.show(`turn-${Math.min(3, 1 + Math.floor(this.turning * 3))}`);
-    else if (this.glad > 0 && this.frames.has("joy-3")) this.round("joy", 6, t * 9);
+    else if (this.glad > 0 && this.frames.has("joy-5")) this.round("joy", 6, t * 9);
+    // the kitten prances, stands up and waves, and leaps
+    else if (this.glad > 0 && this.frames.has("joy-4")) this.poser?.show(this.air ? "joy-2" : ["joy-1", "joy-3", "joy-3", "joy-4"][Math.floor(t * 3.2) % 4], this.air ? 0.1 : 0.24);
     else if (this.glad > 0 && this.frames.has("joy-1")) this.show(this.air ? "joy-2" : "joy-1");
     else if (this.air && this.frames.has("take-1") && this.aloft < 0.16) this.poser?.show(`take-${Math.min(3, 1 + Math.floor(this.aloft / 0.054))}`, 0.05);
     else if (this.air && this.frames.has("down-1") && this.vy < -120 && this.y - g < 46) this.poser?.show(this.y - g > 20 ? "down-1" : "down-2", 0.05);
