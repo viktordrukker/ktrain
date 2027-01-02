@@ -1072,7 +1072,7 @@ async function level() {
   if (LEVEL === 1) for (const [j, [a, b]] of [[3900, 4800], [12700, 13800]].entries()) {
     const M = points as unknown as Record<string, { size: number[]; tie: number[]; base: number }>;
     const ties = await Promise.all([a - 46, b + 46].map(async (x, i) => {
-      const id = `post-${[1, 3][(i + j) % 2]}`;
+      const id = `post-${[[1, 3], [2, 1]][j][i]}`;
       const m = M[id];
       const k = (150 + i * 8) / m.base;
       const y = base(x) - 4;
