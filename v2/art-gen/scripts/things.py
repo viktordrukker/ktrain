@@ -391,15 +391,24 @@ put("blooms", v(job("bloom-2-soft", SKETCH + "One single giant bellflower turned
   job("bloom-3-soft", SKETCH + "One single giant forest flower like a high open fan of many broad petals with round soft tips, clear rose pink, in three rows, a pale cream cushion on top, a small green calyx, on one long straight green stem with four leaves." + ONTOP + SIDE + CUT, 768, 1088, (3, 4), "moss bloom-3")))
 BUDS = {"bloom-1": (490, 575, 190, 400, (238, 196, 184), (246, 220, 206), ("rect", 90, 50, 870, 604)), "bloom-4": (412, 612, 150, 350, (232, 132, 108), (240, 166, 140), ("rect", 120, 80, 710, 640)), "bloom-5": (543, 545, 110, 400, (246, 232, 204), (240, 180, 146), ("rect", 130, 30, 970, 500)),
   "bloom-6": (389, 600, 210, 330, (246, 222, 140), (250, 234, 176), ("ellipse", 92, 80, 678, 622)), "bloom-2": (384, 612, 130, 330, (134, 170, 216), (164, 192, 226), ("rect", 30, 30, 738, 600)), "bloom-3": (384, 612, 130, 320, (222, 140, 168), (234, 164, 186), ("rect", 30, 30, 738, 600))}
+def bud2(d, col, tip, half, many):
+    """the folded petals of the two high flowers, round like the open ones"""
+    ln = tuple(int(c * .6) for c in col); mix = lambda k: tuple(int(a * (1 - k) + b * k) for a, b in zip(col, tip)); dark = tuple(int(c * .93) for c in col)
+    if half:
+        [soft(d, 384, 604, x, y, 170, dark, ln) for x, y in ((300, 130), (468, 130), (384, 112))]; d.ellipse((262, 138, 506, 236), fill=(248, 240, 214), outline=(150, 120, 100), width=4)
+        for x, y, w, k in (((180, 190, 170, 0), (588, 190, 170, 0), (262, 214, 176, .4), (506, 214, 176, .4), (384, 244, 176, .8)) if not many else ((166, 250, 140, 0), (602, 250, 140, 0), (226, 184, 150, .2), (542, 184, 150, .2), (306, 214, 150, .4), (462, 214, 150, .4), (236, 320, 120, .7), (532, 320, 120, .7), (384, 290, 160, .9))): soft(d, 384, 606, x, y, w, mix(k), ln)
+    else:
+        for x, y, w, k in (((290, 190, 190, 0), (478, 190, 190, 0), (384, 130, 270, .5)) if not many else ((296, 220, 190, 0), (472, 220, 190, 0), (384, 140, 250, .2), (308, 320, 170, .5), (460, 320, 170, .5), (384, 300, 180, .9))): soft(d, 384, 606, x, y, w, mix(k), ln)
+    calyx(d)
 def fold(src, name, half):
     x, low, top, w, col, tip, (kind, *box) = BUDS[name]; g = Image.open(f"{R}/{src}.png").convert("RGB"); wall = tuple(int(c) for c in np.median(np.array(g)[:40].reshape(-1, 3), 0)); M = Image.new("L", g.size, 0); m = ImageDraw.Draw(M); (m.rectangle if kind == "rect" else m.ellipse)(box, fill=255)
     S = g.copy(); S.paste(Image.new("RGB", g.size, wall), (0, 0), M); d = ImageDraw.Draw(S)
     if name == "bloom-5": d.polygon([(425, 490), (520, 500), (540, 600), (430, 590)], fill=(96, 128, 92)); d.polygon([(560, 500), (725, 490), (716, 590), (560, 600)], fill=(96, 128, 92))
-    d.line((x, low - 20, x, max(box[3], low) + 14), fill=(104, 138, 84), width=46 if name in ("bloom-1", "bloom-5") else 34); bud(d, x, low, top, w * (.9 if half else 1), col, tip, half); S.save(f"{G}/{name}-{'half' if half else 'shut'}.png")
+    d.line((x, low - 20, x, max(box[3], low) + 14), fill=(104, 138, 84), width=46 if name in ("bloom-1", "bloom-5") else 34); (bud2(d, col, tip, half, name == 'bloom-3') if name in ('bloom-2', 'bloom-3') else bud(d, x, low, top, w * (.9 if half else 1), col, tip, half)); name == 'bloom-3' and S.paste(g.crop((500, 575, 738, 601)), (500, 575)); S.save(f"{G}/{name}-{'half' if half else 'shut'}.png")
 js = []
 for n_ in BUDS:
     if n_ in PICK:
-        for st, t in (("shut", "one big plump closed bud: all petals folded together upwards into one soft rounded tip, no opening"), ("half", "one half open flower like a cup: the petals still stand upwards, only their tips part, a little of the pale cushion inside can be seen")):
+        for st, t in (("shut", "one big plump closed bud: all petals folded together upwards into one soft rounded tip, no opening"), ("half", "one half open flower like a cup: the petals still stand upwards, only their round tips part, a little of the pale cushion inside can be seen")):
             fold(PICK[n_], n_, st == "half"); js += [dict(id=f"{n_}-{st}-{k}", w=SIZE(PICK[n_])[0], h=SIZE(PICK[n_])[1], seed=k, ref=[f"{G}/{n_}-{st}.png"], prompt=f"Edit this painting. The blossom on top of the stem is only a flat rough sketch: paint it as carefully as the leaves, with fine brown pencil lines, soft watercolour shading and light from the upper left, with exactly the same outline, size, colours and place. It is {t}, with a small cup of green sepals below. The stem is green and round." + SAME) for k in (5,)]
 put("blooms-lit", js)
 # swings: the letter is on the thick front side of the board itself
