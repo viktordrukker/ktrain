@@ -328,7 +328,7 @@ async function level() {
     const p = new Sprite(s, t, x, base(x) - 8, (h * im.width) / im.height, h, i % 3 ? 190 : 320, 0);
     s.on((time) => p.place(1, 1, windAt(time, clamp((x - s.cx) / s.vw + 0.5, 0, 1)) * -0.05 + Math.sin(time + i) * 0.01));
   }
-  const aya = await Aya.load(s, LEVEL === 4 ? ["ride-sit", "pull-2"] : []);
+  const aya = await Aya.load(s, LEVEL === 4 ? ["ride-sit", "pull-1", "pull-2"] : []);
   ayaPose = () => aya.shows;
   // arrows of a keyboard, two round arrows on the glass, or simply a pen or a finger held where she should go
   const held2 = { l: false, r: false };

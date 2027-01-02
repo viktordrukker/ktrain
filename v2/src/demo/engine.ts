@@ -11,7 +11,7 @@ import art from "./art.json";
 export const has = (id: string) => (art as string[]).includes(id);
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 export const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
-const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2);
+export const ease = (k: number) => (k < 0.5 ? 2 * k * k : 1 - (2 - 2 * k) ** 2 / 2);
 const VERT = "varying vec2 v; void main() { v = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
 
 /** A picture drawn by code: letters, glows, and stand-ins for what is not painted yet. */
@@ -64,6 +64,35 @@ export class Sprite {
       diffuseColor.a *= smoothstep(${from.toFixed(3)}, ${to.toFixed(3)}, vMapUv.y + blade * ${((to - from) * 0.6).toFixed(3)} - ${((to - from) * 0.3).toFixed(3)});`));
     m.customProgramCacheKey = () => `rooted ${from} ${to}`;
     return this;
+  }
+  /**
+   * A bud that opens: closed, half open and open are three paintings of one plant. The petals part from the calyx (cx, cy: shares from the left and from below),
+   * the stem and its leaves stay where they are. Returns the hand that opens it, 0…1.
+   */
+  opens(half: THREE.Texture, open: THREE.Texture, cx: number, cy: number) {
+    const u = { half0: { value: half }, full: { value: open }, petals: { value: 0 } };
+    const m = this.mesh.material;
+    const c = `vec2(${cx.toFixed(4)}, ${cy.toFixed(4)})`;
+    m.onBeforeCompile = (s) => {
+      Object.assign(s.uniforms, u);
+      s.fragmentShader = s.fragmentShader
+        .replace("void main() {", `uniform sampler2D half0, full; uniform float petals;
+          vec4 petal(sampler2D p, float wide) {
+            vec2 q = vMapUv - ${c};
+            q.x /= mix(1.0, wide, smoothstep(-0.01, 0.07, q.y));
+            q.y /= q.y > 0.0 ? mix(1.0, 1.0 / wide, 0.3) : 1.0;
+            vec4 t = texture2D(p, q + ${c});
+            return vec4(t.rgb * t.a, t.a);
+          }
+          void main() {`)
+        .replace("#include <map_fragment>", `float a1 = clamp(petals * 2.0, 0.0, 1.0), a2 = clamp(petals * 2.0 - 1.0, 0.0, 1.0);
+          vec4 bud = petals < 0.5
+            ? mix(petal(map, 1.0 + 0.5 * a1), petal(half0, 0.66 + 0.34 * a1), smoothstep(0.3, 0.7, a1))
+            : mix(petal(half0, 1.0 + 0.35 * a2), petal(full, 0.74 + 0.26 * a2), smoothstep(0.3, 0.7, a2));
+          diffuseColor *= vec4(bud.rgb / max(bud.a, 0.001), bud.a);`);
+    };
+    m.customProgramCacheKey = () => `opens ${c}`;
+    return (k: number) => void (u.petals.value = k);
   }
   get alpha() {
     return this.mesh.material.opacity;
@@ -907,14 +936,19 @@ export class Aya {
       return { x: p.x, y: p.y - down * ease(clamp((this.s.t - t0) / 0.25, 0, 1)) };
     };
   }
+  private tug: number | null = null;
   /** She pulls with all her weight, leaning back; 0: she stands again. */
   pull(k: number, t: number) {
     if (k) {
       this.busy = true;
-      this.fig.show(ACT("pull-2"), 0.14);
-      this.lean = 0.03 + 0.03 * Math.sin(t * 9);
-      this.squash = 1 + 0.02 * Math.sin(t * 12);
+      // she bends down and takes hold of it, then leans back with all her weight; now and then she takes a new hold
+      this.tug ??= t;
+      const q = (t - this.tug) % 1.3;
+      if (q < 0.3) this.fig.show(ACT("pull-1"), 0.2), (this.lean = lerp(this.lean, 0, 0.2));
+      else this.fig.show(ACT("pull-2"), 0.24), (this.lean = lerp(this.lean, 0.03 + 0.02 * Math.sin(t * 9), 0.2));
+      this.squash = 1 + 0.012 * Math.sin(t * 12);
     } else if (this.busy && !this.going && !this.acting) {
+      this.tug = null;
       this.busy = false;
       this.lean = 0;
       this.fig.show(hop("stand"));

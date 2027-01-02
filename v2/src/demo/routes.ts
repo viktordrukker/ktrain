@@ -3,7 +3,7 @@
  * the child reads the sign, presses it (or taps it), and she is there. What differs is the body: a cap that gives way, a log that rolls, a rope that swings, a wall to climb.
  */
 import type * as THREE from "three";
-import { Sprite, Stage, clamp, drawn, has } from "./engine";
+import { Sprite, Stage, clamp, drawn, ease, has, lerp } from "./engine";
 import { Ground } from "../wind";
 import marks from "./points.json";
 
@@ -54,7 +54,7 @@ export function plan(kind: Kind, n: number, x0: number, H: number): Plan {
       return { kind, x0, H, H1, stops, near: far + 700, far, land: { x: far + 200, y: H1 }, bed: "ground" };
     }
     case "flowers": {
-      const stops = row(205, (i) => H + 105 + i * 42);
+      const stops = row(240, (i) => H + 120 + i * 42);
       const far = stops[n - 1].x + 60;
       const H1 = stops[n - 1].y + 75;
       return { kind, x0, H, H1, stops, near: far + 700, far, land: { x: far + 190, y: H1 }, bed: "ground", high: 190 };
@@ -222,22 +222,6 @@ const heap = () => drawn(520, 190, (g) => {
     g.restore();
   }
 });
-const bloom = (hue: number, h: number, lit: boolean) => drawn(380, h, (g) => {
-  shape(g, grad(g, 90, h, "#9cc27a", "#5c8a50"), () => (g.moveTo(176, 90), g.quadraticCurveTo(160, h * 0.6, 178, h + 6), g.lineTo(204, h + 6), g.quadraticCurveTo(188, h * 0.6, 208, 90)), "#47693f");
-  for (const d of [-1, 1]) shape(g, "#86b168", () => (g.moveTo(190, h - 16), g.quadraticCurveTo(190 + d * 50, h - 90, 190 + d * 128, h - 84), g.quadraticCurveTo(190 + d * 80, h - 20, 190, h - 10)), "#47693f", 4);
-  const L = lit ? 10 : 0;
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    g.save();
-    g.translate(190 + Math.cos(a) * 104, 76 + Math.sin(a) * 34);
-    g.rotate(Math.atan2(Math.sin(a) * 34, Math.cos(a) * 104));
-    shape(g, `hsl(${hue} 72% ${72 + (i % 2) * 7 + L}%)`, () => g.ellipse(18, 0, 58, 25, 0, 0, 7), `hsl(${hue} 34% 42%)`, 3.5);
-    g.restore();
-  }
-  shape(g, grad(g, 40, 120, lit ? "#fff0a8" : "#ffe08c", "#e9a94a"), () => g.ellipse(190, 78, 92, 36, 0, 0, 7), "#8d5d2a", 4);
-});
-
-const HUES = [338, 205, 32, 268, 150, 12];
 export const ARROW: Record<string, number> = { "→": 0, "↓": 90, "←": 180, "↑": -90 };
 /** How many it is: a child who does not know the digit yet counts the stars under it. */
 export const many = (s: string) => (/^[1-5]$/.test(s) ? Number(s) : 0);
@@ -260,6 +244,7 @@ export const LOOK: Record<string, Look> = {
   bark: { a: "#ffe9bd", b: "#e9bf83", ink: "#4a2f20", edge: "#3a2418", cut: true },
   shell: { a: "#a5613c", b: "#70402b", ink: "#4a2a20", edge: "#fff3da" },
   leaf: { a: "#2f6a48", b: "#1d4a35", ink: "#163a2b", edge: "#fbffe4" },
+  petal: { a: "#8f3a66", b: "#5f234a", ink: "#4a1c3a", edge: "#fffaf0" },
   moss: { a: "#5f8f3c", b: "#3f6b2e", ink: "#2c4826", edge: "#e9efcf", moss: true },
 };
 export const sign = (s: string, look: Look, flat = 1) => drawn(512, 256, (g) => {
@@ -315,11 +300,11 @@ export const star = (lit: boolean) => drawn(128, 128, (g) => shape(g, lit ? "#ff
 
 // ------------------------------------------------------------------ the places themselves
 export interface Step { x: number; y: number; /** the whole thing is somewhere else now */ move(x: number, y?: number): void; feel: Ground; lit: boolean; near: Sprite; glow: Sprite; sign: Sprite; big: number; rot: number; /** pressed down by a held key, 0…1 */ squeeze: number; /** how deep it has gone under */ sink: number; at(): Point; hit(p: Point): boolean; light(): void }
-interface Spec { map: THREE.Texture; lit?: THREE.Texture; w: number; h: number; foot: number; sx?: number; sy: number; big?: number; order?: number; sway?: number; up?: number; bob?: number; sink?: number; hang?: number; flip?: boolean; /** it does not give under her */ hard?: boolean; look?: keyof typeof LOOK; flat?: number }
+interface Spec { map: THREE.Texture; lit?: THREE.Texture; w: number; h: number; foot: number; sx?: number; sy: number; /** three paintings: bud, half open, open; bud: where the letter is while it is closed; end: how big it is in the heart of the flower */ opens?: { half: THREE.Texture; open: THREE.Texture; cx: number; cy: number; bud: number; end: number }; big?: number; order?: number; sway?: number; up?: number; bob?: number; sink?: number; hang?: number; flip?: boolean; /** it does not give under her */ hard?: boolean; look?: keyof typeof LOOK; flat?: number }
 
 export async function build(s: Stage, p: Plan, word: string[], held: { at(): Point; lit: boolean }[]): Promise<Step[]> {
   const F = (id: string) => s.tex(`./assets/forest/${id}.webp`);
-  const M = marks as unknown as Record<string, { size: number[]; foot: number[]; letter: number[]; base: number }>;
+  const M = marks as unknown as Record<string, { size: number[]; foot: number[]; letter: number[]; base: number; top?: number[]; letterRadius?: number }>;
   /** something the painter made: soles, sign and root are marked on it */
   const painted = async (id: string, other: string, tall: number, root: number): Promise<Spec> => {
     const m = M[id];
@@ -371,7 +356,17 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
       // the letter is cut into the trunk, where the bough grows out of it
       specs.push({ map: drawn(4, 4, () => {}), w: 150, h: 60, foot: 0.5, sx: p.x0 + 330 - q.x, sy: -6, look: "bark", big: 98, order: 207, sink: 0, hard: true });
     } else if (p.kind === "vines") specs.push({ map: board(260), w: 196, h: 90, foot: 0.9, sy: -33, look: "wood", big: 88, order: 212, hang: 900, sink: 0 });
-    else specs.push({ map: bloom(HUES[i % 6], Math.round(up * 2), false), lit: bloom(HUES[i % 6], Math.round(up * 2), true), w: 200, h: (up + 42) * 1.02, foot: 1 - 42 / (up + 42), sy: -2, look: "wood", flat: 0.5, big: 128, order: 212 - (i % 6), sway: 0.03, up, sink: 1.1 });
+    else {
+      // low broad flowers first, tall ones on the way up
+      const ids = [1, 2, 3, 4, 5, 6].map((n) => `bloom-${n}`).filter(has).sort((a, b) => M[a].base - M[a].foot[1] - M[b].base + M[b].foot[1]);
+      const id = ids[i % ids.length];
+      const m = M[id];
+      const c = await painted(id, "-", up, 1.1);
+      const k = c.w / m.size[0];
+      const cup = 540; // the calyx: the petals part from here
+      const bud = m.foot[1] + 16 - (m.top![1] + 430) / 2;
+      specs.push({ ...c, look: "petal", flat: 0.9, big: clamp(m.letterRadius! * 2 * k, 84, 120), order: 212 - (i % 6), sway: 0.03, opens: { half: await F(`${id}-half`), open: await F(`${id}-lit`), cx: m.foot[0] / m.size[0], cy: 1 - cup / m.size[1], bud: bud * k, end: (m.letterRadius! * 2 * k) / clamp(m.letterRadius! * 2 * k, 84, 120) } });
+    }
   }
 
   // what the places belong to
@@ -400,6 +395,8 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
     // the lit state lies over the dull one and grows out of it: nothing is swapped
     const over = c.lit ? new Sprite(s, c.lit, q.x, q.y, c.w, c.h, order + 0.2, c.foot) : null;
     if (over) over.alpha = 0;
+    const petals = c.opens && sp.opens(c.opens.half, c.opens.open, c.opens.cx, c.opens.cy);
+    let wide = 0;
     const rope = c.hang ? [-78, 78].map((d) => ({ d, r: new Sprite(s, drawn(16, 64, (g) => shape(g, "#b99b62", () => g.rect(4, -4, 8, 72), "#6d5733", 2)), q.x, q.y, 11, c.hang!, order - 0.5, 0) })) : [];
     const big = c.big ?? 124;
     const mark = new Sprite(s, sign(word[i], LOOK[c.look ?? "wood"], c.flat ?? 1), q.x, 0, big * 2, big, order + 0.5);
@@ -414,6 +411,8 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
       light() {
         st.lit = true;
         s.burst(sp.x, sp.y, 16);
+        // the flower opens as she leaps, and is ready when she comes down on it
+        if (petals) void s.tween(0.6, (k) => petals((wide = ease(k))));
         void s.tween(0.35, (k) => ((glow.alpha = Math.max(glow.alpha, 0.6 * k)), over && (over.alpha = k)));
       },
     };
@@ -436,8 +435,9 @@ export async function build(s: Stage, p: Plan, word: string[], held: { at(): Poi
       const soft = c.up && !c.hard ? k : 0;
       sp.place((1 + soft * 0.35) * flip, 1 - soft * 0.5, st.rot);
       if (over) Object.assign(over, { x: sp.x, y: sp.y }), over.place(1 + soft * 0.35, 1 - soft * 0.5, st.rot);
-      Object.assign(mark, { x: sp.x + (c.sx ?? 0), y: sp.y + c.sy * (1 - soft) });
-      mark.place(1 + soft * 0.35, 1 - soft * 0.5, st.rot);
+      Object.assign(mark, { x: sp.x + (c.sx ?? 0), y: sp.y + (c.opens ? lerp(c.opens.bud, c.sy, wide) : c.sy) * (1 - soft) });
+      const z = c.opens ? lerp(1, c.opens.end, wide) : 1;
+      mark.place((1 + soft * 0.35) * z, (1 - soft * 0.5) * z, st.rot);
       Object.assign(glow, { x: mark.x, y: mark.y });
       glow.place();
     });

@@ -444,10 +444,21 @@ export async function scene(w: World, g: Geo): Promise<{ stage: [number, number]
         await s.tween(1, (e) => ((root.x = x0 + 330 + e * 250), (root.y = lerp(y, H - 10, e) + Math.sin(Math.PI * e) * 420), root.place(1, 1, -e * 7.85)));
         sfx.land(1);
         root.y = H + 60;
-        w.chick.goal = w.duck.goal = w.cat.goal = w.hare.goal = null;
-        w.party(3, 2, 0, 1);
+        w.chick.goal = w.duck.goal = w.cat.goal = null;
+        w.party(2, 0, 1);
         w.say("chord2");
-        void s.wait(1.5).then(() => s.tween(0.8, (e) => (root.alpha = 1 - e)));
+        // it is the hare's carrot now: it runs up, sniffs at it, leaps for joy and catches up with us; the carrot stays where it lies
+        w.hare.goal = x0 + 425;
+        w.hare.face = 1;
+        void (async () => {
+          for (let i = 0; i < 20 && Math.abs(w.hare.x - x0 - 425) > 40; i++) await s.wait(0.2);
+          w.hare.touch("hare", "listen");
+          await s.wait(1.3);
+          w.party(3);
+          await s.wait(2.4);
+          w.hare.goal = null;
+          w.hare.face = 0;
+        })();
         w.free(true);
       } };
     }

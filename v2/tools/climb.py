@@ -86,11 +86,15 @@ PET = [(532, 295), (490, 375), (570, 395), (552, 455), (425, 440), (612, 440), (
 A["kneel"] = dict(zip(M["joints"], KNEEL))
 A["pet-1"] = dict(zip(M["joints"], PET))
 A["pet-2"] = A["pet-1"] | {"elF": (668, 595), "haF": (795, 616)}
+A["pull-1"] = dict(zip(M["joints"], [(540, 193), (512, 274), (560, 305), (570, 383), (445, 350), (628, 350), (520, 420), (350, 690), (505, 695), (450, 440), (530, 570), (640, 665), (585, 470), (640, 560), (735, 640), (450, 690), (475, 830), (430, 950), (440, 1030), (565, 815), (500, 950), (565, 1020)]))
+A["pull-2"] = dict(zip(M["joints"], [(370, 166), (337, 254), (392, 275), (395, 350), (275, 330), (465, 320), (380, 400), (345, 665), (510, 640), (340, 430), (450, 500), (600, 515), (455, 425), (545, 450), (665, 495), (450, 670), (500, 800), (525, 975), (625, 1025), (590, 770), (595, 940), (695, 975)]))
 for name, p in json.load(open(f"{B}/act/points.json")).items():
+    if name.endswith("-blink") or name in ("swing-2", "swing-3", "wind-1", "push", "carry"): continue  # nobody asks for them yet
     save(np.array(Image.open(f"{B}/act/{name}.webp").convert("RGBA")), f"act-{name}")
     out[f"act-{name}"] = {"knot": [round(p["knot"][0] / 900, 4), round(p["knot"][1] / 1100, 4)], "body": [0.5, 0.52], "foot": [0.5, round(1040 / 1100, 4)], "k": 1}
+    if name.startswith("pull"): out[f"act-{name}"]["body"][0] = round((p["foot"][0] - 41) / 900, 4)  # her soles stay where they are
     if name in A: M[f"act-{name}"] = [list(A[name][j]) for j in M["joints"]]
-pairs += ["01>act-give", "01>act-knock-1", "act-knock-1>act-knock-2", "01>act-knock-2", "01>act-wave-1", "act-wave-1>act-wave-2", "01>act-wave-2", "01>act-kneel", "act-kneel>act-pet-1", "act-pet-1>act-pet-2"]
+pairs += ["01>act-give", "01>act-knock-1", "act-knock-1>act-knock-2", "01>act-knock-2", "01>act-wave-1", "act-wave-1>act-wave-2", "01>act-wave-2", "01>act-kneel", "act-kneel>act-pet-1", "act-pet-1>act-pet-2", "01>act-pull-1", "act-pull-1>act-pull-2", "01>act-pull-2"]
 pairs += [f"go-{i}>go-{i % 8 + 1}" for i in (1, 3, 4, 5, 7, 8)] + [f"01>go-{i}" for i in (3, 4, 5, 6)] + ["04>go-5"]  # where the legs cross one another a clean change of paintings is better
 M["pairs"] = [q for q in M["pairs"] if "climb" not in q and "back" not in q and "go-" not in q and "down-" not in q and "act-" not in q] + pairs
 json.dump(M, open(f"{R}/tools/motion/aya.json", "w"))

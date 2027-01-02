@@ -1550,6 +1550,110 @@
   "bottom": "#291e1b",
   "note": "no seam from right to left: repeat it along the length. Draw it in front of ground-top, overlap points higher than the lower edge of ground-top: its upper part is transparent, so the roots grow together; below its lower edge fill with the colour bottom"
  },
+ "bloom-1": {
+  "size": [
+   739,
+   701
+  ],
+  "foot": [
+   377,
+   240
+  ],
+  "letter": [
+   377,
+   253
+  ],
+  "letterRadius": 80,
+  "top": [
+   381,
+   150
+  ],
+  "base": 685,
+  "grows": "bottom",
+  "other": [
+   "bloom-1-half",
+   "bloom-1-lit"
+  ],
+  "note": "closed, half open (-half), open (-lit), all of one size. foot: where soles stand on the open flower; top: where they stand on the closed one; letter: clean place on the open flower; base: the line of the ground"
+ },
+ "bloom-4": {
+  "size": [
+   642,
+   883
+  ],
+  "foot": [
+   329,
+   63
+  ],
+  "letter": [
+   326,
+   304
+  ],
+  "letterRadius": 100,
+  "top": [
+   321,
+   93
+  ],
+  "base": 868,
+  "grows": "bottom",
+  "other": [
+   "bloom-4-half",
+   "bloom-4-lit"
+  ],
+  "note": "closed, half open (-half), open (-lit), all of one size. foot: where soles stand on the open flower; top: where they stand on the closed one; letter: clean place on the open flower; base: the line of the ground"
+ },
+ "bloom-5": {
+  "size": [
+   808,
+   638
+  ],
+  "foot": [
+   404,
+   249
+  ],
+  "letter": [
+   404,
+   254
+  ],
+  "letterRadius": 78,
+  "top": [
+   398,
+   99
+  ],
+  "base": 616,
+  "grows": "bottom",
+  "other": [
+   "bloom-5-half",
+   "bloom-5-lit"
+  ],
+  "note": "closed, half open (-half), open (-lit), all of one size. foot: where soles stand on the open flower; top: where they stand on the closed one; letter: clean place on the open flower; base: the line of the ground"
+ },
+ "bloom-6": {
+  "size": [
+   579,
+   896
+  ],
+  "foot": [
+   306,
+   50
+  ],
+  "letter": [
+   300,
+   219
+  ],
+  "letterRadius": 140,
+  "top": [
+   295,
+   145
+  ],
+  "base": 882,
+  "grows": "bottom",
+  "other": [
+   "bloom-6-half",
+   "bloom-6-lit"
+  ],
+  "note": "closed, half open (-half), open (-lit), all of one size. foot: where soles stand on the open flower; top: where they stand on the closed one; letter: clean place on the open flower; base: the line of the ground"
+ },
  "note": "pixels of the frame; foot: middle of the soles when it sits; ground: the line they stand on, the same in all frames; head: middle of the head when it sits; back: where an apple is laid; air: frames that do not touch the ground",
  "crane": {
   "size": [
