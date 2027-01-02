@@ -1,0 +1,90 @@
+[
+ {
+  "id": "ayal-crouch-1-1",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/aya-r-crouch-1.png"
+  ],
+  "prompt": "This picture shows a girl who walks bent low. Her head, scarf, jacket, arms, hands and bag are already finished: keep them exactly as they are, the same place, the same size. Only her two legs and boots are a rough mannequin of simple shapes: paint them as real ones in the same drawing style, exactly where they are in the sketch. The leg nearest to us is stretched far forward, its boot flat on the floor in front; the leg on the far side reaches far back, standing on the toes. Dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow dark-green knitted band; brown laced boots. Exactly two legs and two boots. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground. No text."
+ },
+ {
+  "id": "ayal-crouch-1-2",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/aya-r-crouch-1.png"
+  ],
+  "prompt": "This picture shows a girl who walks bent low. Her head, scarf, jacket, arms, hands and bag are already finished: keep them exactly as they are, the same place, the same size. Only her two legs and boots are a rough mannequin of simple shapes: paint them as real ones in the same drawing style, exactly where they are in the sketch. The leg nearest to us is stretched far forward, its boot flat on the floor in front; the leg on the far side reaches far back, standing on the toes. Dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow dark-green knitted band; brown laced boots. Exactly two legs and two boots. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground. No text."
+ },
+ {
+  "id": "ayal-crouch-2-1",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/aya-r-crouch-2.png"
+  ],
+  "prompt": "This picture shows a girl who walks bent low. Her head, scarf, jacket, arms, hands and bag are already finished: keep them exactly as they are, the same place, the same size. Only her two legs and boots are a rough mannequin of simple shapes: paint them as real ones in the same drawing style, exactly where they are in the sketch. She stands on the leg nearest to us, its boot flat on the floor right under her, the knee deeply bent; the leg on the far side is lifted, its boot hangs in the air behind the calf. Dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow dark-green knitted band; brown laced boots. Exactly two legs and two boots. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground. No text."
+ },
+ {
+  "id": "ayal-crouch-2-2",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/aya-r-crouch-2.png"
+  ],
+  "prompt": "This picture shows a girl who walks bent low. Her head, scarf, jacket, arms, hands and bag are already finished: keep them exactly as they are, the same place, the same size. Only her two legs and boots are a rough mannequin of simple shapes: paint them as real ones in the same drawing style, exactly where they are in the sketch. She stands on the leg nearest to us, its boot flat on the floor right under her, the knee deeply bent; the leg on the far side is lifted, its boot hangs in the air behind the calf. Dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow dark-green knitted band; brown laced boots. Exactly two legs and two boots. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground. No text."
+ },
+ {
+  "id": "ayal-crouch-3-1",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/aya-r-crouch-3.png"
+  ],
+  "prompt": "This picture shows a girl who walks bent low. Her head, scarf, jacket, arms, hands and bag are already finished: keep them exactly as they are, the same place, the same size. Only her two legs and boots are a rough mannequin of simple shapes: paint them as real ones in the same drawing style, exactly where they are in the sketch. The leg nearest to us reaches far back behind her and stands on the toes, its knee low; the leg on the far side is stretched far forward behind it, its boot flat on the floor in front. Dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow dark-green knitted band; brown laced boots. Exactly two legs and two boots. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground. No text."
+ },
+ {
+  "id": "ayal-crouch-3-2",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/aya-r-crouch-3.png"
+  ],
+  "prompt": "This picture shows a girl who walks bent low. Her head, scarf, jacket, arms, hands and bag are already finished: keep them exactly as they are, the same place, the same size. Only her two legs and boots are a rough mannequin of simple shapes: paint them as real ones in the same drawing style, exactly where they are in the sketch. The leg nearest to us reaches far back behind her and stands on the toes, its knee low; the leg on the far side is stretched far forward behind it, its boot flat on the floor in front. Dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow dark-green knitted band; brown laced boots. Exactly two legs and two boots. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground. No text."
+ },
+ {
+  "id": "ayal-crouch-4-1",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/aya-r-crouch-4.png"
+  ],
+  "prompt": "This picture shows a girl who walks bent low. Her head, scarf, jacket, arms, hands and bag are already finished: keep them exactly as they are, the same place, the same size. Only her two legs and boots are a rough mannequin of simple shapes: paint them as real ones in the same drawing style, exactly where they are in the sketch. She stands on the leg on the far side, its boot flat on the floor right under her, the knee deeply bent; the leg nearest to us is lifted, its boot hangs in the air, its heel behind her. Dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow dark-green knitted band; brown laced boots. Exactly two legs and two boots. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground. No text."
+ },
+ {
+  "id": "ayal-crouch-4-2",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/aya-r-crouch-4.png"
+  ],
+  "prompt": "This picture shows a girl who walks bent low. Her head, scarf, jacket, arms, hands and bag are already finished: keep them exactly as they are, the same place, the same size. Only her two legs and boots are a rough mannequin of simple shapes: paint them as real ones in the same drawing style, exactly where they are in the sketch. She stands on the leg on the far side, its boot flat on the floor right under her, the knee deeply bent; the leg nearest to us is lifted, its boot hangs in the air, its heel behind her. Dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow dark-green knitted band; brown laced boots. Exactly two legs and two boots. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground. No text."
+ }
+]

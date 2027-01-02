@@ -1,0 +1,24 @@
+[
+ {
+  "id": "ayal-swing-1-1",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 1,
+  "ref": [
+   "ref/aya-r-swing-1.png"
+  ],
+  "prompt": "This picture shows a girl who sits. Her head, scarf, jacket, arms, hands and bag are already finished: keep them exactly as they are, the same place, the same size. Only her two legs and boots are a rough mannequin of simple shapes: paint them as real ones in the same drawing style, exactly where they are in the sketch: both thighs level, both knees bent, both shins hang straight down side by side, both boots level. Dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow dark-green knitted band; brown laced boots. Exactly two legs and two boots. Nothing else in the picture, only the girl. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground. No text."
+ },
+ {
+  "id": "ayal-swing-1-2",
+  "w": 832,
+  "h": 1024,
+  "steps": 4,
+  "seed": 2,
+  "ref": [
+   "ref/aya-r-swing-1.png"
+  ],
+  "prompt": "This picture shows a girl who sits. Her head, scarf, jacket, arms, hands and bag are already finished: keep them exactly as they are, the same place, the same size. Only her two legs and boots are a rough mannequin of simple shapes: paint them as real ones in the same drawing style, exactly where they are in the sketch: both thighs level, both knees bent, both shins hang straight down side by side, both boots level. Dark-green trousers with soft folds, both trouser legs gathered above the boots by a narrow dark-green knitted band; brown laced boots. Exactly two legs and two boots. Nothing else in the picture, only the girl. Fine dark pencil lines, soft hand-painted gouache colours. Flat even light-grey background, no shadow, no ground. No text."
+ }
+]
