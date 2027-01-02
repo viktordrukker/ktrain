@@ -22,7 +22,7 @@ def thing(id, text, w, h, seeds=(1, 2), ref="moss", **k): return job(id, text + 
 SAME = " Everything else stays exactly as it is: the same place, size, outline, details and pencil lines, and the flat plain lilac background, without any glow on the background."
 def edit(id, src, text, w, h, seeds=(1,)): return [dict(id=f"{id}-{s}", prompt="Edit this painting. " + text + SAME, w=w, h=h, seed=s, ref=[f"{R}/{src}.png"]) for s in seeds]
 PICK = json.load(open(f"{W}/things-pick.json")) if os.path.exists(f"{W}/things-pick.json") else {}   # chosen paintings that get a second state
-ORDER = ("bank-deep lamps lamps-hang lamps-lit bells bells-2 bells-shut planks3 posts t4-rope bridge-again hide hide-front hide-open ladders climb-tree rock-wall a4-lilies blooms blooms-lit seats t8-a log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a5-turtles a5-turtles-awake holds cliff a2-logs a3-stones "
+ORDER = ("bank-deep lamps lamps-hang lamps-lit bells bells-2 bells-shut planks3 posts t4-rope bridge-again hide hide-front hide-open ladders climb-tree rock-wall a4-lilies blooms blooms-lit seats g8 t8-a log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a5-turtles a5-turtles-awake holds cliff a2-logs a3-stones "
          "splash a0-7-burrow a0-7-burrow-back play   t8-rail flowers").split()   # crystals and boughs are painted in the branch v2-art, butterflies, fireflies and leaves in v2-art-birds
 def put(name, jobs):
     if name in ORDER: json.dump(jobs, open(os.path.join(W, "things-jobs", f"{ORDER.index(name):02d}-{name}.json"), "w"), indent=1, ensure_ascii=False); print(name, len(jobs))
@@ -400,8 +400,8 @@ put("blooms-lit", js)
 # swings: the letter is on the thick front side of the board itself
 def liana(d, x, y, col=(118, 132, 78), flowers=False):
     for k, c in ((0, col), (1, tuple(int(a * .8) for a in col))): d.line(curve([(x + 9 * np.sin(t * .05 + k * np.pi), t) for t in range(-20, int(y), 30)] + [(x, y)], 6), fill=c, width=15, joint="curve")
-    d.ellipse((x - 24, y - 60, x + 24, y - 22), fill=(104, 112, 66)); [leaf(d, x, t, s * 62, -26, 20) for t, s in ((110, 1), (250, -1), (390, 1))]
-    if flowers: [d.ellipse((x + s * 30 + a - 11, t + b - 11, x + s * 30 + a + 11, t + b + 11), fill=(246, 244, 236)) for t, s in ((60, -1), (180, 1), (320, -1), (460, 1)) for a, b in ((0, -12), (12, 0), (0, 12), (-12, 0))]
+    d.ellipse((x - 24, y - 60, x + 24, y - 22), fill=(104, 112, 66)); [leaf(d, x, t, s * 62, -26, 20) for t, s in ((270, -1), (400, 1))]
+    if flowers: [d.ellipse((x + s * 30 + a - 11, t + b - 11, x + s * 30 + a + 11, t + b + 11), fill=(246, 244, 236)) for t, s in ((290, 1), (400, -1), (500, 1)) for a, b in ((0, -12), (12, 0), (0, 12), (-12, 0))]
 TOPF = (196, 152, 104); FACE = (240, 226, 190); EDGE = (112, 76, 50)
 def swing1(d): d.rounded_rectangle((96, 610, 736, 700), 30, fill=TOPF, outline=EDGE, width=4); d.rounded_rectangle((96, 650, 736, 870), 34, fill=FACE, outline=EDGE, width=4); liana(d, 180, 655); liana(d, 652, 655)
 def swing2(d):
@@ -412,3 +412,13 @@ for n_, f_ in ((1, swing1), (2, swing2), (3, swing3)): draw(f"swing-{n_}", (832,
 SWING = " It hangs level from two long thick twisted green lianas that leave the picture at its upper edge. The broad front side of the seat is calm, clean, pale bare wood without knots, cracks and pattern. No paper, no card, no board standing on the seat: above the seat there is only the plain wall. Seen from the front and a little from above."
 put("seats", v(job("swing-1", SKETCH + "One swing: its seat is one thick straight wooden board with rounded corners." + SWING + SIDE + E2, 832, 1024, (3, 4), "moss swing-1"), job("swing-2", SKETCH + "One swing: its seat is half a thick log, flat side up, with brown bark on its round front; in the middle of the front the bark is off in one big oval of pale wood." + SWING + SIDE + E2, 832, 1024, (3, 4), "moss swing-2"),
   job("swing-3", SKETCH + "One swing: its seat is carved of pale wood like a shallow smile with both ends up, small white flowers grow on the lianas." + SWING + SIDE + E2, 832, 1024, (3, 4), "moss swing-3")))
+# small stars for a present, and a ring drawn with a pencil
+def star(d, turn, long, waist, squash=1.):
+    """five soft thick rays"""
+    p = [(256 + (long if k % 2 == 0 else waist) * np.sin(np.radians(36 * k + turn)), 262 - (long if k % 2 == 0 else waist) * np.cos(np.radians(36 * k + turn)) * squash) for k in range(10)]; q = np.array(p); soft = []
+    for i in range(10): a, b, c = q[i - 1], q[i], q[(i + 1) % 10]; k_ = .3 if i % 2 == 0 else .3; soft += [tuple(b + (a - b) * k_ + (b - (256, 262)) * (.03 if i % 2 == 0 else 0)), tuple(b + (a + c - 2 * b) * (.055 if i % 2 == 0 else .04)), tuple(b + (c - b) * k_ + (b - (256, 262)) * (.03 if i % 2 == 0 else 0))]
+    o = curve(soft + soft[:4])[14 * 2:-14]; d.polygon(o, fill=(226, 168, 74), outline=(140, 88, 40), width=3); m = [tuple((np.array(c) - (256, 262)) * .62 + (256, 262)) for c in o]; d.polygon(m, fill=(244, 206, 120)); d.ellipse((206, 212, 306, 312), fill=(252, 232, 168))
+draw("star-1", (512, 512), lambda d: star(d, 0, 208, 128)); draw("star-2", (512, 512), lambda d: star(d, 9, 214, 112, 1.03)); draw("star-3", (512, 512), lambda d: star(d, -10, 200, 142, .96))
+STAR = "One single small plump star with five soft thick rounded rays, {}, like carved and polished out of warm golden honey amber, smooth and rounded like a cushion, clear to its edge; a gentle light inside makes its middle a little brighter. Calm watercolour with a fine brown pencil outline. No face, no eyes, no mouth, no rays of light, no glow on the background, no sparks."
+put("g8", v(*[job(f"star-{n}-sk", SKETCH + STAR.format(t) + CUT, 512, 512, (3, 4), f"moss star-{n}") for n, t in ((1, "quite even"), (2, "slender, leaning a little to the right"), (3, "broad and round, leaning a little to the left"))]) +
+  [dict(id=f"pencil-ring-{k}", w=512, h=512, seed=k, ref=[], prompt="A single hand-drawn ring on plain white drawing paper: one simple uneven circle drawn by a child with a soft violet coloured pencil, going round about two and a half times, the lines lie close beside each other and cross here and there, visible waxy pencil grain, the thick soft line is uneven in pressure. The ring is big and centred, the middle of the ring is completely empty white paper. No other marks, no letters, no numbers, no shadow, no pencil.") for k in (1, 2, 3)])
