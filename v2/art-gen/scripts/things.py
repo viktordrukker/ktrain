@@ -12,7 +12,7 @@ def sheet(name, size, *parts):
     c.save(f"{G}/{name}.png")
 sheet("moss", (848, 448), ("ground-top", 0, 28, 848, (1120, 0, 1968, 420)))
 sheet("set", (1024, 512), ("stump", 10, 130, 500, None), ("mushroom-2", 530, 50, 470, None))
-sheet("earth", (1024, 320), ("ground-top", 0, 0, 1024, (980, 130, 2004, 440)))
+sheet("earth", (1024, 288), ("ground-top", 0, 0, 1024, (980, 130, 2004, 440)))
 STYLE = ("Hand-painted background art from a warm hand-drawn 2D anime feature film: very thin, delicate, slightly broken dark-brown pencil lines, rich soft watercolour and gouache shading with many close tones and painted light, muted natural forest greens and warm browns, "
          "gentle daylight from the upper left. Use only the drawing style, the line and the colours of image 1, not its composition and not its objects. Not a flat cartoon, no thick black outlines. ")
 CUT = f" It stands alone on one completely flat, even, plain lilac background of colour {HEXW}, no floor, no water, no shadow on the background, no gradient, no border, nothing else in the picture. The whole object is inside the picture with free space on every side. Friendly and calm, no face. No text, no letters, no signs."
@@ -22,8 +22,8 @@ def thing(id, text, w, h, seeds=(1, 2), ref="moss", **k): return job(id, text + 
 SAME = " Everything else stays exactly as it is: the same place, size, outline, details and pencil lines, and the flat plain lilac background, without any glow on the background."
 def edit(id, src, text, w, h, seeds=(1,)): return [dict(id=f"{id}-{s}", prompt="Edit this painting. " + text + SAME, w=w, h=h, seed=s, ref=[f"{R}/{src}.png"]) for s in seeds]
 PICK = json.load(open(f"{W}/things-pick.json")) if os.path.exists(f"{W}/things-pick.json") else {}   # chosen paintings that get a second state
-ORDER = ("lamps lamps-hang lamps-lit bells bells-2 bells-shut planks3 posts t4-rope bridge-again hide hide-front hide-open ladders climb-tree rock-wall a4-lilies blooms blooms-lit bank-deep log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a5-turtles a5-turtles-awake holds cliff seats a2-logs a3-stones "
-         "splash a0-7-burrow a0-7-burrow-back play   t8-rail t8-a flowers").split()   # crystals and boughs are painted in the branch v2-art, butterflies, fireflies and leaves in v2-art-birds
+ORDER = ("bank-deep lamps lamps-hang lamps-lit bells bells-2 bells-shut planks3 posts t4-rope bridge-again hide hide-front hide-open ladders climb-tree rock-wall a4-lilies blooms blooms-lit seats t8-a log-bridge t6-water t6-deep banks a0-5-reeds petals a0-1-ladder a0-1-ladder-2 basket a0-6-islet vines a7-stars a7-stars-lit a5-turtles a5-turtles-awake holds cliff a2-logs a3-stones "
+         "splash a0-7-burrow a0-7-burrow-back play   t8-rail flowers").split()   # crystals and boughs are painted in the branch v2-art, butterflies, fireflies and leaves in v2-art-birds
 def put(name, jobs):
     if name in ORDER: json.dump(jobs, open(os.path.join(W, "things-jobs", f"{ORDER.index(name):02d}-{name}.json"), "w"), indent=1, ensure_ascii=False); print(name, len(jobs))
 
